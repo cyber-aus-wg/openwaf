@@ -16,7 +16,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Verify repository structure
-        run: python3 tools/verify_repository.py
-      - name: Test the verifier
-        run: python3 -m unittest discover -s tests/repository -p 'test_*.py'
+      - name: Install pinned test packages
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check -r tests/requirements.txt
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - name: Run the test suites
+        run: tools/test.sh

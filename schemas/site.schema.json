@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cyberaus:openwaf:site:1.0.0",
+  "title": "Protected site configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "revision",
+    "expectedActiveRevision",
+    "sites"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "expectedActiveRevision": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "sites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "hostname",
+          "certificateRef",
+          "origin",
+          "trustedProxies",
+          "limits",
+          "policyRef"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "hostname": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "certificateRef": {
+            "type": "string",
+            "pattern": "^secret:[a-z0-9._/-]+$"
+          },
+          "origin": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "address",
+              "port",
+              "expectedName",
+              "trustRef",
+              "verifyTls"
+            ],
+            "properties": {
+              "address": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              "expectedName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "trustRef": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "verifyTls": {
+                "const": true
+              }
+            }
+          },
+          "trustedProxies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "minItems": 0
+          },
+          "limits": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "bodyBytes",
+              "connectSeconds",
+              "readSeconds"
+            ],
+            "properties": {
+              "bodyBytes": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "connectSeconds": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "readSeconds": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "policyRef": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          }
+        }
+      },
+      "minItems": 1
+    }
+  }
+}

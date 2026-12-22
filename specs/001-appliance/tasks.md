@@ -7,8 +7,8 @@ Use the [specification](spec.md) and [plan](plan.md). Paths are proposed targets
 ## 1. Interfaces and test data
 
 - [ ] T001 Confirm the Wave 0 contract with the supplying teams. Record versions, assumptions and independently reviewed results in `tests/appliance/contracts/`. Assign one maintainer to root composition. 005 may request a new revision through the host interface. Only 001 may change the root bindings.
-- [ ] T002 [P] Create the positive fixtures in `tests/appliance/fixtures/valid/` using a deployment, an independent path policy, two inventory revisions and a customer report.
-- [ ] T003 [P] Create separate negative fixtures in `tests/appliance/fixtures/invalid/` covering a missing observation, an unexpected binding, a stale host record and an unapproved binary.
+- [X] T002 [P] Create the positive fixtures in `tests/appliance/fixtures/valid/` using a deployment, an independent path policy, two inventory revisions and a customer report.
+- [X] T003 [P] Create separate negative fixtures in `tests/appliance/fixtures/invalid/` covering a missing observation, an unexpected binding, a stale host record and an unapproved binary.
 - [ ] T004 Connect the fixture suites to the shared local and CI commands. Show that incorrect inputs fail for the expected reason. Observe host sockets and effective forwarding from separate client, management and origin peers. Compare a fresh inventory and a customer evidence import after restart.
 
 ## 2. Build by story
@@ -17,8 +17,8 @@ Phase 3 work can start as soon as its listed dependencies exist. Complete the re
 
 ### US1 · Install and reconcile a deployment
 
-- [ ] T005 [US1] Write failing assertions under `tests/appliance/us1/` for `FR-001-01`, `FR-001-02`, `FR-001-03`. Cover `HOST-02`, `HOST-01`, `NET-02`. Install a disposable Debian appliance and import a customer-host fixture against the same expected release.
-- [ ] T006 [US1] `deploy/appliance/` — Implement the two installation profiles, independent expected inventory and host evidence boundary. Publish the component projection only after reconciliation.
+- [X] T005 [US1] Write failing assertions under `tests/appliance/us1/` for `FR-001-01`, `FR-001-02`, `FR-001-03`. Cover `HOST-02`, `HOST-01`, `NET-02`. Install a disposable Debian appliance and import a customer-host fixture against the same expected release.
+- [X] T006 [US1] `deploy/appliance/` — Implement the two installation profiles, independent expected inventory and host evidence boundary. Publish the component projection only after reconciliation.
 - [ ] T007 [US1] `compose.yaml` — Assemble reviewed service fragments. Set explicit networks, validated bindings and least privileges. Compare the fully rendered output to policy before deployment.
 - [ ] T008 [US1] Check SC-001-01. Use dpkg-query, uname, host-side runtime observation, Goss and an independent installation report. Repeat after removal and rollback. Store the redacted run and failure history under the feature evidence reference.
 

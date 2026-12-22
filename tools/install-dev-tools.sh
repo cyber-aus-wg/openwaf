@@ -30,6 +30,7 @@ go-ftw|2.8.0|go-ftw --version|coreruleset/go-ftw|ftw_2.8.0_linux_amd64.tar.gz|05
 k6|2.4.0|k6 version|grafana/k6|k6-v2.4.0-linux-amd64.tar.gz|5a5ecf23529ccf93135bc7e5b0c1cd5126ecf5f2672e22eed1556a0ab74abb87|k6-v2.4.0-linux-amd64/k6
 syft|1.58.0|syft version|anchore/syft|syft_1.58.0_linux_amd64.tar.gz|8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8|syft
 trivy|0.77.0|trivy --version|aquasecurity/trivy|trivy_0.77.0_Linux-64bit.tar.gz|c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6|trivy
+gitleaks|8.30.1|gitleaks version|gitleaks/gitleaks|gitleaks_8.30.1_linux_x64.tar.gz|551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb|gitleaks
 restic|0.20.0|restic version|restic/restic|restic_0.20.0_linux_amd64.bz2|0ccd9fa7885074a24603b051e01bf9bd8b5e45d6a1791e9d9887e9e9372107f7|-
 '
 

@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cyberaus:openwaf:network-matrix:1.0.0",
+  "title": "Network communications matrix",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "deployment",
+    "paths"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "deployment": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "paths": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "owner",
+          "source",
+          "destination",
+          "family",
+          "protocol",
+          "port",
+          "expected",
+          "enforcement",
+          "observation",
+          "bound"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^PATH-\\d{2}$"
+          },
+          "owner": {
+            "enum": [
+              "001",
+              "002",
+              "003",
+              "004",
+              "005"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "destination": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "family": {
+            "enum": [
+              "ipv4",
+              "ipv6",
+              "local"
+            ]
+          },
+          "protocol": {
+            "enum": [
+              "tcp",
+              "udp",
+              "unix",
+              "any"
+            ]
+          },
+          "port": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expected": {
+            "enum": [
+              "allow",
+              "deny"
+            ]
+          },
+          "enforcement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "observation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "bound": {
+            "type": "boolean"
+          }
+        }
+      },
+      "minItems": 1
+    }
+  }
+}

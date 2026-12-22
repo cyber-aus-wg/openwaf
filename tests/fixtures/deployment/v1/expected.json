@@ -1,0 +1,73 @@
+{
+  "contract": "deployment",
+  "cases": [
+    {
+      "file": "valid/fixture-a.json",
+      "context": {
+        "observedListeners": [
+          {
+            "address": "192.0.2.10",
+            "port": 443,
+            "protocol": "tcp"
+          },
+          {
+            "address": "127.0.0.1",
+            "port": 9443,
+            "protocol": "tcp"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "file": "invalid/unexpected-listener.json",
+      "context": {
+        "observedListeners": [
+          {
+            "address": "192.0.2.10",
+            "port": 443,
+            "protocol": "tcp"
+          },
+          {
+            "address": "127.0.0.1",
+            "port": 9443,
+            "protocol": "tcp"
+          },
+          {
+            "address": "192.0.2.10",
+            "port": 9090,
+            "protocol": "tcp"
+          }
+        ]
+      },
+      "expect": [
+        "UNEXPECTED_BINDING"
+      ],
+      "why": "A listener that was not declared is observed."
+    },
+    {
+      "file": "invalid/wildcard-management.json",
+      "context": {},
+      "expect": [
+        "WILDCARD_BINDING"
+      ],
+      "why": "Management is never published on every interface."
+    },
+    {
+      "file": "invalid/unknown-service.json",
+      "context": {},
+      "expect": [
+        "UNKNOWN_SERVICE"
+      ],
+      "why": "A binding names a service that is not declared."
+    },
+    {
+      "file": "invalid/future-version.json",
+      "context": {},
+      "expect": [
+        "UNSUPPORTED_VERSION"
+      ],
+      "why": "An unrecognised version is never read as the current one."
+    }
+  ]
+}

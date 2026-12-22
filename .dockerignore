@@ -1,21 +1,24 @@
 # Exclusions for builds that use the repository root as context.
 # A narrower build context needs its own .dockerignore.
 .git
-.private
-prompts
-common-guidance.md
-network-appliance-common-guidance.md
-australian-control-map.json
-OpenWAF-specifications.zip
-OpenWAF-repository-setup.md
+**/.private
+**/prompts
+**/common-guidance.md
+**/network-appliance-common-guidance.md
+**/australian-control-map.json
+**/OpenWAF-specifications.zip
+**/OpenWAF-repository-setup.md
 
 **/.env
 **/.env.*
 !**/.env.example
-secrets
-site-local
-evidence
-backups
+**/secrets
+**/site-local
+**/evidence
+**/backups
+**/id_rsa
+**/id_ecdsa
+**/id_ed25519
 **/*.key
 **/*.pfx
 **/*.p12

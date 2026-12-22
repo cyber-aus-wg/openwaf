@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "1.0.0",
+  "deployment": "fixture-a",
+  "paths": [
+    {
+      "id": "PATH-01",
+      "owner": "002",
+      "source": "public-client",
+      "destination": "service-ip",
+      "family": "ipv4",
+      "protocol": "tcp",
+      "port": 443,
+      "expected": "allow",
+      "enforcement": "gateway and host forwarding",
+      "observation": "external client and origin",
+      "bound": false
+    },
+    {
+      "id": "PATH-01",
+      "owner": "002",
+      "source": "public-client",
+      "destination": "service-ip",
+      "family": "ipv6",
+      "protocol": "tcp",
+      "port": 443,
+      "expected": "allow",
+      "enforcement": "gateway and host forwarding",
+      "observation": "external client and origin",
+      "bound": true
+    },
+    {
+      "id": "PATH-04",
+      "owner": "002",
+      "source": "public-client",
+      "destination": "service-ip",
+      "family": "ipv4",
+      "protocol": "tcp",
+      "port": 443,
+      "expected": "deny",
+      "enforcement": "gateway and host forwarding",
+      "observation": "external client and origin",
+      "bound": true
+    },
+    {
+      "id": "PATH-04",
+      "owner": "002",
+      "source": "public-client",
+      "destination": "service-ip",
+      "family": "ipv6",
+      "protocol": "tcp",
+      "port": 443,
+      "expected": "deny",
+      "enforcement": "gateway and host forwarding",
+      "observation": "external client and origin",
+      "bound": true
+    }
+  ]
+}

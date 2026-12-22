@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "deployment": "fixture-a",
+  "paths": [
+    {
+      "id": "PATH-04",
+      "owner": "001",
+      "source": "ordinary-client",
+      "destination": "origin",
+      "family": "ipv4",
+      "protocol": "tcp",
+      "port": 8443,
+      "expected": "deny",
+      "enforcement": "origin firewall",
+      "observation": "client, firewall and healthy origin",
+      "bound": true
+    },
+    {
+      "id": "PATH-04",
+      "owner": "001",
+      "source": "ordinary-client",
+      "destination": "origin",
+      "family": "ipv6",
+      "protocol": "tcp",
+      "port": 8443,
+      "expected": "deny",
+      "enforcement": "origin firewall",
+      "observation": "client, firewall and healthy origin",
+      "bound": true
+    }
+  ]
+}

@@ -1,19 +1,3 @@
-<!--
-Sync Impact Report (temporary review material; remove before committing)
-- Version change: unratified template → 1.0.0 (initial ratification); 1.0.1 names the numbered
-  handoff file; 1.1.0 replaces per-contributor branches with `main` and `experimental`
-- Modified principles: none (first adoption)
-- Added sections: Core Principles I–X; Technical Constraints and Fixed Thresholds;
-  Feature Addenda; Workflow and Quality Gates; Governance
-- Removed sections: none
-- Sources compiled: design/OpenWAF-design.md, specs/00x-*/constitution-part.md (001–005),
-  common network appliance guidance v0.6.0 (inlined; this file does not depend on it)
-- Templates: plan-template.md "Constitution Check" reads this file at run time (no edit needed);
-  spec, tasks and checklist templates need no change
-- Follow-up TODOs: none. Open question for the owner: the guidance file under design/ is marked
-  private by its own header and by Principle VIII; decide its location before the first commit.
--->
-
 # CyberAus OpenWAF Constitution
 
 OpenWAF is an on-premises, open-source reverse proxy and web application firewall appliance. This

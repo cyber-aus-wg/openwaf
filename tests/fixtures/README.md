@@ -1,7 +1,8 @@
 # Shared synthetic fixtures
 
-A catalogue of examples to agree in Wave 0. **No fixture or schema exists yet**,
-so nothing here is a passing contract test. Producers and consumers must pass
+The shared examples. Each contract folder holds `v1/valid/`, `v1/invalid/` and
+`v1/expected.json`, which states the reason code for every example. Run them
+with `tools/test.sh contracts`. Producers and consumers must pass
 the same examples. Base deployment name: `fixture-a`.
 
 | Example | Producer | Consumers | Valid outcome | Failure example |
@@ -21,24 +22,22 @@ the same examples. Base deployment name: `fixture-a`.
 
 ## Coverage of the planned fixture set
 
-| Planned fixture | Catalogue row | Exists |
+| Planned fixture | Catalogue row | Folder |
 | --- | --- | --- |
-| Deployment | Deployment and path permissions | No |
-| Inventory and inventory variation | Inventory, optional component present and absent | No |
-| Site | Site with approved revision A and candidate B | No |
-| Policy and invalid policy | Valid and invalid policy | No |
-| Administrator and ordinary user | Ordinary and privileged identities | No |
-| Expired grant | Expired grant | No |
-| Security events | Correlated decision and change events; origin receipts | No |
-| Release A and Release B | Two release manifests | No |
-| Recovery set | Recovery set | No |
+| Deployment | Deployment and path permissions | [deployment](deployment/v1/expected.json) |
+| Inventory and inventory variation | Inventory, optional component present and absent | [asset](asset/v1/expected.json) |
+| Site | Site with approved revision A and candidate B | [site](site/v1/expected.json) |
+| Policy and invalid policy | Valid and invalid policy | [waf-policy](waf-policy/v1/expected.json) |
+| Administrator and ordinary user | Ordinary and privileged identities | [access-grant](access-grant/v1/expected.json) |
+| Expired grant | Expired grant | [access-grant](access-grant/v1/expected.json) |
+| Security events | Correlated decision and change events; origin receipts | [event](event/v1/expected.json) |
+| Release A and Release B | Two release manifests | [release-manifest](release-manifest/v1/expected.json) |
+| Recovery set | Recovery set | [recovery-set](recovery-set/v1/expected.json) |
 
-## Layout once agreed
+## Layout
 
-Shared examples live in `tests/fixtures/<contract>/v<version>/valid/` and
-`.../invalid/`, each with a short statement of the expected outcome written
-independently of the producer. Shared examples change only as their own
-change, with consumer agreement, like the
+Shared examples live in `tests/fixtures/<contract>/v<major>/`. They change only
+as their own change, with consumer agreement, like the
 [contracts](../../schemas/README.md) they exercise.
 
 Feature-local fixtures stay in the feature's own suite, for example

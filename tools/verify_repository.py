@@ -49,16 +49,21 @@ SKIP_DIRS = {".git", ".private", "node_modules", ".venv", "__pycache__", "bin", 
 
 SENSITIVE = re.compile(
     r"(^|/)\.env($|\.(?!example$))"
-    r"|^(secrets|site-local|evidence|backups|\.private|prompts)/"
+    r"|(^|/)(secrets|site-local|evidence|backups|\.private|prompts)/"
     r"|\.(key|pfx|p12)$"
-    r"|^(network-appliance-)?common-guidance\.md$"
-    r"|^australian-control-map\.json$"
-    r"|^OpenWAF-specifications\.zip$"
+    r"|(^|/)id_(rsa|ecdsa|ed25519)$"
+    r"|(^|/)(network-appliance-)?common-guidance\.md$"
+    r"|(^|/)australian-control-map\.json$"
+    r"|(^|/)OpenWAF-specifications\.zip$"
 )
 MUST_IGNORE = (".private/probe.md", "prompts/probe.md", "common-guidance.md",
                "network-appliance-common-guidance.md", "australian-control-map.json",
                ".env", ".env.local", "secrets/probe.key", "site-local/probe.yml",
-               "evidence/probe.json", "backups/probe", "tests/probe.pfx")
+               "evidence/probe.json", "backups/probe", "tests/probe.pfx",
+               "design/network-appliance-common-guidance.md", "docs/common-guidance.md",
+               "design/australian-control-map.json", "design/.private/probe.md", "docs/prompts/probe.md",
+               "deploy/secrets/probe", "tests/evidence/probe.json", "deploy/site-local/probe.yml",
+               "deploy/backups/probe", "tools/id_ed25519")
 MUST_TRACK = ("AGENTS.md", "design/OpenWAF-specifications.md", "specs/control-matrix.json",
               "specs/acceptance.md", "design/OpenWAF-design.md", "artwork/logo.png",
               ".env.example", "tests/fixtures/public-test-certificate.pem",

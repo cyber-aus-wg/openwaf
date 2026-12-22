@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0.0",
+  "deployment": "fixture-a",
+  "profile": "managed-debian",
+  "release": "release-a",
+  "addressFamilies": [
+    "ipv4",
+    "ipv6"
+  ],
+  "services": [
+    {
+      "id": "gateway",
+      "zone": "public"
+    },
+    {
+      "id": "management",
+      "zone": "management"
+    }
+  ],
+  "bindings": [
+    {
+      "service": "gateway",
+      "address": "192.0.2.10",
+      "port": 443,
+      "protocol": "tcp",
+      "zone": "public"
+    },
+    {
+      "service": "management",
+      "address": "127.0.0.1",
+      "port": 9443,
+      "protocol": "tcp",
+      "zone": "loopback"
+    }
+  ]
+}

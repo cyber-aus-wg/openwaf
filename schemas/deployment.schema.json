@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cyberaus:openwaf:deployment:1.0.0",
+  "title": "Deployment configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "deployment",
+    "profile",
+    "release",
+    "addressFamilies",
+    "services",
+    "bindings"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "deployment": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "profile": {
+      "enum": [
+        "managed-debian",
+        "customer-host"
+      ]
+    },
+    "release": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "addressFamilies": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "ipv4",
+          "ipv6"
+        ]
+      },
+      "minItems": 1
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "zone"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "zone": {
+            "enum": [
+              "public",
+              "management",
+              "supporting"
+            ]
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "service",
+          "address",
+          "port",
+          "protocol",
+          "zone"
+        ],
+        "properties": {
+          "service": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "protocol": {
+            "enum": [
+              "tcp",
+              "udp"
+            ]
+          },
+          "zone": {
+            "enum": [
+              "public",
+              "management",
+              "loopback"
+            ]
+          }
+        }
+      },
+      "minItems": 1
+    }
+  }
+}

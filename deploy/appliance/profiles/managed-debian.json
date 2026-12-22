@@ -1,0 +1,6 @@
+{
+  "profile": "managed-debian",
+  "hostOperations": "001",
+  "hostEvidence": "collected on the host by tools/inventory/collect.py",
+  "hostClaims": "observed"
+}

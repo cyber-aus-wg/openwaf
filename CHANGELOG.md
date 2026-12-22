@@ -18,3 +18,8 @@ or `repo`, what changed, and where the evidence is.
 - repo · Branch strategy simplified to `main` (verified) and `experimental` (all work). Feature branches and worktrees removed from `CONTRIBUTING.md`, the implement workflow and the constitution (1.1.0).
 - repo · Added `tools/setup-vm.sh` and `tools/remove-vm.sh` as the one-command entry points for the test VM; the guide is now `docs/test-vm.md` and states that it is for developers, not operators.
 - repo · Created the `experimental` branch from `main`; implementation work continues there.
+- repo · Pre-publication review. Removed a generation input from tracking (history unchanged), extended both ignore files to every depth with matching checker cases, removed a leftover review comment from the constitution, added `THIRD-PARTY-NOTICES.md`, a README development warning and a pinned Gitleaks 8.30.1. Gitleaks and Trivy secret scans of the history and tree found no secrets.
+- repo · Drafted the twelve shared contracts (1.0.0), their examples and `tools/contracts.py`; the example test failed without the validator and passes with it.
+- repo · Added `tools/test.sh` as the local and CI entry point and `tests/requirements.txt`; CI now runs it.
+- 002 · Added the packaged gateway check in `tests/protection/packaged/`: 6 of 6 pass on linux/amd64 (NGINX 1.30.9, ModSecurity-nginx 1.0.5, libModSecurity 3.0.18, CRS 4.25.2).
+- 001 · Added inventory reconciliation, a read-only host collector, customer host evidence checks, two profile declarations and a rendered-composition policy check; revised the draft asset contract. 21 tests pass. See the 001 handoff.

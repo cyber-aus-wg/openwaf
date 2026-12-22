@@ -3,17 +3,26 @@
 ## Commands that run today
 
 ```bash
-python3 tools/verify_repository.py
-python3 -m unittest discover -s tests/repository -p 'test_*.py'
+python3 -m pip install -r tests/requirements.txt   # once, in a virtual environment
+tools/test.sh                                      # all suites
+tools/test.sh repository contracts                 # without Docker
 ```
 
-CI runs the same two commands.
+| Suite | Checks | Needs |
+| --- | --- | --- |
+| `repository` | Files, links, identifiers, control matrix, ignore rules | Python, Git |
+| `contracts` | Every shared example gets its stated verdict | `jsonschema` |
+| `appliance` | 001 inventory, host evidence and composition logic | `jsonschema` |
+| `gateway` | [The packaged gateway image](protection/packaged/README.md) | Docker, OpenSSL |
+
+CI runs `tools/test.sh`.
 
 ## What a pass means
 
-These are structural checks of files, links, identifiers, the control matrix and
-the ignore rules. They are **not** appliance verification. No gateway, identity,
-monitoring or recovery behaviour has been tested.
+The `repository` and `contracts` suites are structural. The `gateway` suite
+exercises the upstream image in a disposable project. None is **appliance**
+verification: no OpenWAF gateway, identity, monitoring or recovery behaviour has
+been built or tested.
 
 Baselines held by the checker: 47 original P0 and P1 test families, counted from
 the feature case tables, separate from supplemental feature checks and control

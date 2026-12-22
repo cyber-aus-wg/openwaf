@@ -1,0 +1,40 @@
+{
+  "site": "site-a",
+  "assetId": "asset-a",
+  "sources": {
+    "dpkg": {
+      "status": "ok",
+      "observedAt": "2026-12-22T00:00:00Z",
+      "items": [
+        {
+          "component": "openssl",
+          "kind": "package",
+          "version": "3.5.1-1"
+        }
+      ]
+    },
+    "kernel": {
+      "status": "ok",
+      "observedAt": "2026-12-22T00:00:00Z",
+      "items": [
+        {
+          "component": "linux",
+          "kind": "kernel",
+          "version": "6.12.57+deb13-amd64"
+        }
+      ]
+    },
+    "images": {
+      "status": "ok",
+      "observedAt": "2026-12-22T00:00:00Z",
+      "items": [
+        {
+          "component": "gateway",
+          "kind": "image",
+          "version": "1.0.0",
+          "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    }
+  }
+}

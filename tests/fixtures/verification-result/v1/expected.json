@@ -1,0 +1,60 @@
+{
+  "contract": "verification-result",
+  "cases": [
+    {
+      "file": "valid/denial.json",
+      "context": {},
+      "expect": []
+    },
+    {
+      "file": "valid/allowed-write.json",
+      "context": {},
+      "expect": []
+    },
+    {
+      "file": "valid/incomplete-window.json",
+      "context": {},
+      "expect": []
+    },
+    {
+      "file": "invalid/pass-on-incomplete.json",
+      "context": {},
+      "expect": [
+        "UNSUPPORTED_PASS"
+      ],
+      "why": "Incomplete observations are Inconclusive."
+    },
+    {
+      "file": "invalid/forbidden-receipt.json",
+      "context": {},
+      "expect": [
+        "FORBIDDEN_RECEIPT"
+      ],
+      "why": "A forbidden receipt is Failed even when another observer is missing."
+    },
+    {
+      "file": "invalid/duplicate-write.json",
+      "context": {},
+      "expect": [
+        "UNSUPPORTED_PASS"
+      ],
+      "why": "An allowed write reaches the origin exactly once."
+    },
+    {
+      "file": "invalid/denial-without-rule.json",
+      "context": {},
+      "expect": [
+        "UNSUPPORTED_PASS"
+      ],
+      "why": "A denial names the enforcing rule."
+    },
+    {
+      "file": "invalid/future-version.json",
+      "context": {},
+      "expect": [
+        "UNSUPPORTED_VERSION"
+      ],
+      "why": "An unrecognised version is never read as the current one."
+    }
+  ]
+}

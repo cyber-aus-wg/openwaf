@@ -1,0 +1,56 @@
+{
+  "deployment": "fixture-a",
+  "site": "site-a",
+  "assetId": "asset-a",
+  "release": "release-a",
+  "components": [
+    {
+      "component": "openssl",
+      "kind": "package",
+      "version": "3.5.1-1",
+      "owner": "fixture-owner",
+      "exposure": "internal",
+      "supportEnds": "2028-06-30",
+      "managed": false,
+      "optional": false
+    },
+    {
+      "component": "linux",
+      "kind": "kernel",
+      "version": "6.12.57+deb13-amd64",
+      "owner": "fixture-owner",
+      "exposure": "internal",
+      "supportEnds": "2028-06-30",
+      "managed": false,
+      "optional": false
+    },
+    {
+      "component": "gateway",
+      "kind": "image",
+      "version": "1.0.0",
+      "owner": "fixture-owner",
+      "exposure": "public",
+      "supportEnds": "2028-06-30",
+      "managed": true,
+      "optional": false,
+      "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "name": "Gateway",
+      "purpose": "Synthetic gateway",
+      "management": "headless"
+    },
+    {
+      "component": "extension",
+      "kind": "image",
+      "version": "1.0.0",
+      "owner": "fixture-owner",
+      "exposure": "internal",
+      "supportEnds": "2028-06-30",
+      "managed": true,
+      "optional": true,
+      "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "name": "Extension",
+      "purpose": "Optional synthetic extension",
+      "management": "headless"
+    }
+  ]
+}

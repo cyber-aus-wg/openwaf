@@ -1,13 +1,30 @@
 # CyberAus OpenWAF
 
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="artwork/logo-dark.png">
+    <img src="artwork/logo.png" alt="OpenWAF logo" width="220">
+  </picture>
+  <img src="artwork/cyber-aus-wg-badge.png" alt="CyberAus Working Group badge" width="160">
+</p>
+
+An open-source project of the **CyberAus Working Group**, a group of volunteers.
+
+> [!WARNING]
+> **Under active development. Not validated for production.** OpenWAF does not
+> yet protect anything. No appliance feature has been built, deployed, tested
+> against a real site or security assessed. Do not rely on it, and do not place
+> it in front of a live application.
+
 A self-hosted reverse proxy and web application firewall for the LAN edge. It
 is intended as an on-premises, open-source appliance that an independent
 operator can install, verify, maintain and recover.
 
 ## Status
 
-Planning. The specifications and repository checks exist. No appliance feature
-is implemented, built, deployed or assessed.
+Early development. The specifications, repository checks and first shared
+contracts exist. Feature 001 has its first inventory and
+policy-check utilities. No appliance is built, deployed or assessed.
 
 ## Deployment profiles
 
@@ -58,29 +75,24 @@ will fall behind.
 
 ## Verify the repository
 
-Python 3, standard library only, no network access:
+Structural checks need Python 3 and the pinned packages in
+`tests/requirements.txt`; the gateway check also needs Docker:
 
 ```bash
-python3 tools/verify_repository.py
-python3 -m unittest discover -s tests/repository -p 'test_*.py'
+tools/test.sh repository contracts
+tools/test.sh gateway
 ```
 
-These are structural checks. See [tests](tests/README.md).
+None of these verifies an appliance. See [tests](tests/README.md).
 
-## Wave 0 prerequisites
+## Next steps
 
-1. Check the licence, exclusions, public design and the square logo. The
-   [design documents](design/README.md) and [logo](artwork/README.md) are
-   supplied; the final palette is not yet verified against the logo.
-2. Agree the [shared contracts](schemas/README.md) and
-   [synthetic fixtures](tests/fixtures/README.md). None is defined yet.
-3. Establish one local and CI entry point per test suite.
-4. Run the packaged gateway compatibility check before real gateway integration.
-
-After the contracts and examples are accepted, features proceed on the
-`experimental` branch. The first integrated demonstration is an authorised write, then a
-harmless marked denial with no origin receipt, then another successful control
-write.
+Shared [contracts](schemas/README.md) and [examples](tests/fixtures/README.md)
+are drafted and the packaged gateway image passes its compatibility check.
+[status.md](status.md) lists what is still open. Features proceed on the
+`experimental` branch. The first integrated demonstration is an authorised
+write, then a harmless marked denial with no origin receipt, then another
+successful control write.
 
 ## Layout and ownership
 
@@ -99,5 +111,9 @@ See [CONTRIBUTING](CONTRIBUTING.md) for working practice.
 
 ## Licence
 
-[MIT](LICENSE) for CyberAus-authored material. Third-party components keep
-their own licences and notices, including Grafana OSS under AGPLv3.
+[MIT](LICENSE) (SPDX `MIT`) for CyberAus-authored material. Third-party material
+keeps its own licence. See [third-party notices](THIRD-PARTY-NOTICES.md).
+
+Copyright © 2026 CyberAus Working Group. Made by volunteers and provided as is,
+with **no warranty and no liability**. Read the
+[disclaimer and indemnity](DISCLAIMER.md) before using it.

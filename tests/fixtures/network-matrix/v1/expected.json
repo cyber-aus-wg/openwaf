@@ -1,0 +1,42 @@
+{
+  "contract": "network-matrix",
+  "cases": [
+    {
+      "file": "valid/minimal.json",
+      "context": {},
+      "expect": []
+    },
+    {
+      "file": "invalid/missing-family.json",
+      "context": {},
+      "expect": [
+        "MISSING_FAMILY"
+      ],
+      "why": "Every network path is stated for IPv4 and IPv6."
+    },
+    {
+      "file": "invalid/duplicate-path.json",
+      "context": {},
+      "expect": [
+        "DUPLICATE_ID"
+      ],
+      "why": "One decision per path and family."
+    },
+    {
+      "file": "invalid/unbound-allow.json",
+      "context": {},
+      "expect": [
+        "UNBOUND_PERMISSION"
+      ],
+      "why": "Unbound site parameters confer no permission."
+    },
+    {
+      "file": "invalid/future-version.json",
+      "context": {},
+      "expect": [
+        "UNSUPPORTED_VERSION"
+      ],
+      "why": "An unrecognised version is never read as the current one."
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "contract": "asset",
+  "cases": [
+    {
+      "file": "valid/optional-absent.json",
+      "context": {
+        "releaseDigests": {
+          "gateway": "sha256:5a757bf216b5bb9fa7b56ec1b9bdaf0e4a85ee4f2757b2c551f05f238c6b7a3f",
+          "management": "sha256:bf577bd4f5097e8c5db393bfbce0962fafdb371b618812e66d4ba43927542f15",
+          "extension": "sha256:19f22941549d5753014efde64678ad13c5a41db0e209461547ab41048b015fcf"
+        }
+      },
+      "expect": []
+    },
+    {
+      "file": "valid/optional-present.json",
+      "context": {
+        "releaseDigests": {
+          "gateway": "sha256:5a757bf216b5bb9fa7b56ec1b9bdaf0e4a85ee4f2757b2c551f05f238c6b7a3f",
+          "management": "sha256:bf577bd4f5097e8c5db393bfbce0962fafdb371b618812e66d4ba43927542f15",
+          "extension": "sha256:19f22941549d5753014efde64678ad13c5a41db0e209461547ab41048b015fcf"
+        }
+      },
+      "expect": []
+    },
+    {
+      "file": "invalid/duplicate-id.json",
+      "context": {},
+      "expect": [
+        "DUPLICATE_ID"
+      ],
+      "why": "Each managed component is listed once."
+    },
+    {
+      "file": "invalid/changed-digest.json",
+      "context": {
+        "releaseDigests": {
+          "gateway": "sha256:5a757bf216b5bb9fa7b56ec1b9bdaf0e4a85ee4f2757b2c551f05f238c6b7a3f",
+          "management": "sha256:bf577bd4f5097e8c5db393bfbce0962fafdb371b618812e66d4ba43927542f15",
+          "extension": "sha256:19f22941549d5753014efde64678ad13c5a41db0e209461547ab41048b015fcf"
+        }
+      },
+      "expect": [
+        "DIGEST_MISMATCH"
+      ],
+      "why": "The observed identity differs from the release."
+    },
+    {
+      "file": "invalid/unexpected-component.json",
+      "context": {
+        "releaseDigests": {
+          "gateway": "sha256:5a757bf216b5bb9fa7b56ec1b9bdaf0e4a85ee4f2757b2c551f05f238c6b7a3f",
+          "management": "sha256:bf577bd4f5097e8c5db393bfbce0962fafdb371b618812e66d4ba43927542f15",
+          "extension": "sha256:19f22941549d5753014efde64678ad13c5a41db0e209461547ab41048b015fcf"
+        }
+      },
+      "expect": [
+        "UNEXPECTED_COMPONENT"
+      ],
+      "why": "A component outside the release is running."
+    },
+    {
+      "file": "invalid/future-version.json",
+      "context": {},
+      "expect": [
+        "UNSUPPORTED_VERSION"
+      ],
+      "why": "An unrecognised version is never read as the current one."
+    }
+  ]
+}

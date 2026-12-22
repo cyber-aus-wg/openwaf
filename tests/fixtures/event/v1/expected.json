@@ -1,0 +1,82 @@
+{
+  "contract": "event",
+  "cases": [
+    {
+      "file": "valid/decision-and-change.json",
+      "context": {
+        "expectedEventIds": [
+          "event-1",
+          "event-2"
+        ],
+        "deadline": "2026-12-22T00:05:00Z"
+      },
+      "expect": []
+    },
+    {
+      "file": "invalid/missing-event.json",
+      "context": {
+        "expectedEventIds": [
+          "event-1",
+          "event-2"
+        ],
+        "deadline": "2026-12-22T00:05:00Z"
+      },
+      "expect": [
+        "MISSING_EVENT"
+      ],
+      "why": "An expected record did not arrive."
+    },
+    {
+      "file": "invalid/late-event.json",
+      "context": {
+        "expectedEventIds": [
+          "event-1",
+          "event-2"
+        ],
+        "deadline": "2026-12-22T00:05:00Z"
+      },
+      "expect": [
+        "LATE_EVENT"
+      ],
+      "why": "A record after the agreed window is flagged."
+    },
+    {
+      "file": "invalid/duplicate-event.json",
+      "context": {
+        "expectedEventIds": [
+          "event-1",
+          "event-2"
+        ],
+        "deadline": "2026-12-22T00:05:00Z"
+      },
+      "expect": [
+        "DUPLICATE_ID"
+      ],
+      "why": "Receipts are counted once by event ID."
+    },
+    {
+      "file": "invalid/decision-without-dispatch.json",
+      "context": {},
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "Decision records state the dispatch result."
+    },
+    {
+      "file": "invalid/raw-url-field.json",
+      "context": {},
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "Full URLs never enter ordinary records."
+    },
+    {
+      "file": "invalid/future-version.json",
+      "context": {},
+      "expect": [
+        "UNSUPPORTED_VERSION"
+      ],
+      "why": "An unrecognised version is never read as the current one."
+    }
+  ]
+}

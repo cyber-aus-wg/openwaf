@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1.0.0",
+  "events": [
+    {
+      "eventId": "event-1",
+      "correlationId": "request-1",
+      "time": "2026-12-22T00:00:01Z",
+      "source": "gateway",
+      "kind": "decision",
+      "actor": "client-a",
+      "target": "site-a",
+      "action": "write",
+      "result": "denied",
+      "activeRevision": "revision-a",
+      "site": "site-a",
+      "mode": "enforce",
+      "ruleId": 100001,
+      "policyDigest": "sha256:d6d8b9d94fc52c1b7dc2a665951ad59773ec4db44bfb35889281e5babbf3292e",
+      "dispatch": "not-dispatched"
+    },
+    {
+      "eventId": "event-2",
+      "correlationId": "request-1",
+      "time": "2026-12-22T00:00:01Z",
+      "source": "management",
+      "kind": "configuration",
+      "actor": "admin-a",
+      "target": "site-a",
+      "action": "write",
+      "result": "succeeded",
+      "activeRevision": "revision-a"
+    },
+    {
+      "eventId": "event-1",
+      "correlationId": "request-1",
+      "time": "2026-12-22T00:00:01Z",
+      "source": "gateway",
+      "kind": "decision",
+      "actor": "client-a",
+      "target": "site-a",
+      "action": "write",
+      "result": "denied",
+      "activeRevision": "revision-a",
+      "site": "site-a",
+      "mode": "enforce",
+      "ruleId": 100001,
+      "policyDigest": "sha256:d6d8b9d94fc52c1b7dc2a665951ad59773ec4db44bfb35889281e5babbf3292e",
+      "dispatch": "not-dispatched"
+    }
+  ]
+}

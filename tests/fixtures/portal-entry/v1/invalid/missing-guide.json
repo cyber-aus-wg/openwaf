@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "release": "release-a",
+  "entries": [
+    {
+      "componentId": "gateway",
+      "name": "Gateway",
+      "version": "1.0.0",
+      "purpose": "Synthetic gateway",
+      "management": "headless",
+      "destination": "/docs/gateway/operations/",
+      "guides": {
+        "developer": "/docs/gateway/developer/",
+        "operations": "/docs/gateway/operations/"
+      },
+      "upstream": "https://example.invalid/gateway"
+    }
+  ]
+}

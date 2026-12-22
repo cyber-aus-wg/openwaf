@@ -1,0 +1,4 @@
+# Dispatch record: which upstream, if any, received the request.
+log_format dispatch 'DISPATCH id=$http_x_request_id status=$status upstream=$upstream_addr';
+access_log ${ACCESSLOG} dispatch;
+error_log ${ERRORLOG} ${LOGLEVEL};

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0.0",
+  "revision": "revision-b",
+  "expectedActiveRevision": "revision-a",
+  "sites": [
+    {
+      "id": "site-a",
+      "hostname": "a.example.test",
+      "certificateRef": "secret:tls/site-a",
+      "origin": {
+        "address": "origin-a.example.test",
+        "port": 8443,
+        "expectedName": "origin-a.example.test",
+        "trustRef": "secret:trust/origin-a",
+        "verifyTls": false
+      },
+      "trustedProxies": [],
+      "limits": {
+        "bodyBytes": 1048576,
+        "connectSeconds": 5,
+        "readSeconds": 30
+      },
+      "policyRef": "policy-a"
+    }
+  ]
+}

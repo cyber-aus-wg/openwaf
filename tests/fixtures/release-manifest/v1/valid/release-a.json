@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "release": "release-a",
+  "commit": "f4031dcca1fc8a1a48d2571166e3b1124c849628",
+  "platform": "linux/amd64",
+  "locks": [
+    {
+      "name": "compose",
+      "sha256": "sha256:f2aa73aa76407803cce765605b60460717c05c90c31fe6d29b5ce54d728b4b7d"
+    }
+  ],
+  "components": [
+    {
+      "id": "gateway",
+      "version": "1.0.0",
+      "digest": "sha256:5a757bf216b5bb9fa7b56ec1b9bdaf0e4a85ee4f2757b2c551f05f238c6b7a3f",
+      "image": "example.invalid/gateway@sha256:5a757bf216b5bb9fa7b56ec1b9bdaf0e4a85ee4f2757b2c551f05f238c6b7a3f"
+    },
+    {
+      "id": "management",
+      "version": "1.0.0",
+      "digest": "sha256:bf577bd4f5097e8c5db393bfbce0962fafdb371b618812e66d4ba43927542f15",
+      "image": "example.invalid/management@sha256:bf577bd4f5097e8c5db393bfbce0962fafdb371b618812e66d4ba43927542f15"
+    }
+  ],
+  "configurationRevision": "config-release-a",
+  "policyDigest": "sha256:d6d8b9d94fc52c1b7dc2a665951ad59773ec4db44bfb35889281e5babbf3292e",
+  "portalRevision": "portal-release-a",
+  "restoreCompatibleWith": [
+    "release-a"
+  ]
+}

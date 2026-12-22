@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cyberaus:openwaf:portal-entry:1.0.0",
+  "title": "Portal application entries",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "release",
+    "entries"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "release": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "componentId",
+          "name",
+          "version",
+          "purpose",
+          "management",
+          "destination",
+          "guides",
+          "upstream"
+        ],
+        "properties": {
+          "componentId": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "management": {
+            "enum": [
+              "native-ui",
+              "headless"
+            ]
+          },
+          "destination": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "guides": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "developer",
+              "operations",
+              "howTo"
+            ],
+            "properties": {
+              "developer": {
+                "type": "string",
+                "pattern": "^/docs/[a-z0-9/_-]*$"
+              },
+              "operations": {
+                "type": "string",
+                "pattern": "^/docs/[a-z0-9/_-]*$"
+              },
+              "howTo": {
+                "type": "string",
+                "pattern": "^/docs/[a-z0-9/_-]*$"
+              }
+            }
+          },
+          "upstream": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        }
+      },
+      "minItems": 1
+    }
+  }
+}

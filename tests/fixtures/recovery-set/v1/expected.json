@@ -1,0 +1,50 @@
+{
+  "contract": "recovery-set",
+  "cases": [
+    {
+      "file": "valid/complete.json",
+      "context": {
+        "latestRevocationAt": "2026-12-21T00:00:00Z"
+      },
+      "expect": []
+    },
+    {
+      "file": "invalid/incomplete.json",
+      "context": {
+        "latestRevocationAt": "2026-12-21T00:00:00Z"
+      },
+      "expect": [
+        "INCOMPLETE_SET"
+      ],
+      "why": "A member is missing."
+    },
+    {
+      "file": "invalid/inconsistent-database.json",
+      "context": {
+        "latestRevocationAt": "2026-12-21T00:00:00Z"
+      },
+      "expect": [
+        "INCOMPLETE_SET"
+      ],
+      "why": "An inconsistent export cannot be restored."
+    },
+    {
+      "file": "invalid/stale-revocations.json",
+      "context": {
+        "latestRevocationAt": "2026-12-23T00:00:00Z"
+      },
+      "expect": [
+        "STALE_REVOCATIONS"
+      ],
+      "why": "Newer revocations exist than the set carries."
+    },
+    {
+      "file": "invalid/future-version.json",
+      "context": {},
+      "expect": [
+        "UNSUPPORTED_VERSION"
+      ],
+      "why": "An unrecognised version is never read as the current one."
+    }
+  ]
+}

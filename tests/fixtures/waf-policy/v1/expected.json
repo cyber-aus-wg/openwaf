@@ -1,0 +1,60 @@
+{
+  "contract": "waf-policy",
+  "cases": [
+    {
+      "file": "valid/policy-a.json",
+      "context": {
+        "now": "2026-12-22T00:00:00Z"
+      },
+      "expect": []
+    },
+    {
+      "file": "invalid/expired-exception.json",
+      "context": {
+        "now": "2027-02-01T00:00:00Z"
+      },
+      "expect": [
+        "EXCEPTION_EXPIRED"
+      ],
+      "why": "An expired exception must not remain in a candidate."
+    },
+    {
+      "file": "invalid/altered-rules.json",
+      "context": {
+        "now": "2026-12-22T00:00:00Z"
+      },
+      "expect": [
+        "DIGEST_MISMATCH"
+      ],
+      "why": "Rules changed after the digest was approved."
+    },
+    {
+      "file": "invalid/missing-rules.json",
+      "context": {
+        "now": "2026-12-22T00:00:00Z"
+      },
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "A policy without rules is not a policy."
+    },
+    {
+      "file": "invalid/unapproved.json",
+      "context": {
+        "now": "2026-12-22T00:00:00Z"
+      },
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "Only approved revisions can be activated."
+    },
+    {
+      "file": "invalid/future-version.json",
+      "context": {},
+      "expect": [
+        "UNSUPPORTED_VERSION"
+      ],
+      "why": "An unrecognised version is never read as the current one."
+    }
+  ]
+}

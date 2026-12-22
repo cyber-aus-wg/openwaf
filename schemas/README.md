@@ -1,30 +1,32 @@
 # Schemas
 
-Shared contracts exchanged between features. **No contract is defined yet.**
-This page is the catalogue to agree in Wave 0; it is not a passing contract
-test. See [shared acceptance](../specs/acceptance.md) for the rules each
+Shared contracts exchanged between features. All twelve are **drafted** at
+version 1.0.0, with a shared validator (`tools/contracts.py`), examples and a
+passing example test. None is **defined** in the sense below: no producer or
+consumer exists yet, so items 6 and 7 are open. See [shared acceptance](../specs/acceptance.md) for the rules each
 contract must enforce and the [fixture catalogue](../tests/fixtures/README.md)
 for the matching examples.
 
 ## Contract catalogue
 
-| Contract | Owner | Consumers | Target named in the specifications | Status |
+| Contract | Owner | Consumers | Definition | Status |
 | --- | --- | --- | --- | --- |
-| Deployment configuration | 001 | 002, 003, 004, 005 | None named | Undefined |
-| Installed component inventory | 001 | 003, 004, 005 | `schemas/asset.schema.json` | Undefined |
-| Network communications matrix | 001 | All | PATH table in shared acceptance (prose only) | Undefined as a file |
-| Protected site configuration | 002 | 001, 003, 005 | None named | Undefined |
-| WAF policy definition | 002 | 003, 004, 005 | `policies/gateway/` | Undefined |
-| Policy validation result | 002 | 001, 005 | None named | Undefined |
-| Administrative access grant | 003 | 004, 005 | `config/grants.schema.json` | Undefined |
-| Portal application entry | 003 | All | `portal/schema/` | Undefined |
-| Security event | 004 | All | `schemas/event.schema.json` | Undefined |
-| Release manifest | 005 | 001, 002, 003, 004 | `schemas/release-manifest.schema.json` | Undefined |
-| Recovery set | 005 | All | `schemas/recovery-set.json` | Undefined |
-| Verification result | Independent verification | All | None named | Undefined |
+| Deployment configuration | 001 | 002, 003, 004, 005 | [`deployment.schema.json`](deployment.schema.json) | Drafted |
+| Installed component inventory | 001 | 003, 004, 005 | [`asset.schema.json`](asset.schema.json) | Drafted |
+| Network communications matrix | 001 | All | [`network-matrix.schema.json`](network-matrix.schema.json) | Drafted |
+| Protected site configuration | 002 | 001, 003, 005 | [`site.schema.json`](site.schema.json) | Drafted |
+| WAF policy definition | 002 | 003, 004, 005 | [`waf-policy.schema.json`](waf-policy.schema.json) | Drafted |
+| Policy validation result | 002 | 001, 005 | [`policy-validation.schema.json`](policy-validation.schema.json) | Drafted |
+| Administrative access grant | 003 | 004, 005 | [`access-grant.schema.json`](access-grant.schema.json) | Drafted |
+| Portal application entry | 003 | All | [`portal-entry.schema.json`](portal-entry.schema.json) | Drafted |
+| Security event | 004 | All | [`event.schema.json`](event.schema.json) | Drafted |
+| Release manifest | 005 | 001, 002, 003, 004 | [`release-manifest.schema.json`](release-manifest.schema.json) | Drafted |
+| Recovery set | 005 | All | [`recovery-set.json`](recovery-set.json) | Drafted |
+| Verification result | Independent verification | All | [`verification-result.schema.json`](verification-result.schema.json) | Drafted |
 
-Two contracts have targets outside this folder (`config/`, `portal/schema/`).
-Decide during agreement whether every shared contract lives here.
+The specifications name `config/grants.schema.json` and `portal/schema/` for two
+of these. The drafts live here so that all consumers share one place; 003 may
+revise that choice before it accepts them.
 
 ## What "defined" means
 

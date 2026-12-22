@@ -33,7 +33,7 @@ Docker and its Compose plugin come from Docker's own instructions:
 tools/install-dev-tools.sh
 ```
 
-This downloads seven tools into `~/.local/bin`, each at a fixed version and
+This downloads eight tools into `~/.local/bin`, each at a fixed version and
 checked against a known checksum before it is installed:
 
 | Tool | What you use it for |
@@ -44,6 +44,7 @@ checked against a known checksum before it is installed:
 | k6 | Load testing |
 | Syft | Listing what is inside a release |
 | Trivy | Scanning for known vulnerabilities |
+| Gitleaks | Finding committed secrets, including in Git history |
 | restic | Backup and restore |
 
 It is safe to run again. Tools already at the right version are skipped.

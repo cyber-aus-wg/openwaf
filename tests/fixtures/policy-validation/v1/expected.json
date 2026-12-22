@@ -1,0 +1,55 @@
+{
+  "contract": "policy-validation",
+  "cases": [
+    {
+      "file": "valid/accepted.json",
+      "context": {
+        "activeDigest": "sha256:96879611650f80a81392a52e0db9b0237669087c4518e1c130e541a505e0eeef"
+      },
+      "expect": []
+    },
+    {
+      "file": "valid/rejected-active-unchanged.json",
+      "context": {
+        "activeDigest": "sha256:96879611650f80a81392a52e0db9b0237669087c4518e1c130e541a505e0eeef"
+      },
+      "expect": []
+    },
+    {
+      "file": "invalid/revision-moved.json",
+      "context": {
+        "activeDigest": "sha256:2cd7e476b240e9464b9674c7f425eb7f64e07f256a0bcd43e33758f06f6f0b6c"
+      },
+      "expect": [
+        "REVISION_MISMATCH"
+      ],
+      "why": "The expected active revision no longer matches."
+    },
+    {
+      "file": "invalid/rejected-without-reason.json",
+      "context": {
+        "activeDigest": "sha256:96879611650f80a81392a52e0db9b0237669087c4518e1c130e541a505e0eeef"
+      },
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "A rejection states why."
+    },
+    {
+      "file": "invalid/rejected-but-active-changed.json",
+      "context": {},
+      "expect": [
+        "ACTIVE_CHANGED"
+      ],
+      "why": "A rejected candidate leaves the active policy unchanged."
+    },
+    {
+      "file": "invalid/future-version.json",
+      "context": {},
+      "expect": [
+        "UNSUPPORTED_VERSION"
+      ],
+      "why": "An unrecognised version is never read as the current one."
+    }
+  ]
+}

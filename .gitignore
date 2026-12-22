@@ -1,20 +1,23 @@
-# Local generation inputs
-/.private/
-/prompts/
-/common-guidance.md
-/network-appliance-common-guidance.md
-/australian-control-map.json
-/OpenWAF-specifications.zip
-/OpenWAF-repository-setup.md
+# Local generation inputs, at any depth
+.private/
+prompts/
+common-guidance.md
+network-appliance-common-guidance.md
+australian-control-map.json
+OpenWAF-specifications.zip
+OpenWAF-repository-setup.md
 
 # Site data and credentials
 .env
 .env.*
 !.env.example
-/secrets/
-/site-local/
-/evidence/
-/backups/
+secrets/
+site-local/
+evidence/
+backups/
+id_rsa
+id_ecdsa
+id_ed25519
 *.key
 *.pfx
 *.p12

@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cyberaus:openwaf:verification-result:1.0.0",
+  "title": "Verification result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "run",
+    "case",
+    "requestId",
+    "observer",
+    "expected",
+    "actual",
+    "dispatched",
+    "ruleId",
+    "originReceipts",
+    "invocations",
+    "stateBefore",
+    "stateAfter",
+    "windowComplete",
+    "verdict",
+    "evidenceRefs"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "run": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "case": {
+      "type": "string",
+      "pattern": "^[A-Z0-9-]+-\\d{2}$"
+    },
+    "requestId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "observer": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "expected": {
+      "enum": [
+        "allow",
+        "deny"
+      ]
+    },
+    "actual": {
+      "enum": [
+        "allow",
+        "deny",
+        "unknown"
+      ]
+    },
+    "dispatched": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ruleId": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "originReceipts": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "invocations": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "stateBefore": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "stateAfter": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "windowComplete": {
+      "type": "boolean"
+    },
+    "verdict": {
+      "enum": [
+        "Passed",
+        "Failed",
+        "Error",
+        "Inconclusive",
+        "Skipped",
+        "Expired",
+        "NotApplicable"
+      ]
+    },
+    "evidenceRefs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "minItems": 0
+    }
+  }
+}

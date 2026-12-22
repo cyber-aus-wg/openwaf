@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cyberaus:openwaf:recovery-set:1.0.0",
+  "title": "Recovery set",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "set",
+    "createdAt",
+    "release",
+    "members",
+    "revocationsAsOf",
+    "keyCustodyRef"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "set": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "createdAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "release": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "members": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "sha256",
+          "consistent"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "configuration",
+              "policy",
+              "identity-users",
+              "identity-database",
+              "application-state",
+              "permissions",
+              "release",
+              "documents"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "consistent": {
+            "type": "boolean"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "revocationsAsOf": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "keyCustodyRef": {
+      "type": "string",
+      "pattern": "^secret:[a-z0-9._/-]+$"
+    }
+  }
+}

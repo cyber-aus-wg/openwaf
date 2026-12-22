@@ -1,0 +1,44 @@
+# Disposable compatibility check of the packaged gateway. Not a deployment.
+name: openwaf-002-test
+services:
+  origin:
+    image: python:3.14-slim@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76
+    command: ["python3", "-I", "-u", "/app/origin.py"]
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./origin.py:/app/origin.py:ro
+      - ${RUN_DIR:?}/origin.crt:/tls/origin.crt:ro
+      - ${RUN_DIR:?}/origin.key:/tls/origin.key:ro
+    networks:
+      back:
+        aliases: [origin.example.test]
+  gateway:
+    image: ghcr.io/coreruleset/modsecurity-crs@sha256:f53985c6fe56a4fc93abd6cb3c4f0753b5c8c9c469445b72dbf50c7f26195ad1
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      BACKEND: https://origin.example.test:8443
+      SERVER_NAME: localhost
+      MODSEC_RULE_ENGINE: "On"
+      PROXY_SSL: "on"
+      PROXY_SSL_VERIFY: "on"
+      PROXY_SSL_SERVER_NAME: "on"
+      PROXY_SSL_CA_CERT_FILE: /tls/ca.crt
+      SSL_OCSP_STAPLING: "off"
+      LOGLEVEL: warn
+    volumes:
+      - ${RUN_DIR:?}/ca.crt:/tls/ca.crt:ro
+      - ${RUN_DIR:?}/gateway.crt:/etc/nginx/conf/server.crt:ro
+      - ${RUN_DIR:?}/gateway.key:/etc/nginx/conf/server.key:ro
+      - ${RUN_DIR:?}/plugins:/opt/owasp-crs/plugins:ro
+      - ./logging.conf.template:/etc/nginx/templates/conf.d/logging.conf.template:ro
+    ports: ["127.0.0.1::8443"]
+    depends_on: [origin]
+    networks: [front, back]
+networks:
+  front: {}
+  back:
+    internal: true

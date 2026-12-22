@@ -1,0 +1,90 @@
+{
+  "contract": "access-grant",
+  "cases": [
+    {
+      "file": "valid/administrator.json",
+      "context": {
+        "now": "2026-12-22T00:00:00Z",
+        "revoked": []
+      },
+      "expect": []
+    },
+    {
+      "file": "invalid/expired.json",
+      "context": {
+        "now": "2026-12-22T00:00:00Z",
+        "revoked": []
+      },
+      "expect": [
+        "EXPIRED"
+      ],
+      "why": "Expired grants are refused."
+    },
+    {
+      "file": "invalid/revoked-after-backup.json",
+      "context": {
+        "now": "2026-12-22T00:00:00Z",
+        "revoked": [
+          "grant-admin"
+        ]
+      },
+      "expect": [
+        "REVOKED"
+      ],
+      "why": "A current revocation overrides a restored grant."
+    },
+    {
+      "file": "invalid/idle.json",
+      "context": {
+        "now": "2026-12-22T00:00:00Z",
+        "revoked": []
+      },
+      "expect": [
+        "IDLE"
+      ],
+      "why": "Disable after 45 days idle."
+    },
+    {
+      "file": "invalid/not-revalidated.json",
+      "context": {
+        "now": "2026-12-22T00:00:00Z",
+        "revoked": []
+      },
+      "expect": [
+        "REVALIDATION_OVERDUE"
+      ],
+      "why": "Revalidate within 12 months."
+    },
+    {
+      "file": "invalid/self-approved.json",
+      "context": {
+        "now": "2026-12-22T00:00:00Z",
+        "revoked": []
+      },
+      "expect": [
+        "SELF_APPROVED"
+      ],
+      "why": "The actor cannot approve their own grant."
+    },
+    {
+      "file": "invalid/ordinary-user-admin.json",
+      "context": {
+        "now": "2026-12-22T00:00:00Z",
+        "revoked": [],
+        "actor": "user-a"
+      },
+      "expect": [
+        "ACTOR_MISMATCH"
+      ],
+      "why": "An ordinary identity holds no administrator grant."
+    },
+    {
+      "file": "invalid/future-version.json",
+      "context": {},
+      "expect": [
+        "UNSUPPORTED_VERSION"
+      ],
+      "why": "An unrecognised version is never read as the current one."
+    }
+  ]
+}

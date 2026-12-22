@@ -20,7 +20,7 @@ Last updated: 2026-12-22
 
 | Feature | Tasks done | Handoff | State |
 | --- | --- | --- | --- |
-| 001 | 0 of 43 | Not started | Not started |
+| 001 | 4 of 43 | [handoff-001](specs/001-appliance/handoff-001.md) | In progress |
 | 002 | 0 of 32 | Not started | Not started |
 | 003 | 0 of 58 | Not started | Not started |
 | 004 | 0 of 42 | Not started | Not started |
@@ -28,7 +28,7 @@ Last updated: 2026-12-22
 
 ## Current activity
 
-Wave 0, repository foundation. No feature implementation has started.
+Wave 0 is complete apart from the two open items above. Pre-publication review done. Feature 001 is in progress: US1 logic done.
 
 ## Wave 0 prerequisites
 
@@ -39,23 +39,26 @@ Wave 0, repository foundation. No feature implementation has started.
 - [x] Constitution ratified (`.specify/memory/constitution.md`)
 - [x] First commit on `main` (09f2875, pushed to origin)
 - [x] `experimental` branch created from `main`
-- [ ] Twelve shared contracts defined ([catalogue](schemas/README.md))
-- [ ] Thirteen shared fixtures created ([catalogue](tests/fixtures/README.md))
-- [ ] One local and CI entry point per test suite
-- [ ] Packaged OWASP CRS NGINX image check under Compose (gates gateway integration)
-- [ ] Proposed theme verified against the logo
+- [ ] Twelve shared contracts defined ([catalogue](schemas/README.md)): drafted and example-tested; producer and consumer tests arrive with each feature
+- [X] Thirteen shared fixtures created ([catalogue](tests/fixtures/README.md))
+- [X] One local and CI entry point per test suite (`tools/test.sh`; the changed CI workflow has not yet run on GitHub)
+- [X] Packaged OWASP CRS NGINX image check under Compose, linux/amd64 (6 of 6 pass; [what it shows](tests/protection/packaged/README.md))
+- [ ] Proposed theme verified against the logo: **checked and failed**, see blockers
 
 ## Outstanding integration work
 
-None yet. Record each deferred item here with the feature, task, the
-dependency it waits for and the condition that releases it.
+| Feature and task | Waits for | Released when |
+| --- | --- | --- |
+| 001 T007 | 002 and 003 service fragments | A gateway fragment passes `deploy/appliance/compose_policy.py` |
+| 001 T016, T018 | A Docker host with the appliance, and a release SBOM from 005 | Images are collected and joined |
 
 ## Blockers and unresolved decisions
 
 | Item | Owner | Affects |
 | --- | --- | --- |
-| `design/network-appliance-common-guidance.md` describes itself as private input and is now committed and pushed on `main`; confirm that publication is intended | Repository owner | Publication boundary |
-| Whether contracts named under `config/` and `portal/schema/` move to `schemas/` | Integration owner with 003 | Contract definition |
+| Before the repository is made public: an input file removed from tracking remains in the history of `main`. Choose between publishing a fresh history, rewriting it, or accepting the disclosure | Repository owner | Publication |
+| Confirm the author email shown in commit history, the copyright holder in `LICENSE`, and whether the MIT licence covers the logo and name | Repository owner | Publication |
+| The logo is navy and teal; the 003 plan palette uses warm gold and brown highlights. Choose: derive the accent from the logo teal, or supply the warm-highlight logo | Repository owner with 003 | 003 theme (T012 and the palette table) |
 | Owners for the `ops/`, `build/`, `config/`, `commissioning/`, `runbooks/` and `records/` roots | Integration owner | Parallel work |
 | Site values, budgets and approvals named in each specification's dependencies section | Site and release roles | Commissioning and acceptance, not development |
 | Temporary Windows Server 2025 and IIS session for Goat | Independent verification | Reproducible Goat demonstration |
@@ -63,5 +66,4 @@ dependency it waits for and the condition that releases it.
 
 ## Next implementation action
 
-Complete the open Wave 0 prerequisites, starting with the shared contracts and
-fixtures. Then begin 001 at T001.
+001 T009: failing US2 assertions. Then the 002 gateway fragment, which releases 001 T007.

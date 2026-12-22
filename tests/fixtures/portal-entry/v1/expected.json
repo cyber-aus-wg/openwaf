@@ -1,0 +1,50 @@
+{
+  "contract": "portal-entry",
+  "cases": [
+    {
+      "file": "valid/one-component.json",
+      "context": {},
+      "expect": []
+    },
+    {
+      "file": "invalid/duplicate-component.json",
+      "context": {},
+      "expect": [
+        "DUPLICATE_ID"
+      ],
+      "why": "Each component appears exactly once."
+    },
+    {
+      "file": "invalid/unsafe-destination.json",
+      "context": {},
+      "expect": [
+        "UNSAFE_LINK"
+      ],
+      "why": "Only local paths or allowed HTTPS destinations."
+    },
+    {
+      "file": "invalid/secret-in-link.json",
+      "context": {},
+      "expect": [
+        "SECRET_BEARING"
+      ],
+      "why": "Secrets never appear in pages."
+    },
+    {
+      "file": "invalid/missing-guide.json",
+      "context": {},
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "All three guides are required."
+    },
+    {
+      "file": "invalid/future-version.json",
+      "context": {},
+      "expect": [
+        "UNSUPPORTED_VERSION"
+      ],
+      "why": "An unrecognised version is never read as the current one."
+    }
+  ]
+}

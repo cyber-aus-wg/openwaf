@@ -20,3 +20,10 @@ the observation, and its consequence.
 - repo · Containers cannot stand in for the Debian host in tests of fapolicyd, auditd, host and forwarded packet paths, reboot and clean-host restore, because they share the workstation kernel. Those use `tools/replica.sh`; package-level checks may use a `debian:13` container.
 - repo · The replica uses QEMU user-mode networking, reachable only through loopback forwards. It cannot represent separate client, management and origin machines; those path checks remain commissioning work.
 - repo · With a single `experimental` branch, two agents working at once share one history. File ownership in `CONTRIBUTING.md` is what keeps their changes apart.
+- repo · The repository checks matched private-input names only at the root, so a copy under `design/` was tracked and entered the Docker build context. Fixed; this supersedes the earlier note of this date about the pattern.
+- repo · The CI run on the initial commit failed on a reading-copy filename; its log contains no secrets or personal data.
+- 002 · `nginx -t` accepts a rule with an unknown operator (`@nosuchoperator`), while unknown actions, variables and directives and a missing ID are rejected. The first run of the packaged check failed on this. The site and policy validator must test rule behaviour.
+- 002 · Packaged image defaults that must be overridden: no upstream verification, a catch-all `default_server`, unlimited proxy body size.
+- 003 · Opaque pixels of `artwork/logo.png` quantised to 16 levels: navy #081838 84.4%, dark teal #084848 11.9%, teal #08B8A8 2.3% and #08B898 0.9%. No warm colour. The theme in the 003 plan is not verified against the logo.
+- 001 · On the Debian 13 test VM the collector read 322 packages and the running kernel. With no Docker present the images source is reported as failed, so images are stale or incomplete and never "removed".
+- repo · A verifier test mutated a backlog line by matching its unticked checkbox and failed once tasks were ticked. It now matches the task ID only.

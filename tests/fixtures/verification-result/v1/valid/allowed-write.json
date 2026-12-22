@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0.0",
+  "run": "run-a",
+  "case": "WAF-01",
+  "requestId": "request-2",
+  "observer": "verifier",
+  "expected": "allow",
+  "actual": "allow",
+  "dispatched": true,
+  "ruleId": null,
+  "originReceipts": 1,
+  "invocations": 1,
+  "stateBefore": "state-1",
+  "stateAfter": "state-2",
+  "windowComplete": true,
+  "verdict": "Passed",
+  "evidenceRefs": [
+    "evidence/run-a.json"
+  ]
+}

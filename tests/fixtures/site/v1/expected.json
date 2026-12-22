@@ -1,0 +1,71 @@
+{
+  "contract": "site",
+  "cases": [
+    {
+      "file": "valid/candidate-b.json",
+      "context": {
+        "activeRevision": "revision-a",
+        "originNames": {
+          "site-a": [
+            "origin-a.example.test"
+          ]
+        }
+      },
+      "expect": []
+    },
+    {
+      "file": "invalid/stale-edit.json",
+      "context": {
+        "activeRevision": "revision-c",
+        "originNames": {
+          "site-a": [
+            "origin-a.example.test"
+          ]
+        }
+      },
+      "expect": [
+        "STALE_REVISION"
+      ],
+      "why": "Another change activated after this edit began."
+    },
+    {
+      "file": "invalid/origin-trust-mismatch.json",
+      "context": {
+        "activeRevision": "revision-a",
+        "originNames": {
+          "site-a": [
+            "other.example.test"
+          ]
+        }
+      },
+      "expect": [
+        "ORIGIN_TRUST_MISMATCH"
+      ],
+      "why": "The origin certificate does not carry the expected name."
+    },
+    {
+      "file": "invalid/duplicate-hostname.json",
+      "context": {},
+      "expect": [
+        "DUPLICATE_HOSTNAME"
+      ],
+      "why": "A hostname maps to exactly one site."
+    },
+    {
+      "file": "invalid/unverified-origin.json",
+      "context": {},
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "Upstream verification cannot be switched off."
+    },
+    {
+      "file": "invalid/future-version.json",
+      "context": {},
+      "expect": [
+        "UNSUPPORTED_VERSION"
+      ],
+      "why": "An unrecognised version is never read as the current one."
+    }
+  ]
+}

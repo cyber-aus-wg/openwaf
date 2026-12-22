@@ -1,0 +1,14 @@
+{
+  "profile": "customer-host",
+  "hostOperations": "site administrator",
+  "hostEvidence": "report imported from the site",
+  "hostClaims": "open until a current matching report is accepted",
+  "requiredObservations": [
+    "boot",
+    "kernel",
+    "runtime",
+    "firewallIpv4",
+    "firewallIpv6",
+    "executionPolicy"
+  ]
+}

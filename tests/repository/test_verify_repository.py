@@ -104,7 +104,7 @@ class VerifyRepositoryTests(unittest.TestCase):
         self.assert_rejected("FR-002-02", "no implementation task")
 
     def test_duplicate_local_task_id(self):
-        self.replace("specs/001-appliance/tasks.md", "- [ ] T002 ", "- [ ] T001 ")
+        self.replace("specs/001-appliance/tasks.md", "] T002 ", "] T001 ")
         self.assert_rejected("specs/001-appliance/tasks.md", "T001", "duplicate task")
 
     def test_same_task_number_in_two_features(self):

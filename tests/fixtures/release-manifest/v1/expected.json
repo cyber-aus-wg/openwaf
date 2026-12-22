@@ -1,0 +1,73 @@
+{
+  "contract": "release-manifest",
+  "cases": [
+    {
+      "file": "valid/release-a.json",
+      "context": {
+        "platform": "linux/amd64",
+        "installed": {
+          "gateway": "sha256:5a757bf216b5bb9fa7b56ec1b9bdaf0e4a85ee4f2757b2c551f05f238c6b7a3f",
+          "management": "sha256:bf577bd4f5097e8c5db393bfbce0962fafdb371b618812e66d4ba43927542f15"
+        }
+      },
+      "expect": []
+    },
+    {
+      "file": "valid/release-b.json",
+      "context": {},
+      "expect": []
+    },
+    {
+      "file": "invalid/altered-digest.json",
+      "context": {
+        "platform": "linux/amd64",
+        "installed": {
+          "gateway": "sha256:5a757bf216b5bb9fa7b56ec1b9bdaf0e4a85ee4f2757b2c551f05f238c6b7a3f",
+          "management": "sha256:bf577bd4f5097e8c5db393bfbce0962fafdb371b618812e66d4ba43927542f15"
+        }
+      },
+      "expect": [
+        "DIGEST_MISMATCH"
+      ],
+      "why": "Installed identity does not match the manifest."
+    },
+    {
+      "file": "invalid/wrong-platform.json",
+      "context": {
+        "platform": "linux/amd64",
+        "installed": {
+          "gateway": "sha256:5a757bf216b5bb9fa7b56ec1b9bdaf0e4a85ee4f2757b2c551f05f238c6b7a3f",
+          "management": "sha256:bf577bd4f5097e8c5db393bfbce0962fafdb371b618812e66d4ba43927542f15"
+        }
+      },
+      "expect": [
+        "WRONG_PLATFORM"
+      ],
+      "why": "A candidate for another platform is refused."
+    },
+    {
+      "file": "invalid/moving-tag.json",
+      "context": {},
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "A moving tag never identifies a build."
+    },
+    {
+      "file": "invalid/image-digest-disagrees.json",
+      "context": {},
+      "expect": [
+        "DIGEST_MISMATCH"
+      ],
+      "why": "Image reference and digest must agree."
+    },
+    {
+      "file": "invalid/future-version.json",
+      "context": {},
+      "expect": [
+        "UNSUPPORTED_VERSION"
+      ],
+      "why": "An unrecognised version is never read as the current one."
+    }
+  ]
+}
