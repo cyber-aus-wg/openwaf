@@ -1,0 +1,34 @@
+# Exclusions for builds that use the repository root as context.
+# A narrower build context needs its own .dockerignore.
+.git
+.private
+prompts
+common-guidance.md
+network-appliance-common-guidance.md
+australian-control-map.json
+OpenWAF-specifications.zip
+OpenWAF-repository-setup.md
+
+**/.env
+**/.env.*
+!**/.env.example
+secrets
+site-local
+evidence
+backups
+**/*.key
+**/*.pfx
+**/*.p12
+
+**/bin
+**/obj
+**/__pycache__
+**/.pytest_cache
+**/.venv
+**/node_modules
+**/TestResults
+**/playwright-report
+**/test-results
+artifacts
+.vs
+.idea

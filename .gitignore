@@ -1,0 +1,34 @@
+# Local generation inputs
+/.private/
+/prompts/
+/common-guidance.md
+/network-appliance-common-guidance.md
+/australian-control-map.json
+/OpenWAF-specifications.zip
+/OpenWAF-repository-setup.md
+
+# Site data and credentials
+.env
+.env.*
+!.env.example
+/secrets/
+/site-local/
+/evidence/
+/backups/
+*.key
+*.pfx
+*.p12
+
+# Build and test outputs
+**/bin/
+**/obj/
+**/__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+TestResults/
+playwright-report/
+test-results/
+/artifacts/
+.vs/
+.idea/
