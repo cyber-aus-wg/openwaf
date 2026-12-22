@@ -309,9 +309,9 @@ Use `MudLayout`, `MudAppBar`, `MudDrawer`, `MudGrid` and `MudCard`. Show one col
 
 ### Artwork and theme
 
-Use the square `artwork/logo.png` as the source. When it changes, validate its format and dimensions, exclude transparency and exterior white space, and group the remaining colours. Derive the brand colours, surfaces, text and interaction states during development. Review the result and commit the approved theme. Keep browser startup independent of image analysis.
+Use the CyberAus Working Group badge, `artwork/cyber-aus-wg.png`, as the colour source, and `artwork/logo.png` or `logo-dark.png` as the product logo. When the badge changes, validate its format and dimensions, exclude transparency and exterior white space, and group the remaining colours. Derive the brand colours, surfaces, text and interaction states during development. Review the result and commit the approved theme. Keep browser startup independent of image analysis.
 
-The initial palette comes from the supplied CyberAus badge. Compare it with the final repository PNG. The theme also defines distinct colours for information, success, warnings and errors.
+The initial palette comes from that badge. Its text and control pairs must meet WCAG 2.2 AA. The theme also defines distinct colours for information, success, warnings and errors.
 
 | MudBlazor property | Light | Dark |
 | --- | --- | --- |

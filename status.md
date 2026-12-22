@@ -28,7 +28,7 @@ Last updated: 2026-12-22
 
 ## Current activity
 
-Wave 0 is complete apart from the two open items above. Pre-publication review done. Feature 001 is in progress: US1 logic done.
+Wave 0 is complete apart from the contract definitions above. Pre-publication review done. Feature 001 is in progress: US1 logic done.
 
 ## Wave 0 prerequisites
 
@@ -43,7 +43,7 @@ Wave 0 is complete apart from the two open items above. Pre-publication review d
 - [X] Thirteen shared fixtures created ([catalogue](tests/fixtures/README.md))
 - [X] One local and CI entry point per test suite (`tools/test.sh`; the changed CI workflow has not yet run on GitHub)
 - [X] Packaged OWASP CRS NGINX image check under Compose, linux/amd64 (6 of 6 pass; [what it shows](tests/protection/packaged/README.md))
-- [ ] Proposed theme verified against the logo: **checked and failed**, see blockers
+- [X] Proposed theme verified against the Working Group badge, with WCAG 2.2 AA contrast (`tools/test.sh branding`)
 
 ## Outstanding integration work
 
@@ -57,8 +57,8 @@ Wave 0 is complete apart from the two open items above. Pre-publication review d
 | Item | Owner | Affects |
 | --- | --- | --- |
 | Before the repository is made public: an input file removed from tracking remains in the history of `main`. Choose between publishing a fresh history, rewriting it, or accepting the disclosure | Repository owner | Publication |
-| Confirm the author email shown in commit history, the copyright holder in `LICENSE`, and whether the MIT licence covers the logo and name | Repository owner | Publication |
-| The logo is navy and teal; the 003 plan palette uses warm gold and brown highlights. Choose: derive the accent from the logo teal, or supply the warm-highlight logo | Repository owner with 003 | 003 theme (T012 and the palette table) |
+| Confirm the author email shown in commit history, and that the group is content for the MIT licence to cover the product logo file | Repository owner | Publication |
+| Legal review of `DISCLAIMER.md`; a binding indemnity would need a licence that carries one, such as Apache-2.0 | Repository owner | Publication |
 | Owners for the `ops/`, `build/`, `config/`, `commissioning/`, `runbooks/` and `records/` roots | Integration owner | Parallel work |
 | Site values, budgets and approvals named in each specification's dependencies section | Site and release roles | Commissioning and acceptance, not development |
 | Temporary Windows Server 2025 and IIS session for Goat | Independent verification | Reproducible Goat demonstration |

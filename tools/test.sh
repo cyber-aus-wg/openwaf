@@ -14,12 +14,13 @@ suite() {
                     python3 -m unittest discover -s tests/repository -p 'test_*.py' ;;
         contracts)  python3 -m unittest discover -s tests/contracts -p 'test_*.py' ;;
         appliance)  python3 -m unittest discover -s tests/appliance/us1 -p 'test_*.py' ;;
+        branding)   python3 -m unittest discover -s tests/administration -p 'test_*contrast.py' ;;
         gateway)    python3 -m unittest discover -s tests/protection/packaged -p 'test_*.py' ;;
         *)          echo "unknown suite: $1" >&2; return 2 ;;
     esac
 }
 
-(( $# )) || set -- repository contracts appliance gateway
+(( $# )) || set -- repository contracts appliance branding gateway
 for name in "$@"; do
     echo "== $name"
     suite "$name"

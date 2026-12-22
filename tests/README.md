@@ -13,6 +13,7 @@ tools/test.sh repository contracts                 # without Docker
 | `repository` | Files, links, identifiers, control matrix, ignore rules | Python, Git |
 | `contracts` | Every shared example gets its stated verdict | `jsonschema` |
 | `appliance` | 001 inventory, host evidence and composition logic | `jsonschema` |
+| `branding` | Theme and logo WCAG contrast (proposed values, not a rendered portal) | Python |
 | `gateway` | [The packaged gateway image](protection/packaged/README.md) | Docker, OpenSSL |
 
 CI runs `tools/test.sh`.

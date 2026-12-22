@@ -27,3 +27,5 @@ the observation, and its consequence.
 - 003 · Opaque pixels of `artwork/logo.png` quantised to 16 levels: navy #081838 84.4%, dark teal #084848 11.9%, teal #08B8A8 2.3% and #08B898 0.9%. No warm colour. The theme in the 003 plan is not verified against the logo.
 - 001 · On the Debian 13 test VM the collector read 322 packages and the running kernel. With no Docker present the images source is reported as failed, so images are stale or incomplete and never "removed".
 - repo · A verifier test mutated a backlog line by matching its unticked checkbox and failed once tasks were ticked. It now matches the task ID only.
+- 003 · Supersedes the earlier theme note of this date: the warm palette was taken from the Working Group badge, not the product logo. The product logo measured 1.05:1 (navy) on the app bar, so dark surfaces use `logo-dark.png`.
+- repo · The supplied `artwork/cyber-aus-wg.png` is RGB with a white background, without transparency.
