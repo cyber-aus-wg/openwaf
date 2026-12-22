@@ -25,7 +25,7 @@ FEATURES = (
 FEATURE_FILES = ("constitution-part.md", "spec.md", "plan.md", "tasks.md", "checklist.md")
 SHARED_FILES = (
     "AGENTS.md",
-    "OpenWAF-specifications.md",
+    "design/OpenWAF-specifications.md",
     "specs/acceptance.md",
     "specs/control-matrix.json",
 )
@@ -59,7 +59,7 @@ MUST_IGNORE = (".private/probe.md", "prompts/probe.md", "common-guidance.md",
                "network-appliance-common-guidance.md", "australian-control-map.json",
                ".env", ".env.local", "secrets/probe.key", "site-local/probe.yml",
                "evidence/probe.json", "backups/probe", "tests/probe.pfx")
-MUST_TRACK = ("AGENTS.md", "OpenWAF-specifications.md", "specs/control-matrix.json",
+MUST_TRACK = ("AGENTS.md", "design/OpenWAF-specifications.md", "specs/control-matrix.json",
               "specs/acceptance.md", "design/OpenWAF-design.md", "artwork/logo.png",
               ".env.example", "tests/fixtures/public-test-certificate.pem",
               "tests/fixtures/example.json", "deploy/example.yml")

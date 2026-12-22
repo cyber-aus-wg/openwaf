@@ -17,3 +17,6 @@ the observation, and its consequence.
 - repo · `artwork/logo.png` is 1254 × 1254 RGBA. Palette derivation must exclude transparent pixels.
 - repo · Tool pins in `tools/install-dev-tools.sh` are the latest upstream releases on this date; the specifications name no versions for them. Playwright Chromium is left to the browser test project so the browser matches the library version.
 - repo · The previous, longer `AGENTS.md` is kept locally at `.private/AGENTS.original-2026-12-22.md` (ignored by Git).
+- repo · Containers cannot stand in for the Debian host in tests of fapolicyd, auditd, host and forwarded packet paths, reboot and clean-host restore, because they share the workstation kernel. Those use `tools/replica.sh`; package-level checks may use a `debian:13` container.
+- repo · The replica uses QEMU user-mode networking, reachable only through loopback forwards. It cannot represent separate client, management and origin machines; those path checks remain commissioning work.
+- repo · With a single `experimental` branch, two agents working at once share one history. File ownership in `CONTRIBUTING.md` is what keeps their changes apart.

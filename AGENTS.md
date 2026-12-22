@@ -26,9 +26,10 @@ Consult the rest only when the task calls for it:
 | Branches, file ownership, shared files | [CONTRIBUTING](CONTRIBUTING.md) |
 | Shared contracts and examples | [Schemas](schemas/README.md), [fixtures](tests/fixtures/README.md) |
 | Tool installation | [Getting started](docs/getting-started.md) |
+| Host-level tests on a disposable Debian machine | [Test VM](docs/test-vm.md) |
 | Continuous implementation | `.specify/instructions/implement.md` |
 
-Do not load other features' specifications or whole historical logs. `OpenWAF-specifications.md` is a dated reading copy for people; do not ingest it.
+Do not load other features' specifications or whole historical logs. `design/OpenWAF-specifications.md` is a dated reading copy for people; do not ingest it.
 
 ## Features
 
@@ -47,7 +48,7 @@ Feature numbers are ownership boundaries, not an order of work.
 ## Working agreement
 
 - The constitution wins over this file, plans and tasks. Report a material conflict with the affected requirement and a proposed resolution before changing behaviour.
-- Stay within the assigned feature and its paths. Shared files, contracts and fixtures change only as [CONTRIBUTING](CONTRIBUTING.md) describes.
+- Work on the `experimental` branch; `main` holds verified work only. Stay within the assigned feature and its paths. Shared files, contracts and fixtures change only as [CONTRIBUTING](CONTRIBUTING.md) describes.
 - Paths in plans are targets. Confirm the actual checkout first.
 - Write the independently expected negative result before repairing a defect. Preserve original failing evidence.
 - Never report a planned, skipped or unexecuted test as passing. A missing tool or environment leaves the result open.

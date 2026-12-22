@@ -45,6 +45,5 @@ configuration.
 
 ## Changing a contract
 
-The owner proposes; every listed consumer agrees before merge. Changes land on
-the integration branch first, then feature branches rebase. A feature never
-edits another owner's contract in its own branch.
+The owner proposes; every listed consumer agrees before merge. A contract change is
+its own change, never a side effect of work on another feature.

@@ -1,7 +1,7 @@
 <!--
 Sync Impact Report (temporary review material; remove before committing)
 - Version change: unratified template → 1.0.0 (initial ratification); 1.0.1 names the numbered
-  handoff file (clarification only)
+  handoff file; 1.1.0 replaces per-contributor branches with `main` and `experimental`
 - Modified principles: none (first adoption)
 - Added sections: Core Principles I–X; Technical Constraints and Fixed Thresholds;
   Feature Addenda; Workflow and Quality Gates; Governance
@@ -221,7 +221,7 @@ coordinated with 002. Contract and fixture changes are agreed with their consume
    authorisation is enforced at the destination (V); recovery and release identity are preserved
    (VII); nothing private or unlicensed ships (VIII); control mappings and guides are updated
    (IX, X). A "no" is recorded in Complexity Tracking and needs an independent reviewer's approval.
-3. **During implementation.** One branch or worktree per contributor; changes stay within the
+3. **During implementation.** Work happens on `experimental`; `main` receives only verified work. Changes stay within the
    assigned feature. Tests are written and seen to fail before the implementation they cover. A
    task is marked `[X]` only when its evidence exists. Stop and report rather than proceed when a
    task would break a MUST in this document.
@@ -254,4 +254,4 @@ coordinated with 002. Contract and fixture changes are agreed with their consume
   are reviewed monthly and before each baseline release. `AGENTS.md` carries day-to-day working
   instructions and MUST stay consistent with this file.
 
-**Version**: 1.0.1 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-22
+**Version**: 1.1.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-22

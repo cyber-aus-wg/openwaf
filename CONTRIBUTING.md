@@ -3,29 +3,27 @@
 Read [AGENTS.md](AGENTS.md), the constitution in `.specify/memory/constitution.md`, [shared acceptance](specs/acceptance.md) and all
 five documents of your feature before changing it.
 
-## Branches and worktrees
+## Branches
 
-The repository needs a first commit before branches or worktrees. After that,
-use one branch and worktree per feature and keep changes within the assigned
-feature. Feature numbers are ownership boundaries, not an order of work.
+There are two branches.
 
-| Stream | Branch | Working directory |
-| --- | --- | --- |
-| Integration | default branch | `/git/openwaf` |
-| 001 | `feature/001-appliance` | `/git/openwaf-001` |
-| 002 | `feature/002-protection` | `/git/openwaf-002` |
-| 003 | `feature/003-administration` | `/git/openwaf-003` |
-| 004 | `feature/004-monitoring` | `/git/openwaf-004` |
-| 005 | `feature/005-maintenance` | `/git/openwaf-005` |
+| Branch | Use |
+| --- | --- |
+| `experimental` | All implementation work happens here. |
+| `main` | The verified state. It moves only by merging `experimental` after the repository checks and the affected suites pass. |
 
-`.specify/feature.json` selects the feature for the Spec Kit commands and is
-local to each worktree (it is ignored by Git). Set it once per worktree:
+Nothing else is needed: no feature branches and no worktrees. Keep each change
+within the feature you are working on so that files have one owner.
+
+`.specify/feature.json` selects the feature for the Spec Kit commands. It is
+local to your checkout (ignored by Git). Set it when you switch feature:
 
 ```bash
 printf '{"feature_directory":"specs/002-protection"}\n' > .specify/feature.json
 ```
 
-In a worktree, an implementer:
+An implementer:
+
 
 1. Reads `AGENTS.md`, `.specify/memory/constitution.md`, the whole feature
    package and [shared acceptance](specs/acceptance.md).
@@ -51,12 +49,11 @@ In a worktree, an implementer:
 | `deploy/maintenance/`, `tools/maintenance/`, `tools/recovery/` | 005 |
 | `tests/maintenance/`, `tests/release/`, `docs/maintenance/` | 005 |
 
-Shared files change only through the integration owner, on the integration
-branch: `AGENTS.md`, `README.md`, the constitution, `schemas/`,
+Shared files change only through the integration owner: `AGENTS.md`, `README.md`, the constitution, `schemas/`,
 `tests/fixtures/`, the shared assembly `src/CyberAus.OpenWAF/`, solution files,
 `.github/workflows/`, `specs/acceptance.md` and `specs/control-matrix.json`.
-A feature that needs a shared change proposes it; it does not make it in its
-own branch.
+Work on one feature does not change a shared file as a side effect; make the
+shared change deliberately, as its own change, with the consumers' agreement.
 
 Known overlaps to settle before parallel work starts:
 
@@ -73,9 +70,9 @@ Known overlaps to settle before parallel work starts:
 
 ## Concurrent test environments
 
-Each worktree runs its disposable Compose environment with its own project
+Each feature runs its disposable Compose environment with its own project
 name (for example `openwaf-002-test`), its own networks and volumes, and
-loopback listener ports that no other stream uses. Never reuse the appliance's
+loopback listener ports that no other feature uses. Never reuse the appliance's
 real bindings in a test environment. Only 001 changes the root `compose.yaml`;
 other features supply service fragments under their own `deploy/` folder.
 

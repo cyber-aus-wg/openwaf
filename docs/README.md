@@ -1,6 +1,8 @@
 # Guides
 
-New here? Start with [setting up your tools](getting-started.md).
+These pages are for OpenWAF **developers**: [setting up your tools](getting-started.md)
+and [the test VM](test-vm.md). Guides for people installing and running OpenWAF
+are listed below.
 
 No operator guides are written yet. Feature 003 owns assembly and the portal. Each
 feature writes its own guides under a subfolder named after it, such as

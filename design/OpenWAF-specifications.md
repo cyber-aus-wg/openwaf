@@ -2,7 +2,7 @@
 
 21 December 2026 · Five features · Managed Debian and customer-hosted containers
 
-This reading copy collects the 27 Markdown files. The individual files remain the implementation inputs. The [machine-readable control matrix](specs/control-matrix.json) is a separate companion. Each section displays the intended repository path. All checkboxes describe future implementation or review work.
+This reading copy collects the 27 Markdown files. The individual files remain the implementation inputs. The [machine-readable control matrix](../specs/control-matrix.json) is a separate companion. Each section displays the intended repository path. All checkboxes describe future implementation or review work.
 
 ## Reading order
 
@@ -29,7 +29,7 @@ OpenWAF protects configured web applications at the edge of a local network. Del
 
 ### Working agreement
 
-- Read the current public design in `design/`, [shared acceptance rules](#doc-specs-acceptance-md), [control assignments](specs/control-matrix.json) and your numbered feature folder. Read `constitution-part.md`, `spec.md`, `plan.md`, `tasks.md` and `checklist.md` together. Report a material conflict with the affected requirement and proposed resolution before changing behaviour.
+- Read the current public design in `design/`, [shared acceptance rules](#doc-specs-acceptance-md), [control assignments](../specs/control-matrix.json) and your numbered feature folder. Read `constitution-part.md`, `spec.md`, `plan.md`, `tasks.md` and `checklist.md` together. Report a material conflict with the affected requirement and proposed resolution before changing behaviour.
 - Work in a separate branch or worktree per contributor. Keep changes within the assigned feature. Agree contract and fixture changes with consumers. Add an independently expected negative result before repairing a defect. Preserve original failing evidence.
 - Use `src/` for application code, `deploy/` for deployment, `docs/` for maintained guides, `tests/` for verification and `artwork/logo.png` for the square logo. Treat paths in plans as implementation targets. Confirm actual checkout structure first. Record real build and test commands in the README.
 - Maintain root `LICENSE` with MIT text and correct copyright for CyberAus material and use SPDX `MIT` in project metadata. Preserve upstream notices, attribution and distribution obligations for every shipped dependency, layer and extension. Verify the Grafana OSS AGPLv3 distribution separately. Keep Windows Server 2025, IIS and the temporary authenticated Goat test application outside the distributed appliance.
@@ -312,7 +312,7 @@ For each unresolved input record the affected requirement, decision owner, site,
 
 ### Control relationships
 
-Use [control-matrix.json](specs/control-matrix.json) as a versioned public planning index. It contains a normalised assignment table, separate work-order definitions, 107 local Essential Eight statement IDs, 58 Enterprise IT actions including 37 Boundary services actions, and 19 selected ISM controls. Read the official publications below when interpreting an obligation. Project identifiers and proposed assignments are local to this design.
+Use [control-matrix.json](../specs/control-matrix.json) as a versioned public planning index. It contains a normalised assignment table, separate work-order definitions, 107 local Essential Eight statement IDs, 58 Enterprise IT actions including 37 Boundary services actions, and 19 selected ISM controls. Read the official publications below when interpreting an obligation. Project identifiers and proposed assignments are local to this design.
 
 1. For each profile and discovered asset, start from its class in `assignments`. Resolve each local ID in `statements` and follow each `work` ID to `workOrders`. The work order gives the exact engineering and operator actions, requirement, test, acceptance, evidence and failure action. The feature’s functional table and story supply the component and success criterion. Confirm all other statement IDs against the asset before excluding them. Add assets and mappings when discovery finds additional capability.
 2. Require one applicability record per source ID, edition, profile, actual asset, domain and deployment. Resolve to product, shared, external, evidenced exclusion or unresolved. Product duties need direct passing evidence. Shared duties need separate product and site evidence. External duties need a named owner, criterion, current site evidence and review date. Missing capability that ought to exist is a gap. Never infer absence merely because the appliance cannot inspect the customer asset.
@@ -598,7 +598,7 @@ Use pytest, Goss, Docker Compose, systemctl, journalctl, ss, dig, curl, OpenSSL,
 
 Apply the approved path matrix and compare actual installed identity, restart and execution results. Obtain the customer host and physical device evidence.
 
-Record time, platform, actual revisions and result references against [each case](#doc-specs-001-appliance-spec-md). Re-run affected checks after every correction. Apply the [shared evidence rules](#doc-specs-acceptance-md) and the [control assignments](specs/control-matrix.json).
+Record time, platform, actual revisions and result references against [each case](#doc-specs-001-appliance-spec-md). Re-run affected checks after every correction. Apply the [shared evidence rules](#doc-specs-acceptance-md) and the [control assignments](../specs/control-matrix.json).
 
 ### Constitution review
 
@@ -745,7 +745,7 @@ FR-001-08 · Security owner · Depends on `EXE-10`.
 
 - [ ] T034 Complete the 001 contribution to TASK-PORT-01 through TASK-PORT-06. Supply version, purpose, dependencies, native or headless administration, local developer, operations and how-to guides plus the upstream destination in `docs/appliance/`. Check PORT-01 through PORT-07 with 003.
 - [ ] T035 Replace stand-ins with versioned producer output. Apply the approved path matrix and compare actual installed identity, restart and execution results. Obtain the customer host and physical device evidence. Capture effective settings and expiry separately for managed and customer-hosted deployments.
-- [ ] T036 Review all applicable [matrix rows](specs/control-matrix.json) with the designated owners. Implement and verify the product duties. Register operator evidence, unsupported paths, treatment, recheck and any time-limited exceptions separately.
+- [ ] T036 Review all applicable [matrix rows](../specs/control-matrix.json) with the designated owners. Implement and verify the product duties. Register operator evidence, unsupported paths, treatment, recheck and any time-limited exceptions separately.
 
 ### 5. Final candidate and handoff
 
@@ -1104,7 +1104,7 @@ Use pytest, curl, OpenSSL, dig, Playwright Chromium, go-ftw, k6 and independent 
 
 Verify the customer hostname and origin identity, limits, route and client trust, normal workflow and independent decision evidence. Run fault and comparison cases only on the replica.
 
-Record time, platform, actual revisions and result references against [each case](#doc-specs-002-protection-spec-md). Re-run affected checks after every correction. Apply the [shared evidence rules](#doc-specs-acceptance-md) and the [control assignments](specs/control-matrix.json).
+Record time, platform, actual revisions and result references against [each case](#doc-specs-002-protection-spec-md). Re-run affected checks after every correction. Apply the [shared evidence rules](#doc-specs-acceptance-md) and the [control assignments](../specs/control-matrix.json).
 
 ### Constitution review
 
@@ -1187,7 +1187,7 @@ Phase 3 work can start as soon as its listed dependencies exist. Complete the re
 
 - [ ] T023 Complete the 002 contribution to TASK-PORT-01 through TASK-PORT-06. Supply version, purpose, dependencies, native or headless administration, local developer, operations and how-to guides plus the upstream destination in `docs/protection/`. Check PORT-01 through PORT-07 with 003.
 - [ ] T024 Replace stand-ins with versioned producer output. Verify the customer hostname and origin identity, limits, route and client trust, normal workflow and independent decision evidence. Run fault and comparison cases only on the replica. Capture effective settings and expiry separately for managed and customer-hosted deployments.
-- [ ] T025 Review all applicable [matrix rows](specs/control-matrix.json) with the designated owners. Implement and verify the product duties. Register operator evidence, unsupported paths, treatment, recheck and any time-limited exceptions separately.
+- [ ] T025 Review all applicable [matrix rows](../specs/control-matrix.json) with the designated owners. Implement and verify the product duties. Register operator evidence, unsupported paths, treatment, recheck and any time-limited exceptions separately.
 
 ### 5. Final candidate and handoff
 
@@ -1603,7 +1603,7 @@ Use xUnit, Playwright Chromium, Hugo, NGINX configuration checks, curl and OpenS
 
 Verify enrolment, denied and expired access, private routes and guide revisions with an independent operator. Obtain customer endpoint policy records.
 
-Record time, platform, actual revisions and result references against [each case](#doc-specs-003-administration-spec-md). Re-run affected checks after every correction. Apply the [shared evidence rules](#doc-specs-acceptance-md) and the [control assignments](specs/control-matrix.json).
+Record time, platform, actual revisions and result references against [each case](#doc-specs-003-administration-spec-md). Re-run affected checks after every correction. Apply the [shared evidence rules](#doc-specs-acceptance-md) and the [control assignments](../specs/control-matrix.json).
 
 ### Constitution review
 
@@ -1813,7 +1813,7 @@ Reconcile the six work orders in phase 2 with this acceptance table. These are t
 
 - [ ] T049 Complete the 003 contribution to TASK-PORT-01 through TASK-PORT-06. Supply version, purpose, dependencies, native or headless administration, local developer, operations and how-to guides plus the upstream destination in `docs/administration/`. Check PORT-01 through PORT-07 with 003.
 - [ ] T050 Replace stand-ins with versioned producer output. Verify enrolment, denied and expired access, private routes and guide revisions with an independent operator. Obtain customer endpoint policy records. Capture effective settings and expiry separately for managed and customer-hosted deployments.
-- [ ] T051 Review all applicable [matrix rows](specs/control-matrix.json) with the designated owners. Implement and verify the product duties. Register operator evidence, unsupported paths, treatment, recheck and any time-limited exceptions separately.
+- [ ] T051 Review all applicable [matrix rows](../specs/control-matrix.json) with the designated owners. Implement and verify the product duties. Register operator evidence, unsupported paths, treatment, recheck and any time-limited exceptions separately.
 
 ### 5. Final candidate and handoff
 
@@ -2090,7 +2090,7 @@ Use pytest, rsyslog, OpenSSL, curl, Prometheus, Grafana OSS, Playwright Chromium
 
 Obtain protected collector receipts, check retention and separation, and verify that the nominated response owner receives a test alert.
 
-Record time, platform, actual revisions and result references against [each case](#doc-specs-004-monitoring-spec-md). Re-run affected checks after every correction. Apply the [shared evidence rules](#doc-specs-acceptance-md) and the [control assignments](specs/control-matrix.json).
+Record time, platform, actual revisions and result references against [each case](#doc-specs-004-monitoring-spec-md). Re-run affected checks after every correction. Apply the [shared evidence rules](#doc-specs-acceptance-md) and the [control assignments](../specs/control-matrix.json).
 
 ### Constitution review
 
@@ -2227,7 +2227,7 @@ FR-004-07 · Incident coordinator · Depends on `IR-10`.
 
 - [ ] T033 Complete the 004 contribution to TASK-PORT-01 through TASK-PORT-06. Supply version, purpose, dependencies, native or headless administration, local developer, operations and how-to guides plus the upstream destination in `docs/monitoring/`. Check PORT-01 through PORT-07 with 003.
 - [ ] T034 Replace stand-ins with versioned producer output. Obtain protected collector receipts, check retention and separation, and verify that the nominated response owner receives a test alert. Capture effective settings and expiry separately for managed and customer-hosted deployments.
-- [ ] T035 Review all applicable [matrix rows](specs/control-matrix.json) with the designated owners. Implement and verify the product duties. Register operator evidence, unsupported paths, treatment, recheck and any time-limited exceptions separately.
+- [ ] T035 Review all applicable [matrix rows](../specs/control-matrix.json) with the designated owners. Implement and verify the product duties. Register operator evidence, unsupported paths, treatment, recheck and any time-limited exceptions separately.
 
 ### 5. Final candidate and handoff
 
@@ -2585,7 +2585,7 @@ Use pytest, systemctl, journalctl, Goss, APT, restic, Syft, Trivy and NuGet audi
 
 Reconcile installed identities and prove an independent clean restore against the approved recovery targets before enabling automation.
 
-Record time, platform, actual revisions and result references against [each case](#doc-specs-005-maintenance-spec-md). Re-run affected checks after every correction. Apply the [shared evidence rules](#doc-specs-acceptance-md) and the [control assignments](specs/control-matrix.json).
+Record time, platform, actual revisions and result references against [each case](#doc-specs-005-maintenance-spec-md). Re-run affected checks after every correction. Apply the [shared evidence rules](#doc-specs-acceptance-md) and the [control assignments](../specs/control-matrix.json).
 
 ### Constitution review
 
@@ -2778,7 +2778,7 @@ FR-005-08 · Platform engineer · Depends on `OS-10`, `APP-10`.
 - [ ] T049 Complete the 005 contribution to TASK-PORT-01 through TASK-PORT-06. Supply version, purpose, dependencies, native or headless administration, local developer, operations and how-to guides plus the upstream destination in `docs/maintenance/`. Check PORT-01 through PORT-07 with 003.
 - [ ] T050 Replace stand-ins with versioned producer output. Reconcile installed identities and prove an independent clean restore against the approved recovery targets before enabling automation. Capture effective settings and expiry separately for managed and customer-hosted deployments.
 - [ ] T051 [US4] Run GATE-01 through GATE-06 from [shared acceptance](#doc-specs-acceptance-md) in `tests/release/`. Exercise both profiles and compare local and CI verdicts, including invalidated exclusions and absent customer evidence.
-- [ ] T052 Review all applicable [matrix rows](specs/control-matrix.json) with the designated owners. Implement and verify the product duties. Register operator evidence, unsupported paths, treatment, recheck and any time-limited exceptions separately.
+- [ ] T052 Review all applicable [matrix rows](../specs/control-matrix.json) with the designated owners. Implement and verify the product duties. Register operator evidence, unsupported paths, treatment, recheck and any time-limited exceptions separately.
 
 ### 5. Final candidate and handoff
 

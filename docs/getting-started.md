@@ -3,8 +3,9 @@
 This takes about five minutes. You need Linux on x86_64 and an internet
 connection. Nothing here needs `sudo` unless a basic tool is missing in step 1.
 
-> Looking for how to install and run the appliance itself? That operator guide
-> is not written yet. This page gets a contributor's workstation ready.
+> **Who is this for?** OpenWAF **developers**. If you want to install OpenWAF
+> to protect your own web server, this is not the page you need; that operator
+> guide is not written yet.
 
 ## 1. Check what you already have
 
@@ -64,6 +65,16 @@ You are ready when every tool says `ok` and the last line reads
 | `CHECKSUM MISMATCH` | The download did not match the expected file. Nothing was installed. Run the script again; if it repeats, stop and report it. |
 | `the Docker daemon is not reachable` | Start Docker, or add yourself to the `docker` group and sign in again. |
 | `This script pins Linux x86_64 builds only` | Other platforms are not set up yet. Use a Linux x86_64 machine or VM. |
+
+## Optional: the test VM
+
+Some tests need a throwaway Debian machine. One command sets it up:
+
+```bash
+tools/setup-vm.sh
+```
+
+See [the test VM](test-vm.md) for what it is for.
 
 ## Next
 

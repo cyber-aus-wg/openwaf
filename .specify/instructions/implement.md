@@ -10,8 +10,7 @@ only, using steps 3 to 6.
 ## 1. Find the position
 
 1. Read `status.md`.
-2. If any Wave 0 prerequisite there is unticked, do that work first on the
-   integration branch. Define shared contracts and fixtures as
+2. If any Wave 0 prerequisite there is unticked, do that work first. Define shared contracts and fixtures as
    `schemas/README.md` and `tests/fixtures/README.md` describe, taking each
    consumer's needs from its specification. Tick the prerequisite when its
    evidence exists. If one needs an owner decision, record it under blockers
@@ -37,8 +36,9 @@ guess, then confirm them against `tasks.md` and the code.
 printf '{"feature_directory":"specs/NNN-feature"}\n' > .specify/feature.json
 ```
 
-Work on the feature's branch (`feature/NNN-name`) when the repository has a
-baseline commit. Commit only if the user has authorised commits for this run;
+Work on the `experimental` branch; never commit to `main` directly. If the
+branch does not exist, create it from `main` and carry any uncommitted work
+across with it. Commit only if the user has authorised commits for this run;
 otherwise leave the changes in the working tree and say so in the handoff.
 
 ## 4. Implement with Spec Kit
@@ -69,7 +69,8 @@ not depend on it.
 | Situation | Action |
 | --- | --- |
 | Needs another feature's real output | Use the shared example or a stand-in if the task allows. Otherwise mark it **deferred** in the handoff and under "Outstanding integration work" in `status.md`, naming the dependency. |
-| Needs an environment not available now (disposable Debian host, Windows session, independent operator, customer collector) | Build and test what can run locally. Leave the task unticked and record it as **blocked** with the environment it needs. |
+| Needs a real Debian host (execution policy, auditd, firewall paths, reboot, clean-host restore) | Use the test VM: `tools/replica.sh up` (first time: `tools/setup-vm.sh --yes`), and `reset` before each clean-host case. See `docs/test-vm.md`. Never substitute a container for these. If the replica cannot run, record the task as **blocked**. |
+| Needs an environment not available now (Windows session, independent operator, customer collector, separate site machines) | Build and test what can run locally. Leave the task unticked and record it as **blocked** with the environment it needs. |
 | Needs a site value, budget, approval or owner decision | Record it under blockers in `status.md`. Do not invent the value. |
 | Would break a MUST in the constitution, or needs a change to another feature's files or a shared contract | Stop that task. Record the conflict with the affected requirement and a proposed resolution. |
 | A test fails | Preserve the failure, repair the source, rerun. Do not tick the task until it passes. |

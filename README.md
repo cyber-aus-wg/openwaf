@@ -51,7 +51,7 @@ Progress: [status](status.md), [changelog](CHANGELOG.md), [engineering notes](NO
 Shared: [agent instructions](AGENTS.md), [acceptance](specs/acceptance.md),
 [control matrix](specs/control-matrix.json).
 
-[OpenWAF-specifications.md](OpenWAF-specifications.md) is a dated reading copy
+[OpenWAF-specifications.md](design/OpenWAF-specifications.md) is a dated reading copy
 (21 December 2026) of these documents, including a snapshot of the agent
 instructions. Edit the individual documents. The copy is not regenerated and
 will fall behind.
@@ -77,8 +77,8 @@ These are structural checks. See [tests](tests/README.md).
 3. Establish one local and CI entry point per test suite.
 4. Run the packaged gateway compatibility check before real gateway integration.
 
-After the contracts and examples are accepted, features proceed in separate
-worktrees. The first integrated demonstration is an authorised write, then a
+After the contracts and examples are accepted, features proceed on the
+`experimental` branch. The first integrated demonstration is an authorised write, then a
 harmless marked denial with no origin receipt, then another successful control
 write.
 

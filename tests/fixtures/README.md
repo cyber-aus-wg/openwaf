@@ -37,10 +37,10 @@ the same examples. Base deployment name: `fixture-a`.
 
 Shared examples live in `tests/fixtures/<contract>/v<version>/valid/` and
 `.../invalid/`, each with a short statement of the expected outcome written
-independently of the producer. Shared examples change only through the
-integration branch, with consumer agreement, like the
+independently of the producer. Shared examples change only as their own
+change, with consumer agreement, like the
 [contracts](../../schemas/README.md) they exercise.
 
 Feature-local fixtures stay in the feature's own suite, for example
 `tests/appliance/fixtures/valid/`. A feature may copy a shared example to extend
-it locally; it may not edit the shared one in its branch.
+it locally; it may not edit the shared one as a side effect.

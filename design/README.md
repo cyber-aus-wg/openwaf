@@ -10,6 +10,10 @@ Public design inputs for CyberAus OpenWAF. The feature packages under
 | [OpenWAF-portal.md](OpenWAF-portal.md) | Administration boundaries and documentation requirements |
 | [OpenWAF-test-plan.md](OpenWAF-test-plan.md) | Individual cases, verdicts, evidence and release criteria |
 
+[OpenWAF-specifications.md](OpenWAF-specifications.md) is a dated reading copy
+(21 December 2026) of the specification set for people. It is not regenerated;
+edit the individual documents under `specs/`.
+
 ## Companion documents not supplied
 
 The design names these companions. They are absent from this checkout and are

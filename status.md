@@ -37,7 +37,8 @@ Wave 0, repository foundation. No feature implementation has started.
 - [x] Repository checks run locally and in the CI definition
 - [x] Development tools installed and pinned (`tools/install-dev-tools.sh`)
 - [x] Constitution ratified (`.specify/memory/constitution.md`)
-- [ ] First commit, so branches and worktrees can exist
+- [x] First commit on `main` (09f2875, pushed to origin)
+- [x] `experimental` branch created from `main`
 - [ ] Twelve shared contracts defined ([catalogue](schemas/README.md))
 - [ ] Thirteen shared fixtures created ([catalogue](tests/fixtures/README.md))
 - [ ] One local and CI entry point per test suite
@@ -53,7 +54,7 @@ dependency it waits for and the condition that releases it.
 
 | Item | Owner | Affects |
 | --- | --- | --- |
-| `design/network-appliance-common-guidance.md` describes itself as private input but sits in a public folder | Repository owner | First commit |
+| `design/network-appliance-common-guidance.md` describes itself as private input and is now committed and pushed on `main`; confirm that publication is intended | Repository owner | Publication boundary |
 | Whether contracts named under `config/` and `portal/schema/` move to `schemas/` | Integration owner with 003 | Contract definition |
 | Owners for the `ops/`, `build/`, `config/`, `commissioning/`, `runbooks/` and `records/` roots | Integration owner | Parallel work |
 | Site values, budgets and approvals named in each specification's dependencies section | Site and release roles | Commissioning and acceptance, not development |
