@@ -367,16 +367,6 @@ class RestartWindow(Traffic):
                              timeout=120)
         self.assertEqual(started_reader.returncode, 0, started_reader.stderr)
 
-        # Wait for the peer probe to emit its first line before starting restart windows.
-        # The container takes time to start Python and connect; without this wait, early
-        # windows can close before any probe lands inside them.
-        deadline = time.time() + 30
-        while time.time() < deadline:
-            logs = run("docker", "logs", peer).stdout.splitlines()
-            if any(line.startswith("PROBE ") for line in logs):
-                break
-            time.sleep(0.5)
-
         thread = threading.Thread(target=send_ordinary)
         windows = []
         try:
