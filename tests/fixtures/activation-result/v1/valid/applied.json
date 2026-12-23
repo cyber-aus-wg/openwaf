@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0.0",
+  "operationId": "op-fixture-0001",
+  "draftDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "expectedActiveRevision": "revision-a",
+  "activeRevision": "revision-b",
+  "state": "applied",
+  "codes": [],
+  "recordedAt": "2026-12-23T10:00:00Z"
+}

@@ -7,6 +7,10 @@
 Installation and updates use this same command and receive the same
 policy-validation result. Exit 0 accepted, 1 rejected, 2 could not run.
 A refused candidate leaves the active release untouched.
+
+Each decided attempt appends one `event` record to STATE/observations.jsonl
+(for 004), and each release states its image and rule bundle identities in
+identity.json (for the 001 inventory and 005).
 """
 import argparse
 import contextlib
@@ -14,6 +18,7 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -34,6 +39,7 @@ import render  # noqa: E402
 
 IMAGE = ("ghcr.io/coreruleset/modsecurity-crs@sha256:"
          "f53985c6fe56a4fc93abd6cb3c4f0753b5c8c9c469445b72dbf50c7f26195ad1")
+CRS_VERSION = "4.25.2"                  # the Core Rule Set inside IMAGE
 NONE = "sha256:" + "0" * 64
 
 
@@ -76,6 +82,38 @@ def point(state, release):
     os.replace(temporary, state / "current")
 
 
+def identity(policies):
+    """Only what the gateway itself knows; owner and support values are the inventory's."""
+    image, digest = IMAGE.split("@")
+    found = [{"id": "gateway", "kind": "image", "name": "OWASP CRS NGINX gateway", "version": CRS_VERSION,
+              "source": image, "digest": digest}]
+    found += [{"id": f"gateway-{name}", "kind": "rule-bundle", "name": name,
+               "version": loaded["policy"]["revision"], "source": "signed policy bundle",
+               "digest": loaded["policy"]["digest"]} for name, loaded in sorted(policies.items())]
+    return {"components": found}
+
+
+def observe(state, gid, result, actor, policies):
+    """One allow-listed event per decided attempt: no site values, paths or probe text."""
+    word = lambda text: text if re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", text) else "unknown"
+    reasons = result["reasons"]
+    event = {"eventId": uuid.uuid4().hex, "correlationId": word(result["candidateRevision"]),
+             "time": result["checkedAt"], "source": "gateway-validation", "kind": "configuration",
+             "actor": actor, "target": "gateway-policy", "action": "activate",
+             "result": "succeeded", "activeRevision": word(active(state)["revision"])}
+    if reasons:
+        code = reasons[0].split(":")[0]
+        event["result"] = "failed" if code == "RELOAD" else "denied"
+        event["reason"] = word(code.lower())
+    if len(policies) == 1:
+        event["policyDigest"] = next(iter(policies.values()))["policy"]["digest"]
+    path = state / "observations.jsonl"
+    with open(path, "a") as log:
+        log.write(json.dumps(event, separators=(",", ":")) + "\n")
+    os.chown(path, -1, gid)
+    path.chmod(0o640)
+
+
 def assemble(folder, release, document, policies, secrets, resolver, digest, gid, probe):
     target = folder / "releases" / release
     for site in document["sites"]:
@@ -94,6 +132,7 @@ def assemble(folder, release, document, policies, secrets, resolver, digest, gid
     write(target / "release.json", json.dumps({"revision": document["revision"], "digest": digest,
                                                "release": release}) + "\n", gid)
     write(target / "site.json", json.dumps(document, indent=2) + "\n", gid)
+    write(target / "identity.json", json.dumps(identity(policies), indent=2) + "\n", gid)
     return target
 
 
@@ -229,7 +268,7 @@ def reload(compose, state, previous, release, revision):
 
 
 def activate(state, document, bundles, secrets, public_key, compose=None, resolver="127.0.0.11",
-             gid=None, allow_test_rules=False, allow_detection=False):
+             gid=None, allow_test_rules=False, allow_detection=False, actor=None):
     state = Path(state).resolve()
     gid = int(os.environ.get("OPENWAF_GID", os.getgid())) if gid is None else gid
     (state / "releases").mkdir(parents=True, exist_ok=True)
@@ -237,7 +276,7 @@ def activate(state, document, bundles, secrets, public_key, compose=None, resolv
     with open(state / "lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         before = active(state)
-        digest, reasons = None, []
+        digest, reasons, policies = None, [], {}
         staging = Path(tempfile.mkdtemp(prefix=".staging-", dir=state))
         try:
             options = {"allow_test_rules": allow_test_rules, "allow_detection": allow_detection}
@@ -268,6 +307,7 @@ def activate(state, document, bundles, secrets, public_key, compose=None, resolv
                   "reasons": reasons, "checkedAt": now()}
         if digest:
             result["candidateDigest"] = digest
+        observe(state, gid, result, actor or f"uid-{os.getuid()}", policies)
         return {"schemaVersion": "1.0.0", **result}
 
 
@@ -277,6 +317,7 @@ def main():
         parser.add_argument(f"--{name}", required=True)
     parser.add_argument("--bundle", action="append", required=True)
     parser.add_argument("--resolver", default="127.0.0.11")
+    parser.add_argument("--actor", help="who asked for this change; default the calling user ID")
     parser.add_argument("--allow-detection", action="store_true", help="replica use only")
     parser.add_argument("--allow-test-rules", action="store_true", help="replica use only")
     parser.add_argument("--compose", nargs=argparse.REMAINDER, help="compose arguments of the running gateway")
@@ -284,7 +325,7 @@ def main():
     try:
         result = activate(a.state, json.loads(Path(a.site).read_text()), a.bundle, a.secrets, a.public_key,
                           compose=a.compose, resolver=a.resolver, allow_detection=a.allow_detection,
-                          allow_test_rules=a.allow_test_rules)
+                          allow_test_rules=a.allow_test_rules, actor=a.actor)
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         print(f"could not run: {error}", file=sys.stderr)
         return 2

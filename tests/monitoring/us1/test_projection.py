@@ -28,8 +28,10 @@ class Projection(unittest.TestCase):
 
     def test_every_valid_record_arrives_once_with_its_source_and_outcome(self):
         sent = {json.loads(l)["eventId"]: json.loads(l) for l in VALID.splitlines()}
-        self.assertEqual(sorted(self.rig.received_ids()), sorted(EXPECTED))
-        for record in self.rig.received():
+        records = [r for r in self.rig.received() if r["eventId"] in sent]
+        self.assertEqual(sorted(r["eventId"] for r in records), sorted(EXPECTED))
+        self.assertEqual([i for i in self.rig.received_ids() if i not in sent and not i.startswith("repaired-")], [])
+        for record in records:
             for field in ("source", "kind", "result", "time", "correlationId"):
                 self.assertEqual(record[field], sent[record["eventId"]][field])
 
@@ -44,9 +46,21 @@ class Projection(unittest.TestCase):
         self.assertIn(CANARY, self.rig.record_file("rejected.log"))  # the canaries really were processed
 
     def test_each_defective_record_is_held_back_and_counted(self):
-        self.assertEqual(self.rig.metrics()["openwaf_records_rejected_total"], 6)
+        self.assertEqual(self.rig.metrics()["openwaf_records_rejected_total"], 6)  # repairs add none
         for ident in ("future-1", "urltarget-1", "object-1", "nodispatch-1", "noreason-1"):
             self.assertNotIn(ident, self.rig.received_ids())
+
+    def test_each_defect_alone_is_why_the_record_was_held_back(self):
+        """The same record with only its named defect put right is delivered."""
+        repairs = {"future-1": {"schemaVersion": "1.0.0"}, "urltarget-1": {"target": "site-a"},
+                   "object-1": {"actor": "client-a"}, "nodispatch-1": {"dispatch": "not-dispatched"},
+                   "noreason-1": {"reason": "bad-factor"}}
+        rejected = {r["eventId"]: r for r in map(json.loads, INVALID.splitlines()[:-1])}
+        self.assertEqual(sorted(rejected), sorted(repairs))
+        repaired = [{**rejected[i], **fix, "eventId": f"repaired-{i}"} for i, fix in repairs.items()]
+        self.rig.emit("".join(json.dumps(r) + "\n" for r in repaired), "repaired.log")
+        wanted = {r["eventId"] for r in repaired}
+        rig.wait_for(lambda: wanted <= set(self.rig.received_ids()), what="repaired records")
 
     def test_zz_log_rotation_loses_and_repeats_nothing(self):
         producers = self.rig.dir / "producers"
@@ -58,7 +72,7 @@ class Projection(unittest.TestCase):
         rig.wait_for(lambda: "after-rotate" in self.rig.received_ids(), what="post-rotation receipt")
         ids = self.rig.received_ids()
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(len(ids), len(EXPECTED) + 2)
+        self.assertEqual(len([i for i in ids if not i.startswith("repaired-")]), len(EXPECTED) + 2)
 
 
 if __name__ == "__main__":

@@ -205,6 +205,21 @@ class Enforcement(unittest.TestCase):
                            ("/items?q=%3Cscript%3Ealert(1)%3C/script%3E", 941100)):
             self.denied(self.rig.request(path), rule)
 
+    def test_xml_attribute_values_are_inspected(self):
+        """GHSA-6jp8-c2w2-x7wr: CRS 4.25 LTS leaves this off unless the policy opts in."""
+        payload = "1' OR '1'='1"
+        for kind in ("application/xml", "text/xml", "application/soap+xml"):
+            for body in (f'<r><a>{payload}</a></r>', f'<r><a x="{payload}"/></r>',
+                         '<r a="&lt;script&gt;alert(1)&lt;/script&gt;"/>'):
+                with self.subTest(kind=kind, body=body):
+                    status, headers, _, case = self.rig.request("/items", method="POST", body=body,
+                                                                headers={"Content-Type": kind})
+                    self.assertEqual(status, 403)
+                    self.assertEqual(self.rig.last_dispatch(headers)["upstream"], "")
+                    self.assertEqual(self.rig.receipts(case), [])
+            self.allowed(self.rig.request("/items", method="POST", body='<r a="O&apos;Brien">goat</r>',
+                                          headers={"Content-Type": kind}))
+
     def test_a_refused_candidate_leaves_the_active_policy(self):
         before = self.rig.ready()
         broken = self.rig.dir / "broken"

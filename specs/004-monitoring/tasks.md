@@ -26,7 +26,7 @@ Phase 3 work can start as soon as its listed dependencies exist. Complete the re
 
 - [ ] T009 [US2] Write failing assertions under `tests/monitoring/us2/` for `FR-004-03`, `FR-004-04`. Cover `LOG-02`, `MON-02`. Use an isolated TLS collector with its own receipt store and a bounded replica queue. Capture allowed destinations.
 - [X] T010 [US2] `deploy/monitoring/rsyslog/` — Pin peer trust and queue bounds. Record delivery progress independently of the dashboard and reject insecure fallback.
-- [ ] T011 [US2] `tests/monitoring/delivery/` — Compare emitter and customer ledgers across restart and saturation. Record queue depth, discarded IDs where known and outbound destinations.
+- [X] T011 [US2] `tests/monitoring/delivery/` — Compare emitter and customer ledgers across restart and saturation. Record queue depth, discarded IDs where known and outbound destinations.
 - [ ] T012 [US2] Check SC-004-02. Measure maximum queue use, count missing and duplicate receipts and verify the application remains protected. Drain the queue, restore the collector and confirm no unexplained differences. Store the redacted run and failure history under the feature evidence reference.
 
 ### US3 · Detect failures and rehearse response

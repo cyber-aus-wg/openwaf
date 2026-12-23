@@ -45,6 +45,16 @@ invalidates everything built on top of it.
   authority, administer the host or choose a release. Privileged host work stays on the host.
 - One Docker Compose project with separate public, management and supporting services. 001 alone
   integrates `compose.yaml`; other features supply fragments.
+- The private setup functions (`/setup` and `/api/setup`) are reachable only on the management
+  listener. The setup service holds no host, container runtime, restart, signing or release
+  authority. It requests activation of a site revision from a host service that 001 owns, which
+  accepts one typed request (draft digest, expected revision and operation ID) from a dedicated
+  volume. Where that service is absent, the wizard cannot activate.
+- A site revision made by the wizard is not signed. It is bound to the operator's authorised
+  operation record. Policy bundles remain signed off the appliance.
+- Installation variants are rendered from the single service definition that 001 owns. A variant
+  that omits a service needs a verified equivalent control, or the deployment is blocked. A variant
+  never weakens inspection, identity or origin isolation.
 - Portal outage MUST leave protection working. Gateway outage MUST leave recovery guides readable.
   Collector, dashboard and identity outages MUST leave protection and local audit operating.
 
@@ -56,8 +66,8 @@ invalidates everything built on top of it.
   and local logging MUST NOT require cloud registration or community reporting.
 - The component selection in the design is settled. An incompatibility is recorded against the
   owning feature and reviewed before any product is substituted.
-- 006 provider access and 007 community reporting stay deferred and out of the standard
-  installation and its exposed ports.
+- Provider access and community reporting stay deferred, unnumbered and out of every
+  installation variant and its exposed ports.
 
 ### V. Authority at the Destination
 
@@ -69,6 +79,9 @@ invalidates everything built on top of it.
   pages.
 - Phishing-resistant sign-in (password plus WebAuthn with user verification required) guards
   management. No weaker fallback factor may be configured.
+- First-run enrolment is possible only through a local, single-use, expiring mechanism on the
+  private path. It ends when the first administrator is enrolled and grants no configuration access
+  by itself.
 
 ### VI. Negative Test First, Independent Expectation
 
@@ -135,8 +148,11 @@ invalidates everything built on top of it.
   method, local developer, operations and how-to guides and a labelled upstream reference.
 - Essential procedures work offline. Guides remain readable without WebAssembly, and a separate
   recovery copy works with the whole appliance offline.
-- The portal is read-only, derived from verified inventory, and shows each managed component
-  exactly once. Removed routes are revoked even when regeneration fails.
+- The portal catalogue is read-only, derived from verified inventory, and shows each managed
+  component exactly once. Removed routes are revoked even when regeneration fails. Configuration
+  changes are made only through the separate private setup functions.
+- A variant without bundled management ships its guides and recovery copy with the bundle. Its
+  portal cases are `NotApplicable` only with evidence that no portal is installed.
 - Incomplete documentation blocks release. TASK-PORT-01 through TASK-PORT-06 and PORT-01 through
   PORT-07 are part of done.
 
@@ -147,7 +163,11 @@ the gateway; a separate unprivileged NGINX with Authelia for management; standal
 WebAssembly with MudBlazor 9.16.0 in `src/CyberAus.OpenWAF.Web/`; Hugo static guides at `/docs/`;
 rsyslog, Prometheus and Grafana OSS for observation; restic for backup; Debian 13 with
 iptables-nft, fapolicyd and auditd on the managed host. No portal database and no custom backend
-for the menu. Authelia owns identity state.
+for the menu. Authelia owns identity state. 006 adds a private ASP.NET Core Minimal API and a
+protected server-side draft store; the store holds no secrets or keys and is not active
+configuration. The Core and Standard variants may omit the 004 observation services only where the
+site supplies verified equivalents. Local security logs and protected delivery are required in
+every variant.
 
 **Layout.** `src/` application code, `deploy/` deployment, `docs/` guides, `tests/` verification,
 `artwork/logo.png` logo. Paths in plans are targets; confirm the actual checkout first. Real build
@@ -190,6 +210,8 @@ read with it. A feature addendum may tighten these rules; it MUST NOT relax them
 | 003 Administration | Destination authorisation; revocation; content integrity; independent recovery | Management routes, navigation, documentation assembly |
 | 004 Monitoring | Independent evidence; data minimisation; continuity | Event compatibility and protected delivery |
 | 005 Maintenance | Release integrity; effective state; recovery first; independent approval | Release selection, promotion and recovery |
+| 006 Setup wizard | Private mutation; drafts convey no authority; secret exclusion; contracts first | Setup views, setup API, saved drafts |
+| 007 Docker distribution | No weakening by variant; approved bindings; consistent release state; same evidence duties | Variant templates, bundles and distribution |
 
 Verification (Trex, Goat, adjudication) is independent of the features it judges and is
 coordinated with 002. Contract and fixture changes are agreed with their consumers.
@@ -238,4 +260,4 @@ coordinated with 002. Contract and fixture changes are agreed with their consume
   are reviewed monthly and before each baseline release. `AGENTS.md` carries day-to-day working
   instructions and MUST stay consistent with this file.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-22
+**Version**: 2.0.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-23

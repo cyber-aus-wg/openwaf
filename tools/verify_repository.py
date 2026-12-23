@@ -21,13 +21,20 @@ FEATURES = (
     "003-administration",
     "004-monitoring",
     "005-maintenance",
+    "006-wizard",
+    "007-docker",
 )
 FEATURE_FILES = ("constitution-part.md", "spec.md", "plan.md", "tasks.md", "checklist.md")
+# Features registered after the control baseline own no work orders. Each of
+# their requirements inherits existing orders through the crosswalk instead.
+INHERITING = ("006-wizard", "007-docker")
+CROSSWALK = "specs/006-007-controls.md"
 SHARED_FILES = (
     "AGENTS.md",
     "design/OpenWAF-specifications.md",
     "specs/acceptance.md",
     "specs/control-matrix.json",
+    CROSSWALK,
 )
 PROFILES = {"managed-debian", "customer-host"}
 
@@ -213,6 +220,7 @@ def load_features(root, report):
                 "feature": feature,
                 "cases": re.findall(r"[A-Z]+-\d{2}", row[3]),
                 "work": re.findall(r"[A-Z]+-\d{2}", row[4]),
+                "link": row[4],
             }
         for row in table_rows(section(spec, "Edge cases and acceptance")):
             if len(row) < 5 or not re.fullmatch(r"[A-Z]+-\d{2}", row[0]):
@@ -257,6 +265,33 @@ def check_requirements(root, report, requirements, cases, tasks):
         if rel.startswith("specs/") and rel.endswith(".md"):
             for ident in sorted(set(re.findall(r"\bFR-\d{3}-\d{2}\b", read(root, rel))) - set(requirements)):
                 report.error(rel, ident, "unknown requirement")
+
+
+def check_inherited(root, report, requirements):
+    try:
+        orders = json.loads(read(root, "specs/control-matrix.json"))["workOrders"]
+    except (ValueError, KeyError, TypeError):
+        return  # check_matrix reports the unreadable matrix.
+    rows = {}
+    for row in table_rows(section(read(root, CROSSWALK), "Feature checks")):
+        if len(row) == 5 and row[0].startswith("FR-"):
+            rows.setdefault(row[0], []).append(row)
+    for ident, item in requirements.items():
+        if item["feature"] not in INHERITING:
+            continue
+        if "](../006-007-controls.md)" not in item["link"]:
+            report.error(f"specs/{item['feature']}/spec.md", ident, "does not link the control crosswalk")
+        if ident not in rows:
+            report.error(CROSSWALK, ident, "no inherited control row")
+        for row in rows.get(ident, []):
+            if [row[1]] != item["cases"]:
+                report.error(CROSSWALK, ident, "case differs from the specification")
+            inherited = row[4].split()
+            if not inherited:
+                report.error(CROSSWALK, ident, "no inherited work order")
+            for order in inherited:
+                if order not in orders:
+                    report.error(CROSSWALK, ident, f"unknown work order {order}")
 
 
 def check_backlogs(report, cases, tasks):
@@ -504,6 +539,7 @@ def verify(root):
     check_links(root, report)
     requirements, cases, work_links, tasks = load_features(root, report)
     check_requirements(root, report, requirements, cases, tasks)
+    check_inherited(root, report, requirements)
     check_backlogs(report, cases, tasks)
     check_matrix(root, report, requirements, cases, work_links, tasks)
     check_publication(root, report)

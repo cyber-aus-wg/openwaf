@@ -138,3 +138,5 @@ Use the work-order test as well as each functional case. For external obligation
 The identity administrator supplies the management hostname, jump path, trusted time, SMTP relay, role mapping, issuer, allowed redirects and recovery authority. Verify how each native application ends a session on revocation. The artwork owner supplies the final square PNG.
 
 The first independent result is a controlled development milestone. Product and site acceptance require the integrated observations in the [plan](plan.md), [backlog](tasks.md) and [review checklist](checklist.md).
+
+**Registered features** — 006 adds private setup routes and views and uses this identity service (FR-006-03, FR-006-04, FR-006-11, FR-006-13; WIZ-03, WIZ-04, WIZ-11, WIZ-13). 007 ships management in Standard and Full (FR-007-05, DCK-05). These [006](../006-wizard/spec.md) and [007](../007-docker/spec.md) features are governed by the [006/007 amendment](../../design/constitution-amendment-006-007.md).

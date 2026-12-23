@@ -1,0 +1,13 @@
+{
+  "scannerDatabase": {
+    "repository": "replace-with-approved-oci-repository",
+    "javaRepository": "replace-with-approved-java-db-oci-repository"
+  },
+  "sources": [
+    {
+      "source": "replace-with-source-name",
+      "location": "/var/lib/openwaf/maintenance/mirror",
+      "publicKey": "replace with the source's Ed25519 public key in PEM form"
+    }
+  ]
+}

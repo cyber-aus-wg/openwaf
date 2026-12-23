@@ -188,6 +188,24 @@ class Site(unittest.TestCase):
             _, page = self.page(name)
             self.assertTrue(any(a.get("href", "").endswith(".md") for a in page.anchors), name)
 
+    def test_llms_index_links_the_design_documents(self):
+        text = self.fetch("/openwaf/llms.txt")[1].decode()
+        heading = "## Design documents and specifications\n"
+        self.assertIn(heading, text)
+        section = text.split(heading)[1].split("\n## ")[0]
+        self.assertIn("input for the feature specifications", section)
+        self.assertIn("agents implement the specifications", section)
+        self.assertIn("five features", section)
+        self.assertIn("dated reading copy", section)
+        repository = "https://github.com/cyber-aus-wg/openwaf/"
+        paths = re.findall(rf"\]\({repository}(?:blob|tree)/main/([^)#]+)\)", section)
+        expected = {f"design/{name}.md" for name in (
+            "README", "OpenWAF-design", "OpenWAF-implementation-plan", "OpenWAF-portal", "OpenWAF-test-plan",
+            "OpenWAF-specifications", "constitution-amendment-006-007")} | {"AGENTS.md", "specs"}
+        self.assertEqual(set(paths), expected)
+        for path in paths:
+            self.assertTrue((ROOT / path).exists(), path)
+
     def test_text_colours_meet_wcag_aa(self):
         css = (ROOT / "website/site.css").read_text()
 

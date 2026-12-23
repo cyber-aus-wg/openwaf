@@ -7,8 +7,8 @@ Use the [specification](spec.md) and [plan](plan.md). Paths are proposed targets
 ## 1. Interfaces and test data
 
 - [ ] T001 Confirm the Wave 0 contract with the supplying teams. Record versions, assumptions and independently reviewed results in `tests/protection/contracts/`. Keep site and policy validation under one owner. Use the packaged module and image. The independent verifier owns expectations and final adjudication.
-- [ ] T002 [P] Create the positive fixtures in `tests/protection/fixtures/valid/` using a site, rule bundle, permitted and rejected revisions, independent request receipts and a test account.
-- [ ] T003 [P] Create separate negative fixtures in `tests/protection/fixtures/invalid/` covering a wrong upstream identity, a stale site change, duplicate IDs and incomplete origin receipts.
+- [X] T002 [P] Create the positive fixtures in `tests/protection/fixtures/valid/` using a site, rule bundle, permitted and rejected revisions, independent request receipts and a test account.
+- [X] T003 [P] Create separate negative fixtures in `tests/protection/fixtures/invalid/` covering a wrong upstream identity, a stale site change, duplicate IDs and incomplete origin receipts.
 - [ ] T004 Connect the fixture suites to the shared local and CI commands. Show that incorrect inputs fail for the expected reason. Use separate client, gateway, IIS and Goat records. Verify the same healthy instance before and after the decision. The independent verifier owns RIG-01–04 and adjudicates WAF-01.
 
 ## 2. Build by story
@@ -17,10 +17,10 @@ Phase 3 work can start as soon as its listed dependencies exist. Complete the re
 
 ### US1 · Publish a site without changing its behaviour
 
-- [ ] T005 [US1] Write failing assertions under `tests/protection/us1/` for `FR-002-01`, `FR-002-02`, `FR-002-03`, `FR-002-04`. Cover `NET-03`, `NET-04`, `WEB-02`, `TLS-01`, `API-01`, `API-02`, `WEB-01`, `WEB-03`, `API-03`, `RES-02`. Exercise two fixture hosts with distinct origins and certificates through a running gateway.
+- [X] T005 [US1] Write failing assertions under `tests/protection/us1/` for `FR-002-01`, `FR-002-02`, `FR-002-03`, `FR-002-04`. Cover `NET-03`, `NET-04`, `WEB-02`, `TLS-01`, `API-01`, `API-02`, `WEB-01`, `WEB-03`, `API-03`, `RES-02`. Exercise two fixture hosts with distinct origins and certificates through a running gateway.
 - [X] T006 [US1] `deploy/gateway/sites/` — Define and validate the site contract and trusted hops. Render explicit matching, header, upstream, body and retry policies. Include a cleanly rejected unknown host.
 - [X] T007 [US1] `deploy/gateway/tls/` — Render per-site trust and expected server name. Check correct public and upstream identity, controlled failed replacement and continuity after rotation.
-- [ ] T008 [US1] `tests/protection/application/` — Implement the application API and browser parity suite with synthetic roles. Verify actual writes and isolate sessions between users.
+- [X] T008 [US1] `tests/protection/application/` — Implement the application API and browser parity suite with synthetic roles. Verify actual writes and isolate sessions between users.
 - [ ] T009 [US1] Check SC-002-01. Use curl, OpenSSL, an API client, independent origin receipts and Playwright Chromium where a protected UI exists. Store the redacted run and failure history under the feature evidence reference.
 
 ### US2 · Enforce and change a policy safely
@@ -29,14 +29,14 @@ Phase 3 work can start as soon as its listed dependencies exist. Complete the re
 - [X] T011 [US2] `policies/gateway/` — Separate CRS and local signed rules. Create an inert test-only marker with an agreed ID and response. Keep it outside production rules and metrics.
 - [X] T012 [US2] `deploy/gateway/validation/` — Implement signature, scope, expiry, syntax, fixture and revision checks. Supply the same validation result to installation and updates.
 - [X] T013 [US2] `deploy/gateway/` — Supply a digest-bound Compose fragment, readiness, reduced privileges and policy logging. Test loss of inspection and recovery with no bypass.
-- [ ] T014 [US2] Check SC-002-02. Run validated and faulty candidates separately. Save effective configuration, rule identity and dispatch status. Reinstall the approved policy and remove all test exceptions. Store the redacted run and failure history under the feature evidence reference.
+- [X] T014 [US2] Check SC-002-02. Run validated and faulty candidates separately. Save effective configuration, rule identity and dispatch status. Reinstall the approved policy and remove all test exceptions. Store the redacted run and failure history under the feature evidence reference.
 
 ### US3 · Obtain an independent verdict
 
 - [ ] T015 [US3] Write failing assertions under `tests/protection/us3/` for `FR-002-09`, `FR-002-10`, `FR-002-11`, `FR-002-12`. Cover `RIG-01`, `RIG-02`, `WAF-01`, `RIG-03`, `RIG-04`, `WAF-05`, `API-04`, `PERF-01`, `PERF-02`. The independent verifier first consumes labelled receipts including missing and late records, then uses the live two-path rig.
 - [ ] T016 [US3] `tests/verification/` — Assign an independent verifier to implement the receipt contract, invalid-run fixtures and verdict precedence. Keep evidence access separate from the gateway.
 - [ ] T017 [US3] `tests/protection/trex/` — Integrate the agreed Trex and Goat operations. Schedule the isolated Windows session, verify clock and state, remove comparison access and export sanitised proof before teardown.
-- [ ] T018 [US3] `tests/protection/regression/` — Run the legitimate corpus, supported go-ftw set and k6 comparison and soak. Record unsupported cases and critical workflows separately.
+- [X] T018 [US3] `tests/protection/regression/` — Run the legitimate corpus, supported go-ftw set and k6 comparison and soak. Record unsupported cases and critical workflows separately.
 - [ ] T019 [US3] Check SC-002-03. Use synthetic receipts first. Repeat the eight steps in the verification plan and collect IIS and Goat records independently. Keep the Windows run pending until actually executed. Store the redacted run and failure history under the feature evidence reference.
 
 ## 3. Control implementation and operator verification

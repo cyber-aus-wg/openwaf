@@ -1,0 +1,120 @@
+/* OpenWAF setup. Load after MudBlazor and app.css. The setup shell owns geometry. */
+.ow {
+  --ink: var(--mud-palette-text-primary,#0c2439);
+  --muted: var(--mud-palette-text-secondary,#506375);
+  --paper: var(--mud-palette-surface,#fff);
+  --canvas: var(--mud-palette-background,#f1f5f8);
+  --line: var(--mud-palette-divider,#cdd9df);
+  --accent:#006859; --tint:#ddf5ef; --good:#126337; --ok:#e6f8ec;
+  --bar:clamp(3.75rem,5vw,4.75rem);
+  --rail:clamp(17.5rem,22vw,20rem);
+  --gutter:clamp(1rem,3vw,3rem);
+  color:var(--ink); background:var(--canvas); min-height:100vh; min-height:100dvh;
+  font:1rem/1.5 Roboto,system-ui,sans-serif; overflow-wrap:anywhere;
+  display:grid; grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto 1fr;
+}
+.ow,.ow * {box-sizing:border-box}
+.ow[data-dark="true"] {
+  --ink:#edf6fa; --muted:#c1cfdb; --paper:#152b3e; --canvas:#0b1c2a;
+  --line:#486477; --accent:#8ce0cf; --tint:#193e42; --ok:#153e31; --good:#a6edc3;
+  color-scheme:dark;
+}
+.ow :where(h1,h2,p) {margin:0}
+.ow :where(button,input,select) {font:inherit;color:inherit}
+.ow :where(button,a,input,select,summary):focus-visible {
+  outline:3px solid #1986db;outline-offset:3px;
+}
+.ow .ow-bar {
+  grid-column:1/-1; display:flex; align-items:center; gap:clamp(.25rem,1.2vw,1rem);
+  padding:env(safe-area-inset-top) clamp(.375rem,2vw,1.75rem) 0;
+  min-height:var(--bar); color:white; background:#082235;
+  position:sticky;top:0;z-index:5;box-shadow:0 1px 4px #00152626;
+}
+.ow .ow-brand {display:flex; align-items:center;gap:.35rem;font-size:clamp(1rem,2vw,1.35rem);font-weight:750;white-space:nowrap}
+.ow .ow-brand img {width:2.65rem;height:2.65rem;object-fit:contain}
+.ow .ow-brand span {color:#37d4c3}
+.ow .ow-spacer {flex:1}
+.ow .ow-icon,.ow .ow-btn,.ow .ow-step {
+  display:inline-flex;align-items:center;justify-content:center;gap:.6rem;
+  min-height:2.75rem;background:transparent;color:inherit;border:0;cursor:pointer;
+  padding:.5rem .75rem;border-radius:.45rem;font-weight:600;text-decoration:none;
+}
+.ow .ow-icon {font-size:1.4rem;min-width:2.75rem;padding:.25rem}
+.ow .ow-btn {color:var(--accent)}
+.ow .ow-btn.primary {color:white;background:#006859;padding-inline:1.25rem}
+.ow .ow-btn.outline {border:1px solid currentColor}
+.ow button:disabled {cursor:default;opacity:.72}
+.ow button:enabled:hover {box-shadow:inset 0 0 0 100vmax #7089941c}
+.ow .ow-btn.primary:enabled:hover {background:#004d43}
+.ow .ow-wide,.ow .ow-rail {display:none}
+.ow .ow-main {min-width:0;padding:var(--gutter);padding-bottom:calc(var(--gutter) + env(safe-area-inset-bottom))}
+.ow .ow-card {
+  width:min(100%,47.5rem);margin-inline:auto;min-width:0;
+  padding:clamp(1.25rem,3vw,2.5rem);border:1px solid var(--line);
+  background:var(--paper);border-radius:.85rem;box-shadow:0 4px 14px #07293a0c;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;
+  container:step / inline-size;
+}
+.ow .ow-kicker {font-size:.82rem;letter-spacing:.1em;color:var(--accent);font-weight:750;text-transform:uppercase}
+.ow h1 {font-size:clamp(1.7rem,4.5vw,2.25rem);line-height:1.17;letter-spacing:-.035em;margin-block:.4rem;outline:none}
+.ow :where(h1,input,select,button,summary) {scroll-margin-top:calc(var(--bar) + 1.5rem)}
+.ow h2 {font-size:1.25rem;line-height:1.35}
+.ow .ow-note {color:var(--muted)}
+.ow .ow-stack,.ow .ow-origin {display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;min-width:0}
+.ow .ow-field {position:relative;min-width:0;display:block}
+.ow .ow-field>span {position:absolute;top:-.68em;left:.7rem;padding:0 .28rem;background:var(--paper);font-size:.85rem;font-weight:550}
+.ow .ow-control {display:block;width:100%;min-width:0;min-height:3.4rem;padding:.8rem .9rem .6rem;
+  background:var(--paper);color:var(--ink);border:1px solid #8698a4;border-radius:.4rem;font-size:1rem}
+.ow .ow-result,.ow .ow-actions,.ow .ow-row {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;
+}
+.ow .ow-result {padding:.85rem 1rem;background:var(--ok);color:var(--good);border-radius:.55rem}
+.ow .ow-result>div {flex:1 1 12rem}
+.ow .ow-actions {border-top:1px solid var(--line);padding-top:1.1rem}
+.ow .ow-choice {border:1px solid var(--line);border-radius:.6rem;padding:1rem;display:flex;align-items:baseline;gap:.65rem;cursor:pointer}
+.ow .ow-choice:has(:checked) {border-color:var(--accent);background:var(--tint)}
+.ow input[type="radio"] {accent-color:var(--accent)}
+.ow summary {min-height:2.75rem;cursor:pointer;font-weight:600;padding:.55rem 0}
+.ow details[open] summary {margin-bottom:1rem}
+.ow .ow-meter {height:.4rem;border-radius:1rem;background:var(--line);overflow:hidden}
+.ow .ow-meter>div {height:100%;background:var(--accent)}
+.ow .ow-nav {padding:1.5rem 1rem;display:flex;flex-direction:column;gap:1rem;min-height:100%}
+.ow .ow-nav ol {list-style:none;padding:0;margin:0}
+.ow .ow-nav li {position:relative;padding-block:.25rem}
+.ow .ow-nav li:not(:last-child)::before {content:"";position:absolute;inset-inline-start:1.73rem;top:50%;height:100%;width:2px;background:var(--line)}
+.ow .ow-nav li.done::before {background:var(--accent)}
+.ow .ow-step {width:100%;justify-content:flex-start;text-align:start;gap:.85rem;min-height:3.2rem;position:relative;font-weight:500}
+.ow .ow-step[aria-current="step"] {background:var(--tint);color:var(--accent);font-weight:750}
+.ow .ow-dot {display:grid;place-items:center;border:1px solid var(--muted);background:var(--paper);border-radius:50%;flex:0 0 2rem;height:2rem}
+.ow .done .ow-dot,.ow [aria-current] .ow-dot {background:#006859;color:white;border-color:#006859}
+.ow .ow-sheet {position:fixed;inset:0 auto 0 0;margin:0;color:var(--ink);background:var(--paper);border:0;
+  width:min(20rem,88vw);max-width:none;height:100dvh;max-height:none;overflow:auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.ow .ow-sheet::backdrop {background:#03172985}
+body:has(.ow-sheet[open]) {overflow:hidden}
+@container step (min-width:30rem) {
+  .ow .ow-origin {grid-template-columns:minmax(0,1fr) minmax(7rem,24%)}
+}
+@media (max-width:599.98px) {
+  .ow .ow-main {background:var(--paper);padding-inline:max(1rem,env(safe-area-inset-left)) max(1rem,env(safe-area-inset-right))}
+  .ow .ow-card {padding:0;border:0;box-shadow:none;border-radius:0;gap:1.05rem}
+  .ow .ow-actions {padding-bottom:.5rem}
+}
+@media (max-width:359.98px) {
+  .ow .ow-brand img {display:none}
+  .ow .ow-btn.primary {padding-inline:.85rem}
+}
+@media (min-width:960px) {
+  .ow {grid-template-columns:var(--rail) minmax(0,1fr)}
+  .ow .ow-small {display:none}
+  .ow .ow-wide {display:inline-flex}
+  .ow .ow-rail {display:block;position:sticky;top:calc(var(--bar) + env(safe-area-inset-top));align-self:start;
+    height:calc(100dvh - var(--bar) - env(safe-area-inset-top));overflow:auto;background:var(--paper);border-right:1px solid var(--line)}
+}
+@media (max-height:460px) {
+  .ow .ow-bar {position:static}
+  .ow .ow-rail {top:0;height:100dvh}
+}
+@media (prefers-reduced-motion:reduce) {
+  .ow * {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

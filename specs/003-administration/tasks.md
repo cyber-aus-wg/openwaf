@@ -28,7 +28,7 @@ Phase 3 work can start as soon as its listed dependencies exist. Complete the re
 - [X] T010 [US2] Write failing assertions under `tests/administration/us2/` for `FR-003-04`, `FR-003-05`, `FR-003-06`. Cover `PORT-01`, `PORT-06`, `PORT-02`, `UI-01`. Use a fixture release with a changed version, a removed application and a malformed new entry.
 - [ ] T011 [US2] `portal/schema/`, `portal/data/` — TASK-PORT-01. Define strict inventory projection and fixtures. Compare against actual installation results. Reject synthetic secrets even in search and build output.
 - [X] T012 [US2] `src/CyberAus.OpenWAF.Web/`, `portal/content/` — TASK-PORT-02. Implement the menu, root portable types, MudBlazor theme, component pages and Hugo build. Validate the final artwork and external link labelling.
-- [ ] T013 [US2] `portal/` — TASK-PORT-04. Stage the versioned output and routes for 005. Test atomic publication, rollback and revocation despite failed generation.
+- [X] T013 [US2] `portal/` — TASK-PORT-04. Stage the versioned output and routes for 005. Test atomic publication, rollback and revocation despite failed generation.
 - [ ] T014 [US2] Check SC-003-02. Compare the release and inventory digests to the rendered entries. Test local paths offline and versioned external references separately when connected. Store the redacted run and failure history under the feature evidence reference.
 
 ### US3 · Commission and recover using published material

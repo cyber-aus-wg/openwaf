@@ -113,3 +113,5 @@ Use the work-order test as well as each functional case. For external obligation
 The site security lead must supply collector identity, trust, destination, queue and retention limits, clock tolerance, permitted fields, expected source cadence, severity thresholds, severity owners and notification targets before acceptance. Missing parameters leave delivery and response unverified.
 
 The first independent result is a controlled development milestone. Product and site acceptance require the integrated observations in the [plan](plan.md), [backlog](tasks.md) and [review checklist](checklist.md).
+
+**Registered features** — 006 is a new audit producer (FR-006-10, FR-006-11; WIZ-10, WIZ-11). 007 variants include or require delivery and observation (FR-007-06, DCK-06). These [006](../006-wizard/spec.md) and [007](../007-docker/spec.md) features are governed by the [006/007 amendment](../../design/constitution-amendment-006-007.md).

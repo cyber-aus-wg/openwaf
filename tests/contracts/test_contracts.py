@@ -11,7 +11,7 @@ import contracts  # noqa: E402
 
 class SharedExamples(unittest.TestCase):
     def test_every_contract_has_examples(self):
-        self.assertEqual(len(contracts.SCHEMAS), 12)
+        self.assertEqual(len(contracts.SCHEMAS), 15)
         for name in contracts.SCHEMAS:
             self.assertTrue((ROOT / "tests/fixtures" / name / "v1/expected.json").is_file(), name)
 

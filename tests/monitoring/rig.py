@@ -5,6 +5,7 @@ no real collector or notification endpoint is contacted.
 """
 import json
 import os
+import secrets
 import shutil
 import subprocess
 import tempfile
@@ -80,10 +81,15 @@ class Rig:
         leaf(certs, peer_ca, "server", peer, "serverAuth")
         for name in ("ca.crt", "client.crt", "client.key"):
             shutil.copy(certs / name, site / "tls" / name)
+        # Never let an identity mount fall back to a path on the host.
+        (self.dir / "identity").mkdir(mode=0o755)
+        (self.dir / "identity/configuration.yml").write_text("synthetic-unused\n")
+        (self.dir / "identity/configuration.yml").chmod(0o644)
         (site / "grafana/oidc-client-secret").write_text("synthetic-unused\n")
         for path in [*site.rglob("*"), *certs.rglob("*")]:
             path.chmod(0o755 if path.is_dir() else 0o644)
-        self.env = {**os.environ, "OPENWAF_SITE": str(self.dir), "PRODUCER_LOGS": str(self.dir / "producers"),
+        self.env = {**os.environ, "OPENWAF_SITE": str(self.dir),
+                    "OPENWAF_ROOT": str(self.dir), "PRODUCER_LOGS": str(self.dir / "producers"),
                     "GATEWAY_LOGS": str(self.dir / "gateway-logs"),
                     "GATEWAY_EVENTS": str(self.dir / "gateway-events"),
                     **built("exporter", "prometheus", "grafana"),
@@ -106,7 +112,49 @@ class Rig:
 
     def stop(self):
         self.compose("down", "--volumes", "--remove-orphans", check=False)
+        if getattr(self, "volume", None):
+            run("docker", "volume", "rm", "-f", self.volume, check=False)
         shutil.rmtree(self.dir, ignore_errors=True)
+
+    def add_identity(self, password):
+        """The shipped identity service and configuration, with a synthetic user."""
+        self.password = password
+        identity = self.dir / "identity"
+        for folder in (identity / "users", identity / "secrets"):
+            folder.mkdir()
+        shutil.copy(ROOT / "deploy/identity/configuration.yml", identity)
+        (identity / "notifier.yml").write_text("notifier:\n  filesystem:\n    filename: '/state/notification.txt'\n")
+        for name in ("session_secret", "storage_key", "reset_secret"):
+            (identity / "secrets" / name).write_text(secrets.token_hex(48))
+        self.env.update(built("management", "identity"))
+        image = self.env["OPENWAF_IDENTITY_IMAGE"]
+        digest = run("docker", "run", "--rm", "--network", "none", "--entrypoint", "authelia", image,
+                     "crypto", "hash", "generate", "argon2", "--password", password).stdout
+        user = {"disabled": False, "displayname": "admin-a", "password": digest.split("Digest: ")[1].strip(),
+                "email": "admin-a@openwaf.test", "groups": ["openwaf-admins"]}
+        (identity / "users/users.yml").write_text(json.dumps({"users": {"admin-a": user}}))
+        for path in [identity, *identity.rglob("*")]:
+            path.chmod(0o755 if path.is_dir() else 0o644)
+        self.volume = f"{self.files[1]}-identity-state"
+        run("docker", "volume", "create", self.volume)
+        run("docker", "run", "--rm", "--network", "none", "--user", "0", "-v", f"{self.volume}:/state",
+            "--entrypoint", "chown", image, "8000:8000", "/state")
+        override = self.dir / "identity.yaml"
+        override.write_text(f"volumes:\n  identity-state:\n    name: {self.volume}\n    external: true\n"
+                            "networks:\n  identity-egress: {internal: true}\n  management: {internal: true}\n")
+        self.env.update(OPENWAF_ROOT=str(self.dir), OPENWAF_PORTAL_HOST="portal.openwaf.test",
+                        OPENWAF_PORTAL_URL="https://portal.openwaf.test", OPENWAF_MANAGEMENT_ADDRESS="127.0.0.1",
+                        OPENWAF_NTP_ADDRESS="udp://127.0.0.1:123", OPENWAF_SMTP_SENDER="openwaf@openwaf.test",
+                        OPENWAF_SMTP_ADDRESS="submission://smtp.openwaf.test:587", OPENWAF_SMTP_USERNAME="openwaf")
+        self.files += ["-f", str(ROOT / "deploy/management/compose.yaml"), "-f", str(override)]
+
+    def sign_in(self, user, password):
+        """One first-factor attempt, as the management proxy would pass it on."""
+        body = json.dumps({"username": user, "password": password, "keepMeLoggedIn": False})
+        self.exec("identity", "wget", "-q", "-O", "/dev/null", "--header", "Content-Type: application/json",
+                  "--header", "X-Forwarded-Proto: https", "--header", "X-Forwarded-Host: portal.openwaf.test",
+                  "--header", "X-Forwarded-For: 192.0.2.7", "--post-data", body,
+                  "http://127.0.0.1:9091/auth/api/firstfactor", check=False)
 
     def emit(self, text, name="gateway.log"):
         path = self.dir / "producers" / name

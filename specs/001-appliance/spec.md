@@ -71,6 +71,7 @@ Each row is mandatory in its applicable profile. The work items have independent
 | FR-001-06 | US2 | Reconcile effective configuration with the approved revision after restart and change. Admit traffic only after 002 readiness. Keep local management, protection and logging available without external connectivity. Report stale advisories. | RES-03, NET-05, HOST-03 | — |
 | FR-001-07 | US3 | Generate a signed execution manifest. Stage explicit file trust and SHA-256 integrity with package changes. Verify fapolicyd and auditd on each applicable host, interpreter and filesystem before enforcing. | HOST-01 | EXE-10, EXE-11 |
 | FR-001-08 | US3 | Import external workstation and Windows execution evidence separately. Verify allow and deny observations at the collector, after changes and at least annually. | HOST-03 | EXE-12, EXE-13 |
+| FR-001-09 | US2 | Accept setup activation requests through one host service. Take only a typed request (draft digest, expected revision, operation ID) and the candidate it names from a dedicated volume. Revalidate, activate at most once through the existing staged path and report the outcome. Grant no container host or runtime authority. | HOST-04 | — |
 
 
 ## Information exchanged
@@ -95,6 +96,7 @@ Include a missing observation, an unexpected binding, a stale host record and an
 | HOST-01 | Feature check | Substitute an unexpected mount, default credential or runtime-socket exposure in an isolated candidate. | Reject each candidate. The clean deployment runs with distinct restricted identities and the declared writable paths. | FR-001-02, FR-001-07 |
 | HOST-02 | Feature check | Import a valid customer-host report, then omit the boot observation and change its asset ID in independent copies. | Accept the first fixture only. Do not infer host state from the image or perform a host change. | FR-001-01, FR-001-03 |
 | HOST-03 | Feature check | Compare the running baseline after an approved change, then simulate drift and a missed assessment using a controlled clock. | Schedule the change check, block unexplained drift and report stale evidence to the independent observer. | FR-001-06, FR-001-08 |
+| HOST-04 | Feature check | Submit one valid request, then stale, altered, replayed, malformed, oversized and linked-path requests, interrupt the service mid-activation and remove it. | The valid request activates once. Every other request is refused with the active revision unchanged. Interruption ends admitted on a verified revision or isolated. Without the service nothing activates. | FR-001-09 |
 
 
 ## Control acceptance links
@@ -118,3 +120,5 @@ Use the work-order test as well as each functional case. For external obligation
 The site network administrator supplies addresses, address families, interfaces, resolver, time service, jump path and approved egress. The platform owner identifies supported platforms and execution-policy coverage. Block affected bindings or claims until proved.
 
 The first independent result is a controlled development milestone. Product and site acceptance require the integrated observations in the [plan](plan.md), [backlog](tasks.md) and [review checklist](checklist.md).
+
+**Registered features** — 006 requests activation through this feature (FR-006-10, WIZ-10). 007 renders its variants from this feature's composition (FR-007-01, FR-007-03, FR-007-04, FR-007-07; DCK-01, DCK-03, DCK-04, DCK-07). These [006](../006-wizard/spec.md) and [007](../007-docker/spec.md) features are governed by the [006/007 amendment](../../design/constitution-amendment-006-007.md).

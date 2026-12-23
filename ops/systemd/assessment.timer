@@ -1,0 +1,11 @@
+[Unit]
+Description=OpenWAF: assess enrolled assets every 12 hours, caught up after downtime
+
+[Timer]
+OnBootSec=5min
+OnCalendar=*-*-* 00/12:00:00
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

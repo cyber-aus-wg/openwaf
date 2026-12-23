@@ -1,0 +1,20 @@
+# Test overlay for 007: a synthetic origin on the gateway's own network, with no
+# published port. It is the only origin the gateway can reach; a peer on any other
+# network cannot. Never part of a deployable variant.
+services:
+  origin:
+    image: python:3.14-slim@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76
+    command: ["python3", "-I", "-u", "/app/origin.py"]
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment: {ORIGIN_NAME: origin}
+    volumes:
+      - ${ORIGIN_DIR:?}/origin.py:/app/origin.py:ro
+      - ${RUN_DIR:?}/origin.crt:/tls/origin.crt:ro
+      - ${RUN_DIR:?}/origin.key:/tls/origin.key:ro
+    networks:
+      back:
+        aliases: [app.internal.example]
+    restart: "no"

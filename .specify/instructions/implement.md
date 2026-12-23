@@ -19,9 +19,10 @@ only, using steps 3 to 6.
    in `status.md` and still has a task that is neither done, deferred nor
    blocked.
 
-Order: **001, 002, 004, 003, 005.** This is the integration order of the
-[implementation plan](../../design/OpenWAF-implementation-plan.md): protection
-first, then administration, then maintainability.
+Order: **001, 002, 004, 003, 005, 006, 007.** 001 to 005 follow the integration
+order of the [implementation plan](../../design/OpenWAF-implementation-plan.md):
+protection first, then administration, then maintainability. 006 and then 007
+follow, as [registered](../../specs/006-007-integration.md).
 
 ## 2. Load the feature
 
@@ -97,7 +98,7 @@ full pass releases nothing new.
 
 ## 8. Stop
 
-Stop when all five features are `[X]`, or when every remaining task is blocked
+Stop when all seven features are `[X]`, or when every remaining task is blocked
 on something outside the session. Before stopping:
 
 1. Run the repository checks and each suite that exists; record actual results.

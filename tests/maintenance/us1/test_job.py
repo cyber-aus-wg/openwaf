@@ -1,6 +1,7 @@
 """US1 scheduled job: skipped runs, lock, retry limit and last success (TEST-VUL-10)."""
 import fcntl
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -46,6 +47,13 @@ class Job(unittest.TestCase):
             fcntl.flock(handle, fcntl.LOCK_EX)
             self.assertEqual(self.run_job("2026-12-22T00:00:00Z")["result"], "locked")
         self.assertEqual(self.calls, 0)
+        self.assertEqual(Path(f"{self.state}.locked").read_text(), "2026-12-22T00:00:00Z\n")
+
+    def test_command_line_as_the_timer_runs_it(self):
+        done = subprocess.run([sys.executable, "-I", job.__file__, str(self.state), "--interval-hours", "6",
+                               "--retries", "0", "--", sys.executable, "-I", "-c", "pass"],
+                              capture_output=True, text=True)
+        self.assertEqual((done.returncode, json.loads(done.stdout)["result"]), (0, "ok"), done.stderr)
 
 
 if __name__ == "__main__":

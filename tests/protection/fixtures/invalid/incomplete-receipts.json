@@ -1,0 +1,24 @@
+{
+  "results": [
+    {
+      "schemaVersion": "1.0.0",
+      "run": "fixture-run",
+      "case": "WAF-01",
+      "requestId": "fixture-2",
+      "observer": "synthetic",
+      "expected": "deny",
+      "actual": "deny",
+      "dispatched": false,
+      "ruleId": 100001,
+      "originReceipts": null,
+      "invocations": null,
+      "stateBefore": "Eaten",
+      "stateAfter": "Eaten",
+      "windowComplete": false,
+      "verdict": "Passed",
+      "evidenceRefs": [
+        "fixtures/valid/receipts.json"
+      ]
+    }
+  ]
+}

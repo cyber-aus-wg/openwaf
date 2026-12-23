@@ -3,12 +3,14 @@
 FR-003-04, FR-003-06, FR-003-07; PORT-01, PORT-02 (static part), PORT-06.
 Needs Hugo. A missing Hugo is an error, not a skip.
 """
+import contextlib
 import json
 import re
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURES = ROOT / "tests/administration/fixtures"
@@ -106,6 +108,32 @@ class Publication(unittest.TestCase):
             self.publish("invalid/inventory-duplicate.json")
         self.assertNotIn("extension", json.dumps(self.current()))
         self.assertNotIn("extension.openwaf.test", (self.out / "current/routes.json").read_text())
+
+    def test_a_revocation_during_a_build_is_not_undone_by_its_publication(self):
+        self.publish("valid/inventory-release-a.json")
+        original = build.hugo
+
+        def revoke_then_build(*arguments, **options):
+            build.revoke("extension", self.out)
+            original(*arguments, **options)
+
+        with mock.patch.object(build, "hugo", revoke_then_build), contextlib.suppress(build.Rejected):
+            self.publish("valid/inventory-release-a.json")
+        self.assertNotIn("extension", json.dumps(self.current()))
+        self.assertNotIn("extension.openwaf.test", (self.out / "current/routes.json").read_text())
+        self.assertFalse((self.out / "current/docs/components/extension").exists())
+
+    def test_revocation_leaves_no_link_to_the_withdrawn_guides(self):
+        self.publish("valid/inventory-release-a.json")
+        build.revoke("extension", self.out)
+        for folder in ("docs", "recovery"):
+            for page in (self.out / "current" / folder).rglob("*.html"):
+                text = page.read_text()
+                self.assertNotIn("components/extension", text, str(page.relative_to(self.out)))
+                if folder == "recovery":
+                    for link in re.findall(r'href="([^"#]+)', text):
+                        if not re.match(r"[a-z]+:", link):
+                            self.assertTrue((page.parent / link).resolve().is_file(), f"{page.name}: {link}")
 
     def test_grant_fixtures_get_their_expected_verdicts(self):
         context = {"now": "2026-12-22T00:00:00Z", "revoked": []}

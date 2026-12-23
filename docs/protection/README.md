@@ -64,6 +64,25 @@ is a prefix, otherwise it is exact. The rule tests the clock on each request, so
 the exception ends on time with no reload. An expired exception must be removed
 and the bundle signed again before the next activation is accepted.
 
+## Changing the policy
+
+1. Note the running revision from `/ready`.
+2. Build and sign the new bundle with a new `--revision`, then activate it with
+   `expectedActiveRevision` set to the running one and `--actor` naming who asked.
+3. On `accepted`, confirm `/ready` reports the new revision and policy digest.
+4. On `rejected`, nothing changed. The `reasons` say why: `STALE_REVISION` means
+   another change activated first, so reread and reapply the edit; `PROBE` means a
+   decision differs from the bundle's expectation; `RELOAD` means the running
+   gateway kept the previous release.
+
+Each decided attempt adds one record to `observations.jsonl` in the state folder
+(actor, result, reason, active revision), and each release lists its image and
+rule bundle identities in `identity.json`.
+
+XML attribute values are inspected. This is an opt-in in CRS 4.25 LTS that the
+baseline policy turns on; an application that carries markup or query-like text
+in attributes may need a scoped exception.
+
 ## Operating
 
 - Readiness: the container healthcheck, or `/ready` on 127.0.0.1:8081 inside it,

@@ -3,7 +3,8 @@
 
     job.py STATE.json --interval-hours N --retries N -- command ...
 
-The state file keeps the last attempt, last success and runs that did not happen.
+The state file keeps the last attempt, last success and runs that did not happen;
+STATE.json.locked lists the times a run found the lock held.
 """
 import argparse
 import fcntl
@@ -22,6 +23,8 @@ def run(state_path, work, now, interval_hours, retries):
         try:
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
+            with open(f"{state_path}.locked", "a") as record:
+                record.write(f"{now}\n")
             return {"result": "locked"}
         path = Path(state_path)
         state = json.loads(path.read_text()) if path.exists() else {"lastSuccessAt": None, "skippedRuns": 0}

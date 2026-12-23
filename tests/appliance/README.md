@@ -22,5 +22,8 @@ The collector exits 1 when any source could not be read.
 `host/` runs on a dedicated test VM with a snapshot named `base` (Debian 13 with
 `docker.io`, `docker-cli`, `docker-compose`, `iptables`, `curl` and the pinned
 Python image). `run.sh` checks paths and restart, `run-execution.sh` the
-execution policy, `run-first-proof.sh` the first end-to-end proof. They reset
+execution policy, `run-first-proof.sh` the first end-to-end proof,
+`run-activation.sh` the activation request service (`HOST-04`), and
+`run-maintenance.sh` the 005 host jobs (needs the pinned Trivy archive and a
+cached database). They reset
 the VM, so never point them at one in use. Set `REPLICA_NAME` (default `a001`).

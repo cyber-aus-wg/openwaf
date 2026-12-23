@@ -4,6 +4,16 @@ OpenWAF protects configured web applications at the edge of a local network. Del
 
 Product code is added only where configuring the selected open-source components cannot deliver the behaviour. Treat configuration as software and test its effect on a running system.
 
+## Read the handoff before continuing
+
+Work carries between sessions and models through files, not conversation history. Before starting or continuing any task, whether after a cleared context, a model change or as a delegated agent:
+
+1. Read [status.md](status.md), including its blockers and next action.
+2. Read the feature's `handoff-NNN.md` in full and resume from its stopping point and next action. Confirm both against `tasks.md` and the code.
+3. Read the handoffs of the features it depends on, and recent entries in [NOTES.md](NOTES.md) for decisions already made.
+
+Do not redo completed work or reopen a recorded decision without saying why. Before stopping, update the handoff so that someone with no other context can continue. A delegated agent is told these steps in its brief.
+
 ## Load only what the assignment needs
 
 At the start of a session:
@@ -42,8 +52,10 @@ Feature numbers are ownership boundaries, not an order of work.
 | 003 · [Secure administration and documentation](specs/003-administration/spec.md) | Management routes, navigation, portal and documentation assembly |
 | 004 · [Monitoring and incident response](specs/004-monitoring/spec.md) | Event compatibility and protected delivery |
 | 005 · [Updates, backup and recovery](specs/005-maintenance/spec.md) | Release selection, promotion and recovery |
+| 006 · [Setup wizard and configuration API](specs/006-wizard/spec.md) | Setup views, private configuration API (`/setup`, `/api/setup`) and saved drafts |
+| 007 · [Docker distribution and installation variants](specs/007-docker/spec.md) | Installation variant templates, bundles and Docker distribution |
 
-001 alone integrates `compose.yaml`; other features supply service fragments. Trex, Goat and independent adjudication are verification responsibilities coordinated with 002. 006 provider access and 007 community reporting stay deferred.
+001 alone integrates `compose.yaml`; other features supply service fragments. Trex, Goat and independent adjudication are verification responsibilities coordinated with 002. Provider access and community reporting stay deferred and unnumbered; they previously held 006 and 007.
 
 ## Working agreement
 

@@ -34,6 +34,9 @@ SCHEMAS = {
     "release-manifest": "release-manifest.schema.json",
     "recovery-set": "recovery-set.json",
     "verification-result": "verification-result.schema.json",
+    "activation-request": "activation-request.schema.json",
+    "activation-result": "activation-result.schema.json",
+    "activation-status": "activation-status.schema.json",
 }
 RECOVERY_KINDS = {"configuration", "policy", "identity-users", "identity-database",
                   "application-state", "permissions", "release", "documents"}
@@ -202,6 +205,31 @@ def verification_result(doc, ctx):
                      and doc["originReceipts"] == 1 and doc["invocations"] == 1)
     if not supported:
         yield "UNSUPPORTED_PASS"
+
+
+def activation_request(doc, ctx):
+    if "activeRevision" in ctx and doc["expectedActiveRevision"] != ctx["activeRevision"]:
+        yield "STALE_REVISION"
+
+
+def activation_result(doc, ctx):
+    if (doc["state"] == "applied") != (not doc["codes"]):
+        yield "CONTRADICTORY_RESULT"
+
+
+def activation_status(doc, ctx):
+    if duplicated(p["name"] for p in doc["policies"]):
+        yield "DUPLICATE_ID"
+    active = doc["activeSite"]
+    if active is None:
+        return
+    # A site document may carry references only; anything else there is not published.
+    if check("site", active, {}) or any(
+            not re.fullmatch(r"secret:trust/[a-z0-9][a-z0-9._-]{0,63}", s["origin"]["trustRef"])
+            for s in active["sites"]):
+        yield "SITE_INVALID"
+    elif active["revision"] != doc["activeRevision"]:
+        yield "REVISION_MISMATCH"
 
 
 def check(contract, document, context):

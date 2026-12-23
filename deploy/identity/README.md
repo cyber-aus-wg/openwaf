@@ -16,3 +16,27 @@ All must be readable by uid 8000 and by nobody unrelated. Keep a copy of
 `storage_key` apart from the database backup. Never commit any of them.
 
 Sessions are in memory: restarting the service signs everyone out.
+
+## Access grants
+
+`grants.py` makes membership of `openwaf-admins` follow the site's grant records;
+adding a user to that group by hand does not last. It needs `python3-yaml`,
+`python3-jsonschema` and `tools/contracts.py` with the shared schema.
+
+| Input | Content |
+| --- | --- |
+| Grant store | `{"grants": [...]}`, each an [access grant](../../schemas/access-grant.schema.json) |
+| Revocation list | A JSON list of grant identifiers. It must exist; `[]` to begin. Keep it apart from the store and never restore an older one |
+| User file | `users/users.yml`; rewritten as YAML, comments are not kept |
+
+A grant counts only for target `management` and scope `admin`, approved by
+someone else, not revoked, and before the first of: its expiry, 45 days after the
+later of approval and last use, and 12 months after revalidation. Unusable
+records withdraw every administrator.
+
+`reconcile` applies the records once, `revoke ID` records a revocation and
+applies it, and `watch` applies them every 300 seconds and at the next limit.
+Run `reconcile` after a restore before management is reachable. Nothing yet
+records privileged use: the site grant store must maintain `lastUsedAt`, and
+without that a grant ends 45 days after approval. Installing and supervising
+`watch` on the host is not done.

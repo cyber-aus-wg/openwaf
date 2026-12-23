@@ -17,6 +17,20 @@
 - [Maintenance](https://cyber-aus-wg.github.io/openwaf/markdown/guides/maintenance/README.md): Updates and release decisions.
 - [Recovery](https://cyber-aus-wg.github.io/openwaf/markdown/guides/maintenance/recovery/README.md): Backup custody and restore order.
 
+## Design documents and specifications
+
+The design documents are the input for the feature specifications under `specs/`, and agents implement the specifications. Those dated 21 December 2026 still describe five features; 006 (setup wizard) and 007 (Docker distribution) were added on 23 December.
+
+- [Design index](https://github.com/cyber-aus-wg/openwaf/blob/main/design/README.md): What each design document holds and later decisions.
+- [Design](https://github.com/cyber-aus-wg/openwaf/blob/main/design/OpenWAF-design.md): Problem, goals, features, component decisions and tests.
+- [Implementation plan](https://github.com/cyber-aus-wg/openwaf/blob/main/design/OpenWAF-implementation-plan.md): Implementation order and theme mapping.
+- [Portal design](https://github.com/cyber-aus-wg/openwaf/blob/main/design/OpenWAF-portal.md): Administration boundaries and documentation.
+- [Test plan](https://github.com/cyber-aus-wg/openwaf/blob/main/design/OpenWAF-test-plan.md): Cases, verdicts, evidence and release criteria.
+- [Constitution amendment for 006 and 007](https://github.com/cyber-aus-wg/openwaf/blob/main/design/constitution-amendment-006-007.md): Applied on 23 December 2026 as constitution 2.0.0.
+- [Specification reading copy](https://github.com/cyber-aus-wg/openwaf/blob/main/design/OpenWAF-specifications.md): A dated reading copy (21 December 2026) for people, not regenerated.
+- [Agent instructions](https://github.com/cyber-aus-wg/openwaf/blob/main/AGENTS.md): How agents work from the specifications.
+- [Feature specifications](https://github.com/cyber-aus-wg/openwaf/tree/main/specs): What agents implement.
+
 ## Project and community
 
 - [About](https://cyber-aus-wg.github.io/openwaf/markdown/about.md): Publisher and contribution options.
