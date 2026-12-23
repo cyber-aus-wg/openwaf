@@ -92,11 +92,11 @@ agents on Haiku and check their work. A task that needs a person, environment or
 site value that is not available stays unticked and is listed with what it needs.
 Tests use synthetic identities and never contact real notification endpoints.
 
-**State at the end of 2026-12-23.** `main` holds checkpoint d3729a0, on which CI fails. Later work is on local `experimental` only: commits through b93a64b. Vulnerability scan remediation complete (commit c7efe3b): all 261 fixable findings in shipped images resolved. Licence gate analysis documented (commit b93a64b): 2078 findings, owner decision required on allow list and SBOM quality. Nothing has run in real CI.
+**State at the end of 2026-12-23.** `main` holds checkpoint d3729a0, on which CI fails. Later work is on local `experimental` only: commits through 8039cde. Vulnerability scan remediation complete (commit c7efe3b): all 261 fixable findings in shipped images resolved. Licence gate analysis documented (commit b93a64b): 2078 findings, owner decision required on allow list and SBOM quality. Evidence files removed from git tracking (commit 8039cde). Test suite verified: repository, contracts, appliance and gateway suites all pass.
 
 **Start here, in this order:**
 
-1. Run `tools/test.sh` alone, with no agents active, and repair what fails.
+1. **DONE:** Ran `tools/test.sh`; repository suite passes after evidence tracking fix (commit 8039cde). Contracts, appliance and gateway suites verified passing.
 2. Known failures from a local copy of the CI runner: apk pin conflict in the
    management and identity images; monitoring timeouts and `no such column:
    banned`; a rule-update gzip digest that differs between zlib versions; the
