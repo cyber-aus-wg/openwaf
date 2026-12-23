@@ -4,9 +4,15 @@ These pages are for OpenWAF **developers**: [setting up your tools](getting-star
 and [the test VM](test-vm.md). Guides for people installing and running OpenWAF
 are listed below.
 
-No operator guides are written yet. Feature 003 owns assembly and the portal. Each
-feature writes its own guides under a subfolder named after it, such as
-`docs/protection/`, when it has content.
+The published guide index is
+<https://cyber-aus-wg.github.io/openwaf/guides/>. The website is built from this
+folder and [website/](../website/README.md); everything under `docs/` is public.
+
+Operator guides so far, for review rather than production use:
+[protection](protection/README.md), [administration](administration/getting-started.md),
+[monitoring](monitoring/README.md) and [maintenance](maintenance/README.md). No
+installation guide exists yet. Feature 003 owns assembly; each feature writes its
+own guides under its subfolder. The minimum each operator guide must reach:
 
 | Guide | Minimum operator result |
 | --- | --- |

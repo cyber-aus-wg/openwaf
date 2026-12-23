@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ .Title }} · OpenWAF</title>
+<link rel="stylesheet" href="{{ "guides.css" | relURL }}">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<img src="{{ "logo-dark.png" | relURL }}" alt="OpenWAF" width="48" height="48">
+<nav aria-label="Guides">
+<a href="{{ .Site.Home.RelPermalink }}">Guides</a>
+{{ range .Site.Home.Pages }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
+</nav>
+</header>
+<main id="content">
+<h1>{{ .Title }}</h1>
+{{ block "main" . }}{{ end }}
+</main>
+</body>
+</html>

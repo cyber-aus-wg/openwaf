@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triage and escalation (Monitoring) | OpenWAF</title>
+<meta name="description" content="The alert names the severity and owner. Times are agreed with each site before commissioning; none is assumed here.">
+<link rel="canonical" href="https://cyber-aus-wg.github.io/openwaf/monitoring/triage.html">
+<link rel="alternate" type="text/markdown" href="../markdown/guides/monitoring/triage.md">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/openwaf-icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../assets/brand/openwaf-icon-16.png">
+<link rel="apple-touch-icon" href="../assets/brand/openwaf-icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="home" href="../" aria-label="OpenWAF home"><img src="../assets/brand/openwaf-logo.png" alt="" width="76" height="60"></a>
+<nav aria-label="Main"><ul>
+<li><a href="../#features">Features</a></li>
+<li><a href="../deployment/">Deployment</a></li>
+<li><a href="../guides/" aria-current="page">Guides</a></li>
+<li><a href="../about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+</ul></nav>
+</div></header>
+<main id="main" class="wrap guides">
+<h1 id="triage-and-escalation">Triage and escalation</h1>
+<p>The alert names the severity and owner. Times are agreed with each site before
+commissioning; none is assumed here.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Alert</th>
+					<th>Severity</th>
+					<th>First check</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Monitoring source is not being scraped</td>
+					<td>high</td>
+					<td>Is <code>exporter</code> running? Use the independent observer meanwhile</td>
+			</tr>
+			<tr>
+					<td>Audit records were discarded</td>
+					<td>high</td>
+					<td>Collector reachability and disk budget; reconcile and replay</td>
+			</tr>
+			<tr>
+					<td>Collector cannot be reached or verified</td>
+					<td>high</td>
+					<td>Network, collector certificate and name</td>
+			</tr>
+			<tr>
+					<td>Delivery to the collector has stalled</td>
+					<td>high</td>
+					<td>Collector, certificate and name</td>
+			</tr>
+			<tr>
+					<td>Enforcement has not been independently verified</td>
+					<td>high</td>
+					<td>Run the observer. A healthy service is not evidence</td>
+			</tr>
+			<tr>
+					<td>Execution was refused</td>
+					<td>high</td>
+					<td>Which program, which actor, was it expected</td>
+			</tr>
+			<tr>
+					<td>Expected log source is silent</td>
+					<td>medium</td>
+					<td>Source service and its log path</td>
+			</tr>
+			<tr>
+					<td>Repeated failed authentication</td>
+					<td>medium</td>
+					<td>Account, source, lockout</td>
+			</tr>
+			<tr>
+					<td>Privilege change recorded</td>
+					<td>medium</td>
+					<td>Match it to an approval</td>
+			</tr>
+			<tr>
+					<td>Producer records were rejected</td>
+					<td>low</td>
+					<td><code>rejected.log</code> (restricted); fix the producer</td>
+			</tr>
+	</tbody>
+</table>
+<table>
+	<thead>
+			<tr>
+					<th>Role</th>
+					<th>Site value</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Primary duty person</td>
+					<td><em>to be named</em></td>
+			</tr>
+			<tr>
+					<td>Alternate</td>
+					<td><em>to be named</em></td>
+			</tr>
+			<tr>
+					<td>Review time per severity</td>
+					<td><em>to be agreed</em></td>
+			</tr>
+			<tr>
+					<td>Escalate after</td>
+					<td><em>to be agreed</em></td>
+			</tr>
+			<tr>
+					<td>Alternate observation path if Grafana is down</td>
+					<td>independent observer, <code>openwaf_*</code> metrics, collector custodian</td>
+			</tr>
+	</tbody>
+</table>
+<p>Automatic escalation to the alternate on missing acknowledgement is not provisioned.</p>
+<h2 id="redacted-diagnostic-export">Redacted diagnostic export</h2>
+<p>Share the alert name, times, event IDs, the projected records from
+<code>accepted.jsonl</code> and the reconciliation result. Never share <code>rejected.log</code>, raw
+gateway audit logs, certificates or keys.</p>
+
+<p class="markdown"><a href="../markdown/guides/monitoring/triage.md">View Markdown</a></p>
+</main>
+<footer><div class="wrap">
+<ul>
+<li><a href="../guides/">Guides</a></li>
+<li><a href="../about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+<li><a href="../llms.txt">Documentation for AI agents</a></li>
+</ul>
+<a class="publisher" href="https://www.linkedin.com/groups/40991368/" aria-label="CyberAus on LinkedIn"><span>Published by</span><img src="../assets/brand/cyberaus-logo.png" alt="" width="48" height="48"></a>
+</div></footer>
+</body>
+</html>

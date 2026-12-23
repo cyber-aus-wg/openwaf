@@ -20,7 +20,7 @@ Review [requirements](spec.md), [implementation plan](plan.md) and [tasks](tasks
 - [ ] CHK008 US2 · Keep customer audit delivery accountable has working evidence for SC-004-02, FR-004-03 through FR-004-04 and `LOG-02`, `MON-02`.
 - [ ] CHK009 US3 · Detect failures and rehearse response has working evidence for SC-004-03, FR-004-05 through FR-004-07 and `MON-01`, `MON-03`, `LOG-02`, `LOG-01`.
 - [ ] CHK010 A single trace explains a denial, an upstream error and missing observations without exposing customer data.
-- [ ] CHK011 Queue saturation and recovery have measured limits, explicit gaps and receipt reconciliation.
+- [X] CHK011 Queue saturation and recovery have measured limits, explicit gaps and receipt reconciliation. Component rig only, 2026-12-22, uncommitted: 128 KiB budget gave a 148 KiB spool; missing receipts equalled counted discards; see [handoff](handoff-004.md).
 - [ ] CHK012 On-call staff receive a test alert and rehearse escalation without transmitting a real report.
 
 ## Coverage and handoff

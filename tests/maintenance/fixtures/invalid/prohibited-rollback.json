@@ -1,0 +1,100 @@
+{
+  "active": {
+    "schemaVersion": "1.0.0",
+    "release": "release-b",
+    "commit": "846ce996ec8ce157a192a8d61c8cb074413e3ff8",
+    "platform": "linux/amd64",
+    "locks": [
+      {
+        "name": "compose",
+        "sha256": "sha256:4afaeb2f5a0397edd1e8d363f1abf68e9be3cccb1e9212d8cc1152e0237ed36d"
+      }
+    ],
+    "components": [
+      {
+        "id": "gateway",
+        "version": "1.1.0",
+        "digest": "sha256:e78713726d75a87c65077d9a65918a0cc48f5c5ff72b6ef17bdd3a9e1e9b258d",
+        "image": "example.invalid/gateway@sha256:e78713726d75a87c65077d9a65918a0cc48f5c5ff72b6ef17bdd3a9e1e9b258d"
+      },
+      {
+        "id": "management",
+        "version": "1.1.0",
+        "digest": "sha256:de58fde1d26f35418cf6e981aea71a83c6056cf85ca9ee11921ee40d492064c4",
+        "image": "example.invalid/management@sha256:de58fde1d26f35418cf6e981aea71a83c6056cf85ca9ee11921ee40d492064c4"
+      }
+    ],
+    "configurationRevision": "config-release-b",
+    "policyDigest": "sha256:d6d8b9d94fc52c1b7dc2a665951ad59773ec4db44bfb35889281e5babbf3292e",
+    "portalRevision": "portal-release-b",
+    "restoreCompatibleWith": [],
+    "sequence": 2,
+    "expiresAt": "2027-06-30T00:00:00Z",
+    "recoveryAssets": [
+      {
+        "name": "recovery-guide",
+        "digest": "sha256:83ca68be6227af2feb15f227485ed18aff8ecae99416a4bd6df3be1b5e8059b4"
+      }
+    ],
+    "licenceReview": {
+      "reviewer": "fixture-reviewer",
+      "digest": "sha256:7466684625aa64c2bc4f957a9968830843f8b1482e171b9f0771e101e7dfa072"
+    },
+    "evidence": [
+      {
+        "name": "tests",
+        "digest": "sha256:59830ebc3a4184110566bf1a290d08473dfdcbd492ce498b14cd1a5e2fa2e441"
+      }
+    ]
+  },
+  "candidate": {
+    "schemaVersion": "1.0.0",
+    "release": "release-a",
+    "commit": "f4031dcca1fc8a1a48d2571166e3b1124c849628",
+    "platform": "linux/amd64",
+    "locks": [
+      {
+        "name": "compose",
+        "sha256": "sha256:f2aa73aa76407803cce765605b60460717c05c90c31fe6d29b5ce54d728b4b7d"
+      }
+    ],
+    "components": [
+      {
+        "id": "gateway",
+        "version": "1.0.0",
+        "digest": "sha256:5a757bf216b5bb9fa7b56ec1b9bdaf0e4a85ee4f2757b2c551f05f238c6b7a3f",
+        "image": "example.invalid/gateway@sha256:5a757bf216b5bb9fa7b56ec1b9bdaf0e4a85ee4f2757b2c551f05f238c6b7a3f"
+      },
+      {
+        "id": "management",
+        "version": "1.0.0",
+        "digest": "sha256:bf577bd4f5097e8c5db393bfbce0962fafdb371b618812e66d4ba43927542f15",
+        "image": "example.invalid/management@sha256:bf577bd4f5097e8c5db393bfbce0962fafdb371b618812e66d4ba43927542f15"
+      }
+    ],
+    "configurationRevision": "config-release-a",
+    "policyDigest": "sha256:d6d8b9d94fc52c1b7dc2a665951ad59773ec4db44bfb35889281e5babbf3292e",
+    "portalRevision": "portal-release-a",
+    "restoreCompatibleWith": [
+      "release-a"
+    ],
+    "sequence": 1,
+    "expiresAt": "2027-06-30T00:00:00Z",
+    "recoveryAssets": [
+      {
+        "name": "recovery-guide",
+        "digest": "sha256:83ca68be6227af2feb15f227485ed18aff8ecae99416a4bd6df3be1b5e8059b4"
+      }
+    ],
+    "licenceReview": {
+      "reviewer": "fixture-reviewer",
+      "digest": "sha256:7466684625aa64c2bc4f957a9968830843f8b1482e171b9f0771e101e7dfa072"
+    },
+    "evidence": [
+      {
+        "name": "tests",
+        "digest": "sha256:59830ebc3a4184110566bf1a290d08473dfdcbd492ce498b14cd1a5e2fa2e441"
+      }
+    ]
+  }
+}

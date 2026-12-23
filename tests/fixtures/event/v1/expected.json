@@ -77,6 +77,20 @@
         "UNSUPPORTED_VERSION"
       ],
       "why": "An unrecognised version is never read as the current one."
+    },
+    {
+      "file": "valid/allowed-without-rule.json",
+      "context": {},
+      "expect": [],
+      "why": "No rule decides an allowed request."
+    },
+    {
+      "file": "invalid/denied-without-rule-or-reason.json",
+      "context": {},
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "A denial names the rule or states a reason."
     }
   ]
 }

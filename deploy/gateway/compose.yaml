@@ -1,0 +1,42 @@
+# Gateway service fragment for 001 to compose. The release it serves is written
+# by deploy/gateway/validation/activate.py; activate once before first start.
+services:
+  gateway:
+    image: ghcr.io/coreruleset/modsecurity-crs@sha256:f53985c6fe56a4fc93abd6cb3c4f0753b5c8c9c469445b72dbf50c7f26195ad1
+    # The image entrypoint and its permissive defaults are deliberately not used.
+    entrypoint: ["nginx"]
+    command: ["-c", "/etc/openwaf/current/nginx.conf", "-e", "/dev/stderr", "-g", "daemon off;"]
+    user: "101:${OPENWAF_GID:-101}"
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      resources:
+        limits: {memory: 512M, cpus: "1.0"}
+    volumes:
+      - ${OPENWAF_STATE:-/srv/openwaf/gateway}:/etc/openwaf:ro
+      # Restricted dispatch and audit files, read by the 004 adapter. Bounded and
+      # in memory: a full or unread volume loses records, never protection.
+      - gateway-logs:/var/log/openwaf
+    ports:
+      - "${OPENWAF_PUBLIC_IP:?set the service address}:443:8443"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:8081/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: "50m", max-file: "5"}
+    networks: [back]
+networks:
+  back: {}
+volumes:
+  gateway-logs:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: "uid=101,gid=${OPENWAF_GID:-101},mode=0770,size=64m,nosuid,nodev,noexec"

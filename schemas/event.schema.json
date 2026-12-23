@@ -112,6 +112,14 @@
               "not-dispatched",
               "unknown"
             ]
+          },
+          "asset": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
           }
         },
         "allOf": [
@@ -127,9 +135,56 @@
               "required": [
                 "site",
                 "mode",
-                "ruleId",
                 "policyDigest",
                 "dispatch"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "kind",
+                "result"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "decision"
+                },
+                "result": {
+                  "const": "denied"
+                }
+              }
+            },
+            "then": {
+              "anyOf": [
+                {
+                  "required": [
+                    "ruleId"
+                  ]
+                },
+                {
+                  "required": [
+                    "reason"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "authentication",
+                    "privilege"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "asset",
+                "reason"
               ]
             }
           }

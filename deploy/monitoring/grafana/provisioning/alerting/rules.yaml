@@ -1,0 +1,503 @@
+{
+ "apiVersion": 1,
+ "groups": [
+  {
+   "orgId": 1,
+   "name": "openwaf",
+   "folder": "OpenWAF",
+   "interval": "10s",
+   "rules": [
+    {
+     "uid": "owaf-collector-scrape",
+     "title": "Monitoring source is not being scraped",
+     "condition": "B",
+     "for": "0s",
+     "noDataState": "Alerting",
+     "execErrState": "Alerting",
+     "labels": {
+      "severity": "high",
+      "owner": "$ALERT_OWNER"
+     },
+     "annotations": {
+      "summary": "Monitoring source is not being scraped"
+     },
+     "data": [
+      {
+       "refId": "A",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "datasourceUid": "openwaf-prometheus",
+       "model": {
+        "refId": "A",
+        "expr": "(up{job=\"openwaf\"} == bool 0) or (absent(up{job=\"openwaf\"}))",
+        "instant": true
+       }
+      },
+      {
+       "refId": "B",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "B",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            0
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "uid": "owaf-queue-loss",
+     "title": "Audit records were discarded",
+     "condition": "B",
+     "for": "0s",
+     "noDataState": "OK",
+     "execErrState": "Alerting",
+     "labels": {
+      "severity": "high",
+      "owner": "$ALERT_OWNER"
+     },
+     "annotations": {
+      "summary": "Audit records were discarded"
+     },
+     "data": [
+      {
+       "refId": "A",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "datasourceUid": "openwaf-prometheus",
+       "model": {
+        "refId": "A",
+        "expr": "openwaf_queue_discarded_total > bool 0",
+        "instant": true
+       }
+      },
+      {
+       "refId": "B",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "B",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            0
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "uid": "owaf-delivery",
+     "title": "Delivery to the collector has stalled",
+     "condition": "B",
+     "for": "0s",
+     "noDataState": "OK",
+     "execErrState": "Alerting",
+     "labels": {
+      "severity": "high",
+      "owner": "$ALERT_OWNER"
+     },
+     "annotations": {
+      "summary": "Delivery to the collector has stalled"
+     },
+     "data": [
+      {
+       "refId": "A",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "datasourceUid": "openwaf-prometheus",
+       "model": {
+        "refId": "A",
+        "expr": "(min_over_time(openwaf_queue_messages[30s]) > bool 0) * (delta(openwaf_queue_messages[30s]) >= bool 0)",
+        "instant": true
+       }
+      },
+      {
+       "refId": "B",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "B",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            0
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "uid": "owaf-source-missing",
+     "title": "Expected log source is silent",
+     "condition": "B",
+     "for": "0s",
+     "noDataState": "OK",
+     "execErrState": "Alerting",
+     "labels": {
+      "severity": "medium",
+      "owner": "$ALERT_OWNER"
+     },
+     "annotations": {
+      "summary": "Expected log source is silent"
+     },
+     "data": [
+      {
+       "refId": "A",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "datasourceUid": "openwaf-prometheus",
+       "model": {
+        "refId": "A",
+        "expr": "(time() - openwaf_source_last_event_timestamp_seconds) > bool scalar(openwaf_config_source_stale_seconds)",
+        "instant": true
+       }
+      },
+      {
+       "refId": "B",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "B",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            0
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "uid": "owaf-verification-stale",
+     "title": "Enforcement has not been independently verified",
+     "condition": "B",
+     "for": "0s",
+     "noDataState": "OK",
+     "execErrState": "Alerting",
+     "labels": {
+      "severity": "high",
+      "owner": "$ALERT_OWNER"
+     },
+     "annotations": {
+      "summary": "Enforcement has not been independently verified"
+     },
+     "data": [
+      {
+       "refId": "A",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "datasourceUid": "openwaf-prometheus",
+       "model": {
+        "refId": "A",
+        "expr": "(time() - openwaf_verification_last_passed_timestamp_seconds) > bool scalar(openwaf_config_verification_stale_seconds)",
+        "instant": true
+       }
+      },
+      {
+       "refId": "B",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "B",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            0
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "uid": "owaf-auth-failures",
+     "title": "Repeated failed authentication",
+     "condition": "B",
+     "for": "0s",
+     "noDataState": "OK",
+     "execErrState": "Alerting",
+     "labels": {
+      "severity": "medium",
+      "owner": "$ALERT_OWNER"
+     },
+     "annotations": {
+      "summary": "Repeated failed authentication"
+     },
+     "data": [
+      {
+       "refId": "A",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "datasourceUid": "openwaf-prometheus",
+       "model": {
+        "refId": "A",
+        "expr": "sum(increase(openwaf_events_total{kind=\"authentication\",result=~\"failed|denied\"}[5m])) > bool scalar(openwaf_config_auth_failure_threshold)",
+        "instant": true
+       }
+      },
+      {
+       "refId": "B",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "B",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            0
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "uid": "owaf-privilege",
+     "title": "Privilege change recorded",
+     "condition": "B",
+     "for": "0s",
+     "noDataState": "OK",
+     "execErrState": "Alerting",
+     "labels": {
+      "severity": "medium",
+      "owner": "$ALERT_OWNER"
+     },
+     "annotations": {
+      "summary": "Privilege change recorded"
+     },
+     "data": [
+      {
+       "refId": "A",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "datasourceUid": "openwaf-prometheus",
+       "model": {
+        "refId": "A",
+        "expr": "sum(increase(openwaf_events_total{kind=\"privilege\"}[5m])) > bool 0",
+        "instant": true
+       }
+      },
+      {
+       "refId": "B",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "B",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            0
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "uid": "owaf-execution",
+     "title": "Execution was refused",
+     "condition": "B",
+     "for": "0s",
+     "noDataState": "OK",
+     "execErrState": "Alerting",
+     "labels": {
+      "severity": "high",
+      "owner": "$ALERT_OWNER"
+     },
+     "annotations": {
+      "summary": "Execution was refused"
+     },
+     "data": [
+      {
+       "refId": "A",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "datasourceUid": "openwaf-prometheus",
+       "model": {
+        "refId": "A",
+        "expr": "sum(increase(openwaf_events_total{kind=\"execution\",result=\"denied\"}[5m])) > bool 0",
+        "instant": true
+       }
+      },
+      {
+       "refId": "B",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "B",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            0
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "uid": "owaf-rejected",
+     "title": "Producer records were rejected",
+     "condition": "B",
+     "for": "0s",
+     "noDataState": "OK",
+     "execErrState": "Alerting",
+     "labels": {
+      "severity": "low",
+      "owner": "$ALERT_OWNER"
+     },
+     "annotations": {
+      "summary": "Producer records were rejected"
+     },
+     "data": [
+      {
+       "refId": "A",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "datasourceUid": "openwaf-prometheus",
+       "model": {
+        "refId": "A",
+        "expr": "openwaf_records_rejected_total > bool 0",
+        "instant": true
+       }
+      },
+      {
+       "refId": "B",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "B",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            0
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "uid": "owaf-collector-unreachable",
+     "title": "Collector cannot be reached or verified",
+     "condition": "B",
+     "for": "10s",
+     "noDataState": "OK",
+     "execErrState": "Alerting",
+     "labels": {
+      "severity": "high",
+      "owner": "$ALERT_OWNER"
+     },
+     "annotations": {
+      "summary": "Collector cannot be reached or verified"
+     },
+     "data": [
+      {
+       "refId": "A",
+       "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+       },
+       "datasourceUid": "openwaf-prometheus",
+       "model": {
+        "refId": "A",
+        "expr": "openwaf_collector_reachable == bool 0",
+        "instant": true
+       }
+      },
+      {
+       "refId": "B",
+       "datasourceUid": "__expr__",
+       "model": {
+        "refId": "B",
+        "type": "threshold",
+        "expression": "A",
+        "conditions": [
+         {
+          "evaluator": {
+           "type": "gt",
+           "params": [
+            0
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

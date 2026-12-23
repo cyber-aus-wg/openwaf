@@ -1,0 +1,22 @@
+# Host bindings owned by 001. Bridge names must start with "owaf": the firewall
+# rules (deploy/appliance/network) admit container traffic only from them.
+# Both published services use port 443, each on its own address.
+services:
+  management:
+    ports: !override
+      - "${OPENWAF_MANAGEMENT_ADDRESS:?state the private address}:443:8443"
+networks:
+  back:
+    driver_opts: {com.docker.network.bridge.name: owaf-back}
+  management:
+    driver_opts: {com.docker.network.bridge.name: owaf-mgmt}
+  identity:
+    driver_opts: {com.docker.network.bridge.name: owaf-id}
+  identity-egress:
+    driver_opts: {com.docker.network.bridge.name: owaf-idout}
+  monitoring:
+    driver_opts: {com.docker.network.bridge.name: owaf-mon}
+  collector-egress:
+    driver_opts: {com.docker.network.bridge.name: owaf-coll}
+  notify-egress:
+    driver_opts: {com.docker.network.bridge.name: owaf-notify}

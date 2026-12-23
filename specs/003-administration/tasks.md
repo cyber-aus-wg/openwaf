@@ -7,8 +7,8 @@ Use the [specification](spec.md) and [plan](plan.md). Paths are proposed targets
 ## 1. Interfaces and test data
 
 - [ ] T001 Confirm the Wave 0 contract with the supplying teams. Record versions, assumptions and independently reviewed results in `tests/administration/contracts/`. Use the read-only WebAssembly client with the root shared assembly and local guides. Private NGINX, Authelia and each native interface enforce access. No custom API is required.
-- [ ] T002 [P] Create the positive fixtures in `tests/administration/fixtures/valid/` using a safe inventory projection, valid and expired grants, role changes and an offline guide set.
-- [ ] T003 [P] Create separate negative fixtures in `tests/administration/fixtures/invalid/` covering a duplicate component, unsafe link, expired session, stale menu and missing guide.
+- [X] T002 [P] Create the positive fixtures in `tests/administration/fixtures/valid/` using a safe inventory projection, valid and expired grants, role changes and an offline guide set.
+- [X] T003 [P] Create separate negative fixtures in `tests/administration/fixtures/invalid/` covering a duplicate component, unsafe link, expired session, stale menu and missing guide.
 - [ ] T004 Connect the fixture suites to the shared local and CI commands. Show that incorrect inputs fail for the expected reason. Observe private browser and direct requests, the external denied path, destination authorisation, rendered assets and a separate recovery copy. Confirm no public origin or control access.
 
 ## 2. Build by story
@@ -18,16 +18,16 @@ Phase 3 work can start as soon as its listed dependencies exist. Complete the re
 ### US1 · Sign in and lose access when permission ends
 
 - [ ] T005 [US1] Write failing assertions under `tests/administration/us1/` for `FR-003-01`, `FR-003-02`, `FR-003-03`. Cover `PORT-03`, `PORT-04`, `IDENTITY-01`. Use ordinary, approved, expired and revoked fixture identities on private and ordinary paths.
-- [ ] T006 [US1] `deploy/identity/` — Configure Authelia, controlled recovery, sign-in, session and storage policy. Validate virtual authenticator and role cases in an isolated browser.
+- [X] T006 [US1] `deploy/identity/` — Configure Authelia, controlled recovery, sign-in, session and storage policy. Validate virtual authenticator and role cases in an isolated browser.
 - [ ] T007 [US1] `deploy/management/` — TASK-PORT-03. Build the separate TLS service and authorised private routes. Verify sign-in loops, redirects, destination roles, origin isolation and port exposure with 001.
 - [ ] T008 [US1] `tests/administration/access/` — Verify independently that loss of 003 does not disable 002. Test session termination at every actual enforcement point including the native Grafana destination.
 - [ ] T009 [US1] Check SC-003-01. Use Playwright Chromium, curl, TLS checks, server access decisions, current role records and independently received authentication events. Store the redacted run and failure history under the feature evidence reference.
 
 ### US2 · Discover installed software and its procedures
 
-- [ ] T010 [US2] Write failing assertions under `tests/administration/us2/` for `FR-003-04`, `FR-003-05`, `FR-003-06`. Cover `PORT-01`, `PORT-06`, `PORT-02`, `UI-01`. Use a fixture release with a changed version, a removed application and a malformed new entry.
+- [X] T010 [US2] Write failing assertions under `tests/administration/us2/` for `FR-003-04`, `FR-003-05`, `FR-003-06`. Cover `PORT-01`, `PORT-06`, `PORT-02`, `UI-01`. Use a fixture release with a changed version, a removed application and a malformed new entry.
 - [ ] T011 [US2] `portal/schema/`, `portal/data/` — TASK-PORT-01. Define strict inventory projection and fixtures. Compare against actual installation results. Reject synthetic secrets even in search and build output.
-- [ ] T012 [US2] `src/CyberAus.OpenWAF.Web/`, `portal/content/` — TASK-PORT-02. Implement the menu, root portable types, MudBlazor theme, component pages and Hugo build. Validate the final artwork and external link labelling.
+- [X] T012 [US2] `src/CyberAus.OpenWAF.Web/`, `portal/content/` — TASK-PORT-02. Implement the menu, root portable types, MudBlazor theme, component pages and Hugo build. Validate the final artwork and external link labelling.
 - [ ] T013 [US2] `portal/` — TASK-PORT-04. Stage the versioned output and routes for 005. Test atomic publication, rollback and revocation despite failed generation.
 - [ ] T014 [US2] Check SC-003-02. Compare the release and inventory digests to the rendered entries. Test local paths offline and versioned external references separately when connected. Store the redacted run and failure history under the feature evidence reference.
 

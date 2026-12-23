@@ -1,0 +1,267 @@
+#!/usr/bin/env python3
+"""Stage, activate, inspect and revert the appliance revision (FR-001-06).
+
+    activate.py --state DIR stage network.json --expected REVISION|none
+    activate.py --state DIR activate | boot | isolate | assess | inspect
+    activate.py --state DIR revert --eligible REVISION...
+
+Published traffic is admitted only when the loaded rules match, no unexpected
+listener exists and the readiness command (002) succeeds for the revision.
+Anything else leaves the route closed. Runs on the host as root, never in a
+container. Exit 0 admitted or reported, 1 isolated, 2 refused.
+"""
+import argparse
+import json
+import os
+import shlex
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "network"))
+import render  # noqa: E402
+
+STAMP = "%Y-%m-%dT%H:%M:%SZ"
+DAY = timedelta(hours=24)
+JUMPS = (("INPUT", "OPENWAF-INPUT"), ("DOCKER-USER", "OPENWAF-FORWARD"), ("OUTPUT", "OPENWAF-OUTPUT"))
+UNSET = object()
+
+
+class Stale(Exception):
+    pass
+
+
+def rule_differences(wanted, saved):
+    """Compare rendered rules with `iptables -S` output."""
+    lines = [l.strip() for l in saved.splitlines()]
+    found = []
+    for chain in ("OPENWAF-INPUT", "OPENWAF-FORWARD", "OPENWAF-OUTPUT"):
+        prefix = f"-A {chain} "
+        want = [l for l in wanted.splitlines() if l.startswith(prefix)]
+        have = [l for l in lines if l.startswith(prefix)]
+        if want != have:
+            changed = sorted(set(want) ^ set(have)) or [f"{chain} order differs"]
+            found += changed
+    for parent, child in JUMPS:
+        first = next((l for l in lines if l.startswith(f"-A {parent} ")), None)
+        if first != f"-A {parent} -j {child}":
+            found.append(f"{parent} does not begin with the jump to {child}")
+    admit = [l for l in lines if l.startswith("-A OPENWAF-ADMIT ")]
+    if admit not in ([], ["-A OPENWAF-ADMIT -j ACCEPT"]):
+        found.append("unexpected admission rules")
+    return found
+
+
+def unexpected_listeners(config, ss_output):
+    """Listeners from `ss -H -lntu` that are neither loopback nor approved."""
+    approved = set()
+    for family in filter(None, config["families"].values()):
+        service, management = family["serviceAddress"], family["managementAddress"]
+        approved |= {(service, "443"), (management, "443")}
+        approved |= {(j["address"], "22") for j in family.get("jumpHosts") or [{"address": management}]}
+        if config["redirectPort80"]:
+            approved.add((service, "80"))
+    found = []
+    for line in ss_output.splitlines():
+        fields = line.split()
+        if len(fields) < 5:
+            continue
+        host, port = fields[4].rsplit(":", 1)
+        bare = host.strip("[]").split("%")[0]
+        if bare.startswith("127.") or bare == "::1" or bare.startswith("fe80:") or (bare, port) in approved:
+            continue
+        found.append(fields[4])
+    return found
+
+
+class LinuxHost:
+    def __init__(self, readiness_command):
+        self.readiness_command = readiness_command
+
+    @staticmethod
+    def run(*command, check=True, **kwargs):
+        return subprocess.run(command, capture_output=True, text=True, timeout=60, check=check, **kwargs)
+
+    def load(self, rules):
+        for family, tool in (("ipv4", "iptables"), ("ipv6", "ip6tables")):
+            self.run(tool, "-w", "-N", "DOCKER-USER", check=False)
+            self.run(f"{tool}-restore", "-w", "--noflush", input=rules[family])
+            for parent, child in JUMPS:
+                # Insert first, then remove later copies: never a moment without the jump.
+                self.run(tool, "-w", "-I", parent, "1", "-j", child)
+                numbers = [n for n, line in enumerate(
+                    (l for l in self.run(tool, "-w", "-S", parent).stdout.splitlines() if l.startswith("-A ")), 1)
+                    if line == f"-A {parent} -j {child}" and n > 1]
+                for number in reversed(numbers):
+                    self.run(tool, "-w", "-D", parent, str(number))
+
+    def differences(self, rules):
+        found = []
+        for family, tool in (("ipv4", "iptables"), ("ipv6", "ip6tables")):
+            found += [f"{family}: {d}" for d in rule_differences(rules[family], self.run(tool, "-w", "-S").stdout)]
+        return found
+
+    def unexpected_listeners(self, config):
+        return unexpected_listeners(config, self.run("ss", "-H", "-lntu").stdout)
+
+    def readiness(self, revision):
+        if not self.readiness_command:
+            return False
+        return self.run(*self.readiness_command, revision, check=False).returncode == 0
+
+    def set_gate(self, config, open_):
+        for family, tool in (("ipv4", "iptables"), ("ipv6", "ip6tables")):
+            self.run(tool, "-w", "-F", "OPENWAF-ADMIT")
+            if open_ and config["families"][family]:
+                self.run(tool, "-w", "-A", "OPENWAF-ADMIT", "-j", "ACCEPT")
+
+
+class Controller:
+    def __init__(self, folder, host):
+        self.path, self.host = Path(folder) / "activation.json", host
+
+    def _read(self):
+        try:
+            return json.loads(self.path.read_text())
+        except FileNotFoundError:
+            return {"state": "isolated", "active": None, "activeConfig": None, "previousConfig": None,
+                    "candidate": None, "assessedAt": None, "reasons": []}
+
+    def _write(self, state):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = self.path.with_suffix(".tmp")
+        with open(temporary, "w", encoding="utf-8") as handle:
+            json.dump(state, handle, indent=2)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, self.path)
+        return state
+
+    def _failures(self, config, rules):
+        reasons = [f"rules: {d}" for d in self.host.differences(rules)]
+        reasons += [f"listener: {l}" for l in self.host.unexpected_listeners(config)]
+        if not self.host.readiness(config["approvedRevision"]):
+            reasons.append("protection is not ready")
+        return reasons
+
+    def _close(self, state, reasons):
+        if state["activeConfig"] or state["candidate"]:
+            try:
+                self.host.set_gate(state["activeConfig"] or state["candidate"], False)
+            except (OSError, subprocess.SubprocessError) as error:
+                reasons = reasons + [f"gate: {error}"]
+        state.update(state="isolated", reasons=reasons)
+        return self._write(state)
+
+    def stage(self, config, expected):
+        state = self._read()
+        if expected != state["active"]:
+            raise Stale(f"expected {expected}, active is {state['active']}")
+        rules = render.render(config)
+        if not state["active"]:
+            self.host.load(rules)  # nothing is admitted yet, so close before anything is published
+        state["candidate"] = config
+        return self._write(state)
+
+    def _admit(self, state, config):
+        try:
+            rules = render.render(config)
+            self.host.load(rules)  # loading always closes the gate
+            reasons = self._failures(config, rules)
+            if not reasons:
+                self.host.set_gate(config, True)
+        except (OSError, subprocess.SubprocessError, render.Refused) as error:
+            reasons = [f"{type(error).__name__}: {error}"]
+        if reasons:
+            return self._close(state, reasons)
+        if state["active"] != config["approvedRevision"]:
+            state["previousConfig"] = state["activeConfig"]
+        state.update(state="admitted", reasons=[], active=config["approvedRevision"], activeConfig=config,
+                     candidate=None, assessedAt=None)  # a change makes an assessment due
+        return self._write(state)
+
+    def activate(self):
+        state = self._read()
+        if not state["candidate"]:
+            raise Stale("nothing is staged")
+        return self._admit(state, state["candidate"])
+
+    def boot(self):
+        state = self._read()
+        if not state["activeConfig"]:
+            return self._close(state, ["no admitted revision"])
+        return self._admit(state, state["activeConfig"])
+
+    def isolate(self):
+        """Load the closed rules; used before the container runtime starts."""
+        state = self._read()
+        config = state["activeConfig"] or state["candidate"]
+        if not config:
+            raise Stale("no configuration to isolate with")
+        self.host.load(render.render(config))
+        return self._close(state, ["isolated on request"])
+
+    def revert(self, eligible):
+        state = self._read()
+        # After a failed change the last admitted revision is the predecessor.
+        previous = state["activeConfig"] if state["candidate"] else state["previousConfig"]
+        state["candidate"] = None
+        if not previous or previous["approvedRevision"] not in eligible:
+            return self._close(state, ["no eligible predecessor"])
+        return self._admit(state, previous)
+
+    def assess(self, now):
+        state = self._read()
+        state["assessedAt"] = now
+        if state["state"] != "admitted":
+            return self._write(state)
+        config = state["activeConfig"]
+        try:
+            reasons = self._failures(config, render.render(config))
+        except (OSError, subprocess.SubprocessError) as error:
+            reasons = [f"{type(error).__name__}: {error}"]
+        return self._close(state, reasons) if reasons else self._write(state)
+
+    def inspect(self, now=None, advisoriesAt=UNSET):
+        state = self._read()
+        moment = datetime.strptime(now, STAMP) if now else datetime.now(timezone.utc).replace(tzinfo=None)
+        old = lambda stamp: stamp is None or moment - datetime.strptime(stamp, STAMP) > DAY
+        report = {k: state[k] for k in ("state", "active", "reasons", "assessedAt")}
+        report["assessmentStale"] = old(state["assessedAt"])
+        if advisoriesAt is not UNSET:
+            report["advisoriesStale"] = old(advisoriesAt)
+        return report
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--state", default="/var/lib/openwaf")
+    parser.add_argument("--readiness", default=os.environ.get("OPENWAF_READINESS", ""),
+                        help="command given the revision; exit 0 means protection is ready")
+    parser.add_argument("command", choices="stage activate boot isolate assess inspect revert".split())
+    parser.add_argument("config", nargs="?")
+    parser.add_argument("--expected")
+    parser.add_argument("--eligible", nargs="*", default=[])
+    args = parser.parse_args(argv)
+    control = Controller(args.state, LinuxHost(shlex.split(args.readiness)))
+    try:
+        if args.command == "stage":
+            expected = None if args.expected == "none" else args.expected
+            result = control.stage(json.loads(Path(args.config).read_text()), expected)
+        elif args.command == "assess":
+            result = control.assess(datetime.now(timezone.utc).strftime(STAMP))
+        elif args.command == "revert":
+            result = control.revert(args.eligible)
+        else:
+            result = getattr(control, args.command)()
+    except (Stale, render.Refused, OSError, ValueError, TypeError, subprocess.SubprocessError) as error:
+        print(f"REFUSED {type(error).__name__}: {error}", file=sys.stderr)
+        return 2
+    print(json.dumps({k: v for k, v in result.items() if not k.endswith(("Config", "candidate"))}, indent=2))
+    closed = result["state"] == "isolated" and args.command in ("activate", "boot", "assess", "revert")
+    return 1 if closed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,3 @@
+title = "OpenWAF guides"
+locale = "en-AU"
+disableKinds = ["taxonomy", "term", "RSS", "sitemap", "404"]

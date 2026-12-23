@@ -19,19 +19,19 @@ Phase 3 work can start as soon as its listed dependencies exist. Complete the re
 
 - [X] T005 [US1] Write failing assertions under `tests/appliance/us1/` for `FR-001-01`, `FR-001-02`, `FR-001-03`. Cover `HOST-02`, `HOST-01`, `NET-02`. Install a disposable Debian appliance and import a customer-host fixture against the same expected release.
 - [X] T006 [US1] `deploy/appliance/` — Implement the two installation profiles, independent expected inventory and host evidence boundary. Publish the component projection only after reconciliation.
-- [ ] T007 [US1] `compose.yaml` — Assemble reviewed service fragments. Set explicit networks, validated bindings and least privileges. Compare the fully rendered output to policy before deployment.
+- [X] T007 [US1] `compose.yaml` — Assemble reviewed service fragments. Set explicit networks, validated bindings and least privileges. Compare the fully rendered output to policy before deployment.
 - [ ] T008 [US1] Check SC-001-01. Use dpkg-query, uname, host-side runtime observation, Goss and an independent installation report. Repeat after removal and rollback. Store the redacted run and failure history under the feature evidence reference.
 
 ### US2 · Restrict traffic and preserve enforcement through restart
 
-- [ ] T009 [US2] Write failing assertions under `tests/appliance/us2/` for `FR-001-04`, `FR-001-05`, `FR-001-06`. Cover `NET-01`, `NET-02`, `RES-03`, `NET-05`, `HOST-03`. Observe an authorised client, ordinary client and management station while restarting a disposable host.
-- [ ] T010 [US2] `deploy/appliance/network/` — Render the approved matrix for both packet paths. Enforce origin, device, DNS, update, log and management restrictions. Isolate the temporary comparison path from deployment configuration.
-- [ ] T011 [US2] `deploy/appliance/activation/` — Implement stage, validate, activate, inspect and eligible revert with the expected active revision. Tie readiness to the running policy, effective bindings and health checks.
+- [X] T009 [US2] Write failing assertions under `tests/appliance/us2/` for `FR-001-04`, `FR-001-05`, `FR-001-06`. Cover `NET-01`, `NET-02`, `RES-03`, `NET-05`, `HOST-03`. Observe an authorised client, ordinary client and management station while restarting a disposable host.
+- [X] T010 [US2] `deploy/appliance/network/` — Render the approved matrix for both packet paths. Enforce origin, device, DNS, update, log and management restrictions. Isolate the temporary comparison path from deployment configuration.
+- [X] T011 [US2] `deploy/appliance/activation/` — Implement stage, validate, activate, inspect and eligible revert with the expected active revision. Tie readiness to the running policy, effective bindings and health checks.
 - [ ] T012 [US2] Check SC-001-02. Pair ss, dig and Goss observations with approved protocol requests and independent firewall records. Recheck after restart with internet egress disabled. Store the redacted run and failure history under the feature evidence reference.
 
 ### US3 · Prove and maintain execution policy
 
-- [ ] T013 [US3] Write failing assertions under `tests/appliance/us3/` for `FR-001-07`, `FR-001-08`. Cover `HOST-01`, `HOST-03`. Run approved and unapproved inert fixtures on a disposable host, then compare operator workstation reports.
+- [X] T013 [US3] Write failing assertions under `tests/appliance/us3/` for `FR-001-07`, `FR-001-08`. Cover `HOST-01`, `HOST-03`. Run approved and unapproved inert fixtures on a disposable host, then compare operator workstation reports.
 - [ ] T014 [US3] `tests/appliance/execution/` — Connect the reviewed execution fixtures to the runtime and 004 collector. Preserve allowed and denied results for each location and record unsupported coverage separately.
 - [ ] T015 [US3] Check SC-001-03. Use a controlled policy and disposable packages. Record the actual enforcement decision and central receipt. Revert test-only trust and check the original policy. Store the redacted run and failure history under the feature evidence reference.
 

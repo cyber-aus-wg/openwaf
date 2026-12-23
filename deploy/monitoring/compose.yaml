@@ -1,0 +1,123 @@
+# 004 service fragment for 001 to assemble. No published ports: Grafana is
+# reached only through the management service (003). Site values have no
+# defaults. Image digests for the locally built services come from the release.
+services:
+  logging:
+    image: ${OPENWAF_RSYSLOG_IMAGE:?release image reference}
+    stop_grace_period: 30s
+    user: "10514:10514"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy: {resources: {limits: {memory: 256M, cpus: "0.50"}}}
+    environment:
+      COLLECTOR_HOST: ${COLLECTOR_HOST:?}
+      COLLECTOR_PORT: ${COLLECTOR_PORT:?}
+      COLLECTOR_NAME: ${COLLECTOR_NAME:?}
+      QUEUE_MESSAGES: ${QUEUE_MESSAGES:?}
+      QUEUE_BYTES: ${QUEUE_BYTES:?}
+    volumes:
+      - ${OPENWAF_SITE:-/srv/openwaf}/monitoring/tls:/etc/openwaf/tls:ro
+      - ${PRODUCER_LOGS:-producer-logs}:/var/log/openwaf/in:ro
+      - ${GATEWAY_EVENTS:-gateway-events}:/var/log/openwaf/gateway-events:ro
+      - logging-spool:/var/spool/openwaf
+      - logging-records:/var/lib/openwaf-logs
+    tmpfs: [/run, /tmp]
+    networks: [monitoring, collector-egress]
+  # Reduces the gateway's restricted logs to allow-listed events. No network.
+  adapter:
+    image: ${OPENWAF_EXPORTER_IMAGE:?release image reference}
+    command: ["python3", "-I", "-B", "/app/adapter.py", "/var/log/openwaf/gateway",
+              "/var/log/openwaf/gateway-events", "--follow", "2"]
+    user: "101:${OPENWAF_GID:-101}"
+    read_only: true
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy: {resources: {limits: {memory: 128M, cpus: "0.25"}}}
+    restart: unless-stopped
+    volumes:
+      - ${OPENWAF_SITE:-/srv/openwaf}/monitoring/adapter:/app:ro
+      - ${GATEWAY_LOGS:-gateway-logs}:/var/log/openwaf/gateway
+      - ${GATEWAY_EVENTS:-gateway-events}:/var/log/openwaf/gateway-events
+  exporter:
+    image: ${OPENWAF_EXPORTER_IMAGE:?release image reference}
+    command: ["python3", "-I", "-B", "/app/exporter.py"]
+    user: "10514:10514"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy: {resources: {limits: {memory: 128M, cpus: "0.25"}}}
+    environment:
+      EXPECTED_SOURCES: ${EXPECTED_SOURCES:?}
+      COLLECTOR_HOST: ${COLLECTOR_HOST:?}
+      COLLECTOR_PORT: ${COLLECTOR_PORT:?}
+      COLLECTOR_NAME: ${COLLECTOR_NAME:?}
+      SOURCE_STALE_SECONDS: ${SOURCE_STALE_SECONDS:?}
+      VERIFICATION_STALE_SECONDS: ${VERIFICATION_STALE_SECONDS:?}
+      AUTH_FAILURE_THRESHOLD: ${AUTH_FAILURE_THRESHOLD:?}
+    volumes:
+      - ${OPENWAF_SITE:-/srv/openwaf}/monitoring/exporter:/app:ro
+      - logging-records:/var/lib/openwaf-logs:ro
+      - ${OPENWAF_SITE:-/srv/openwaf}/monitoring/tls:/etc/openwaf/tls:ro
+      - ${OPENWAF_SITE:-/srv/openwaf}/monitoring/verification:/var/lib/openwaf-verification:ro
+    networks: [monitoring, collector-egress]
+  prometheus:
+    image: ${OPENWAF_PROMETHEUS_IMAGE:?release image reference}
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy: {resources: {limits: {memory: 512M, cpus: "0.50"}}}
+    volumes:
+      - ${OPENWAF_SITE:-/srv/openwaf}/monitoring/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    tmpfs: [/tmp]
+    networks: [monitoring]
+  grafana:
+    image: ${OPENWAF_GRAFANA_IMAGE:?release image reference}
+    # The image passes its own --config and ignores GF_PATHS_CONFIG, which would
+    # silently drop our sign-in restrictions.
+    entrypoint: ["/usr/share/grafana/bin/grafana", "server", "--homepath=/usr/share/grafana",
+                 "--config=/etc/openwaf/grafana/grafana.ini", "--packaging=docker"]
+    command: ["cfg:default.log.mode=console"]
+    user: "472:0"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy: {resources: {limits: {memory: 512M, cpus: "1.00"}}}
+    environment:
+      GF_PATHS_CONFIG: /etc/openwaf/grafana/grafana.ini
+      GF_PATHS_PROVISIONING: /etc/openwaf/grafana/provisioning
+      GRAFANA_OIDC_ENABLED: ${GRAFANA_OIDC_ENABLED:?}
+      OIDC_ISSUER: ${OIDC_ISSUER:?}
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:?}
+      ALERT_OWNER: ${ALERT_OWNER:?}
+    volumes:
+      - ${OPENWAF_SITE:-/srv/openwaf}/monitoring/grafana:/etc/openwaf/grafana:ro
+      - ${OPENWAF_SITE:-/srv/openwaf}/monitoring/grafana/dashboards:/etc/openwaf/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    tmpfs: [/tmp, /var/log/grafana]
+    networks: [monitoring, notify-egress]
+volumes:
+  producer-logs: {}
+  gateway-logs:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: "uid=101,gid=${OPENWAF_GID:-101},mode=0770,size=64m,nosuid,nodev,noexec"
+  gateway-events:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: "uid=101,gid=${OPENWAF_GID:-101},mode=0755,size=48m,nosuid,nodev,noexec"
+  logging-spool: {}
+  logging-records: {}
+  prometheus-data: {}
+  grafana-data: {}
+networks:
+  monitoring: {internal: true}
+  collector-egress: {}
+  notify-egress: {}

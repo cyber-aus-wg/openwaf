@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ .Title }}</title>
+<meta name="description" content="{{ .Params.description }}">
+<link rel="canonical" href="{{ .Params.canonical | safeURL }}">
+<link rel="alternate" type="text/markdown" href="{{ .Params.root }}{{ .Params.markdown }}">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ .Params.root }}assets/brand/openwaf-icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="{{ .Params.root }}assets/brand/openwaf-icon-16.png">
+<link rel="apple-touch-icon" href="{{ .Params.root }}assets/brand/openwaf-icon-180.png">
+<link rel="stylesheet" href="{{ .Params.root }}assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="home" href="{{ .Params.home | safeURL }}" aria-label="OpenWAF home"><img src="{{ .Params.root }}assets/brand/openwaf-logo.png" alt="" width="{{ .Params.logowidth }}" height="60"></a>
+<nav aria-label="Main"><ul>
+<li><a href="{{ .Params.home | safeURL }}#features">Features</a></li>
+<li><a href="{{ .Params.root }}deployment/"{{ if eq .Params.section "deployment" }} aria-current="page"{{ end }}>Deployment</a></li>
+<li><a href="{{ .Params.root }}guides/"{{ if eq .Params.section "guides" }} aria-current="page"{{ end }}>Guides</a></li>
+<li><a href="{{ .Params.root }}about/"{{ if eq .Params.section "about" }} aria-current="page"{{ end }}>About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+</ul></nav>
+</div></header>
+<main id="main" class="wrap {{ .Params.section }}">
+{{ .Content }}
+<p class="markdown"><a href="{{ .Params.root }}{{ .Params.markdown }}">View Markdown</a></p>
+</main>
+<footer><div class="wrap">
+<ul>
+<li><a href="{{ .Params.root }}guides/">Guides</a></li>
+<li><a href="{{ .Params.root }}about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+<li><a href="{{ .Params.root }}llms.txt">Documentation for AI agents</a></li>
+</ul>
+<a class="publisher" href="https://www.linkedin.com/groups/40991368/" aria-label="CyberAus on LinkedIn"><span>Published by</span><img src="{{ .Params.root }}assets/brand/cyberaus-logo.png" alt="" width="48" height="48"></a>
+</div></footer>
+</body>
+</html>

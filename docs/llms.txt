@@ -1,0 +1,24 @@
+# OpenWAF
+
+> A self-hosted, open-source web application firewall published by CyberAus. In development: there is no release and it is not validated for production.
+
+## Understand OpenWAF
+
+- [Overview](https://cyber-aus-wg.github.io/openwaf/markdown/index.md): Purpose, availability and request flow.
+- [Features](https://cyber-aus-wg.github.io/openwaf/markdown/features.md): Planned benefits, mechanisms, limits and current status.
+- [Deployment](https://cyber-aus-wg.github.io/openwaf/markdown/deployment.md): Network layouts and how to check a setup.
+- [Guides](https://cyber-aus-wg.github.io/openwaf/markdown/guides.md): Operator and contributor guidance, and what is missing.
+
+## Operate and recover
+
+- [Protection](https://cyber-aus-wg.github.io/openwaf/markdown/guides/protection/README.md): Publish a site, permitted defaults, exceptions.
+- [Configuration](https://cyber-aus-wg.github.io/openwaf/markdown/guides/administration/configuration.md): Portal and identity settings.
+- [Monitoring](https://cyber-aus-wg.github.io/openwaf/markdown/guides/monitoring/README.md): Monitoring services, operations and triage.
+- [Maintenance](https://cyber-aus-wg.github.io/openwaf/markdown/guides/maintenance/README.md): Updates and release decisions.
+- [Recovery](https://cyber-aus-wg.github.io/openwaf/markdown/guides/maintenance/recovery/README.md): Backup custody and restore order.
+
+## Project and community
+
+- [About](https://cyber-aus-wg.github.io/openwaf/markdown/about.md): Publisher and contribution options.
+- [GitHub](https://github.com/cyber-aus-wg/openwaf): Source, specifications and project status.
+- [CyberAus LinkedIn group](https://www.linkedin.com/groups/40991368/): Community discussion.

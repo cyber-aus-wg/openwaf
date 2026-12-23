@@ -1,0 +1,30 @@
+# Synthetic peers, each with its own storage that the appliance cannot reach.
+services:
+  collector:
+    image: openwaf-004-rsyslog:test
+    entrypoint: ["rsyslogd", "-n", "-iNONE", "-f", "/collector.conf"]
+    user: "65534:65534"
+    read_only: true
+    tmpfs: [/run, /tmp]
+    volumes:
+      - ${RIG_PEERS:?}/collector.conf:/collector.conf:ro
+      - ${RIG_DIR:?}/certs:/certs:ro
+      - ${RIG_DIR:?}/receipts:/receipts
+    networks:
+      collector-egress:
+        aliases: [collector.example.test]
+  sink:
+    image: python:3.14-slim@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76
+    command: ["python3", "-I", "-u", "/app/sink.py"]
+    user: "65534:65534"
+    read_only: true
+    volumes:
+      - ${RIG_PEERS:?}/sink.py:/app/sink.py:ro
+      - ${RIG_DIR:?}/sink:/sink
+    networks:
+      notify-egress:
+        aliases: [sink.example.test]
+# The rig has no route to anything real: every network is internal.
+networks:
+  collector-egress: {internal: true}
+  notify-egress: {internal: true}

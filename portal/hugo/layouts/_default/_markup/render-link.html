@@ -1,0 +1,10 @@
+{{- $external := or (strings.HasPrefix .Destination "https://") (strings.HasPrefix .Destination "http://") -}}
+{{- if $external -}}
+<a href="{{ .Destination | safeURL }}" rel="noreferrer noopener">{{ .Text }} (external website)</a>
+{{- else if strings.HasPrefix .Destination "#" -}}
+<a href="{{ .Destination | safeURL }}">{{ .Text }}</a>
+{{- else -}}
+{{- $page := .Page.GetPage .Destination -}}
+{{- if not $page }}{{ errorf "guide link %q does not resolve" .Destination }}{{ end -}}
+<a href="{{ with $page }}{{ .RelPermalink }}{{ end }}">{{ .Text }}</a>
+{{- end -}}

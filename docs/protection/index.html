@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web application protection (Protection) | OpenWAF</title>
+<meta name="description" content="The gateway is the only public listener for a protected application. It is NGINX with ModSecurity and the OWASP Core Rule Set 4.25.2, from a digest-pinned image. Not validated for production use.">
+<link rel="canonical" href="https://cyber-aus-wg.github.io/openwaf/protection/">
+<link rel="alternate" type="text/markdown" href="../markdown/guides/protection/README.md">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/openwaf-icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../assets/brand/openwaf-icon-16.png">
+<link rel="apple-touch-icon" href="../assets/brand/openwaf-icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="home" href="../" aria-label="OpenWAF home"><img src="../assets/brand/openwaf-logo.png" alt="" width="76" height="60"></a>
+<nav aria-label="Main"><ul>
+<li><a href="../#features">Features</a></li>
+<li><a href="../deployment/">Deployment</a></li>
+<li><a href="../guides/" aria-current="page">Guides</a></li>
+<li><a href="../about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+</ul></nav>
+</div></header>
+<main id="main" class="wrap guides">
+<h1 id="web-application-protection">Web application protection</h1>
+<p>The gateway is the only public listener for a protected application. It is NGINX
+with ModSecurity and the OWASP Core Rule Set 4.25.2, from a digest-pinned image.
+Not validated for production use.</p>
+<h2 id="publish-or-change-a-site">Publish or change a site</h2>
+<ol>
+<li>
+<p>Put certificates under a secrets folder: <code>tls/NAME.crt</code> and <code>tls/NAME.key</code> for
+the public name, <code>trust/NAME.crt</code> for the authority that signed the origin.</p>
+</li>
+<li>
+<p>Write the site file (<code>schemas/site.schema.json</code>). <code>expectedActiveRevision</code> is
+the revision you are replacing, or <code>none</code> the first time.</p>
+</li>
+<li>
+<p>Build and sign the policy, on the machine that holds the signing key:</p>
+<pre><code class="language-sh">openssl genpkey -algorithm ed25519 -out sign.key
+openssl pkey -in sign.key -pubout -out sign.pub
+python3 deploy/gateway/validation/bundle.py build bundle-p1 \
+  --source policies/gateway/baseline --policy policy-a --revision p1 \
+  --key sign.key --approver &quot;name of approver&quot;
+</code></pre>
+<p>Options: <code>--rate PER_SECOND:BURST</code>, <code>--exceptions exceptions.json</code>.</p>
+</li>
+<li>
+<p>Validate and activate:</p>
+<pre><code class="language-sh">python3 deploy/gateway/validation/activate.py --state /srv/openwaf/gateway \
+  --site site.json --bundle bundle-p1 --secrets SECRETS --public-key sign.pub \
+  --compose -p PROJECT -f compose.yaml
+</code></pre>
+<p>Leave <code>--compose</code> off before the first start. The result is a
+<code>policy-validation</code> record; exit 0 accepted, 1 refused, 2 could not run. A
+refused candidate leaves the running release as it was.</p>
+</li>
+</ol>
+<p>The validator checks the signature, rule digests, certificates, syntax and then
+behaviour: every probe in the bundle is sent through a network-isolated copy of
+the candidate. Syntax checking alone is not enough, because NGINX accepts some
+misspelt rules.</p>
+<h2 id="before-you-protect-an-application">Before you protect an application</h2>
+<p>The defaults refuse things many applications use:</p>
+<ul>
+<li>methods other than GET, HEAD, POST and OPTIONS (rule 911100);</li>
+<li>request content types outside the rule set list, for example
+<code>application/octet-stream</code> (rule 920420);</li>
+<li>request bodies over <code>limits.bodyBytes</code>.</li>
+</ul>
+<p>To permit more methods, add a local rule folder with <code>rules/*.conf</code> and
+<code>probes.json</code> as another <code>--source</code>:</p>
+<pre><code class="language-text">SecAction &quot;id:900200,phase:1,pass,t:none,nolog,setvar:'tx.allowed_methods=GET HEAD POST OPTIONS PUT DELETE'&quot;
+</code></pre>
+<p>Not supported: WebSocket upgrades, HTTP/2 or HTTP/3 to clients, response body
+inspection, plain HTTP listeners or origins.</p>
+<h2 id="exceptions">Exceptions</h2>
+<p>Each names a site, route, rule, reason, approver and expiry. A route ending <code>/</code>
+is a prefix, otherwise it is exact. The rule tests the clock on each request, so
+the exception ends on time with no reload. An expired exception must be removed
+and the bundle signed again before the next activation is accepted.</p>
+<h2 id="operating">Operating</h2>
+<ul>
+<li>Readiness: the container healthcheck, or <code>/ready</code> on 127.0.0.1:8081 inside it,
+reports revision, mode and policy digests.</li>
+<li><code>dispatch</code> log lines give request ID, site, client, status, upstream address,
+revision, policy and mode. An empty upstream means nothing was sent, or that
+the origin name did not resolve (status 502).</li>
+<li>A block is status 403 with a rule ID in the <code>transaction</code> audit record for the
+same request ID, in <code>/var/log/openwaf/audit.log</code> inside the gateway. An origin failure is 502 or 504 with no rule.</li>
+<li>Audit and error logs can carry matched request data. Keep them restricted and
+export only allow-listed fields.</li>
+<li>The state folder holds private keys, readable by <code>OPENWAF_GID</code>. Old releases
+are not pruned.</li>
+<li>Certificate expiry is checked at activation only; monitor it separately.</li>
+<li>Roll back by activating the previous site file and bundle, with
+<code>expectedActiveRevision</code> set to the current revision.</li>
+</ul>
+<p>Upstream projects: <a href="https://nginx.org/">https://nginx.org/</a>, <a href="https://modsecurity.org/">https://modsecurity.org/</a>,
+<a href="https://coreruleset.org/">https://coreruleset.org/</a>.</p>
+
+<p class="markdown"><a href="../markdown/guides/protection/README.md">View Markdown</a></p>
+</main>
+<footer><div class="wrap">
+<ul>
+<li><a href="../guides/">Guides</a></li>
+<li><a href="../about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+<li><a href="../llms.txt">Documentation for AI agents</a></li>
+</ul>
+<a class="publisher" href="https://www.linkedin.com/groups/40991368/" aria-label="CyberAus on LinkedIn"><span>Published by</span><img src="../assets/brand/cyberaus-logo.png" alt="" width="48" height="48"></a>
+</div></footer>
+</body>
+</html>

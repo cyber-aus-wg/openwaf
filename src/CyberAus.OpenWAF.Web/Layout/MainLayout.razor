@@ -1,0 +1,60 @@
+@inherits LayoutComponentBase
+
+<MudThemeProvider @ref="_theme" Theme="Theme" IsDarkMode="IsDark" />
+<MudPopoverProvider />
+
+<a class="skip" href="#content">Skip to content</a>
+<MudLayout>
+    <MudAppBar Elevation="1">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start"
+                       Class="d-md-none" aria-label="Open menu" OnClick="() => _open = !_open" />
+        <MudImage Src="logo-dark.png" Alt="" Height="40" Width="40" Class="mr-2" />
+        <MudText Typo="Typo.h6" Class="brand">OpenWAF</MudText>
+        <MudSpacer />
+        <MudButton Color="Color.Inherit" OnClick="NextMode" aria-label="@($"Colour scheme: {_mode}. Change")">@_mode</MudButton>
+    </MudAppBar>
+    <MudDrawer @bind-Open="_open" Breakpoint="Breakpoint.Md" Variant="DrawerVariant.Responsive"
+               ClipMode="DrawerClipMode.Always">
+        <nav aria-label="Main">
+            <MudNavMenu>
+                <MudNavLink Href="" Match="NavLinkMatch.All">Components</MudNavLink>
+                <MudNavLink Href="docs/getting-started/" data-enhance-nav="false" Target="_self">Get started</MudNavLink>
+                <MudNavLink Href="docs/configuration/" Target="_self">Configuration</MudNavLink>
+                <MudNavLink Href="docs/implementation/" Target="_self">Implementation</MudNavLink>
+                <MudNavLink Href="docs/recovery/" Target="_self">Recovery</MudNavLink>
+            </MudNavMenu>
+        </nav>
+    </MudDrawer>
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="py-4" id="content">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private static readonly MudTheme Theme = OpenWafTheme.CreateTheme();
+    private MudThemeProvider? _theme;
+    // Open where the drawer is persistent; MudBlazor closes it below the breakpoint.
+    private bool _open = true;
+    private bool _systemDark;
+    private string _mode = "System";
+
+    private bool IsDark => _mode == "Dark" || (_mode == "System" && _systemDark);
+
+    private void NextMode() => _mode = _mode switch { "System" => "Light", "Light" => "Dark", _ => "System" };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && _theme is not null)
+        {
+            _systemDark = await _theme.GetSystemDarkModeAsync();
+            await _theme.WatchSystemDarkModeAsync(dark =>
+            {
+                _systemDark = dark;
+                return InvokeAsync(StateHasChanged);
+            });
+            StateHasChanged();
+        }
+    }
+}

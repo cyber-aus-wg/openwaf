@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started: set up your tools | OpenWAF</title>
+<meta name="description" content="This takes about five minutes. You need Linux on x8664 and an internet connection. Nothing here needs sudo unless a basic tool is missing in step 1.">
+<link rel="canonical" href="https://cyber-aus-wg.github.io/openwaf/getting-started.html">
+<link rel="alternate" type="text/markdown" href="markdown/guides/getting-started.md">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/openwaf-icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/brand/openwaf-icon-16.png">
+<link rel="apple-touch-icon" href="assets/brand/openwaf-icon-180.png">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="home" href="./" aria-label="OpenWAF home"><img src="assets/brand/openwaf-logo.png" alt="" width="76" height="60"></a>
+<nav aria-label="Main"><ul>
+<li><a href="./#features">Features</a></li>
+<li><a href="deployment/">Deployment</a></li>
+<li><a href="guides/" aria-current="page">Guides</a></li>
+<li><a href="about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+</ul></nav>
+</div></header>
+<main id="main" class="wrap guides">
+<h1 id="getting-started-set-up-your-tools">Getting started: set up your tools</h1>
+<p>This takes about five minutes. You need Linux on x86_64 and an internet
+connection. Nothing here needs <code>sudo</code> unless a basic tool is missing in step 1.</p>
+<blockquote>
+<p><strong>Who is this for?</strong> OpenWAF <strong>developers</strong>. If you want to install OpenWAF
+to protect your own web server, this is not the page you need; that operator
+guide is not written yet.</p>
+</blockquote>
+<h2 id="1-check-what-you-already-have">1. Check what you already have</h2>
+<p>From the repository root:</p>
+<pre><code class="language-bash">tools/install-dev-tools.sh --check
+</code></pre>
+<p>You get one line per tool, marked <code>ok</code> or <code>MISSING</code>. Nothing is changed.</p>
+<p>If anything under <strong>Host tools</strong> is missing, install it with your package
+manager. On Debian or Ubuntu:</p>
+<pre><code class="language-bash">sudo apt install git python3 python3-pytest curl openssl bind9-dnsutils iproute2 jq dotnet-sdk-10.0
+</code></pre>
+<p>Docker and its Compose plugin come from Docker&rsquo;s own instructions:
+<a href="https://docs.docker.com/engine/install/">Install Docker Engine</a>.</p>
+<h2 id="2-install-the-project-tools">2. Install the project tools</h2>
+<pre><code class="language-bash">tools/install-dev-tools.sh
+</code></pre>
+<p>This downloads eight tools into <code>~/.local/bin</code>, each at a fixed version and
+checked against a known checksum before it is installed:</p>
+<table>
+	<thead>
+			<tr>
+					<th>Tool</th>
+					<th>What you use it for</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Hugo</td>
+					<td>Building the offline guides</td>
+			</tr>
+			<tr>
+					<td>Goss</td>
+					<td>Checking services, listeners and permissions</td>
+			</tr>
+			<tr>
+					<td>go-ftw</td>
+					<td>Running the firewall rule regression tests</td>
+			</tr>
+			<tr>
+					<td>k6</td>
+					<td>Load testing</td>
+			</tr>
+			<tr>
+					<td>Syft</td>
+					<td>Listing what is inside a release</td>
+			</tr>
+			<tr>
+					<td>Trivy</td>
+					<td>Scanning for known vulnerabilities</td>
+			</tr>
+			<tr>
+					<td>Gitleaks</td>
+					<td>Finding committed secrets, including in Git history</td>
+			</tr>
+			<tr>
+					<td>restic</td>
+					<td>Backup and restore</td>
+			</tr>
+	</tbody>
+</table>
+<p>It is safe to run again. Tools already at the right version are skipped.</p>
+<h2 id="3-confirm-it-worked">3. Confirm it worked</h2>
+<pre><code class="language-bash">tools/install-dev-tools.sh --check &amp;&amp; python3 tools/verify_repository.py
+</code></pre>
+<p>You are ready when every tool says <code>ok</code> and the last line reads
+<code>Repository checks: passed</code>.</p>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<table>
+	<thead>
+			<tr>
+					<th>What you see</th>
+					<th>What to do</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>Add ... to PATH</code></td>
+					<td>Add <code>export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code> to <code>~/.bashrc</code>, then open a new terminal.</td>
+			</tr>
+			<tr>
+					<td><code>CHECKSUM MISMATCH</code></td>
+					<td>The download did not match the expected file. Nothing was installed. Run the script again; if it repeats, stop and report it.</td>
+			</tr>
+			<tr>
+					<td><code>the Docker daemon is not reachable</code></td>
+					<td>Start Docker, or add yourself to the <code>docker</code> group and sign in again.</td>
+			</tr>
+			<tr>
+					<td><code>This script pins Linux x86_64 builds only</code></td>
+					<td>Other platforms are not set up yet. Use a Linux x86_64 machine or VM.</td>
+			</tr>
+	</tbody>
+</table>
+<h2 id="optional-the-test-vm">Optional: the test VM</h2>
+<p>Some tests need a throwaway Debian machine. One command sets it up:</p>
+<pre><code class="language-bash">tools/setup-vm.sh
+</code></pre>
+<p>See <a href="test-vm.html">the test VM</a> for what it is for.</p>
+<h2 id="next">Next</h2>
+<p>Read <a href="https://github.com/cyber-aus-wg/openwaf/blob/main/CONTRIBUTING.md">CONTRIBUTING</a> for how the work is divided, then the
+package for your feature under <a href="https://github.com/cyber-aus-wg/openwaf/blob/main/specs/acceptance.md">specs</a>.</p>
+
+<p class="markdown"><a href="markdown/guides/getting-started.md">View Markdown</a></p>
+</main>
+<footer><div class="wrap">
+<ul>
+<li><a href="guides/">Guides</a></li>
+<li><a href="about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+<li><a href="llms.txt">Documentation for AI agents</a></li>
+</ul>
+<a class="publisher" href="https://www.linkedin.com/groups/40991368/" aria-label="CyberAus on LinkedIn"><span>Published by</span><img src="assets/brand/cyberaus-logo.png" alt="" width="48" height="48"></a>
+</div></footer>
+</body>
+</html>

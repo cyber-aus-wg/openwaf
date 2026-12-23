@@ -10,16 +10,27 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 90
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # tools/build-images.sh needs a digest from a local build, which only the
+      # containerd image store provides.
+      - name: Use Docker's containerd image store
+        run: |
+          current="$(sudo cat /etc/docker/daemon.json 2>/dev/null || echo '{}')"
+          echo "$current" | jq '.features["containerd-snapshotter"] = true' | sudo tee /etc/docker/daemon.json
+          sudo systemctl restart docker
       - name: Install pinned test packages
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check -r tests/requirements.txt
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - name: Install restic
+        run: sudo apt-get update && sudo apt-get install -y restic
+      # The administration suite (.NET 10, Hugo, Playwright) and the host tests
+      # (test VM) are not run here yet; their results are local only.
       - name: Run the test suites
-        run: tools/test.sh
+        run: tools/test.sh repository contracts appliance branding gateway protection monitoring maintenance

@@ -1,0 +1,72 @@
+{
+ "emitted": [
+  {
+   "eventId": "e-1",
+   "time": "2026-12-22T00:00:00Z"
+  },
+  {
+   "eventId": "e-2",
+   "time": "2026-12-22T00:00:00Z"
+  },
+  {
+   "eventId": "e-3",
+   "time": "2026-12-22T00:00:00Z"
+  },
+  {
+   "eventId": "e-4",
+   "time": "2026-12-22T00:00:00Z"
+  },
+  {
+   "eventId": "e-5",
+   "time": "2026-12-22T00:00:00Z"
+  }
+ ],
+ "received": [
+  {
+   "eventId": "e-1",
+   "time": "2026-12-22T00:00:00Z",
+   "receivedAt": "2026-12-22T00:00:01Z"
+  },
+  {
+   "eventId": "e-3",
+   "time": "2026-12-22T00:00:00Z",
+   "receivedAt": "2026-12-22T00:20:00Z"
+  },
+  {
+   "eventId": "e-2",
+   "time": "2026-12-22T00:00:00Z",
+   "receivedAt": "2026-12-22T00:00:02Z"
+  },
+  {
+   "eventId": "e-2",
+   "time": "2026-12-22T00:00:00Z",
+   "receivedAt": "2026-12-22T00:00:03Z"
+  }
+ ],
+ "pending": [
+  "e-4"
+ ],
+ "discarded": [],
+ "skewSeconds": 60,
+ "expect": {
+  "input": 5,
+  "received": 3,
+  "duplicates": [
+   "e-2"
+  ],
+  "pending": [
+   "e-4"
+  ],
+  "lost": [],
+  "unexplained": [
+   "e-5"
+  ],
+  "unknown": [],
+  "outOfOrder": [
+   "e-3"
+  ],
+  "clockSkew": [
+   "e-3"
+  ]
+ }
+}

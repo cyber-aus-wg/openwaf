@@ -18,17 +18,17 @@ Phase 3 work can start as soon as its listed dependencies exist. Complete the re
 ### US1 · Publish a site without changing its behaviour
 
 - [ ] T005 [US1] Write failing assertions under `tests/protection/us1/` for `FR-002-01`, `FR-002-02`, `FR-002-03`, `FR-002-04`. Cover `NET-03`, `NET-04`, `WEB-02`, `TLS-01`, `API-01`, `API-02`, `WEB-01`, `WEB-03`, `API-03`, `RES-02`. Exercise two fixture hosts with distinct origins and certificates through a running gateway.
-- [ ] T006 [US1] `deploy/gateway/sites/` — Define and validate the site contract and trusted hops. Render explicit matching, header, upstream, body and retry policies. Include a cleanly rejected unknown host.
-- [ ] T007 [US1] `deploy/gateway/tls/` — Render per-site trust and expected server name. Check correct public and upstream identity, controlled failed replacement and continuity after rotation.
+- [X] T006 [US1] `deploy/gateway/sites/` — Define and validate the site contract and trusted hops. Render explicit matching, header, upstream, body and retry policies. Include a cleanly rejected unknown host.
+- [X] T007 [US1] `deploy/gateway/tls/` — Render per-site trust and expected server name. Check correct public and upstream identity, controlled failed replacement and continuity after rotation.
 - [ ] T008 [US1] `tests/protection/application/` — Implement the application API and browser parity suite with synthetic roles. Verify actual writes and isolate sessions between users.
 - [ ] T009 [US1] Check SC-002-01. Use curl, OpenSSL, an API client, independent origin receipts and Playwright Chromium where a protected UI exists. Store the redacted run and failure history under the feature evidence reference.
 
 ### US2 · Enforce and change a policy safely
 
-- [ ] T010 [US2] Write failing assertions under `tests/protection/us2/` for `FR-002-05`, `FR-002-06`, `FR-002-07`, `FR-002-08`. Cover `WAF-03`, `SITE-01`, `WAF-01`, `WAF-02`, `RES-01`, `WAF-04`, `WAF-06`, `WAF-07`. Exercise normal, marked and authorised exception cases in a disposable replica, including expiry and an invalid candidate.
-- [ ] T011 [US2] `policies/gateway/` — Separate CRS and local signed rules. Create an inert test-only marker with an agreed ID and response. Keep it outside production rules and metrics.
-- [ ] T012 [US2] `deploy/gateway/validation/` — Implement signature, scope, expiry, syntax, fixture and revision checks. Supply the same validation result to installation and updates.
-- [ ] T013 [US2] `deploy/gateway/` — Supply a digest-bound Compose fragment, readiness, reduced privileges and policy logging. Test loss of inspection and recovery with no bypass.
+- [X] T010 [US2] Write failing assertions under `tests/protection/us2/` for `FR-002-05`, `FR-002-06`, `FR-002-07`, `FR-002-08`. Cover `WAF-03`, `SITE-01`, `WAF-01`, `WAF-02`, `RES-01`, `WAF-04`, `WAF-06`, `WAF-07`. Exercise normal, marked and authorised exception cases in a disposable replica, including expiry and an invalid candidate.
+- [X] T011 [US2] `policies/gateway/` — Separate CRS and local signed rules. Create an inert test-only marker with an agreed ID and response. Keep it outside production rules and metrics.
+- [X] T012 [US2] `deploy/gateway/validation/` — Implement signature, scope, expiry, syntax, fixture and revision checks. Supply the same validation result to installation and updates.
+- [X] T013 [US2] `deploy/gateway/` — Supply a digest-bound Compose fragment, readiness, reduced privileges and policy logging. Test loss of inspection and recovery with no bypass.
 - [ ] T014 [US2] Check SC-002-02. Run validated and faulty candidates separately. Save effective configuration, rule identity and dispatch status. Reinstall the approved policy and remove all test exceptions. Store the redacted run and failure history under the feature evidence reference.
 
 ### US3 · Obtain an independent verdict

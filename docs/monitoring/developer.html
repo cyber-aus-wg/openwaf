@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitoring development (Monitoring) | OpenWAF</title>
+<meta name="description" content="python3 -m unittest discover -s tests/monitoring/us1 -p &#39;test.py&#39; python3 -m unittest discover -s tests/monitoring/us2 -p &#39;test.py&#39; python3 -m unittest discover -s tests/monitoring/us3 -p &#39;test.py&#39;">
+<link rel="canonical" href="https://cyber-aus-wg.github.io/openwaf/monitoring/developer.html">
+<link rel="alternate" type="text/markdown" href="../markdown/guides/monitoring/developer.md">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/openwaf-icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../assets/brand/openwaf-icon-16.png">
+<link rel="apple-touch-icon" href="../assets/brand/openwaf-icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="home" href="../" aria-label="OpenWAF home"><img src="../assets/brand/openwaf-logo.png" alt="" width="76" height="60"></a>
+<nav aria-label="Main"><ul>
+<li><a href="../#features">Features</a></li>
+<li><a href="../deployment/">Deployment</a></li>
+<li><a href="../guides/" aria-current="page">Guides</a></li>
+<li><a href="../about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+</ul></nav>
+</div></header>
+<main id="main" class="wrap guides">
+<h1 id="monitoring-development">Monitoring development</h1>
+<pre><code class="language-sh">python3 -m unittest discover -s tests/monitoring/us1 -p 'test_*.py'
+python3 -m unittest discover -s tests/monitoring/us2 -p 'test_*.py'
+python3 -m unittest discover -s tests/monitoring/us3 -p 'test_*.py'
+</code></pre>
+<p>Needs Docker with Compose and OpenSSL. Each case starts a disposable
+<code>openwaf-004-*</code> project with a synthetic collector and notification sink on
+internal networks, and removes it.</p>
+<p>Adding an exported field means changing the event schema, the allow list in
+<code>rsyslog.conf</code> and a canary fixture together. rsyslog quirks that cost time:
+regular expressions must be single-quoted constants, and the disk-assisted queue
+keeps its own size and discard counters. Grafana does not expand environment
+variables inside rule queries, so thresholds are exported as metrics.</p>
+
+<p class="markdown"><a href="../markdown/guides/monitoring/developer.md">View Markdown</a></p>
+</main>
+<footer><div class="wrap">
+<ul>
+<li><a href="../guides/">Guides</a></li>
+<li><a href="../about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+<li><a href="../llms.txt">Documentation for AI agents</a></li>
+</ul>
+<a class="publisher" href="https://www.linkedin.com/groups/40991368/" aria-label="CyberAus on LinkedIn"><span>Published by</span><img src="../assets/brand/cyberaus-logo.png" alt="" width="48" height="48"></a>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,8 @@
+[Unit]
+Description=OpenWAF: compare the running baseline with the approved revision
+
+[Service]
+Type=oneshot
+Environment="OPENWAF_READINESS=/usr/bin/python3 -I /opt/openwaf/deploy/appliance/activation/readiness.py"
+EnvironmentFile=-/etc/openwaf/activation.env
+ExecStart=/usr/bin/python3 -I /opt/openwaf/deploy/appliance/activation/activate.py assess

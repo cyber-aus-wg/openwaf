@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitoring tasks (Monitoring) | OpenWAF</title>
+<meta name="description" content="Edit deploy/monitoring/grafana/provisioning/, run the monitoring tests, copy to the site folder and restart grafana. Restore the previous copy to roll back.">
+<link rel="canonical" href="https://cyber-aus-wg.github.io/openwaf/monitoring/how-to.html">
+<link rel="alternate" type="text/markdown" href="../markdown/guides/monitoring/how-to.md">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/openwaf-icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../assets/brand/openwaf-icon-16.png">
+<link rel="apple-touch-icon" href="../assets/brand/openwaf-icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="home" href="../" aria-label="OpenWAF home"><img src="../assets/brand/openwaf-logo.png" alt="" width="76" height="60"></a>
+<nav aria-label="Main"><ul>
+<li><a href="../#features">Features</a></li>
+<li><a href="../deployment/">Deployment</a></li>
+<li><a href="../guides/" aria-current="page">Guides</a></li>
+<li><a href="../about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+</ul></nav>
+</div></header>
+<main id="main" class="wrap guides">
+<h1 id="monitoring-tasks">Monitoring tasks</h1>
+<h2 id="reconcile-after-an-outage">Reconcile after an outage</h2>
+<ol>
+<li>
+<p>Copy the local ledger: <code>accepted.jsonl</code> from the <code>logging-records</code> volume.</p>
+</li>
+<li>
+<p>Obtain the collector&rsquo;s receipts for the same period, one JSON record per line.</p>
+</li>
+<li>
+<p>Run:</p>
+<pre><code class="language-sh">deploy/monitoring/reconcile.py accepted.jsonl received.jsonl --replay replay.log
+</code></pre>
+<p>Exit 0 means every record was received and nothing is unexplained. Duplicates
+are listed separately and counted once.</p>
+</li>
+<li>
+<p>To resend the gap, place <code>replay.log</code> in the <code>producer-logs</code> volume, then
+reconcile again.</p>
+</li>
+</ol>
+<h2 id="change-the-collector-certificate">Change the collector certificate</h2>
+<ol>
+<li>Confirm the new chain and name with the collector custodian.</li>
+<li>Replace the files under <code>monitoring/tls/</code> and restart <code>logging</code>.</li>
+<li>Send a labelled synthetic event and confirm receipt at the collector.</li>
+<li>To undo, restore the previous files and restart. Queued records are kept.</li>
+</ol>
+<h2 id="change-alert-rules">Change alert rules</h2>
+<p>Edit <code>deploy/monitoring/grafana/provisioning/</code>, run the monitoring tests, copy to
+the site folder and restart <code>grafana</code>. Restore the previous copy to roll back.</p>
+
+<p class="markdown"><a href="../markdown/guides/monitoring/how-to.md">View Markdown</a></p>
+</main>
+<footer><div class="wrap">
+<ul>
+<li><a href="../guides/">Guides</a></li>
+<li><a href="../about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+<li><a href="../llms.txt">Documentation for AI agents</a></li>
+</ul>
+<a class="publisher" href="https://www.linkedin.com/groups/40991368/" aria-label="CyberAus on LinkedIn"><span>Published by</span><img src="../assets/brand/cyberaus-logo.png" alt="" width="48" height="48"></a>
+</div></footer>
+</body>
+</html>

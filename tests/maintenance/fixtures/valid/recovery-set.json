@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.0.0",
+  "set": "recovery-a",
+  "createdAt": "2026-12-22T00:00:00Z",
+  "release": "release-a",
+  "members": [
+    {
+      "kind": "configuration",
+      "sha256": "sha256:b7d64a9221007dfd5390f7df6cd5b8f3ea4f82faa1237141e35ebf161f5511a1",
+      "consistent": true
+    },
+    {
+      "kind": "policy",
+      "sha256": "sha256:823412d1eacb67956220e532959f0104603057c88704863ca38e7cd188fda812",
+      "consistent": true
+    },
+    {
+      "kind": "identity-users",
+      "sha256": "sha256:43bbc1ea1647a6552f67fbb3f883a2be5542b8f4d78a5b3cfcdbe4b04f4d847e",
+      "consistent": true
+    },
+    {
+      "kind": "identity-database",
+      "sha256": "sha256:a6561b474b831e290d3510be183cd4d1cdeb7ac6726d4a54138e946abae657a1",
+      "consistent": true
+    },
+    {
+      "kind": "application-state",
+      "sha256": "sha256:1a2acf0aec4562b923e7a608673263586711294a1a0f4fc38093ff0a40230fe4",
+      "consistent": true
+    },
+    {
+      "kind": "permissions",
+      "sha256": "sha256:4fe3cdd404ea0290bad96d3e1ccd92979d33ac63c4c18ad80e94d0452ce43391",
+      "consistent": true
+    },
+    {
+      "kind": "release",
+      "sha256": "sha256:a4d451ec23463726f72c43d64c710968f6b602cd653b4de8adee1b556240a829",
+      "consistent": true
+    },
+    {
+      "kind": "documents",
+      "sha256": "sha256:9b16b44d0e0a5cac4f968befb0b5b5eba913f9ef3dfa1501ed728b6ead72a357",
+      "consistent": true
+    }
+  ],
+  "revocationsAsOf": "2026-12-22T00:00:00Z",
+  "keyCustodyRef": "secret:recovery/key-a"
+}

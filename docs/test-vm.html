@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The test VM | OpenWAF</title>
+<meta name="description" content="The test VM is a small, throwaway Debian 13 computer that runs inside your own machine. Developers use it as a stand-in for the real OpenWAF appliance host, so they can try things that would be unsafe">
+<link rel="canonical" href="https://cyber-aus-wg.github.io/openwaf/test-vm.html">
+<link rel="alternate" type="text/markdown" href="markdown/guides/test-vm.md">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/openwaf-icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/brand/openwaf-icon-16.png">
+<link rel="apple-touch-icon" href="assets/brand/openwaf-icon-180.png">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="home" href="./" aria-label="OpenWAF home"><img src="assets/brand/openwaf-logo.png" alt="" width="76" height="60"></a>
+<nav aria-label="Main"><ul>
+<li><a href="./#features">Features</a></li>
+<li><a href="deployment/">Deployment</a></li>
+<li><a href="guides/" aria-current="page">Guides</a></li>
+<li><a href="about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+</ul></nav>
+</div></header>
+<main id="main" class="wrap guides">
+<h1 id="the-test-vm">The test VM</h1>
+<blockquote>
+<p><strong>Who is this for?</strong> OpenWAF <strong>developers</strong> only. If you are installing
+OpenWAF to protect your own web server, you do not need this page and nothing
+here runs on your appliance. It is a development and testing tool.</p>
+</blockquote>
+<h2 id="what-it-is">What it is</h2>
+<p>The test VM is a small, throwaway Debian 13 computer that runs inside your own
+machine. Developers use it as a stand-in for the real OpenWAF appliance host,
+so they can try things that would be unsafe or impossible on their own
+workstation.</p>
+<h2 id="why-developers-need-it">Why developers need it</h2>
+<p>OpenWAF is more than a set of containers. Parts of it configure the host
+itself, and those parts can only be proven on a real machine with its own
+kernel, firewall and boot sequence:</p>
+<table>
+	<thead>
+			<tr>
+					<th>What is being tested</th>
+					<th>Why a container is not enough</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Blocking unapproved programs (execution policy)</td>
+					<td>It acts on the whole machine&rsquo;s kernel, which a container shares with your workstation</td>
+			</tr>
+			<tr>
+					<td>Audit records of what ran</td>
+					<td>There is one audit system per kernel</td>
+			</tr>
+			<tr>
+					<td>Firewall rules for the host and for Docker&rsquo;s forwarded traffic</td>
+					<td>They need a host that runs Docker itself</td>
+			</tr>
+			<tr>
+					<td>Behaviour after a reboot or a kernel update</td>
+					<td>A container restart is not a reboot</td>
+			</tr>
+			<tr>
+					<td>Installing onto, and restoring onto, a clean machine</td>
+					<td>It needs a machine that starts empty</td>
+			</tr>
+	</tbody>
+</table>
+<p>Everything else, including the gateway, the management portal and monitoring,
+runs in ordinary containers and does not need the VM.</p>
+<p>The VM is disposable by design. Break it, put it back to new in seconds, or
+delete it. Your own machine is never changed by what happens inside it.</p>
+<h2 id="set-it-up">Set it up</h2>
+<p>From the repository root, on a Linux x86_64 machine:</p>
+<pre><code class="language-bash">tools/setup-vm.sh
+</code></pre>
+<p>That one command does three things, and asks before either step that needs
+<code>sudo</code>:</p>
+<ol>
+<li>Installs the virtual machine software (QEMU) if it is missing.</li>
+<li>Lets your user run fast, hardware-accelerated virtual machines.</li>
+<li>Downloads Debian 13 (about 450 MB, once), then creates and starts the VM.</li>
+</ol>
+<p>Allow five minutes the first time. Run it again whenever you like; it skips
+what is already done.</p>
+<h2 id="use-it">Use it</h2>
+<pre><code class="language-bash">tools/replica.sh ssh                 # open a shell inside the VM
+tools/replica.sh ssh sudo apt update # or run a single command
+tools/replica.sh copy ./deploy /tmp/ # copy files in
+tools/replica.sh reset               # back to a freshly installed machine
+tools/replica.sh reboot              # a real reboot, and wait until it is back
+tools/replica.sh stop                # stop it for the day
+tools/replica.sh up                  # start it again
+tools/replica.sh status              # see what is going on
+</code></pre>
+<p>Inside the VM you are the user <code>openwaf</code> and <code>sudo</code> needs no password. It is a
+plain Debian 13 install. Docker and OpenWAF are <strong>not</strong> pre-installed, so
+installer and clean-machine tests begin from the real starting point.</p>
+<p>Save your place before something risky, and come back to it afterwards:</p>
+<pre><code class="language-bash">tools/replica.sh snapshot before-update
+tools/replica.sh reset before-update
+</code></pre>
+<h2 id="remove-it">Remove it</h2>
+<pre><code class="language-bash">tools/remove-vm.sh          # delete the VM, keep the downloaded Debian image
+tools/remove-vm.sh --all    # delete every test VM and the downloaded image
+</code></pre>
+<h2 id="good-to-know">Good to know</h2>
+<ul>
+<li>
+<p><strong>It is private to your machine.</strong> Nothing outside your computer can reach
+the VM. To reach a service inside it from your own machine, name the ports
+when you first create it:</p>
+<pre><code class="language-bash">REPLICA_FORWARDS=8443:443 tools/setup-vm.sh
+curl -k https://127.0.0.1:8443/
+</code></pre>
+<p>Ports are fixed when the VM is created. To change them, remove it and set it
+up again.</p>
+</li>
+<li>
+<p><strong>You can have more than one.</strong> Give each a name and its own port:</p>
+<pre><code class="language-bash">REPLICA_NAME=second REPLICA_SSH_PORT=2223 tools/setup-vm.sh
+REPLICA_NAME=second tools/replica.sh ssh
+</code></pre>
+</li>
+<li>
+<p><strong>It lives outside the repository</strong>, in <code>~/.cache/openwaf/replica/</code>, so its
+disk and keys can never be committed by accident.</p>
+</li>
+<li>
+<p><strong>It is not a customer network.</strong> The VM proves how the appliance host
+behaves. Checks that need separate client, management and application
+machines belong to commissioning at a real site.</p>
+</li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<table>
+	<thead>
+			<tr>
+					<th>What you see</th>
+					<th>What to do</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>hardware acceleration NOT AVAILABLE</code></td>
+					<td>Run <code>tools/setup-vm.sh</code> and answer yes to step 2. The VM still works without it, only slowly.</td>
+			</tr>
+			<tr>
+					<td><code>port 2222 is in use</code></td>
+					<td>Use another port: <code>REPLICA_SSH_PORT=2223 tools/setup-vm.sh</code>.</td>
+			</tr>
+			<tr>
+					<td><code>no SSH after ...s</code></td>
+					<td>Run <code>tools/remove-vm.sh</code>, then <code>tools/setup-vm.sh</code> again. The message names a boot log if you want to look.</td>
+			</tr>
+			<tr>
+					<td><code>did not match its pinned checksum</code></td>
+					<td>The download was incomplete or altered and nothing was kept. Run <code>tools/setup-vm.sh</code> again; if it repeats, stop and report it.</td>
+			</tr>
+			<tr>
+					<td><code>This machine does not use apt</code></td>
+					<td>Install QEMU, <code>qemu-img</code>, <code>cloud-localds</code> and an SSH client with your own package manager, then run <code>tools/setup-vm.sh</code> again.</td>
+			</tr>
+	</tbody>
+</table>
+
+<p class="markdown"><a href="markdown/guides/test-vm.md">View Markdown</a></p>
+</main>
+<footer><div class="wrap">
+<ul>
+<li><a href="guides/">Guides</a></li>
+<li><a href="about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+<li><a href="llms.txt">Documentation for AI agents</a></li>
+</ul>
+<a class="publisher" href="https://www.linkedin.com/groups/40991368/" aria-label="CyberAus on LinkedIn"><span>Published by</span><img src="assets/brand/cyberaus-logo.png" alt="" width="48" height="48"></a>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,16 @@
+/* Colours are the approved theme in specs/003-administration/plan.md. */
+:root { --bg:#FAF8F3; --surface:#FFFFFF; --text:#03142B; --link:#0E2947; --bar:#03142B; --bartext:#FFF8E8; --line:#CCD5DF; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#03142B; --surface:#0F2338; --text:#FFF8E8; --link:#F8D365; --bar:#040912; --bartext:#F0E6D0; --line:#344961; }
+}
+body { margin:0; background:var(--bg); color:var(--text); font:1rem/1.6 system-ui, sans-serif; overflow-wrap:anywhere; }
+header { background:var(--bar); color:var(--bartext); display:flex; flex-wrap:wrap; gap:1rem; align-items:center; padding:.75rem 1rem; }
+header a { color:var(--bartext); margin-right:1rem; }
+main { max-width:48rem; margin:0 auto; padding:1rem; }
+a { color:var(--link); }
+a:focus-visible { outline:3px solid currentColor; outline-offset:2px; }
+table { border-collapse:collapse; display:block; overflow-x:auto; }
+td, th { overflow-wrap:break-word; word-break:normal; border:1px solid var(--line); padding:.35rem .6rem; text-align:left; vertical-align:top; }
+pre { overflow-x:auto; background:var(--surface); border:1px solid var(--line); padding:.75rem; }
+.skip { position:absolute; left:-999px; }
+.skip:focus { left:1rem; background:var(--surface); padding:.5rem; }

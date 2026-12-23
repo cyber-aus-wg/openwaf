@@ -1,0 +1,5 @@
+{
+  "portal": { "upstream": "https://mudblazor.com/" },
+  "management": { "upstream": "https://nginx.org/en/docs/" },
+  "identity": { "upstream": "https://www.authelia.com/configuration/prologue/introduction/" }
+}

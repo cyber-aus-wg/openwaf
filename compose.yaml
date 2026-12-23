@@ -1,0 +1,10 @@
+# The appliance project, assembled by 001 from the feature fragments. Site
+# values come from the installation's environment file and have no defaults.
+name: openwaf
+include:
+  - path:
+      - deploy/gateway/compose.yaml
+      - deploy/management/compose.yaml
+      - deploy/monitoring/compose.yaml
+      - deploy/appliance/compose.bindings.yaml
+    project_directory: .

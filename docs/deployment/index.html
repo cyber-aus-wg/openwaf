@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deployment options | OpenWAF</title>
+<meta name="description" content="Where OpenWAF sits with one, two or three network interfaces, and how to check it.">
+<link rel="canonical" href="https://cyber-aus-wg.github.io/openwaf/deployment/">
+<link rel="alternate" type="text/markdown" href="../markdown/deployment.md">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/openwaf-icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../assets/brand/openwaf-icon-16.png">
+<link rel="apple-touch-icon" href="../assets/brand/openwaf-icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="home" href="../" aria-label="OpenWAF home"><img src="../assets/brand/openwaf-logo.png" alt="" width="76" height="60"></a>
+<nav aria-label="Main"><ul>
+<li><a href="../#features">Features</a></li>
+<li><a href="../deployment/" aria-current="page">Deployment</a></li>
+<li><a href="../guides/">Guides</a></li>
+<li><a href="../about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+</ul></nav>
+</div></header>
+<main id="main" class="wrap deployment">
+<h1 id="deployment-options">Deployment options</h1>
+<p>OpenWAF is in development. These layouts are <strong>illustrative</strong>, not supported configurations, and there is no installation release yet.</p>
+<p>A <em>network interface</em> is a connection to a network, sometimes called a network interface card (NIC). It may be physical or virtual. The number of interfaces does not by itself keep anything separate: that depends on routing, firewall rules, which addresses services listen on, and whether anything else can reach your web servers.</p>
+<h2 id="two-interfaces">Two interfaces</h2>
+<p>Suits a dedicated appliance with separate incoming and server networks.</p>
+<figure><svg class="diagram" viewBox="0 0 360 526" role="img" aria-labelledby="two-t two-d" style="max-width:360px"><title id="two-t">Two interfaces</title><desc id="two-d">Internet, then the perimeter firewall, then the incoming interface of OpenWAF. OpenWAF&#x27;s private interface connects to the application servers. An approved device administers OpenWAF from the private side. Blocked: administration from the Internet, and any path to the servers that avoids OpenWAF.</desc><defs><marker id="two-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#081838"/></marker></defs><rect x="8" y="8" width="168" height="56" rx="10" fill="#fff" stroke="#081838" stroke-width="1.5"/><g transform="translate(18,24.0)" fill="none" stroke="#0b6e6e" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c6 6 6 14 0 20M12 2c-6 6-6 14 0 20"/></g><text x="112.0" y="41.0" text-anchor="middle">Internet</text><rect x="8" y="100" width="168" height="56" rx="10" fill="#fff" stroke="#081838" stroke-width="1.5"/><text x="92.0" y="133.0" text-anchor="middle">Perimeter firewall</text><path d="M92 64 L92 98" fill="none" stroke="#081838" stroke-width="2" marker-end="url(#two-a)"/><rect x="20" y="210" width="160" height="150" rx="18" fill="#e8f6f4" stroke="#0b6e6e" stroke-width="3"/><image href="../assets/brand/openwaf-mark.png" x="40" y="220" width="120" height="88" preserveAspectRatio="xMidYMid meet"/><text class="brand" x="100.0" y="340" text-anchor="middle">OpenWAF</text><path d="M92 156 L92 208" fill="none" stroke="#081838" stroke-width="2" marker-end="url(#two-a)"/><rect x="204" y="242" width="152" height="70" rx="10" fill="#fff" stroke="#081838" stroke-width="1.5"/><g transform="translate(214,265.0)" fill="none" stroke="#0b6e6e" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M3 22c0-6 4-8 9-8s9 2 9 8"/></g><text x="300.0" y="273.0" text-anchor="middle">Approved</text><text x="300.0" y="292.0" text-anchor="middle">device</text><path d="M204 277 L182 277" fill="none" stroke="#081838" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#two-a)"/><text class="small" x="282" y="332" text-anchor="middle">private side</text><text class="small" x="100" y="188" text-anchor="start">incoming interface</text><rect x="20" y="418" width="190" height="62" rx="10" fill="#fff" stroke="#081838" stroke-width="1.5"/><g transform="translate(30,437.0)" fill="none" stroke="#0b6e6e" stroke-width="2"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></g><text x="135.0" y="445.0" text-anchor="middle">Application</text><text x="135.0" y="464.0" text-anchor="middle">servers</text><path d="M92 360 L92 416" fill="none" stroke="#081838" stroke-width="2" marker-end="url(#two-a)"/><text class="small" x="100" y="394" text-anchor="start">private interface</text><path d="M2 512h34" stroke="#081838" stroke-width="2"/><text class="small" x="44" y="517" text-anchor="start">Web requests</text><path d="M167 512h34" stroke="#081838" stroke-width="2" stroke-dasharray="7 5"/><text class="small" x="209" y="517" text-anchor="start">Private administration</text></svg><figcaption>Incoming requests and server traffic use separate networks.</figcaption><details><summary>Two interfaces: the diagram in words</summary><ul><li>Internet, then the perimeter firewall, then the incoming interface of OpenWAF.</li><li>OpenWAF&#x27;s private interface connects to the application servers.</li><li>An approved device administers OpenWAF from the private side.</li><li>Blocked: administration from the Internet, and any path to the servers that avoids OpenWAF.</li></ul></details></figure>
+<table>
+	<thead>
+			<tr>
+					<th>Interface</th>
+					<th>Carries</th>
+					<th>Must block</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Incoming</td>
+					<td>Web requests from your perimeter firewall on port 443</td>
+					<td>Administration, and direct traffic to the servers</td>
+			</tr>
+			<tr>
+					<td>Private</td>
+					<td>Permitted requests to the servers, and administration from approved devices</td>
+					<td>Administration from any other device</td>
+			</tr>
+	</tbody>
+</table>
+<h2 id="one-interface">One interface</h2>
+<p>Suits an existing host or virtual machine.</p>
+<figure><svg class="diagram" viewBox="0 0 360 526" role="img" aria-labelledby="one-t one-d" style="max-width:360px"><title id="one-t">One interface</title><desc id="one-d">Internet, then the router, which forwards web requests to OpenWAF. OpenWAF reaches the application servers over the same network connection. An approved device administers OpenWAF through a private tunnel. Blocked: visitors reaching a server directly; each server accepts web requests from the proxy only.</desc><defs><marker id="one-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#081838"/></marker></defs><rect x="8" y="8" width="168" height="56" rx="10" fill="#fff" stroke="#081838" stroke-width="1.5"/><g transform="translate(18,24.0)" fill="none" stroke="#0b6e6e" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c6 6 6 14 0 20M12 2c-6 6-6 14 0 20"/></g><text x="112.0" y="41.0" text-anchor="middle">Internet</text><rect x="8" y="100" width="168" height="56" rx="10" fill="#fff" stroke="#081838" stroke-width="1.5"/><text x="92.0" y="133.0" text-anchor="middle">Router</text><path d="M92 64 L92 98" fill="none" stroke="#081838" stroke-width="2" marker-end="url(#one-a)"/><rect x="20" y="210" width="160" height="150" rx="18" fill="#e8f6f4" stroke="#0b6e6e" stroke-width="3"/><image href="../assets/brand/openwaf-mark.png" x="40" y="220" width="120" height="88" preserveAspectRatio="xMidYMid meet"/><text class="brand" x="100.0" y="340" text-anchor="middle">OpenWAF</text><path d="M92 156 L92 208" fill="none" stroke="#081838" stroke-width="2" marker-end="url(#one-a)"/><rect x="204" y="242" width="152" height="70" rx="10" fill="#fff" stroke="#081838" stroke-width="1.5"/><g transform="translate(214,265.0)" fill="none" stroke="#0b6e6e" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M3 22c0-6 4-8 9-8s9 2 9 8"/></g><text x="300.0" y="273.0" text-anchor="middle">Approved</text><text x="300.0" y="292.0" text-anchor="middle">device</text><path d="M204 277 L182 277" fill="none" stroke="#081838" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#one-a)"/><text class="small" x="282" y="332" text-anchor="middle">private tunnel</text><text class="small" x="100" y="188" text-anchor="start">one interface</text><rect x="20" y="418" width="190" height="62" rx="10" fill="#fff" stroke="#081838" stroke-width="1.5"/><g transform="translate(30,437.0)" fill="none" stroke="#0b6e6e" stroke-width="2"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></g><text x="135.0" y="445.0" text-anchor="middle">Application</text><text x="135.0" y="464.0" text-anchor="middle">servers</text><path d="M92 360 L92 416" fill="none" stroke="#081838" stroke-width="2" marker-end="url(#one-a)"/><text class="small" x="100" y="394" text-anchor="start">same interface</text><path d="M2 512h34" stroke="#081838" stroke-width="2"/><text class="small" x="44" y="517" text-anchor="start">Web requests</text><path d="M167 512h34" stroke="#081838" stroke-width="2" stroke-dasharray="7 5"/><text class="small" x="209" y="517" text-anchor="start">Private administration</text></svg><figcaption>One network connection carries incoming requests and server traffic.</figcaption><details><summary>One interface: the diagram in words</summary><ul><li>Internet, then the router, which forwards web requests to OpenWAF.</li><li>OpenWAF reaches the application servers over the same network connection.</li><li>An approved device administers OpenWAF through a private tunnel.</li><li>Blocked: visitors reaching a server directly; each server accepts web requests from the proxy only.</li></ul></details></figure>
+<table>
+	<thead>
+			<tr>
+					<th>Interface</th>
+					<th>Carries</th>
+					<th>Must block</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Network connection</td>
+					<td>Web requests forwarded by your router, and permitted requests to the servers</td>
+					<td>Visitors reaching a server directly; limit each server to the proxy</td>
+			</tr>
+			<tr>
+					<td>Private tunnel</td>
+					<td>Administration from approved devices</td>
+					<td>The management portal on the network connection</td>
+			</tr>
+	</tbody>
+</table>
+<h2 id="three-interfaces">Three interfaces</h2>
+<p>Suits an organisation with a dedicated management network.</p>
+<figure><svg class="diagram" viewBox="0 0 360 526" role="img" aria-labelledby="three-t three-d" style="max-width:360px"><title id="three-t">Three interfaces</title><desc id="three-d">Internet, then the perimeter firewall, then the incoming interface of OpenWAF. The server interface connects to the application servers. The management interface connects to the management network, where approved devices are. Blocked: the management portal from any network except the management network.</desc><defs><marker id="three-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#081838"/></marker></defs><rect x="8" y="8" width="168" height="56" rx="10" fill="#fff" stroke="#081838" stroke-width="1.5"/><g transform="translate(18,24.0)" fill="none" stroke="#0b6e6e" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c6 6 6 14 0 20M12 2c-6 6-6 14 0 20"/></g><text x="112.0" y="41.0" text-anchor="middle">Internet</text><rect x="8" y="100" width="168" height="56" rx="10" fill="#fff" stroke="#081838" stroke-width="1.5"/><text x="92.0" y="133.0" text-anchor="middle">Perimeter firewall</text><path d="M92 64 L92 98" fill="none" stroke="#081838" stroke-width="2" marker-end="url(#three-a)"/><rect x="20" y="210" width="160" height="150" rx="18" fill="#e8f6f4" stroke="#0b6e6e" stroke-width="3"/><image href="../assets/brand/openwaf-mark.png" x="40" y="220" width="120" height="88" preserveAspectRatio="xMidYMid meet"/><text class="brand" x="100.0" y="340" text-anchor="middle">OpenWAF</text><path d="M92 156 L92 208" fill="none" stroke="#081838" stroke-width="2" marker-end="url(#three-a)"/><rect x="204" y="242" width="152" height="70" rx="10" fill="#fff" stroke="#081838" stroke-width="1.5"/><g transform="translate(214,265.0)" fill="none" stroke="#0b6e6e" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M3 22c0-6 4-8 9-8s9 2 9 8"/></g><text x="300.0" y="273.0" text-anchor="middle">Management</text><text x="300.0" y="292.0" text-anchor="middle">network</text><path d="M204 277 L182 277" fill="none" stroke="#081838" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#three-a)"/><text class="small" x="282" y="332" text-anchor="middle">management interface</text><text class="small" x="100" y="188" text-anchor="start">incoming interface</text><rect x="20" y="418" width="190" height="62" rx="10" fill="#fff" stroke="#081838" stroke-width="1.5"/><g transform="translate(30,437.0)" fill="none" stroke="#0b6e6e" stroke-width="2"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></g><text x="135.0" y="445.0" text-anchor="middle">Application</text><text x="135.0" y="464.0" text-anchor="middle">servers</text><path d="M92 360 L92 416" fill="none" stroke="#081838" stroke-width="2" marker-end="url(#three-a)"/><text class="small" x="100" y="394" text-anchor="start">server interface</text><path d="M2 512h34" stroke="#081838" stroke-width="2"/><text class="small" x="44" y="517" text-anchor="start">Web requests</text><path d="M167 512h34" stroke="#081838" stroke-width="2" stroke-dasharray="7 5"/><text class="small" x="209" y="517" text-anchor="start">Private administration</text></svg><figcaption>Incoming requests, server connections and administration are separate.</figcaption><details><summary>Three interfaces: the diagram in words</summary><ul><li>Internet, then the perimeter firewall, then the incoming interface of OpenWAF.</li><li>The server interface connects to the application servers.</li><li>The management interface connects to the management network, where approved devices are.</li><li>Blocked: the management portal from any network except the management network.</li></ul></details></figure>
+<table>
+	<thead>
+			<tr>
+					<th>Interface</th>
+					<th>Carries</th>
+					<th>Must block</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Incoming</td>
+					<td>Web requests on port 443</td>
+					<td>Administration and direct server access</td>
+			</tr>
+			<tr>
+					<td>Server</td>
+					<td>Permitted requests to the servers</td>
+					<td>New connections from the servers to administration</td>
+			</tr>
+			<tr>
+					<td>Management</td>
+					<td>The management portal, from approved devices</td>
+					<td>Public visitors</td>
+			</tr>
+	</tbody>
+</table>
+<p>A version of these firewall rules has been exercised on one test virtual machine using simulated client, management and server networks. That is not a test of your network.</p>
+<h2 id="where-it-runs">Where it runs</h2>
+<p>Where OpenWAF runs is a separate choice from how it connects. Docker networks inside the host are not the same as the host&rsquo;s interfaces.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Host</th>
+					<th>Host updates and firewall</th>
+					<th>Perimeter firewall</th>
+					<th>Backups</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Managed Debian 13: the project supplies host configuration (planned as an installable profile)</td>
+					<td>Supplied by the project, operated by you</td>
+					<td>You</td>
+					<td>You keep them, using the project&rsquo;s tools</td>
+			</tr>
+			<tr>
+					<td>A host you manage</td>
+					<td>You, and you record the evidence</td>
+					<td>You</td>
+					<td>You</td>
+			</tr>
+	</tbody>
+</table>
+<p>You also provide the web servers, their certificates, a public certificate for each site name, a private way to administer and somewhere to send logs.</p>
+<h2 id="prerequisites">Prerequisites and installation</h2>
+<p>No installation guide exists yet. The <a href="../protection/">protection guide</a> lists what publishing a site needs, and the <a href="../guides/">guides index</a> shows what is still missing.</p>
+<h2 id="check">How to check your setup</h2>
+<p>Use a client on the outside of your network for the public checks. A test run on the appliance itself cannot prove them.</p>
+<ol>
+<li>From an outside client, send an ordinary request. It reaches the correct server once.</li>
+<li>Send a harmless test request that your policy should block. It is refused, and the server&rsquo;s own log shows it never arrived.</li>
+<li>Send another ordinary request. It succeeds.</li>
+<li>From the outside client, try to reach the management portal. It must not answer.</li>
+<li>From the outside client, and from any network that should not have access, try to reach the protected server directly. It must be refused.</li>
+</ol>
+
+<p class="markdown"><a href="../markdown/deployment.md">View Markdown</a></p>
+</main>
+<footer><div class="wrap">
+<ul>
+<li><a href="../guides/">Guides</a></li>
+<li><a href="../about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+<li><a href="../llms.txt">Documentation for AI agents</a></li>
+</ul>
+<a class="publisher" href="https://www.linkedin.com/groups/40991368/" aria-label="CyberAus on LinkedIn"><span>Published by</span><img src="../assets/brand/cyberaus-logo.png" alt="" width="48" height="48"></a>
+</div></footer>
+</body>
+</html>

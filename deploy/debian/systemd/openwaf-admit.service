@@ -1,0 +1,16 @@
+[Unit]
+Description=OpenWAF: admit the approved revision once protection is ready
+After=docker.service openwaf-isolate.service network-online.target
+Requires=docker.service openwaf-isolate.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment="OPENWAF_READINESS=/usr/bin/python3 -I /opt/openwaf/deploy/appliance/activation/readiness.py"
+EnvironmentFile=-/etc/openwaf/activation.env
+ExecStart=/usr/bin/python3 -I /opt/openwaf/deploy/appliance/activation/activate.py boot
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target

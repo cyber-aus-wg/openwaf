@@ -7,8 +7,8 @@ Use the [specification](spec.md) and [plan](plan.md). Paths are proposed targets
 ## 1. Interfaces and test data
 
 - [ ] T001 Confirm the Wave 0 contract with the supplying teams. Record versions, assumptions and independently reviewed results in `tests/monitoring/contracts/`. Keep the customer collector separate from the dashboard and the public request path. Publish a projection for other features without giving those features write access to the evidence.
-- [ ] T002 [P] Create the positive fixtures in `tests/monitoring/fixtures/valid/` using correlated producer records, timestamps, collector receipts and a notification sink.
-- [ ] T003 [P] Create separate negative fixtures in `tests/monitoring/fixtures/invalid/` covering a secret canary, clock skew, collector loss, an invalid peer and a missing source.
+- [X] T002 [P] Create the positive fixtures in `tests/monitoring/fixtures/valid/` using correlated producer records, timestamps, collector receipts and a notification sink.
+- [X] T003 [P] Create separate negative fixtures in `tests/monitoring/fixtures/invalid/` covering a secret canary, clock skew, collector loss, an invalid peer and a missing source.
 - [ ] T004 Connect the fixture suites to the shared local and CI commands. Show that incorrect inputs fail for the expected reason. Observe producer, independently administered collector, monitoring status and the separate test recipient. Check recovery and reconcile unique event IDs.
 
 ## 2. Build by story
@@ -19,22 +19,22 @@ Phase 3 work can start as soon as its listed dependencies exist. Complete the re
 
 - [ ] T005 [US1] Write failing assertions under `tests/monitoring/us1/` for `FR-004-01`, `FR-004-02`. Cover `LOG-01`, `MON-01`, `MON-02`. Replay a known set of allow, deny, authentication, process, update and origin events with a synthetic secret in each prohibited field.
 - [ ] T006 [US1] `schemas/event.schema.json` — Define source-specific required fields and allow-listed projections. Validate one current and one incompatible fixture per producer.
-- [ ] T007 [US1] `deploy/monitoring/rsyslog/` — Collect protected records. Test rejection, redaction and log rotation with synthetic canaries and independently recorded counts.
+- [X] T007 [US1] `deploy/monitoring/rsyslog/` — Collect protected records. Test rejection, redaction and log rotation with synthetic canaries and independently recorded counts.
 - [ ] T008 [US1] Check SC-004-01. Search the exported evidence and labels for every canary. Reconcile all expected sources, outcomes, times and IDs. Preserve ambiguity as incomplete evidence. Store the redacted run and failure history under the feature evidence reference.
 
 ### US2 · Keep customer audit delivery accountable
 
 - [ ] T009 [US2] Write failing assertions under `tests/monitoring/us2/` for `FR-004-03`, `FR-004-04`. Cover `LOG-02`, `MON-02`. Use an isolated TLS collector with its own receipt store and a bounded replica queue. Capture allowed destinations.
-- [ ] T010 [US2] `deploy/monitoring/rsyslog/` — Pin peer trust and queue bounds. Record delivery progress independently of the dashboard and reject insecure fallback.
+- [X] T010 [US2] `deploy/monitoring/rsyslog/` — Pin peer trust and queue bounds. Record delivery progress independently of the dashboard and reject insecure fallback.
 - [ ] T011 [US2] `tests/monitoring/delivery/` — Compare emitter and customer ledgers across restart and saturation. Record queue depth, discarded IDs where known and outbound destinations.
 - [ ] T012 [US2] Check SC-004-02. Measure maximum queue use, count missing and duplicate receipts and verify the application remains protected. Drain the queue, restore the collector and confirm no unexplained differences. Store the redacted run and failure history under the feature evidence reference.
 
 ### US3 · Detect failures and rehearse response
 
 - [ ] T013 [US3] Write failing assertions under `tests/monitoring/us3/` for `FR-004-05`, `FR-004-06`, `FR-004-07`. Cover `MON-01`, `MON-03`, `LOG-02`, `LOG-01`. Feed synthetic failures to provisioned dashboards and an isolated notification sink. Use real private authorisation in integration.
-- [ ] T014 [US3] `deploy/monitoring/prometheus/` — Restrict scraping and queries. Export distinct service, last independent verification, source freshness and queue observations.
+- [X] T014 [US3] `deploy/monitoring/prometheus/` — Restrict scraping and queries. Export distinct service, last independent verification, source freshness and queue observations.
 - [ ] T015 [US3] `deploy/monitoring/grafana/` — Provision the approved data source, private role mapping, dashboard, alert routing and loss-of-signal rules. Confirm actual recipient receipt.
-- [ ] T016 [US3] `docs/monitoring/` — Write an operator incident exercise and redacted diagnostic export procedure. Document the escalation owner and alternate observation path.
+- [X] T016 [US3] `docs/monitoring/` — Write an operator incident exercise and redacted diagnostic export procedure. Document the escalation owner and alternate observation path.
 - [ ] T017 [US3] Check SC-004-03. Compare alert and acknowledgement times with the agreed site targets. Revoke exercise accounts, restore sources and show alerts clear only after the underlying observation recovers. Store the redacted run and failure history under the feature evidence reference.
 
 ## 3. Control implementation and operator verification
@@ -47,7 +47,7 @@ FR-004-01 · Platform engineer · Depends on `INV-10`.
 
 **Statement references** — `E8-ML2-MFA-13`, `E8-ML2-MFA-14`, `E8-ML2-ADM-13`, `E8-ML2-ADM-14`, `E8-ML2-ADM-15`, `E8-ML2-EXE-08`, `E8-ML2-EXE-09`, `E8-ML2-USR-15`, `E8-ML2-USR-16`, `E8-ML2-USR-17`
 
-- [ ] T018 [US1] LOG-12 · `deploy/monitoring/rsyslog/`, `tests/monitoring/delivery/` — Provide authenticated encrypted forwarding to the customer collector, using rsyslog with a verified TLS peer and a bounded disk-assisted queue. Set an explicit disk budget from expected rate and outage duration. Emit queue pressure, loss and last-delivery health. Keep community sharing off by default. Start with a synthetic event so the collector can be commissioned before individual sources.
+- [X] T018 [US1] LOG-12 · `deploy/monitoring/rsyslog/`, `tests/monitoring/delivery/` — Provide authenticated encrypted forwarding to the customer collector, using rsyslog with a verified TLS peer and a bounded disk-assisted queue. Set an explicit disk budget from expected rate and outage duration. Emit queue pressure, loss and last-delivery health. Keep community sharing off by default. Start with a synthetic event so the collector can be commissioned before individual sources.
 - [ ] T019 [US1] LOG-12 · Customer collector custodian — Use a separate protected collector with restricted read access, separate retention authority and encrypted storage. Prevent appliance operators from changing or erasing received records. Assign independent delivery monitoring.
 - [ ] T020 [US1] TEST-LOG-12 · Use rsyslog and isolated TLS collector. With sharing disabled, interrupt the test collector, enqueue labelled events, restore it and reconcile unique IDs. Check refusal of an untrusted peer. A synthetic gateway administrator cannot modify received records. Exercise queue saturation on a replica and require a visible loss alarm. Save `collector-reconciliation.json`. On commissioning, collector changes and recovery. Check delivery continuously.
 
@@ -95,7 +95,7 @@ FR-004-07 · Incident coordinator · Depends on `IR-10`.
 
 **Statement references** — `E8-ML2-MFA-17`, `E8-ML2-MFA-18`, `E8-ML2-MFA-19`, `E8-ML2-ADM-18`, `E8-ML2-ADM-19`, `E8-ML2-ADM-20`, `E8-ML2-EXE-12`, `E8-ML2-EXE-13`, `E8-ML2-EXE-14`, `E8-ML2-USR-20`, `E8-ML2-USR-21`, `E8-ML2-USR-22`
 
-- [ ] T030 [US3] IR-11 · `runbooks/incident-response.md`, `tests/incident-tabletop` — Ship a tabletop template with separate decisions for evidence preservation, containment, CISO or delegate escalation, ASD notification and recovery. Include a simulation-only outbound destination and internal record of the timeline. Never use real notification endpoints in tests.
+- [X] T030 [US3] IR-11 · `runbooks/incident-response.md`, `tests/incident-tabletop` — Ship a tabletop template with separate decisions for evidence preservation, containment, CISO or delegate escalation, ASD notification and recovery. Include a simulation-only outbound destination and internal record of the timeline. Never use real notification endpoints in tests.
 - [ ] T031 [US3] IR-11 · Incident coordinator — Confirm the actual plan, responsible contacts and reporting procedure. On incident identification activate the plan and arrange prompt internal and ASD reporting. Retain private evidence and designate a follow-up owner.
 - [ ] T032 [US3] TEST-IR-11 · Use Tabletop exercise and isolated test inbox. Exercise each event family through a simulated incident decision. Check plan activation, both notification records, fallback contact, acknowledgement and re-test date. An absent notification record remains a gap. Save `incident-exercise.json`. At commissioning, after plan changes and at the operator’s exercise interval.
 

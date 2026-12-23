@@ -1,0 +1,4 @@
+{
+  "destination": "http://extension.openwaf.test/",
+  "upstream": "https://example.invalid/extension"
+}

@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CyberAus.OpenWAF/CyberAus.OpenWAF.csproj" />
+    <Project Path="src/CyberAus.OpenWAF.Web/CyberAus.OpenWAF.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/administration/CyberAus.OpenWAF.BrowserTests/CyberAus.OpenWAF.BrowserTests.csproj" />
+    <Project Path="tests/administration/CyberAus.OpenWAF.Tests/CyberAus.OpenWAF.Tests.csproj" />
+  </Folder>
+</Solution>

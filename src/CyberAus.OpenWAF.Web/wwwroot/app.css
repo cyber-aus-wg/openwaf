@@ -1,0 +1,9 @@
+body { overflow-wrap: anywhere; }
+.brand { overflow-wrap: normal; }
+.component { height: 100%; }
+.component ul { margin: .5rem 0 0; padding-left: 1.25rem; }
+/* Three columns start at 1280 px, below MudBlazor's xl breakpoint of 1920 px. */
+@media (min-width: 1280px) { .mud-grid > .card-cell { flex-basis: 33.3333%; max-width: 33.3333%; } }
+a:focus-visible, button:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.skip { position: absolute; left: -999px; z-index: 2000; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--mud-palette-surface); color: var(--mud-palette-text-primary); padding: .5rem; }

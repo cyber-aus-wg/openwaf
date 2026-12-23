@@ -1,0 +1,8 @@
+# One declared target. Admin and lifecycle APIs stay at their disabled default.
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+scrape_configs:
+  - job_name: openwaf
+    static_configs:
+      - targets: ["exporter:9514"]

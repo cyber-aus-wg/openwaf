@@ -1,0 +1,75 @@
+# Private management proxy. No gateway modules and no route to protected origins.
+server_tokens off;
+# Docker's resolver, so identity can be replaced without restarting the proxy.
+resolver 127.0.0.11 valid=10s ipv6=off;
+# A missing identity service is refused quickly rather than left hanging.
+resolver_timeout 3s;
+proxy_connect_timeout 3s;
+
+map $uri $openwaf_cache {
+    default                 "no-cache";
+    ~^/data/                "no-store";
+}
+
+server {
+    listen 8443 ssl default_server;
+    ssl_reject_handshake on;
+}
+
+server {
+    listen 8443 ssl;
+    server_name ${OPENWAF_PORTAL_HOST};
+    ssl_certificate     /etc/openwaf/tls/portal.crt;
+    ssl_certificate_key /etc/openwaf/tls/portal.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    root /srv/portal/current;
+    port_in_redirect off;
+    absolute_redirect off;
+
+    # Every location is protected unless it says otherwise.
+    auth_request /internal/authz;
+    auth_request_set $openwaf_signin $upstream_http_location;
+    error_page 401 =302 $openwaf_signin;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header Cache-Control $openwaf_cache always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+
+    location = /internal/authz {
+        internal;
+        auth_request off;
+        set $identity http://identity:9091;
+        proxy_pass $identity/auth/api/authz/auth-request;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        # Rebuilt here; nothing the client sent is trusted.
+        proxy_set_header X-Original-Method $request_method;
+        proxy_set_header X-Original-URL https://$http_host$request_uri;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-Host $http_host;
+    }
+
+    location /auth/ {
+        auth_request off;
+        set $identity http://identity:9091;
+        proxy_pass $identity;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Forwarded-URI $request_uri;
+    }
+
+    # Documentation before the application fallback.
+    location /docs/     { try_files $uri $uri/index.html =404; }
+    location /recovery/ { try_files $uri $uri/index.html =404; }
+    location /data/     { try_files $uri =404; }
+    location /_framework/ { try_files $uri =404; }
+    location /_content/   { try_files $uri =404; }
+    # Checked after authentication, unlike `return`.
+    location = /routes.json { try_files /nonexistent =404; }
+    location /          { try_files $uri /index.html; }
+}

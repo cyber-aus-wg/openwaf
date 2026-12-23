@@ -1,0 +1,16 @@
+# Loads the closed rules before the container runtime can publish anything.
+[Unit]
+Description=OpenWAF: close all published routes before Docker starts
+DefaultDependencies=no
+After=local-fs.target
+Before=docker.service network-pre.target
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/python3 -I /opt/openwaf/deploy/appliance/activation/activate.py isolate
+
+[Install]
+WantedBy=sysinit.target
+RequiredBy=docker.service

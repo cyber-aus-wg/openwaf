@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+  <PropertyGroup>
+    <!-- No inline import map: the management CSP allows no inline script. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
+    <PackageReference Include="MudBlazor" Version="9.16.0" />
+    <ProjectReference Include="../CyberAus.OpenWAF/CyberAus.OpenWAF.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- One source for the artwork: the approved files at the repository root. -->
+    <Content Include="../../artwork/logo.png" Link="wwwroot/logo.png" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../artwork/logo-dark.png" Link="wwwroot/logo-dark.png" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

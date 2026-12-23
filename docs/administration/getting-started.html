@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started (Administration) | OpenWAF</title>
+<meta name="description" content="You need the management host name, the private address or approved loopback tunnel, a trusted certificate authority, an accurate time source and an SMTP relay with TLS for enrolment. The site network ">
+<link rel="canonical" href="https://cyber-aus-wg.github.io/openwaf/administration/getting-started.html">
+<link rel="alternate" type="text/markdown" href="../markdown/guides/administration/getting-started.md">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/openwaf-icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../assets/brand/openwaf-icon-16.png">
+<link rel="apple-touch-icon" href="../assets/brand/openwaf-icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="home" href="../" aria-label="OpenWAF home"><img src="../assets/brand/openwaf-logo.png" alt="" width="76" height="60"></a>
+<nav aria-label="Main"><ul>
+<li><a href="../#features">Features</a></li>
+<li><a href="../deployment/">Deployment</a></li>
+<li><a href="../guides/" aria-current="page">Guides</a></li>
+<li><a href="../about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+</ul></nav>
+</div></header>
+<main id="main" class="wrap guides">
+<h1 id="getting-started">Getting started</h1>
+<h2 id="before-you-begin">Before you begin</h2>
+<p>You need the management host name, the private address or approved loopback
+tunnel, a trusted certificate authority, an accurate time source and an SMTP
+relay with TLS for enrolment. The site network and identity owners supply them.</p>
+<h2 id="locate-the-private-service">Locate the private service</h2>
+<p>The portal answers only on the management name and private address. It is never
+published on the public listener.</p>
+<h2 id="establish-certificate-trust">Establish certificate trust</h2>
+<p>Install the site&rsquo;s certificate authority on the administration workstation and
+check the certificate name before signing in. Do not click through a warning.</p>
+<h2 id="enrol">Enrol</h2>
+<ol>
+<li>Sign in with your administrator account and password.</li>
+<li>Register a WebAuthn security key or platform authenticator. A one-time code
+is sent through the site&rsquo;s mail relay to confirm it is you.</li>
+<li>Set up user verification (PIN or biometric). Sign-in needs both factors.</li>
+</ol>
+<p>There is no password reset page and no weaker second factor.</p>
+<h2 id="publish-the-first-site-and-verify-it">Publish the first site and verify it</h2>
+<p>The site renderer is not built yet, so this step cannot be performed. When it
+exists, check one permitted request and one denial at the origin, not only at
+the gateway.</p>
+
+<p class="markdown"><a href="../markdown/guides/administration/getting-started.md">View Markdown</a></p>
+</main>
+<footer><div class="wrap">
+<ul>
+<li><a href="../guides/">Guides</a></li>
+<li><a href="../about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+<li><a href="../llms.txt">Documentation for AI agents</a></li>
+</ul>
+<a class="publisher" href="https://www.linkedin.com/groups/40991368/" aria-label="CyberAus on LinkedIn"><span>Published by</span><img src="../assets/brand/cyberaus-logo.png" alt="" width="48" height="48"></a>
+</div></footer>
+</body>
+</html>

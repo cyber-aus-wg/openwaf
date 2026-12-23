@@ -24,3 +24,6 @@ tools/remove-vm.sh    # delete it
 
 `replica.sh` is the everyday control (`ssh`, `reset`, `reboot`, `stop`). See
 [the guide](../docs/test-vm.md).
+
+`build-images.sh` builds the images the project builds itself and prints the
+`OPENWAF_*_IMAGE` references the Compose fragments require.

@@ -1,0 +1,4 @@
+{"probes": [
+  {"name": "marked request", "method": "GET", "path": "/__openwaf_probe",
+   "headers": {"X-OpenWAF-Marker": "synthetic-deny"}, "expect": "deny", "ruleId": 100001}
+]}

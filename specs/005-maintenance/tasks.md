@@ -7,8 +7,8 @@ Use the [specification](spec.md) and [plan](plan.md). Paths are proposed targets
 ## 1. Interfaces and test data
 
 - [ ] T001 Confirm the Wave 0 contract with the supplying teams. Record versions, assumptions and independently reviewed results in `tests/maintenance/contracts/`. Use the 001 installation operation, 002 validator, 003 identity and content state and 004 audit format. The recovery custodian and approval reviewer operate independently.
-- [ ] T002 [P] Create the positive fixtures in `tests/maintenance/fixtures/valid/` using two release manifests, advisory snapshots, a restore set and current revocations.
-- [ ] T003 [P] Create separate negative fixtures in `tests/maintenance/fixtures/invalid/` covering a stale feed, a wrong platform, a prohibited rollback, a concurrent edit and an incomplete recovery set.
+- [X] T002 [P] Create the positive fixtures in `tests/maintenance/fixtures/valid/` using two release manifests, advisory snapshots, a restore set and current revocations.
+- [X] T003 [P] Create separate negative fixtures in `tests/maintenance/fixtures/invalid/` covering a stale feed, a wrong platform, a prohibited rollback, a concurrent edit and an incomplete recovery set.
 - [ ] T004 Connect the fixture suites to the shared local and CI commands. Show that incorrect inputs fail for the expected reason. Compare the approved release with host and container observations, a separately controlled repository, clean restore and fresh external probes. Independently reproduce local and CI outcomes.
 
 ## 2. Build by story
@@ -17,31 +17,31 @@ Phase 3 work can start as soon as its listed dependencies exist. Complete the re
 
 ### US1 · Find exposed components and assign deadlines
 
-- [ ] T005 [US1] Write failing assertions under `tests/maintenance/us1/` for `FR-005-01`, `FR-005-02`. Cover `MAINT-01`, `SEC-03`, `MAINT-04`. Use controlled-clock inventories for both profiles, one outdated running kernel, an offline feed and overlapping asset classifications.
-- [ ] T006 [US1] `tools/maintenance/assessment/` — Implement advisory ingestion, coverage reconciliation, deadline calculation and owner escalation with a controlled clock.
+- [X] T005 [US1] Write failing assertions under `tests/maintenance/us1/` for `FR-005-01`, `FR-005-02`. Cover `MAINT-01`, `SEC-03`, `MAINT-04`. Use controlled-clock inventories for both profiles, one outdated running kernel, an offline feed and overlapping asset classifications.
+- [X] T006 [US1] `tools/maintenance/assessment/` — Implement advisory ingestion, coverage reconciliation, deadline calculation and owner escalation with a controlled clock.
 - [ ] T007 [US1] `deploy/maintenance/` — Coordinate refresh and assessment jobs with 001 host timers. Record skipped runs, locks, retry limits and last success.
 - [ ] T008 [US1] Check SC-005-01. Assert exact UTC deadlines for overlapping classes, leap years, overdue and unknown inputs. Report every missing asset or source. Clear stale status only after successful reassessment. Store the redacted run and failure history under the feature evidence reference.
 
 ### US2 · Restore before automating changes
 
 - [ ] T009 [US2] Write failing assertions under `tests/maintenance/us2/` for `FR-005-03`, `FR-005-04`, `FR-005-05`. Cover `OPS-01`, `MAINT-03`. Use an independent restic worker, protected recovery material and a clean isolated deployment.
-- [ ] T010 [US2] `tools/recovery/` — Produce a versioned export manifest and consistent state set. Validate integrity and eligibility before importing to an isolated host.
-- [ ] T011 [US2] `docs/maintenance/recovery/` — Document the independent restic worker, custody, restore order, revocation reconciliation, elapsed time and recovered data-age measurement.
+- [X] T010 [US2] `tools/recovery/` — Produce a versioned export manifest and consistent state set. Validate integrity and eligibility before importing to an isolated host.
+- [X] T011 [US2] `docs/maintenance/recovery/` — Document the independent restic worker, custody, restore order, revocation reconciliation, elapsed time and recovered data-age measurement.
 - [ ] T012 [US2] Check SC-005-02. Time the restore from declared incident start to verified service. Measure the age of the latest consistent recovered data at the incident point. Compare both with approved targets and preserve negative restore evidence. Store the redacted run and failure history under the feature evidence reference.
 
 ### US3 · Activate an eligible update and recover interruptions
 
 - [ ] T013 [US3] Write failing assertions under `tests/maintenance/us3/` for `FR-005-06`, `FR-005-07`, `FR-005-08`. Cover `UPD-01`, `MAINT-02`, `MAINT-01`, `MAINT-04`, `UPD-02`. Exercise staged candidates on a disposable site with controllable process termination and independently observed traffic.
-- [ ] T014 [US3] `tools/maintenance/selection/` — Validate signed manifests, platform and immutable identities. Reuse site validation and reject an outdated base revision.
-- [ ] T015 [US3] `tools/maintenance/activation/` — Persist and resume each phase, coordinate 001 operations, compare actual state and preserve current revocations. Gate unattended operation on completed restore proof.
-- [ ] T016 [US3] `tests/maintenance/activation/` — Interrupt before and after each durable change. Include rollback across schema changes, a prohibited downgrade and a failed functional check.
+- [X] T014 [US3] `tools/maintenance/selection/` — Validate signed manifests, platform and immutable identities. Reuse site validation and reject an outdated base revision.
+- [X] T015 [US3] `tools/maintenance/activation/` — Persist and resume each phase, coordinate 001 operations, compare actual state and preserve current revocations. Gate unattended operation on completed restore proof.
+- [X] T016 [US3] `tests/maintenance/activation/` — Interrupt before and after each durable change. Include rollback across schema changes, a prohibited downgrade and a failed functional check.
 - [ ] T017 [US3] Check SC-005-03. Exercise one successful update and each rejection. Inspect actual state after restart, exercise both request outcomes again and retain the original due time on incomplete remediation. Store the redacted run and failure history under the feature evidence reference.
 
 ### US4 · Release the exact candidate that passed
 
 - [ ] T018 [US4] Write failing assertions under `tests/maintenance/us4/` for `FR-005-09`, `FR-005-10`, `FR-005-11`. Cover `SEC-01`, `SEC-02`, `SEC-03`, `SEC-04`, `SEC-05`, `SEC-06`, `OPS-01`. Use a controlled candidate with seeded faulty reports. Run identical local and CI decision logic, repair fixtures and compare the final installation.
-- [ ] T019 [US4] `schemas/release-manifest.schema.json` — Bind commit, dependency locks, supported platforms, component identities, configuration, rules, portal, recovery assets, licence review and evidence digests.
-- [ ] T020 [US4] `tests/release/` — Implement the shared decision function and mutation fixtures. Verify scan coverage, correction lineage, installed identities and independence of exception approval.
+- [X] T019 [US4] `schemas/release-manifest.schema.json` — Bind commit, dependency locks, supported platforms, component identities, configuration, rules, portal, recovery assets, licence review and evidence digests.
+- [X] T020 [US4] `tests/release/` — Implement the shared decision function and mutation fixtures. Verify scan coverage, correction lineage, installed identities and independence of exception approval.
 - [ ] T021 [US4] Check SC-005-04. Match local and CI outcomes for every positive and negative fixture. Compare actual per-platform digests and activation evidence with the approved manifest. Any unexplained difference blocks promotion. Store the redacted run and failure history under the feature evidence reference.
 
 ## 3. Control implementation and operator verification
@@ -56,7 +56,7 @@ FR-005-01 · Security engineer · Depends on `INV-10`.
 
 - [ ] T022 [US1] VUL-10 · `ops/advisories`, `tests/fixtures/advisories` — Record source, publication time, last successful refresh, feed hash and scanner version. Refresh every 6 hours from the approved upstream or signed offline mirror. Flag feed errors immediately. Default to incomplete after 24 hours without successful synchronisation, on evidence of a newer unprocessed feed or if the provider expiry passes earlier.
 - [ ] T023 [US1] VUL-10 · Vulnerability manager — Designate a feed owner and an offline import path. Supply vendor fixes and support dates for components outside scanner coverage.
-- [ ] T024 [US1] TEST-VUL-10 · Use pytest with a fake feed and clock. Freeze time, simulate a failed refresh and feed expiry. Ensure the last successful time is unchanged and the affected scan cannot return clean. A verified refresh restores eligibility. Save `feed-health.json`. Every refresh and before each assessment.
+- [X] T024 [US1] TEST-VUL-10 · Use pytest with a fake feed and clock. Freeze time, simulate a failed refresh and feed expiry. Ensure the last successful time is unchanged and the affected scan cannot return clean. A verified refresh restores eligibility. Save `feed-health.json`. Every refresh and before each assessment.
 
 **Failure response** — Keep the last verified release and original due time. Escalate stale data and failed activation. Restore only an approved compatible release, then check the running version again.
 
@@ -102,9 +102,9 @@ FR-005-02 · Application engineer · Depends on `VUL-11`.
 
 **Statement references** — `E8-ML2-APP-06`, `E8-ML2-APP-07`, `E8-ML2-APP-08`, `E8-ML2-APP-09`, `E8-ML2-OS-05`, `E8-ML2-OS-06`, `E8-ML2-OS-07`
 
-- [ ] T034 [US1] VUL-12 · `tools/patch-deadlines`, `tests/deadlines` — Use UTC vendor release time. Assign 48 hours for critical OR working-exploit cases on online services or exposed device/server OS. Use 14 days for confirmed non-critical cases there without a working exploit. Use 14 days for office suites, browsers, browser extensions, email clients, PDF readers and security products, one calendar month for remaining applications and internal OS. Clamp month-end. Keep the earliest applicable due date. Re-evaluate severity changes without resetting the clock. Escalate unknowns immediately.
+- [X] T034 [US1] VUL-12 · `tools/patch-deadlines`, `tests/deadlines` — Use UTC vendor release time. Assign 48 hours for critical OR working-exploit cases on online services or exposed device/server OS. Use 14 days for confirmed non-critical cases there without a working exploit. Use 14 days for office suites, browsers, browser extensions, email clients, PDF readers and security products, one calendar month for remaining applications and internal OS. Clamp month-end. Keep the earliest applicable due date. Re-evaluate severity changes without resetting the clock. Escalate unknowns immediately.
 - [ ] T035 [US1] VUL-12 · Vulnerability manager — Define the on-call destination. Alert at 75% elapsed, on first discovery past that point, and at a missed deadline. Escalate conflicts with change windows before expiry.
-- [ ] T036 [US1] TEST-VUL-12 · Use xUnit or pytest with injected clock. Table-test both urgent triggers independently, overlapping categories, unknown severity and late discovery. A 1 March 09:00 UTC release seen 19 hours later is due 3 March 09:00 UTC. At the deadline accept verified activation at that instant. One second late retains a breach. January 31 maps to February 28 or 29. Save `patch-deadlines.json`. Each feed or inventory change and hourly for pending cases.
+- [X] T036 [US1] TEST-VUL-12 · Use xUnit or pytest with injected clock. Table-test both urgent triggers independently, overlapping categories, unknown severity and late discovery. A 1 March 09:00 UTC release seen 19 hours later is due 3 March 09:00 UTC. At the deadline accept verified activation at that instant. One second late retains a breach. January 31 maps to February 28 or 29. Save `patch-deadlines.json`. Each feed or inventory change and hourly for pending cases.
 
 **Failure response** — Keep the last verified release and original due time. Escalate stale data and failed activation. Restore only an approved compatible release, then check the running version again.
 

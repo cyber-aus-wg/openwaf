@@ -29,3 +29,14 @@ the observation, and its consequence.
 - repo · A verifier test mutated a backlog line by matching its unticked checkbox and failed once tasks were ticked. It now matches the task ID only.
 - 003 · Supersedes the earlier theme note of this date: the warm palette was taken from the Working Group badge, not the product logo. The product logo measured 1.05:1 (navy) on the app bar, so dark surfaces use `logo-dark.png`.
 - repo · The supplied `artwork/cyber-aus-wg.png` is RGB with a white background, without transparency.
+- repo · GitHub Pages is public and serves `main:/docs` even while the repository is private. Everything under `docs/` is world-readable once merged.
+- 001 · fapolicyd on Debian 13: the default `trust = debdb` ignores file trust; the `ld_so` pattern refuses `runc`; a filesystem stacked on a watched mount point, container files, scripts without an interpreter line and inline code are not checked.
+- 001 · Before the fix, a started gateway answered clients on a host where nothing had been activated.
+- 002 · NGINX accepts some misspelt ModSecurity operators, so validation also sends behaviour probes. CRS defaults refuse PUT, PATCH, DELETE and octet-stream bodies.
+- 004 · Syslog over TCP/TLS loses records during a collector outage; the collector must accept RELP over TLS. In-flight records can be lost on forwarder restart and are replayed from reconciliation.
+- 004 · A test network with a route out resolved a bare service name through the host's DNS search domain and sent one read-only request outside the rig. Test networks are now internal.
+- 005 · The `openwaf-assess` timer is a daily drift check and does not meet 005's feed or assessment schedules.
+- 2026-12-23 · The distroless Grafana image ignores GF_PATHS_CONFIG; set --config in the entrypoint or sign-in restrictions are silently dropped.
+- 2026-12-23 · Grafana 13 slim does not bundle the Prometheus data source; the published 13.3.2 plugin carries fixable findings, so it is rebuilt and unsigned (allowed by plugin ID in grafana.ini).
+- 2026-12-23 · OpenWAF maintains rebuilds of Authelia, Prometheus and the Prometheus data source until upstream ships fixes.
+- 2026-12-23 · The distroless Prometheus image owns /prometheus as UID 65532. VM host tests were not rerun after the image changes.

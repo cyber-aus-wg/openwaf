@@ -20,15 +20,18 @@ Last updated: 2026-12-22
 
 | Feature | Tasks done | Handoff | State |
 | --- | --- | --- | --- |
-| 001 | 4 of 43 | [handoff-001](specs/001-appliance/handoff-001.md) | In progress |
-| 002 | 0 of 32 | Not started | Not started |
-| 003 | 0 of 58 | Not started | Not started |
-| 004 | 0 of 42 | Not started | Not started |
-| 005 | 0 of 59 | Not started | Not started |
+| 001 | 9 of 43 | [handoff-001](specs/001-appliance/handoff-001.md) | In progress: composition, path rules, activation and execution policy observed on a test VM; no installer |
+| 002 | 6 of 32 | [handoff-002](specs/002-protection/handoff-002.md) | In progress: gateway publish and policy slice on synthetic origins; independent verdict work not started |
+| 003 | 5 of 58 | [handoff-003](specs/003-administration/handoff-003.md), [website](specs/003-administration/handoff-003-website.md) | In progress: portal, identity fragment and public website; control work orders not started |
+| 004 | 8 of 42 | [handoff-004](specs/004-monitoring/handoff-004.md) | In progress: component rig and gateway event adapter; other producers missing |
+| 005 | 14 of 59 | [handoff-005](specs/005-maintenance/handoff-005.md) | In progress: release, recovery and gate logic on fixtures; no timers or feeds |
 
 ## Current activity
 
-Wave 0 is complete apart from the contract definitions above. Pre-publication review done. Feature 001 is in progress: US1 logic done.
+A first implementation pass has covered all five features. No feature is
+complete, nothing is installable and no acceptance case is claimed as passed.
+The first proof (authorised write once, denied write never, control write once)
+holds on a Debian 13 test VM with a synthetic origin.
 
 ## Wave 0 prerequisites
 
@@ -49,7 +52,6 @@ Wave 0 is complete apart from the contract definitions above. Pre-publication re
 
 | Feature and task | Waits for | Released when |
 | --- | --- | --- |
-| 001 T007 | 002 and 003 service fragments | A gateway fragment passes `deploy/appliance/compose_policy.py` |
 | 001 T016, T018 | A Docker host with the appliance, and a release SBOM from 005 | Images are collected and joined |
 
 ## Blockers and unresolved decisions
@@ -62,8 +64,10 @@ Wave 0 is complete apart from the contract definitions above. Pre-publication re
 | Owners for the `ops/`, `build/`, `config/`, `commissioning/`, `runbooks/` and `records/` roots | Integration owner | Parallel work |
 | Site values, budgets and approvals named in each specification's dependencies section | Site and release roles | Commissioning and acceptance, not development |
 | Temporary Windows Server 2025 and IIS session for Goat | Independent verification | Reproducible Goat demonstration |
-| Disposable Debian 13 replica for host, firewall and execution-policy tests | 001 | Host-level tasks in 001 and 005 |
+| Independent reviewer and verifier, separate from the implementer | Independent verification | Review tasks in every feature and all acceptance cases |
+| Test-only Python origin images carry three fixable setuptools findings; Debian host packages not scanned; 1 critical libxml2 finding in the gateway has no published fix ([report](specs/005-maintenance/security-scan-2026-12-22.md)) | 005 | Release gates |
 
 ## Next implementation action
 
-001 T009: failing US2 assertions. Then the 002 gateway fragment, which releases 001 T007.
+001: the installer, in the order given in its handoff. Then wire the remaining
+event producers (004) and the scheduled jobs (005).

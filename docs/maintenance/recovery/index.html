@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backup and recovery (Recovery) | OpenWAF</title>
+<meta name="description" content="Under development. The restore has been exercised only into a temporary folder with a local restic repository. No clean host has been restored and no recovery target is approved.">
+<link rel="canonical" href="https://cyber-aus-wg.github.io/openwaf/maintenance/recovery/">
+<link rel="alternate" type="text/markdown" href="../../markdown/guides/maintenance/recovery/README.md">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/brand/openwaf-icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../../assets/brand/openwaf-icon-16.png">
+<link rel="apple-touch-icon" href="../../assets/brand/openwaf-icon-180.png">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="home" href="../../" aria-label="OpenWAF home"><img src="../../assets/brand/openwaf-logo.png" alt="" width="76" height="60"></a>
+<nav aria-label="Main"><ul>
+<li><a href="../../#features">Features</a></li>
+<li><a href="../../deployment/">Deployment</a></li>
+<li><a href="../../guides/" aria-current="page">Guides</a></li>
+<li><a href="../../about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+</ul></nav>
+</div></header>
+<main id="main" class="wrap guides">
+<h1 id="backup-and-recovery">Backup and recovery</h1>
+<p>Under development. The restore has been exercised only into a temporary folder with a
+local restic repository. No clean host has been restored and no recovery target is approved.</p>
+<h2 id="custody">Custody</h2>
+<p>Run restic from a backup worker administered separately from the gateway. It pulls a
+restricted export from the host. Keep the repository password, delete and prune rights
+and the recovery copy off the gateway, and hold them in different roles from application
+administration. Append-only storage alone does not stop one user reading another&rsquo;s backup.</p>
+<h2 id="a-recovery-set">A recovery set</h2>
+<p>One set holds configuration, policy, identity users, identity database (including TOTP
+enrolment and sessions), application state, permissions, release reference and documents,
+with a digest for each and the time of the newest revocation it contains. Keys are held
+separately and named by reference. A set missing any member is not uploaded and does not
+replace the last complete one. Back up on the approved schedule and before a migration or
+major upgrade.</p>
+<h2 id="restore-order">Restore order</h2>
+<ol>
+<li>Declare the incident and note the time. Keep the replacement host isolated.</li>
+<li>Get the current revocation list from its authority, not from the backup.</li>
+<li>Check the repository, restore into an empty folder and check every member digest.</li>
+<li>Confirm the set&rsquo;s release is still eligible.</li>
+<li>Apply current revocations. Older or missing revocations keep the host isolated.</li>
+<li>Verify sign-in, isolation, versions, portal, logs, a permitted write and a denied write.</li>
+<li>Admit traffic only when every check passes and the targets below are met.</li>
+</ol>
+<p>After a restore, require fresh sign-in.</p>
+<h2 id="measurements">Measurements</h2>
+<p>Recovery time runs from the declared incident to verified service. Data age is the time
+from the set&rsquo;s creation to the incident. The site approves both targets and the retention
+period before any unattended change. There are no defaults: without targets the restore
+is not admitted.</p>
+
+<p class="markdown"><a href="../../markdown/guides/maintenance/recovery/README.md">View Markdown</a></p>
+</main>
+<footer><div class="wrap">
+<ul>
+<li><a href="../../guides/">Guides</a></li>
+<li><a href="../../about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+<li><a href="../../llms.txt">Documentation for AI agents</a></li>
+</ul>
+<a class="publisher" href="https://www.linkedin.com/groups/40991368/" aria-label="CyberAus on LinkedIn"><span>Published by</span><img src="../../assets/brand/cyberaus-logo.png" alt="" width="48" height="48"></a>
+</div></footer>
+</body>
+</html>

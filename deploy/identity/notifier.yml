@@ -1,0 +1,7 @@
+# Enrolment codes go through the site's TLS mail relay.
+notifier:
+  smtp:
+    address: '{{ env "OPENWAF_SMTP_ADDRESS" }}'
+    username: '{{ env "OPENWAF_SMTP_USERNAME" }}'
+    password: '{{ secret "/config/secrets/smtp_password" }}'
+    sender: '{{ env "OPENWAF_SMTP_SENDER" }}'

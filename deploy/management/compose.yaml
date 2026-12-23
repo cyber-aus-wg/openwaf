@@ -1,0 +1,76 @@
+# Private management and identity services (feature 003). 001 integrates this
+# fragment. State the private address explicitly; there is no default.
+name: openwaf-management
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  management:
+    <<: *hardening
+    image: ${OPENWAF_MANAGEMENT_IMAGE:?release image reference}
+    user: "101:101"
+    depends_on: [identity]
+    environment:
+      OPENWAF_PORTAL_HOST: ${OPENWAF_PORTAL_HOST:?}
+      NGINX_ENVSUBST_FILTER: "^OPENWAF_"
+    ports:
+      - "${OPENWAF_MANAGEMENT_ADDRESS:?}:${OPENWAF_MANAGEMENT_PORT:-8443}:8443"
+    volumes:
+      - ${OPENWAF_ROOT:-/srv/openwaf}/management/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${OPENWAF_ROOT:-/srv/openwaf}/management/tls:/etc/openwaf/tls:ro
+      - ${OPENWAF_ROOT:-/srv/openwaf}/portal:/srv/portal:ro
+    tmpfs:
+      - /etc/nginx/conf.d:uid=101,gid=101,mode=0700
+      - /tmp:uid=101,gid=101,mode=0700
+    networks: [management, identity]
+    healthcheck:
+      test: ["CMD", "nginx", "-t", "-q"]
+      interval: 30s
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 128M, pids: 64}
+
+  identity:
+    <<: *hardening
+    image: ${OPENWAF_IDENTITY_IMAGE:?release image reference}
+    user: "8000:8000"
+    entrypoint: [authelia]
+    command: [--config, /config/configuration.yml, --config, /config/notifier.yml]
+    environment:
+      X_AUTHELIA_CONFIG_FILTERS: template
+      OPENWAF_PORTAL_HOST: ${OPENWAF_PORTAL_HOST:?}
+      OPENWAF_PORTAL_URL: ${OPENWAF_PORTAL_URL:?}
+      OPENWAF_NTP_ADDRESS: ${OPENWAF_NTP_ADDRESS:?}
+      OPENWAF_SMTP_ADDRESS: ${OPENWAF_SMTP_ADDRESS:?}
+      OPENWAF_SMTP_SENDER: ${OPENWAF_SMTP_SENDER:?}
+      OPENWAF_SMTP_USERNAME: ${OPENWAF_SMTP_USERNAME:?}
+      AUTHELIA_SESSION_SECRET_FILE: /config/secrets/session_secret
+      AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE: /config/secrets/storage_key
+      AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE: /config/secrets/reset_secret
+    volumes:
+      - ${OPENWAF_ROOT:-/srv/openwaf}/identity/configuration.yml:/config/configuration.yml:ro
+      - ${OPENWAF_ROOT:-/srv/openwaf}/identity/notifier.yml:/config/notifier.yml:ro
+      - ${OPENWAF_ROOT:-/srv/openwaf}/identity/users:/config/users:ro
+      - ${OPENWAF_ROOT:-/srv/openwaf}/identity/secrets:/config/secrets:ro
+      # Created and owned by 8000:8000 at installation.
+      - identity-state:/state
+    networks: [identity, identity-egress]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9091/auth/api/health"]
+      interval: 30s
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 512M, pids: 128}
+
+networks:
+  management: {}
+  identity: {internal: true}
+  # Mail relay and time source only; 001 restricts the destinations.
+  identity-egress: {}
+
+volumes:
+  identity-state: {}

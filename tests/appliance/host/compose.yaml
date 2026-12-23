@@ -1,0 +1,25 @@
+# Stand-in gateway and management service for the on-host path tests. Not a deployment.
+name: openwaf-001-host
+x-standin: &standin
+  image: python@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76
+  command: ["python3", "-I", "-u", "/app/standin.py"]
+  volumes: ["./standin.py:/app/standin.py:ro"]
+  user: "65534:65534"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+services:
+  gateway:
+    <<: *standin
+    ports: ["192.0.2.10:443:8443"]
+    networks: [public]
+  management:
+    <<: *standin
+    ports: ["198.51.100.10:443:8443"]
+    networks: [management]
+networks:
+  public:
+    driver_opts: {com.docker.network.bridge.name: owaf-pub}
+  management:
+    driver_opts: {com.docker.network.bridge.name: owaf-mgmt}

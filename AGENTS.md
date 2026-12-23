@@ -54,6 +54,14 @@ Feature numbers are ownership boundaries, not an order of work.
 - Never report a planned, skipped or unexecuted test as passing. A missing tool or environment leaves the result open.
 - Keep `.private/`, credentials, raw records and site details out of tracked files, build context and images. Use synthetic examples and secret references.
 
+## Vulnerabilities
+
+**Every fixable vulnerability must be fixed**, at every severity, in shipped images, dependencies, host packages and build inputs. A vulnerability is fixable when a corrected version exists or the affected part can be upgraded, rebuilt, replaced or removed.
+
+- Update the pin, rebuild or remove the affected part, then rescan and record before-and-after results.
+- Do not suppress, ignore or filter out a fixable finding to pass a scan. Only an independent authority accepts a scoped, dated exception.
+- Record findings with no available fix, with their component, and check them again at every scan.
+
 ## Development state
 
 These files carry state between sessions. Keep them current as you work, not at the end.

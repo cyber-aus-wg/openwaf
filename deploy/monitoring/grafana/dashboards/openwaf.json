@@ -1,0 +1,133 @@
+{
+ "uid": "openwaf",
+ "title": "OpenWAF monitoring",
+ "schemaVersion": 39,
+ "panels": [
+  {
+   "id": 1,
+   "type": "timeseries",
+   "title": "Forwarding queue",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "openwaf-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "openwaf_queue_messages"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "type": "timeseries",
+   "title": "Records discarded",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "openwaf-prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "openwaf_queue_discarded_total"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "type": "timeseries",
+   "title": "Records rejected",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "openwaf-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "openwaf_records_rejected_total"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "type": "timeseries",
+   "title": "Source last seen (age)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "openwaf-prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "time() - openwaf_source_last_event_timestamp_seconds"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "type": "timeseries",
+   "title": "Last passed enforcement observation (age)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "openwaf-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 16,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "time() - openwaf_verification_last_passed_timestamp_seconds"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "type": "timeseries",
+   "title": "Exporter scrape",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "openwaf-prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 16,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "up{job=\"openwaf\"}"
+    }
+   ]
+  }
+ ]
+}

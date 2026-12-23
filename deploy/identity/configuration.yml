@@ -1,0 +1,60 @@
+# Authelia 4.39 for the private management service (feature 003).
+# Secrets arrive as files; see deploy/identity/README.md.
+server:
+  address: 'tcp://0.0.0.0:9091/auth'
+  # The image's healthcheck writes to the root filesystem; Compose checks health instead.
+  disable_healthcheck: true
+  endpoints:
+    authz:
+      auth-request:
+        implementation: 'AuthRequest'
+        authn_strategies:
+          - name: 'CookieSession'
+log:
+  level: 'info'
+  format: 'json'
+totp:
+  disable: true
+webauthn:
+  disable: false
+  display_name: 'OpenWAF'
+  enable_passkey_login: false
+  selection_criteria:
+    user_verification: 'required'
+default_2fa_method: 'webauthn'
+authentication_backend:
+  # Re-read groups on every request so removal takes effect at once.
+  refresh_interval: 'always'
+  password_reset:
+    disable: true
+  password_change:
+    disable: true
+  file:
+    path: '/config/users/users.yml'
+    watch: true
+    password:
+      algorithm: 'argon2'
+access_control:
+  default_policy: 'deny'
+  rules:
+    - domain: '{{ env "OPENWAF_PORTAL_HOST" }}'
+      subject: 'group:openwaf-admins'
+      policy: 'two_factor'
+session:
+  # In memory: a restart requires a fresh sign-in.
+  inactivity: '5 minutes'
+  expiration: '1 hour'
+  remember_me: -1
+  cookies:
+    - domain: '{{ env "OPENWAF_PORTAL_HOST" }}'
+      authelia_url: '{{ env "OPENWAF_PORTAL_URL" }}/auth'
+regulation:
+  max_retries: 3
+  find_time: '2 minutes'
+  ban_time: '10 minutes'
+storage:
+  local:
+    path: '/state/db.sqlite3'
+ntp:
+  address: '{{ env "OPENWAF_NTP_ADDRESS" }}'
+  disable_failure: true

@@ -11,10 +11,10 @@
 An open-source project of the **CyberAus Working Group**, a group of volunteers.
 
 > [!WARNING]
-> **Under active development. Not validated for production.** OpenWAF does not
-> yet protect anything. No appliance feature has been built, deployed, tested
-> against a real site or security assessed. Do not rely on it, and do not place
-> it in front of a live application.
+> **Under active development. Not validated for production.** There is no
+> installer or release, and nothing has been independently verified or security
+> assessed. Do not rely on it, and do not place it in front of a live
+> application.
 
 A self-hosted reverse proxy and web application firewall for the LAN edge. It
 is intended as an on-premises, open-source appliance that an independent
@@ -22,9 +22,9 @@ operator can install, verify, maintain and recover.
 
 ## Status
 
-Early development. The specifications, repository checks and first shared
-contracts exist. Feature 001 has its first inventory and
-policy-check utilities. No appliance is built, deployed or assessed.
+Early development. A first implementation pass covers parts of all five
+features, tested with synthetic sites on a development machine and a Debian 13
+test VM. No feature is complete. [status.md](status.md) lists what is open.
 
 ## Deployment profiles
 
@@ -40,8 +40,8 @@ collector, approvals, backups and incident obligations. See
 ## Architecture
 
 One on-premises Docker Compose project with separate public and management
-services. Only feature 001 owns the root `compose.yaml` (not yet created). Each
-other feature contributes its own service definitions.
+services. Only feature 001 owns the root `compose.yaml`; each other feature
+contributes its own service definitions.
 
 | Area | Selected components |
 | --- | --- |
@@ -80,19 +80,17 @@ Structural checks need Python 3 and the pinned packages in
 
 ```bash
 tools/test.sh repository contracts
-tools/test.sh gateway
+tools/test.sh                  # everything; see the script for tool needs
 ```
 
 None of these verifies an appliance. See [tests](tests/README.md).
 
 ## Next steps
 
-Shared [contracts](schemas/README.md) and [examples](tests/fixtures/README.md)
-are drafted and the packaged gateway image passes its compatibility check.
-[status.md](status.md) lists what is still open. Features proceed on the
-`experimental` branch. The first integrated demonstration is an authorised
-write, then a harmless marked denial with no origin receipt, then another
-successful control write.
+The next step is an installer. The first demonstration (an authorised write,
+then a harmless marked denial with no origin receipt, then another successful
+write) has run on a test VM with a synthetic origin; it still needs independent
+verification with real peers.
 
 ## Layout and ownership
 

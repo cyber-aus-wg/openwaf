@@ -16,3 +16,11 @@ tools/inventory/inventory.py register.json observation.json
 ```
 
 The collector exits 1 when any source could not be read.
+
+## Host tests
+
+`host/` runs on a dedicated test VM with a snapshot named `base` (Debian 13 with
+`docker.io`, `docker-cli`, `docker-compose`, `iptables`, `curl` and the pinned
+Python image). `run.sh` checks paths and restart, `run-execution.sh` the
+execution policy, `run-first-proof.sh` the first end-to-end proof. They reset
+the VM, so never point them at one in use. Set `REPLICA_NAME` (default `a001`).
