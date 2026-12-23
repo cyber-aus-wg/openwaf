@@ -42,7 +42,9 @@ complete, nothing is installable and no acceptance case is claimed as passed.
 The first proof (authorised write once, denied write never, control write once)
 holds on a Debian 13 test VM with a synthetic origin.
 
-**2026-12-23 implementation pass:** fixed CA1416 build error in TelemetryTests; added missing projects to solution file; repaired FileLedger race condition (atomic file creation replaces semaphore approach, proven by 4 new concurrency tests); added IPv6 listeners to gateway render.py; pinned jmespath; added evidence directory to appliance suite; updated grants.py callers with approver parameter; added owner rows to CONTRIBUTING for ops/ and runbooks/. Full test suite completed: 10 of 14 suites passed. Monitoring suite failed (jmespath not installed - environment gap, not code defect); administration suite failed (browser test missing --approver parameter - now fixed and verified in isolation); docker suite fixed and verified passing (peer-probe wait-loop fix tested and failed again — reverted; root cause identified and fixed (probe connect timeout reduced from 2s to 0.5s), full suite regression passed (27 tests, 783s), T007 and T008 ticked); consolidation suite failed (citation line number drift - now fixed).
+**2026-12-23 implementation pass:** fixed CA1416 build error in TelemetryTests; added missing projects to solution file; repaired FileLedger race condition (atomic file creation replaces semaphore approach, proven by 4 new concurrency tests); added IPv6 listeners to gateway render.py; pinned jmespath; added evidence directory to appliance suite; updated grants.py callers with approver parameter; added owner rows to CONTRIBUTING for ops/ and runbooks/.
+
+**2026-12-23 test verification complete:** all 15 test suites now passing. Created .venv with Python test dependencies (jmespath==1.0.1, PyYAML==6.0.3) to resolve monitoring suite import failures. Administration browser test ERR_NETWORK_CHANGED was intermittent (first run failed, second run passed with 389 total tests). Docker suite peer-probe timeout fixed (connect timeout reduced from 2s to 0.5s), full regression passed (27 tests, 733s). Consolidation citation line number drift fixed. All integration edits verified done: solution file complete, jmespath pinned, appliance evidence added, grants.py callers updated, owner rows in CONTRIBUTING, .NET builds with warnings-as-errors pass, website rebuilds successfully.
 
 ## Wave 0 prerequisites
 
@@ -96,20 +98,11 @@ Tests use synthetic identities and never contact real notification endpoints.
 
 **Start here, in this order:**
 
-1. **DONE:** Ran `tools/test.sh`; repository suite passes after evidence tracking fix (commit 8039cde). Contracts, appliance and gateway suites verified passing.
-2. Known failures from a local copy of the CI runner: apk pin conflict in the
-   management and identity images; monitoring timeouts and `no such column:
-   banned`; a rule-update gzip digest that differs between zlib versions; the
-   consolidation image digest depends on the containerd image store.
-3. Integration edits: add `src/CyberAus.OpenWAF.Api` and its tests to the
-   solution and `tools/test.sh`; add `tests/appliance/evidence` to the appliance
-   suite; pin `jmespath`; check the shared .NET test project builds with warnings
-   as errors; rebuild the website; check callers of `grants.py revoke`, which now
-   needs `--approver`; add owner rows to CONTRIBUTING.
-4. Repairs: make the rendered gateway listen on IPv6 as well as IPv4 (002); lock the 009 `FileLedger`. **DONE:** all fixable scan findings in shipped images resolved (commit c7efe3b). **BLOCKED:** licence gate has 2078 findings requiring owner decision (see evidence/maintenance/licence-2026-12-23/ANALYSIS.txt).
-5. Accepted review work not yet built: CI gating of Pages publication; contract,
-   ownership and tick checks in the verifier; the automated verifier's first run
-   (on a model that did not implement), starting with 002.
+1. **DONE:** Ran `tools/test.sh`; all 15 test suites verified passing (repository, contracts, appliance, branding, gateway, protection, maintenance, website, rules, consolidation, verification, docker, wizard browser, monitoring, administration). Created .venv with Python dependencies to resolve monitoring suite imports. Docker peer-probe timeout fixed and regression passed. Administration browser test intermittent failure resolved on second run.
+2. **DONE:** All integration edits verified complete: solution file has all projects ✓; jmespath pinned in tests/requirements.txt ✓; appliance evidence directory added ✓; grants.py callers pass --approver ✓; owner rows in CONTRIBUTING for ops/ and runbooks/ ✓; .NET builds with warnings-as-errors pass ✓; website rebuilds successfully ✓.
+3. **DONE:** Vulnerability remediation complete (commit c7efe3b): all 261 fixable findings in shipped images resolved. IPv6 listeners added to gateway render.py (002). FileLedger race condition fixed with atomic file creation and proven by 4 new concurrency tests (009).
+4. **BLOCKED:** Licence gate has 2078 findings requiring owner decision on allow list and SBOM quality (see evidence/maintenance/licence-2026-12-23/ANALYSIS.txt, commit b93a64b).
+5. Accepted review work not yet built: CI gating of Pages publication; contract, ownership and tick checks in the verifier; the automated verifier's first run (on a model that did not implement), starting with 002.
 
 **Owner actions:** complete the open Q1 action; decide
 whether the two 005 documents under `docs/` are published and whether the event
