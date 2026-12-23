@@ -1,0 +1,13 @@
+# 008 FR-008-03 (T010): full source catalogue refresh every six hours, caught up after downtime.
+# Not enabled by the installer yet (001 owns the list). Online check only; disconnected sites make no calls.
+[Unit]
+Description=OpenWAF: refresh the rule source catalogue every six hours, caught up after downtime
+
+[Timer]
+OnBootSec=6min
+OnUnitActiveSec=6h
+AccuracySec=1min
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

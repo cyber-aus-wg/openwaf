@@ -2,6 +2,48 @@
 
 **Last updated**: 2026-12-23 · **Branch**: experimental · **Revision**: uncommitted (on d3729a0)
 
+## Session 8 (2026-12-23, delegated Haiku run, package B-006, T048 GREEN): partial, T048 stays unticked
+
+Owner decision on `?state=` is recorded in NOTES.md: a test-host seam only, ignored by the production build.
+
+Done:
+- `tests/006-wizard/host/Pages/Setup.razor` mounts `/setup` in the test host: a `Setup progress` timeline of eight
+  items, one card per step, and `?state=` mapped to a card and a deterministic scenario. Seam states: welcome,
+  administrator, website, certificate, protection, review, verification, activating (verification passed),
+  completion and completed. Only the welcome card's `start` moves the sequence, through `NavigationManager`, so
+  Back and Forward work through browser history. No draft, setup API or 003 session is involved.
+- `tests/006-wizard/serve.py`: a path that names a folder (`/setup` shares its name with `wwwroot/setup/`) now
+  returns index.html instead of a directory listing. Before this fix every WIZ-12 case failed on the listing.
+
+Test results (run through `tests/006-wizard/run-browser.sh`):
+- T047 RED evidence is unchanged: `tests/006-wizard/evidence/006-t047-red*.log`. First run with the page but before the
+  serve.py fix: 15 of 15 failed, all on a directory listing for `/setup` (`evidence/006-t048-green-run1.log`).
+- After the page and serve.py fix, `--filter "FullyQualifiedName~SetupSequenceTests"`: 12 passed, 3 failed
+  (`evidence/006-t048-green-run2.log`). Passing: timeline order, Back, Forward, the reload during an interrupted step,
+  and the eight reload-on-each-step theory cases (welcome to completion).
+- Card gate `--filter "FullyQualifiedName!~SetupSequenceTests&FullyQualifiedName!~SetupExperienceTests"`:
+  57 of 57 passed (`evidence/006-t048-card-gate.log`). No regression.
+- Not run: `tests/006-wizard/run.sh`, `tools/test.sh` (not allowed for this package), the SetupExperienceTests class (WIZ-13, out of scope).
+
+Three WIZ-12 cases stay red because the card markup they need is in the 003 Web project, which this package must not edit:
+1. `AddingAnotherWebsitePreservesTheApprovedValuesOfTheFirstSite` expects the role Link "Add another website".
+   `src/CyberAus.OpenWAF.Web/Components/Setup/CompletionView.razor` (line 27) renders a MudButton. Required change:
+   render it as an anchor with that name, or change the test to expect a button. The test is the contract, so the
+   card should change. Owner decision needed on which.
+2. `ChangingTheHostnameAfterVerificationReturnsToTheWebsiteCard` expects the button "Edit website" on the verification
+   card. `VerificationStep.razor` has no such action. Required change: add an "Edit website" action that
+   returns to the website step, with the verification draft kept.
+3. `ReopeningDuringActivationShowsTheRequestOnceAndDoesNotRepeatIt` expects the text "Activation already requested" when
+   an activation is already in progress, and no Activate button. The verification model has no such state
+   (`VerificationViewModel.cs`). Required change: add this state, fed by the activation operation status.
+
+Also still open for the sequence (not faked in the host): the transitions from administrator, website, certificate,
+protection and review need the authorised draft; the production `/setup` page needs the 003 web project and the
+003 session, so it is reported, not written.
+
+Stopping point: T048 is not ticked (3 of 15 WIZ-12 cases red). Next action: the coordinator or owner decides the
+card changes above, through the 003 owner or the CONTRIBUTING route. Then re-run the 15 WIZ-12 cases.
+
 ## Session 7 (2026-12-23, delegated Haiku run for 006): checkpoint, no task ticked
 
 Newest first. Re-checked the open tasks against their blockers. Every open task still waits for

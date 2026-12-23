@@ -189,3 +189,11 @@ is now available for those tasks to use.
 - **Stale container openwaf-004-us3-53eac6-logging-1**: per-container reporting. The images source stays marked failed, and other images are still recorded. The stale container is not removed.
 - **001 T021 rollback gate**: use the inventory snapshot saved at admission of the predecessor release. Revert refuses if it is missing or blocked.
 - **006 T048 ?state=**: a test-host seam only; the production build ignores it.
+
+## 2026-12-23 · decided changes implemented
+
+- Stale container `openwaf-004-us3-53eac6-logging-1` is still present and was not removed. Per-container reporting now keeps the other images.
+- The revert gate refuses when the predecessor snapshot is missing, unreadable or blocked, and re-judges on the day of rollback.
+- 006 T048: the three remaining WIZ-12 cases need markup in the 003 web project (`CompletionView.razor` link role, `VerificationStep.razor` Edit website action, activation-in-progress state). Owner or 003 owner decides; the 006 agent did not edit 003 files.
+- 007 variants: Standard and Full are still missing, and Grafana optional in Monitored needs CON-14 approval, which is owner-deferred.
+- The untracked `agent-brief-tier1.md` at the repository root is a pasted brief, not project content. It is not committed.

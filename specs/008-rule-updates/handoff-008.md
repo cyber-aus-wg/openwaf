@@ -317,3 +317,43 @@ Not run in session 5: the .NET `RuleUpdates` filter (no .NET change), `tools/ver
 
 Changes that the coordinator should record and that are not made here: `status.md` should read 008 as 11 of 56 tasks ticked, with the session 5 state above; `CHANGELOG.md` should record the retention recheck and reported cleanup; `NOTES.md` should record that the storage-failure result is an injected ENOSPC, not a real full volume.
 
+
+## Session 7 record, 2026-12-23 (D-timers: host timer units for the 15-minute and 6-hour cadence)
+
+### What was built
+
+- `deploy/debian/systemd/openwaf-rules-refresh.timer`: `OnUnitActiveSec=6h`, `OnBootSec=6min`, `AccuracySec=1min`, `RandomizedDelaySec=5min`. This is the 008 full source catalogue refresh (FR-008-03, T010).
+- `deploy/debian/systemd/openwaf-rules-refresh.service`: oneshot, `NoNewPrivileges`, `ProtectSystem=strict`, `StateDirectory=openwaf/rule-updates`. `ExecStart` names `/opt/openwaf/tools/maintenance/rule_updates/refresh.py refresh ...`. The file does not exist yet, so the unit fails visibly if started.
+- The 005 policy availability pair (`openwaf-policy-check.timer` at 15 minutes, `.service`) is recorded in the 005 handoff. It is in the same folder because 009 reads one folder.
+- Tests: `tests/maintenance/timers/test_rule_timers.py` (6 tests, including `systemd-analyze verify` on copies with `/opt/openwaf` replaced by the checkout).
+
+### Commands and real results
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `python3 -I -m unittest discover -s tests/maintenance/timers -p 'test_*.py'` before the units existed (RED) | 6 errors (missing unit files) | `evidence/maintenance/timers-2026-12-23/t-red.txt` |
+| same, after the units were written (GREEN) | 6 OK | `evidence/maintenance/timers-2026-12-23/t-green.txt` |
+| `systemd-analyze verify --man=no deploy/debian/systemd/openwaf-policy-check.* deploy/debian/systemd/openwaf-rules-refresh.*` (systemd 259) | exit 0, no output | n/a (run in shell) |
+| `python3 -I -m unittest discover -s tests/consolidation/schedule -p 'test_*.py'` (009, read only, not edited) | 5 OK, 2 ERROR. Both cadence tests now pass. Both errors are `OverlapReconciliationTests`, because `tools/consolidation/schedule.reconcile` is still a stub | `evidence/maintenance/timers-2026-12-23/t-009-schedule-after.txt` |
+| `python3 -I -m unittest discover -s tests/maintenance/us1 -p 'test_host_jobs.py'` (005, regression) | 6 OK | `evidence/maintenance/timers-2026-12-23/t-us1-host-jobs.txt` |
+
+### Tasks
+
+No task is ticked by this session. T010 (GREEN) needs the scheduler to run through a real refresh entrypoint, fetch from the approved sources, the 005 verification and the VUL-10 INV-11 evidence check. The timer exists, but the job it starts does not. T009 was already ticked and is unchanged.
+
+### Decisions
+
+- The timer is not enabled and not installed. 001's `deploy/debian/install_appliance.py` copies a fixed list of units (`UNIT_SOURCE`), and this session did not add the new units to it. Adding them to the list and enabling them is a 001 change for the coordinator.
+- The 6-hour cadence is a stricter reading of FR-008-03: the same six-hour cap applies to the catalogue refresh, as recorded earlier in this handoff.
+
+### Still open
+
+- No refresh entrypoint exists at `tools/maintenance/rule_updates/refresh.py`. Writing it is 008 T010 and T024 work, not a timer task.
+- The overlap semantics in 009 T032 (`schedule.reconcile`) are not decided. They are not 008's to decide here.
+- The units are not in the 001 installer list.
+
+### Next action
+
+1. Coordinator: ask 001 to add `openwaf-rules-refresh.*` and `openwaf-policy-check.*` to `install_appliance.py` only when the entrypoints exist, then enable them.
+2. 008 T010 GREEN: write `refresh.py` on the existing `scheduler.step()` and rerun `tests/maintenance/rule_updates` and the timer tests.
+3. Record the new evidence in `status.md` (008 remains 11 of 56), `CHANGELOG.md` and `NOTES.md`, which this package did not edit.

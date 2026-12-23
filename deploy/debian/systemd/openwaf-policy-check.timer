@@ -1,0 +1,11 @@
+# 005 FR-005-06: policy availability every 15 minutes online. Not enabled by the installer yet (001 owns the list).
+[Unit]
+Description=OpenWAF: check policy availability every 15 minutes, caught up after downtime
+
+[Timer]
+OnBootSec=4min
+OnUnitActiveSec=15min
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

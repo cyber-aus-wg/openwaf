@@ -16,6 +16,7 @@ import fcntl
 import functools
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -30,6 +31,7 @@ STAMP = "%Y-%m-%dT%H:%M:%SZ"
 DAY = timedelta(hours=24)
 JUMPS = (("INPUT", "OPENWAF-INPUT"), ("DOCKER-USER", "OPENWAF-FORWARD"), ("OUTPUT", "OPENWAF-OUTPUT"))
 UNSET = object()
+SAFE_REVISION = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
 
 class Stale(Exception):
@@ -130,8 +132,14 @@ def exclusive(method):
 
 
 class Controller:
-    def __init__(self, folder, host):
+    def __init__(self, folder, host, snapshot=None, judge=None):
+        """`snapshot(revision)` returns the inventory document to keep with an admission, or None
+        when none can be read. Without it no admission has a snapshot, so no rollback is allowed.
+        `judge(document)` lists the components blocked on the day of a rollback (support dates
+        keep running after admission); a rollback is refused when it lists any."""
         self.path, self.host = Path(folder) / "activation.json", host
+        self.snapshots = self.path.parent / "inventory"
+        self.snapshot, self.judge = snapshot, judge
         self._held = threading.local()
 
     @contextlib.contextmanager
@@ -173,6 +181,48 @@ class Controller:
             reasons.append("protection is not ready")
         return reasons
 
+    def _save_snapshot(self, revision):
+        """Keep the inventory seen at this admission; a missing one removes any older copy."""
+        if not SAFE_REVISION.fullmatch(revision):
+            return
+        target = self.snapshots / f"{revision}.json"
+        try:
+            document = self.snapshot(revision) if self.snapshot else None
+            if document is None:
+                target.unlink(missing_ok=True)
+                return
+            self.snapshots.mkdir(parents=True, exist_ok=True)
+            temporary = target.with_suffix(".tmp")
+            with open(temporary, "w", encoding="utf-8") as handle:
+                json.dump(document, handle, indent=2)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temporary, target)
+        except (OSError, ValueError, TypeError, KeyError, ImportError) as error:
+            # Admission stands; the rollback gate then refuses this revision.
+            print(f"inventory snapshot not saved for {revision}: {error}", file=sys.stderr)
+
+    def _snapshot_refusal(self, revision):
+        """Why a rollback to `revision` is refused on its inventory snapshot, or None."""
+        if not SAFE_REVISION.fullmatch(revision):
+            return f"no inventory snapshot for predecessor {revision!r}"
+        try:
+            document = json.loads((self.snapshots / f"{revision}.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return f"inventory snapshot missing for predecessor {revision}"
+        if not isinstance(document, dict) or document.get("revision") != revision:
+            return f"inventory snapshot does not describe predecessor {revision}"
+        blocked = document.get("blocked")
+        if not isinstance(blocked, list):
+            return f"inventory snapshot for predecessor {revision} is incomplete"
+        try:
+            blocked = blocked + (list(self.judge(document)) if self.judge else [])
+        except (OSError, ValueError, TypeError, KeyError, ImportError) as error:
+            return f"inventory snapshot for predecessor {revision} could not be judged: {error}"
+        if blocked:
+            return f"inventory blocked for predecessor {revision}: {', '.join(map(str, blocked))}"
+        return None
+
     def _close(self, state, reasons):
         if state["activeConfig"] or state["candidate"]:
             try:
@@ -210,6 +260,7 @@ class Controller:
         state.update(state="admitted", reasons=[], active=config["approvedRevision"], activeConfig=config,
                      candidate=None, assessedAt=None)  # a change makes an assessment due
         self._write(state)
+        self._save_snapshot(config["approvedRevision"])
         if released:
             self._signal_release(config["approvedRevision"])
         return state
@@ -262,6 +313,9 @@ class Controller:
         state["candidate"] = None
         if not previous or previous["approvedRevision"] not in eligible:
             return self._close(state, ["no eligible predecessor"])
+        refusal = self._snapshot_refusal(previous["approvedRevision"])
+        if refusal:
+            return self._close(state, [refusal])
         return self._admit(state, previous)
 
     @exclusive
@@ -288,6 +342,27 @@ class Controller:
         return report
 
 
+def inventory_snapshot(folder, policy_path):
+    """Snapshot reader and judge for the host, from the live and recovery inventories and the support policy."""
+    def support_status(live, recovery):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools/inventory"))
+        import support  # noqa: E402
+
+        policy = json.loads(policy_path.read_text(encoding="utf-8"))
+        return support.status(policy, live, recovery, datetime.now(timezone.utc).date())
+
+    def take(revision):
+        live = json.loads((folder / "live.json").read_text(encoding="utf-8"))
+        recovery = json.loads((folder / "recovery.json").read_text(encoding="utf-8"))
+        return {"revision": revision, "savedAt": datetime.now(timezone.utc).strftime(STAMP),
+                "blocked": support_status(live, recovery)["blocked"], "live": live, "recovery": recovery}
+
+    def judge(document):
+        return support_status(document["live"], document["recovery"])["blocked"]
+
+    return take, judge
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--state", default="/var/lib/openwaf")
@@ -297,8 +372,12 @@ def main(argv=None):
     parser.add_argument("config", nargs="?")
     parser.add_argument("--expected")
     parser.add_argument("--eligible", nargs="*", default=[])
+    parser.add_argument("--inventory", default="/srv/openwaf/inventory",
+                        help="folder holding live.json and recovery.json, read at each admission")
+    parser.add_argument("--support", default=str(Path(__file__).resolve().parents[3] / "policies/support.json"))
     args = parser.parse_args(argv)
-    control = Controller(args.state, LinuxHost(shlex.split(args.readiness)))
+    take, judge = inventory_snapshot(Path(args.inventory), Path(args.support))
+    control = Controller(args.state, LinuxHost(shlex.split(args.readiness)), snapshot=take, judge=judge)
     try:
         if args.command == "stage":
             expected = None if args.expected == "none" else args.expected

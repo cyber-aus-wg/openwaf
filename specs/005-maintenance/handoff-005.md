@@ -345,3 +345,38 @@ Notes for the coordinator and next agent:
 
 Next action: T037 stays open until (1) a fresh-VM run script exists and passes on the 001 test VM
 (`tools/setup-vm.sh`), and (2) T026 sets the approved RPO/RTO. Then T039 (TEST-BAK-12) and T038 (custodian exercise).
+
+## Session 7 record, 2026-12-23 (D-timers: policy availability timer for FR-005-06)
+
+### What was built
+
+- `deploy/debian/systemd/openwaf-policy-check.timer`: `OnUnitActiveSec=15min`, `OnBootSec=4min`, `AccuracySec=1min`. This is the 15-minute policy availability cadence in FR-005-06 and the 009 schedule expectation.
+- `deploy/debian/systemd/openwaf-policy-check.service`: oneshot, read-only (`check` only, never `activate`), `NoNewPrivileges`, `ProtectSystem=strict`. `ExecStart` names `/opt/openwaf/tools/maintenance/policy/policy.py check ...`. That entrypoint does not exist yet; the unit fails visibly if started.
+- The 008 six-hour catalogue refresh units (`openwaf-rules-refresh.*`) are recorded in the 008 handoff, because 008 owns that job.
+- Tests: `tests/maintenance/timers/test_rule_timers.py` (shared with 008; 6 tests). The 005 host-job suite `tests/maintenance/us1/test_host_jobs.py` still passes (6 OK), since it reads `ops/systemd` only.
+
+### Commands and real results
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `python3 -I -m unittest discover -s tests/maintenance/timers -p 'test_*.py'`, RED (units absent) | 6 errors | `evidence/maintenance/timers-2026-12-23/t-red.txt` |
+| same, GREEN | 6 OK | `evidence/maintenance/timers-2026-12-23/t-green.txt` |
+| `systemd-analyze verify --man=no` on the four new units (systemd 259) | exit 0 | n/a |
+| `python3 -I -m unittest discover -s tests/consolidation/schedule -p 'test_*.py'` (009, read only) | 15-minute test passes; the two overlap tests error (stub reconcile, 009 T032) | `evidence/maintenance/timers-2026-12-23/t-009-schedule-after.txt` |
+| `python3 -I -m unittest discover -s tests/maintenance/us1 -p 'test_host_jobs.py'` | 6 OK | `evidence/maintenance/timers-2026-12-23/t-us1-host-jobs.txt` |
+
+### Tasks
+
+Nothing is ticked. FR-005-06 is covered by T013 (failing assertions under `tests/maintenance/us3/`) and the policy check work. The timer alone does not meet that text: the policy check entrypoint, the signature, trust, expiry and revocation verification, and the staged-site validation are not built. T022 (feed refresh, VUL-10) is still open for the review item H-09 and is unaffected by this session.
+
+### Decisions and facts
+
+- The feed job for T022 is still the 6-hour `advisories.timer` in `ops/systemd`, not in `deploy/debian/systemd`. The 009 test reads `deploy/debian/systemd` only, so the 6-hour feed timer is not counted there.
+- Units are not installed or enabled. `deploy/debian/install_appliance.py` copies a fixed list. Adding them is a 001 change.
+- The 005 backup job has no host timer in this checkout. That was not added; it was not in this assignment's described scope beyond the cadence tests.
+
+### Next action
+
+1. Coordinator: when `tools/maintenance/policy/policy.py` exists, ask 001 to add the unit to the installer list and enable it.
+2. 005 T013 and the FR-005-06 policy check: write the failing `tests/maintenance/us3/` assertions, then the check.
+3. Record evidence in `status.md`, `CHANGELOG.md` and `NOTES.md`; this package did not edit them.

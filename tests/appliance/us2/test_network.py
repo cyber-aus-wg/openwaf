@@ -137,7 +137,10 @@ class Activation(unittest.TestCase):
         self.folder = tempfile.TemporaryDirectory()
         self.addCleanup(self.folder.cleanup)
         self.host = FakeHost()
-        self.control = activate.Controller(Path(self.folder.name), self.host)
+        # Every admission keeps an unblocked inventory snapshot, as the host does (T021).
+        snapshot = lambda revision: {"revision": revision, "blocked": [],  # noqa: E731
+                                     "live": {"components": []}, "recovery": {"components": []}}
+        self.control = activate.Controller(Path(self.folder.name), self.host, snapshot=snapshot)
 
     def config(self, revision, **changes):
         return {**CONFIG, "approvedRevision": revision, **changes}

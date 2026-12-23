@@ -1,0 +1,144 @@
+@page "/setup"
+@using CyberAus.OpenWAF.Web.Components.Setup
+@using CyberAus.OpenWAF.SetupHost
+@using CyberAus.OpenWAF.Web.ViewModels.Setup
+
+@*
+    Test-host sequenced setup page (feature 006, WIZ-12). The ?state= query is a seam for this test host only:
+    the production build ignores it. Cards are mounted from the independently tested views, one per step.
+    Transitions that need the authorised draft, the setup API or the 003 session are not implemented here.
+*@
+
+<MudPopoverProvider />
+<nav aria-label="Setup progress" class="setup-timeline">
+    <ol>
+        @for (var i = 0; i < Timeline.Length; i++)
+        {
+            var index = i;
+            <li aria-current="@(index == ActiveIndex ? "step" : null)">@Timeline[i]</li>
+        }
+    </ol>
+</nav>
+<main id="main" class="setup-host">
+    @switch (ActiveCard)
+    {
+        case "welcome":
+            <WelcomeStep Model="welcome!" OnAction="OnAction" />
+            break;
+        case "administrator":
+            <AdministratorStep Model="administrator!" OnAction="OnAction" />
+            break;
+        case "website":
+            <WebsiteStep Model="website!" OnAction="OnAction" />
+            break;
+        case "certificate":
+            <CertificateStep Model="certificate!" OnAction="OnAction" />
+            break;
+        case "protection":
+            <ProtectionStep Model="protection!" OnAction="OnAction" />
+            break;
+        case "review":
+            <ReviewStep Model="review!" OnAction="OnAction" />
+            break;
+        case "verification":
+            <VerificationStep Model="verification!" OnAction="OnAction" />
+            break;
+        case "completion":
+            <CompletionView Model="completion!" OnAction="OnAction" />
+            break;
+        default:
+            <p role="alert" data-card-missing="@ActiveCard">Unknown setup state</p>
+            break;
+    }
+</main>
+
+@code {
+    // Each seam state names the card it shows and the deterministic scenario that card is built from.
+    private static readonly (string State, string Card, string Scenario)[] Seams =
+    [
+        ("welcome", "welcome", "new"),
+        ("administrator", "administrator", "trust"),
+        ("website", "website", "normalise"),
+        ("certificate", "certificate", "acme"),
+        ("protection", "protection", "defaults"),
+        ("review", "review", "review"),
+        ("verification", "verification", "pending"),
+        ("activating", "verification", "passed"),
+        ("completion", "completion", "verified"),
+        ("completed", "completion", "verified"),
+    ];
+
+    private static readonly string[] Timeline =
+        ["Welcome", "Administrator", "Website", "Certificate", "Protection", "Review", "Verification", "Completion"];
+
+    private static readonly string[] Order =
+        ["welcome", "administrator", "website", "certificate", "protection", "review", "verification", "completion"];
+
+    [SupplyParameterFromQuery(Name = "state")]
+    public string? State { get; set; }
+
+    private string ActiveCard { get; set; } = "welcome";
+
+    private string ActiveState => string.IsNullOrEmpty(State) ? "welcome" : State;
+
+    private int ActiveIndex => Array.IndexOf(Order, ActiveCard);
+
+    private WelcomeViewModel? welcome;
+    private AdministratorViewModel? administrator;
+    private WebsiteViewModel? website;
+    private CertificateViewModel? certificate;
+    private ProtectionViewModel? protection;
+    private ReviewViewModel? review;
+    private VerificationViewModel? verification;
+    private CompletionViewModel? completion;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var seam = Array.Find(Seams, s => s.State == ActiveState);
+        if (seam.State is null)
+        {
+            ActiveCard = "unknown";
+            return;
+        }
+        ActiveCard = seam.Card;
+        switch (seam.Card)
+        {
+            case "welcome":
+                welcome = CardScenarios.Welcome(seam.Scenario);
+                break;
+            case "administrator":
+                administrator = CardScenarios.Administrator(seam.Scenario);
+                break;
+            case "website":
+                website = await CardScenarios.WebsiteAsync(seam.Scenario);
+                break;
+            case "certificate":
+                certificate = await CardScenarios.CertificateAsync(seam.Scenario);
+                break;
+            case "protection":
+                protection = CardScenarios.Protection(seam.Scenario);
+                break;
+            case "review":
+                review = CardScenarios.Review(seam.Scenario);
+                break;
+            case "verification":
+                verification = await CardScenarios.VerificationAsync(seam.Scenario);
+                break;
+            case "completion":
+                completion = CardScenarios.Completion(seam.Scenario);
+                break;
+        }
+    }
+
+    // Only the welcome card's start action moves the sequence forward so far. The other transitions wait for the
+    // authorised draft (T048 remaining work) and are not faked here.
+    private void OnAction(string id)
+    {
+        if (ActiveCard == "welcome" && id == "start")
+        {
+            Navigation.NavigateTo("setup?state=administrator");
+        }
+    }
+
+    [Inject] private NavigationManager Navigation { get; set; } = null!;
+}

@@ -29,20 +29,32 @@ def kernel():
     return [{"component": "linux", "kind": "kernel", "version": output("uname", "-r").strip()}]
 
 
+READ_ERRORS = (OSError, subprocess.SubprocessError, ValueError, KeyError, IndexError)
+
+
+def image_of(container):
+    """One running container's image, identified by registry digest."""
+    info = json.loads(output("docker", "inspect", container))[0]
+    image = json.loads(output("docker", "image", "inspect", info["Image"]))[0]
+    labels = image["Config"].get("Labels") or {}
+    digests = [d.split("@")[1] for d in image.get("RepoDigests") or []]
+    item = {"component": info["Config"]["Labels"].get("com.docker.compose.service", info["Name"].strip("/")),
+            "kind": "image", "version": labels.get("org.opencontainers.image.version", "unknown")}
+    if digests:
+        item["digest"] = digests[0]
+    return item
+
+
 def images():
-    """Images of running Compose services, identified by registry digest."""
-    items = []
+    """Images of running Compose services. Each container is read on its own: one that
+    cannot be read is recorded as a failure and the others are kept (returns items, failures)."""
+    items, failures = [], []
     for container in output("docker", "ps", "-q").split():
-        info = json.loads(output("docker", "inspect", container))[0]
-        image = json.loads(output("docker", "image", "inspect", info["Image"]))[0]
-        labels = image["Config"].get("Labels") or {}
-        digests = [d.split("@")[1] for d in image.get("RepoDigests") or []]
-        item = {"component": info["Config"]["Labels"].get("com.docker.compose.service", info["Name"].strip("/")),
-                "kind": "image", "version": labels.get("org.opencontainers.image.version", "unknown")}
-        if digests:
-            item["digest"] = digests[0]
-        items.append(item)
-    return items
+        try:
+            items.append(image_of(container))
+        except READ_ERRORS as error:
+            failures.append({"container": container, "error": type(error).__name__})
+    return items, failures
 
 
 def collect(site, asset):
@@ -50,10 +62,18 @@ def collect(site, asset):
     for source in (dpkg, kernel, images):
         stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         try:
-            sources[source.__name__] = {"status": "ok", "observedAt": stamp, "items": source()}
-        except (OSError, subprocess.SubprocessError, ValueError, KeyError, IndexError) as error:
+            result = source()
+        except READ_ERRORS as error:
             sources[source.__name__] = {"status": "failed", "observedAt": stamp, "items": [],
                                         "error": type(error).__name__}
+            continue
+        if isinstance(result, tuple):  # per-container sources: a failure marks the source failed
+            items, failures = result
+            status = "failed" if failures else "ok"
+            sources[source.__name__] = {"status": status, "observedAt": stamp, "items": items,
+                                        "failures": failures}
+        else:
+            sources[source.__name__] = {"status": "ok", "observedAt": stamp, "items": result}
     return {"site": site, "assetId": asset, "sources": sources}
 
 

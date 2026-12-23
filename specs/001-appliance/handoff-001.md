@@ -423,3 +423,62 @@ composition 4, evidence 14). Log: `evidence/001-appliance/pass4/suite-appliance.
 **Next action:** (1) owner decides assessment items 1 and 2; then write the stated test first
 and implement per-container reporting in `tools/inventory/collect.py` (T016, T018) and the
 revert gate in `activate.py` (T021); (2) the rest of the pass 3 list is unchanged.
+
+## Update 2026-12-23 (A-001 pass: per-container image failures T016/T018, rollback gate T021)
+
+Decisions applied (owner, recorded in NOTES.md 2026-12-23): per-container reporting for the images
+source, and rollback only from the inventory snapshot saved at admission of the predecessor. Nothing ticked.
+
+**T016 (collector, partial).** `tools/inventory/collect.py` reads each container on its own. A container
+that cannot be read is recorded in `sources.images.failures` as `{"container", "error"}`; the other images
+stay in `sources.images.items`; the images source stays `status: failed`; exit 1. A failed `docker ps`
+still gives a failed source with no items.
+- RED: `evidence/001-appliance/t016-per-container/red.log` (1 failure: items were `[]`, not gateway and sink).
+- GREEN: `green.log` (3 tests OK). Inventory regression `inventory-regression.log` (21 OK).
+- Real run on the development host (not the test VM), once: `collect-real-dev-host.json` (stderr empty):
+  dpkg ok 2542 items, kernel ok 1 item, images failed with 5 items and one failure
+  (container 473a6bda9025, CalledProcessError: the stale 004 container `openwaf-004-us3-53eac6-logging-1`,
+  left in place as decided). Digests are those the daemon reports for locally built images.
+- Not met, so T016 stays open: no Syft SBOM join, no register from a release SBOM, no owner or support
+  join output, no "missing and unexpected assets reported separately" run on a real register.
+
+**T018 (TEST-INV-10, partial).** The per-container failure path is evidenced above (fake docker, real run).
+Not met: the three-difference report on a synthetic host with an unexpected package and a removed image
+(the earlier `evidence/001-appliance/t018-inventory-diff-001` predates this change and is not re-run here),
+the Syft leg (`syft` is installed at ~/.local/bin/syft on the development host, but no release SBOM was
+generated or joined in this pass), `inventory-diff.json` written to the evidence folder on install or change
+and daily, and the collector outage check on an installed host.
+
+**T021 (TEST-INV-11, rollback gate done, task open).**
+- Code found: `revert()` in `deploy/appliance/activation/activate.py` admitted the predecessor with no inventory check.
+- Changes: `Controller(folder, host, snapshot=None, judge=None)`. Every successful admission saves
+  `<state>/inventory/<revision>.json` (`revision`, `blocked`, `live`, `recovery`), taken from
+  `/srv/openwaf/inventory/{live,recovery}.json` and judged with `tools/inventory/support.py status` against
+  `policies/support.json`. A missing snapshot removes any older copy. `revert` refuses (state isolated, gate
+  closed, reason recorded) when the predecessor's snapshot is missing, unreadable, names another revision,
+  lacks a list `blocked`, or is blocked, either at admission or when `judge` re-judges it on the day of the
+  rollback. Unsafe revision names are refused.
+- The host CLI gains `--inventory` (default `/srv/openwaf/inventory`) and `--support` (default
+  `policies/support.json` beside the install). `tools/` and `policies/` are shipped under `/opt/openwaf` by
+  `deploy/debian/install_appliance.py`, so the import path holds on an installed host.
+- RED: `evidence/001-appliance/t021-revert-gate/red.log` (6 errors: no `snapshot` argument).
+  GREEN: `green.log` (6 OK); after the rollback-day judge: `red-rejudge.log` (TypeError on `judge`) and
+  `green-rejudge.log` (7 OK).
+- `tests/appliance/us2/test_network.py` setUp: the controller now gets an unblocked snapshot source, so the
+  existing "failed change can revert to the eligible predecessor" assertion still runs (it failed without
+  the snapshot, as the decided gate requires). No assertion was changed.
+- `tools/test.sh appliance`: `suite-appliance-after.log` (1 failure, the test_network case above, before the
+  setUp fix), `suite-appliance-after-fix.log` (passed), `suite-appliance-final.log` (passed, us1 24, us2 135,
+  us3 12, support 15, composition 4, evidence 14; `== appliance passed`).
+- Not met, so T021 stays open: the daily `support-status.json` run has not been executed on an installed host
+  (the timer exists, `support-status.json` not saved), the "on build" cadence has no build pipeline (T024 blocked),
+  and the live and recovery inventory files are still produced by nothing on a host, so a real rollback
+  currently refuses. The rollback gate itself is not yet exercised on the test VM.
+
+**Stopping point:** T016, T018 and T021 partial with evidence; no task ticked in this pass.
+
+**Next action:** (1) T016: generate the release SBOM with Syft for the release, join it with the collector output
+and `inventory.py`, and report missing and unexpected assets; (2) T018: synthetic host with one unexpected package and
+one removed image through `collect.py` and `inventory.py`, write `inventory-diff.json`, then schedule on an installed
+host; (3) T021: run `openwaf-support.service` on an installed host and save `support-status.json`, produce live and
+recovery inventories on the host, and run the rollback path on the test VM before ticking.

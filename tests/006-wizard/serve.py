@@ -14,7 +14,9 @@ class SinglePageHandler(http.server.SimpleHTTPRequestHandler):
 
     def send_head(self):
         path = self.translate_path(self.path)
-        if not os.path.exists(path):
+        # A route such as /setup can share its name with a folder of static assets. Only real files are served
+        # as files; every other path, including a directory, returns index.html so that Blazor routes it.
+        if not os.path.isfile(path):
             self.path = "/index.html"
         return super().send_head()
 

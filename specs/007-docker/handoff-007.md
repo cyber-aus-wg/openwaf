@@ -1,8 +1,64 @@
 # 007 · Docker distribution and installation variants · Handoff
 
-**Last updated**: 2026-12-23 (session 5) · **Branch**: experimental · **Revision**: uncommitted (on bde589d)
+**Last updated**: 2026-12-23 (session 6) · **Branch**: experimental · **Revision**: uncommitted (on bde589d)
 
-## Stopping point (session 5, latest)
+## Stopping point (session 6, latest)
+
+Delegated run (Haiku agent, package C-007) for the coordinator: make Standard and Full render, and make
+Grafana optional in Monitored, so that `tests/consolidation/variants` (009 T044 RED, T045 GREEN) passes.
+**No code changed. Stopped on a material conflict, as AGENTS.md requires before changing behaviour.**
+Nothing ticked in tasks.md.
+
+### Why the change was not made (conflicts for the owner to decide)
+
+1. **Standard and Full (review.md H-15, accepted 2026-12-23, item 3):** the renderer renders these only
+   when the 006 setup API, the static portal and, for Full, the 005 coordination service exist in the 001
+   definition. None exist in `deploy/management/compose.yaml` or any other fragment. Adding the
+   `standard` and `full` entries to `VARIANTS` now would contradict the accepted decision and ship a
+   Standard without its wizard, portal or catalogue. The 009 test expects the service sets
+   (standard: gateway, management, identity; full: those plus logging, adapter, exporter, prometheus).
+2. **Grafana optional in Monitored (CON-14, deferred by review.md Q8a, 2026-12-23):** 009 spec
+   FR-009-14 and CON-14 are deferred. 009 plan.md line 145 and handoff-009 ("Management NGINX and Grafana
+   stay") keep required Grafana coverage until an approved change. variants.md (accepted H-15 set) lists
+   Grafana as included in Monitored. The 009 test (`test_monitored_grafana_is_optional_not_required`) and
+   the expected manifest (`optional: ["grafana"]`) require it to be omittable. Making it optional now
+   would be a behaviour change the constitution-level decision has not authorised.
+
+Proposed resolution for the owner: (a) decide whether CON-14 is approved for this release, with its
+negative tests (no anonymous dashboard, missing observability explicit, alerting persists without the UI);
+if approved, add an optional-service flag (for example `--with grafana`, default off in Monitored) and
+update `variants.md` and `test_variant_render.py` (currently requires grafana in the Monitored set);
+(b) sequence Standard and Full after 006 T042 and the 003 portal and 005 coordination services join the
+001 definition, then lift the by-name refusal in `test_standard_and_full_are_refused_by_name_before_any_activation`
+in the same change. The 009 test expects `VARIANTS` to hold exactly core, standard, monitored and full.
+
+### Verification this session
+
+- `python3 -m unittest -v tests/007-docker/test_site_declarations.py tests/007-docker/test_variant_render.py`
+  (log `evidence/007-docker/session6-render-declarations.log`): 9 tests, OK, exit 0, 6.7 s.
+- `python3 -m unittest -v tests/consolidation/variants/test_variants.py`
+  (log `evidence/007-docker/session6-variants-009-red.log`): 8 tests, FAILED (failures=2, errors=1):
+  `test_standard_services_match_plan` (KeyError 'standard'), `test_renderer_offers_every_planned_variant`
+  (renderer offers only core and monitored), `test_monitored_grafana_is_optional_not_required` (grafana
+  required). The three extra-authority tests pass. These are the expected RED results, unchanged.
+- `python3 -m unittest -v tests/007-docker/test_core_gateway.py tests/007-docker/test_core_traffic.py`
+  (log `evidence/007-docker/session6-core-traffic.log`): 18 tests, OK, exit 0, 775.4 s. Includes the
+  IPv6 (`::1`) restart windows, which ran on the development host (H-15 still open on acceptance).
+- Not run: T014, T015 (Monitored delivery and dashboards) and T031 to T039, as before.
+
+### Task status (session 6)
+
+- No task ticked. T010 and T011 stay open: Monitored renders, but the all-four-selection and optional-Grafana
+  wording is not met; Standard and Full are blocked as recorded below.
+- The 009 T044 RED stays as recorded. 009 T045 cannot be ticked from 007 until the two conflicts above are
+  decided. 009 T045 and T046 are not for 007 to tick.
+
+### Next action (session 6)
+
+Owner decision on the two conflicts above (CON-14 approval, and the sequencing of Standard and Full behind
+the 006, 003 and 005 services). Then implement the chosen path with a RED test first.
+
+## Stopping point (session 5)
 
 Delegated run (Haiku agent) under the coordinator's brief: set `.specify/feature.json` to
 `specs/007-docker` (restored to `specs/001-appliance` at the end), read the handoffs and open
