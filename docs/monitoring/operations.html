@@ -38,7 +38,7 @@
 	<tbody>
 			<tr>
 					<td><code>COLLECTOR_HOST</code>, <code>COLLECTOR_PORT</code></td>
-					<td>Customer collector. It must accept <strong>RELP over TLS</strong> (rsyslog <code>imrelp</code>)</td>
+					<td>Customer collector, named in full: the host&rsquo;s DNS search domain is not applied. It must accept <strong>RELP over TLS</strong> (rsyslog <code>imrelp</code>)</td>
 			</tr>
 			<tr>
 					<td><code>COLLECTOR_NAME</code></td>
@@ -92,7 +92,14 @@ disk budget is full further records are discarded and counted
 shows any backlog, so the exporter separately checks that the collector answers
 with a verifiable certificate. If the <code>logging</code> service stops while the collector is unreachable, a few records
 already handed to the connection can be lost (6 observed in testing). Reconcile
-after every outage and replay the gap. Delivery is not proven by the appliance:
+after every outage and replay the gap.</p>
+<p>If <code>logging</code> is restarted while the disk queue is full, the records held in
+memory cannot be saved either. Up to <code>QUEUE_MESSAGES</code> records are then lost
+<strong>without appearing in the discard counter</strong> (80 in one test with a limit of
+100). Only reconciliation shows them. They remain in the local ledger.</p>
+<p>Replay a large gap in batches smaller than <code>QUEUE_MESSAGES</code>, waiting for the
+collector to receive each batch; a single large replay overflows the queue again.
+Delivery is not proven by the appliance:
 only the collector&rsquo;s receipts are.</p>
 <h2 id="gateway-events">Gateway events</h2>
 <p>The gateway writes dispatch and audit files to the <code>gateway-logs</code> volume. The
@@ -103,11 +110,33 @@ converted or forwarded are lost when the services stop together, when a volume
 fills, or if a line is written while a consumed file is being emptied. Protection
 does not depend on either. Copy <code>deploy/monitoring/adapter/</code> to
 <code>$OPENWAF_SITE/monitoring/adapter/</code>.</p>
+<h2 id="identity-sign-ins">Identity sign-ins</h2>
+<p>The <code>adapter-identity</code> service, which has no network, reads the identity
+service&rsquo;s <code>authentication_logs</code> table read-only from the <code>identity-state</code> volume.
+Each attempt becomes an event: user or client address, factor, outcome
+(<code>accepted</code>, <code>refused</code> or <code>banned</code>) and time. A username that is not a plain
+lower-case name is replaced by a digest, because people type passwords into that
+field. <code>activeRevision</code> is a digest of <code>identity/configuration.yml</code> on disk; it
+does not show that the service has loaded that file. Both the database and the
+configuration must be readable by UID 8000. Add <code>identity</code> to
+<code>EXPECTED_SOURCES</code>.</p>
+<p>Changes to accounts and group membership are <strong>not</strong> recorded.</p>
+<h2 id="setup-activations">Setup activations</h2>
+<p><code>adapter/activation.py RESULTS_DIR OUTPUT_DIR</code> turns the activation service&rsquo;s
+results into <code>configuration</code> events from source <code>management</code>. It runs on the
+host, because no container other than the setup API may mount the activation
+volume. <strong>The installer does not run it yet.</strong> A result does not name the
+operator, so the actor is <code>setup-api</code>.</p>
+<h2 id="outbound-connections">Outbound connections</h2>
+<p><code>logging</code> and the exporter&rsquo;s check connect only to the collector, Prometheus only
+to the exporter, and Grafana only to Prometheus and the alert recipient (and the
+identity service once sign-in is enabled). Grafana&rsquo;s retrieval of plugin signing
+keys from grafana.com is switched off.</p>
 <h2 id="not-yet-provided">Not yet provided</h2>
 <ul>
 <li>Rotation of <code>accepted.jsonl</code>, <code>rejected.log</code> and <code>stats.json</code>. They grow without
 bound; watch the volume.</li>
-<li>Adapters for producers other than the gateway. <code>logging</code> reads records already
+<li>Adapters for maintenance and host records. <code>logging</code> reads records already
 in the event format from <code>*.log</code> files in the <code>producer-logs</code> volume.</li>
 <li>Host process auditing (LOG-11).</li>
 </ul>

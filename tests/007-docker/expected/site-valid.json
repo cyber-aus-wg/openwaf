@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "revision": "first-run",
+  "expectedActiveRevision": "none",
+  "sites": [
+    {
+      "id": "site-1",
+      "hostname": "www.example.org",
+      "certificateRef": "secret:tls/site-cert",
+      "origin": {
+        "address": "192.0.2.20",
+        "port": 443,
+        "expectedName": "app.internal.example",
+        "trustRef": "secret:trust/origin-ca",
+        "verifyTls": true
+      },
+      "trustedProxies": [],
+      "limits": {"bodyBytes": 1048576, "connectSeconds": 5, "readSeconds": 30},
+      "policyRef": "baseline"
+    }
+  ]
+}

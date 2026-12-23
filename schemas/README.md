@@ -1,6 +1,6 @@
 # Schemas
 
-Shared contracts exchanged between features. All twelve are **drafted** at
+Shared contracts exchanged between features. All fourteen are **drafted** at
 version 1.0.0, with a shared validator (`tools/contracts.py`), examples and a
 passing example test. None is **defined** in the sense below: no producer or
 consumer exists yet, so items 6 and 7 are open. See [shared acceptance](../specs/acceptance.md) for the rules each
@@ -22,6 +22,9 @@ for the matching examples.
 | Security event | 004 | All | [`event.schema.json`](event.schema.json) | Drafted |
 | Release manifest | 005 | 001, 002, 003, 004 | [`release-manifest.schema.json`](release-manifest.schema.json) | Drafted |
 | Recovery set | 005 | All | [`recovery-set.json`](recovery-set.json) | Drafted |
+| Site activation request | 001 | 006 | [`activation-request.schema.json`](activation-request.schema.json) | Drafted; accepted by the owner for 002 and 006 on 2026-12-23 |
+| Site activation status | 001 | 006 | [`activation-status.schema.json`](activation-status.schema.json) | Drafted on the owner's acceptance of recommendation R4, 2026-12-23 |
+| Site activation result | 001 | 004, 006 | [`activation-result.schema.json`](activation-result.schema.json) | Drafted; accepted by the owner for 004 and 006 on 2026-12-23 |
 | Verification result | Independent verification | All | [`verification-result.schema.json`](verification-result.schema.json) | Drafted |
 
 The specifications name `config/grants.schema.json` and `portal/schema/` for two

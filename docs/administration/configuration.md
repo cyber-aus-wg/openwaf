@@ -11,6 +11,14 @@ weight: 2
 | `smtp_password` file | Identity owner | none | TLS relay | yes, file | Restart identity |
 | `users.yml` | Identity owner | empty | Argon2id hashes only | yes | Reloaded on change |
 
+## Administrator access
+
+The site access owner keeps the grant records (actor, a different approver,
+expiry, last use, revalidation) and a separate revocation list on the host.
+`deploy/identity/grants.py` gives or withdraws administrator access from them;
+run `grants.py revoke` to end access at once, including a running session. To
+undo a revocation, approve a new grant with a new identifier.
+
 ## Change a certificate
 
 Replace `tls/portal.crt` and `tls/portal.key` under the site root, then reload

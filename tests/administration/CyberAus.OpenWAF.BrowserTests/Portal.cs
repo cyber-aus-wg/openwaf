@@ -95,7 +95,9 @@ public sealed class Portal : IAsyncLifetime
         await EnterPassword(page, actor);
         await page.WaitForURLAsync(url => url == Url + "/" || url.Contains("/auth/2fa", StringComparison.Ordinal),
             new() { Timeout = 30_000, WaitUntil = WaitUntilState.Commit });
-        await page.WaitForLoadStateAsync();
+        // Asked of the document: WaitForLoadStateAsync can miss a load that arrives
+        // with the commit and then never return.
+        await page.WaitForFunctionAsync("() => document.readyState === 'complete'");
     }
 
     public async Task EnterPassword(IPage page, string actor)

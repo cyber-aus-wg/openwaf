@@ -1,0 +1,1 @@
+{"schemaVersion": "1.0.0", "operationId": "operation-0001", "draftDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "expectedActiveRevision": "revision-a", "activeRevision": "revision-b", "state": "applied", "codes": [], "recordedAt": "2026-12-22T00:00:01Z"}

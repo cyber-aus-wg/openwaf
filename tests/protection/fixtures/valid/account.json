@@ -1,0 +1,12 @@
+{
+  "accounts": [
+    {
+      "token": "synthetic-user",
+      "role": "user"
+    },
+    {
+      "token": "synthetic-admin",
+      "role": "admin"
+    }
+  ]
+}

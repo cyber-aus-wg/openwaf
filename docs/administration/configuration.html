@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Configuration (Administration) | OpenWAF</title>
-<meta name="description" content="Replace tls/portal.crt and tls/portal.key under the site root, then reload the management proxy. To undo, restore the previous pair and reload again.">
+<meta name="description" content="The site access owner keeps the grant records (actor, a different approver, expiry, last use, revalidation) and a separate revocation list on the host.">
 <link rel="canonical" href="https://cyber-aus-wg.github.io/openwaf/administration/configuration.html">
 <link rel="alternate" type="text/markdown" href="../markdown/guides/administration/configuration.md">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/openwaf-icon-32.png">
@@ -88,6 +88,12 @@
 			</tr>
 	</tbody>
 </table>
+<h2 id="administrator-access">Administrator access</h2>
+<p>The site access owner keeps the grant records (actor, a different approver,
+expiry, last use, revalidation) and a separate revocation list on the host.
+<code>deploy/identity/grants.py</code> gives or withdraws administrator access from them;
+run <code>grants.py revoke</code> to end access at once, including a running session. To
+undo a revocation, approve a new grant with a new identifier.</p>
 <h2 id="change-a-certificate">Change a certificate</h2>
 <p>Replace <code>tls/portal.crt</code> and <code>tls/portal.key</code> under the site root, then reload
 the management proxy. To undo, restore the previous pair and reload again.</p>

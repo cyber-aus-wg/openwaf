@@ -1,0 +1,39 @@
+{
+  "contract": "activation-result",
+  "cases": [
+    {
+      "file": "valid/applied.json",
+      "context": {},
+      "expect": []
+    },
+    {
+      "file": "valid/refused.json",
+      "context": {},
+      "expect": []
+    },
+    {
+      "file": "invalid/unknown-state.json",
+      "context": {},
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "Only the listed states exist."
+    },
+    {
+      "file": "invalid/applied-with-codes.json",
+      "context": {},
+      "expect": [
+        "CONTRADICTORY_RESULT"
+      ],
+      "why": "An applied change carries no error."
+    },
+    {
+      "file": "invalid/refused-without-code.json",
+      "context": {},
+      "expect": [
+        "CONTRADICTORY_RESULT"
+      ],
+      "why": "A refusal states why."
+    }
+  ]
+}

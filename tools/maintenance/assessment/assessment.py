@@ -57,6 +57,10 @@ def deadline(item, previous):
             else:
                 escalate.add("UNKNOWN_CLASS")
                 candidates.append(released + URGENT)
+        if item.get("releaseSource") == "scanner-publication":
+            # Not the vendor's release, which stays unknown: it may only bring the due time forward.
+            escalate.update(("UNKNOWN_RELEASE_TIME", "RELEASE_FROM_PUBLICATION"))
+            candidates.append(moment(item["discoveredAt"]))
     if previous:
         candidates.append(moment(previous))
     return {"dueAt": stamp(min(candidates)), "escalate": sorted(escalate)}
@@ -133,14 +137,24 @@ def max_age(classes):
     return timedelta(days=7 if set(classes) & FORTNIGHT else 14)
 
 
-def coverage(assets, reports, feed, findings, now):
-    """`assets` maps each expected asset to its classes. Absence is a gap."""
+def feed_gaps(feed, now):
+    """A feed that never refreshed is both stale and expired, never merely unknown."""
     current = moment(now)
-    gaps = [f"feed:{code}" for code, bad in (
+    return [code for code, bad in (
         ("FEED_ERROR", feed["lastError"]),
-        ("FEED_STALE", current - moment(feed["lastSuccessAt"]) > timedelta(hours=24)),
+        ("FEED_STALE", not feed["lastSuccessAt"]
+         or current - moment(feed["lastSuccessAt"]) > timedelta(hours=24)),
         ("FEED_UNPROCESSED", feed["newerUnprocessed"]),
-        ("FEED_EXPIRED", current >= moment(feed["expiresAt"]))) if bad]
+        ("FEED_EXPIRED", not feed["expiresAt"] or current >= moment(feed["expiresAt"]))) if bad]
+
+
+def coverage(assets, reports, feed, findings, now, changed=None):
+    """`assets` maps each expected asset to its classes, `changed` to the time of
+    its last material change. Absence is a gap. A report made before that change,
+    or against other advisory data, no longer covers the asset. Vendor reports
+    bring their own advisory data."""
+    current = moment(now)
+    gaps = [f"feed:{code}" for code in feed_gaps(feed, now)]
     if not assets:
         gaps.append("assets:NONE_EXPECTED")
     latest = {}
@@ -156,6 +170,10 @@ def coverage(assets, reports, feed, findings, now):
             gaps.append(f"{asset}:UNSUPPORTED")
         elif current - moment(report["assessedAt"]) > max_age(classes):
             gaps.append(f"{asset}:REPORT_TOO_OLD")
+        elif (changed or {}).get(asset) and moment(report["assessedAt"]) < moment(changed[asset]):
+            gaps.append(f"{asset}:REPORT_PREDATES_CHANGE")
+        elif report.get("source") != "vendor" and report.get("feedSha256") != feed["feedSha256"]:
+            gaps.append(f"{asset}:REPORT_PREDATES_FEED")
     open_findings = any(f["state"] != "closed" for f in findings)
     return {"complete": not gaps, "clean": not gaps and not open_findings, "gaps": gaps}
 

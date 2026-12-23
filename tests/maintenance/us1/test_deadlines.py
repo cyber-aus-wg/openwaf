@@ -50,6 +50,16 @@ class Deadlines(unittest.TestCase):
         unknown = a.deadline(item(releasedAt=None), None)
         self.assertEqual((unknown["dueAt"], unknown["escalate"]), ("2026-03-02T04:00:00Z", ["UNKNOWN_RELEASE_TIME"]))
 
+    def test_a_publication_date_only_ever_shortens(self):
+        discovered = "2026-03-02T04:00:00Z"
+        for released, classes, due in (
+                ("2026-03-01T09:00:00Z", ["online-service"], discovered),
+                ("2026-03-02T04:00:00Z", ["other-application"], discovered),
+                ("2026-02-01T00:00:00Z", ["online-service"], "2026-02-03T00:00:00Z"),
+                ("2026-02-01T00:00:00Z", ["other-application"], "2026-03-01T00:00:00Z")):
+            self.assertEqual(self.due(releasedAt=released, classes=classes, releaseSource="scanner-publication"),
+                             due, (released, classes))
+
     def test_reclassification_and_retry_never_reset_the_clock(self):
         first = self.due(severity="low")
         raised = self.due(previous=first, severity="critical")
@@ -116,14 +126,33 @@ class Coverage(unittest.TestCase):
     NOW = "2026-12-22T01:00:00Z"
 
     def report(self, asset, classes, at="2026-12-22T00:30:00Z", **k):
-        return {"assetId": asset, "assessedAt": at, "status": "ok", "supported": True, **k}
+        return {"assetId": asset, "assessedAt": at, "status": "ok", "supported": True,
+                "feedSha256": load("valid/advisory-snapshot.json")["feedSha256"], **k}
 
-    def assess(self, feed=None, reports=None, findings=(), assets=None, now=None):
+    def assess(self, feed=None, reports=None, findings=(), assets=None, now=None, changed=None):
         assets = assets or {"gateway": ["online-service"], "host": ["exposed-server-os"]}
         if reports is None:
             reports = [self.report(k, v) for k, v in assets.items()]
         return a.coverage(assets, reports, feed or load("valid/advisory-snapshot.json"), list(findings),
-                          now or self.NOW)
+                          now or self.NOW, changed or {})
+
+    def test_a_report_older_than_a_material_change_is_a_gap(self):
+        result = self.assess(changed={"host": "2026-12-22T00:45:00Z"})
+        self.assertEqual(result["gaps"], ["host:REPORT_PREDATES_CHANGE"])
+
+    def test_stale_status_clears_only_after_reassessment(self):
+        newer = a.refresh(load("valid/advisory-snapshot.json"), self.NOW, data=b"newer", published=self.NOW,
+                          expires="2026-12-29T00:00:00Z")
+        self.assertEqual(self.assess(feed=newer)["gaps"],
+                         ["gateway:REPORT_PREDATES_FEED", "host:REPORT_PREDATES_FEED"])
+        reports = [self.report(k, [], feedSha256=newer["feedSha256"]) for k in ("gateway", "host")]
+        self.assertTrue(self.assess(feed=newer, reports=reports)["clean"])
+
+    def test_a_feed_that_never_refreshed_is_stale_not_an_error(self):
+        never = {"lastSuccessAt": None, "lastError": "timeout", "newerUnprocessed": False,
+                 "expiresAt": None, "feedSha256": None}
+        self.assertEqual(self.assess(feed=never, reports=[])["gaps"][:3],
+                         ["feed:FEED_ERROR", "feed:FEED_STALE", "feed:FEED_EXPIRED"])
 
     def test_current_and_complete_is_clean(self):
         self.assertEqual(self.assess(), {"complete": True, "clean": True, "gaps": []})
@@ -152,7 +181,10 @@ class Coverage(unittest.TestCase):
         self.assertFalse(self.assess(feed=failed)["clean"])
         fixed = a.refresh(failed, self.NOW, data=b"advisories", published=self.NOW,
                           expires="2026-12-29T00:00:00Z")
-        self.assertTrue(self.assess(feed=fixed)["clean"])
+        self.assertEqual(self.assess(feed=fixed)["gaps"],
+                         ["gateway:REPORT_PREDATES_FEED", "host:REPORT_PREDATES_FEED"])
+        reports = [self.report(k, [], feedSha256=fixed["feedSha256"]) for k in ("gateway", "host")]
+        self.assertTrue(self.assess(feed=fixed, reports=reports)["clean"])
 
     def test_open_findings_are_not_clean(self):
         result = self.assess(findings=[{"id": "F-1", "state": "open"}])

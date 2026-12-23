@@ -27,7 +27,7 @@ class Fragment(unittest.TestCase):
     def test_the_fragment_passes_the_appliance_composition_policy(self):
         r = rig.Rig("openwaf-004-policy")
         self.addCleanup(r.stop)
-        env = {k: v for k, v in r.env.items() if k not in ("OPENWAF_SITE", "PRODUCER_LOGS", "GATEWAY_LOGS", "GATEWAY_EVENTS")}
+        env = {k: v for k, v in r.env.items() if k not in ("OPENWAF_SITE", "OPENWAF_ROOT", "PRODUCER_LOGS", "GATEWAY_LOGS", "GATEWAY_EVENTS")}
         env["OPENWAF_RSYSLOG_IMAGE"] = "openwaf/rsyslog@sha256:" + "a" * 64  # supplied by a release
         rendered = rig.run("docker", "compose", "-f", str(rig.DEPLOY / "compose.yaml"), "config",
                            "--format", "json", env=env).stdout

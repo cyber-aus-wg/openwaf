@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monitoring development (Monitoring) | OpenWAF</title>
-<meta name="description" content="python3 -m unittest discover -s tests/monitoring/us1 -p &#39;test.py&#39; python3 -m unittest discover -s tests/monitoring/us2 -p &#39;test.py&#39; python3 -m unittest discover -s tests/monitoring/us3 -p &#39;test.py&#39;">
+<meta name="description" content="python3 -m unittest discover -s tests/monitoring/us1 -p &#39;test.py&#39; python3 -m unittest discover -s tests/monitoring/us2 -p &#39;test.py&#39; python3 -m unittest discover -s tests/monitoring/us3 -p &#39;test.py&#39; py">
 <link rel="canonical" href="https://cyber-aus-wg.github.io/openwaf/monitoring/developer.html">
 <link rel="alternate" type="text/markdown" href="../markdown/guides/monitoring/developer.md">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/openwaf-icon-32.png">
@@ -29,10 +29,17 @@
 <pre><code class="language-sh">python3 -m unittest discover -s tests/monitoring/us1 -p 'test_*.py'
 python3 -m unittest discover -s tests/monitoring/us2 -p 'test_*.py'
 python3 -m unittest discover -s tests/monitoring/us3 -p 'test_*.py'
+python3 -m unittest discover -s tests/monitoring/delivery -p 'test_*.py'
 </code></pre>
 <p>Needs Docker with Compose and OpenSSL. Each case starts a disposable
 <code>openwaf-004-*</code> project with a synthetic collector and notification sink on
-internal networks, and removes it.</p>
+internal networks, and removes it. The <code>delivery</code> suite also needs <code>NET_RAW</code> and
+<code>NET_ADMIN</code> inside its own containers to see where each service sends; it writes
+its record to <code>evidence/monitoring/delivery/</code>.</p>
+<p>A service that shares another container&rsquo;s network namespace also takes its DNS
+settings, so the capture holders copy <code>dns_search</code> from the fragment. A volume
+that is still empty takes the ownership of the last container to mount it: mount
+shared event volumes <code>nocopy</code> on the reading side.</p>
 <p>Adding an exported field means changing the event schema, the allow list in
 <code>rsyslog.conf</code> and a canary fixture together. rsyslog quirks that cost time:
 regular expressions must be single-quoted constants, and the disk-assisted queue

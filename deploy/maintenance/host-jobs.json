@@ -1,0 +1,18 @@
+{
+  "owner": "005",
+  "installedBy": "001",
+  "unitSource": "ops/systemd",
+  "units": [
+    "advisories.service",
+    "advisories.timer",
+    "assessment.path",
+    "assessment.service",
+    "assessment.timer"
+  ],
+  "enable": ["advisories.timer", "assessment.path", "assessment.timer"],
+  "codeRoot": "/opt/openwaf",
+  "codePaths": ["tools/maintenance", "tools/contracts.py", "schemas"],
+  "siteFiles": ["/etc/openwaf/advisories.json", "/etc/openwaf/assessment.json"],
+  "stateDirectory": "/var/lib/openwaf/maintenance",
+  "hostTools": ["python3", "python3-jsonschema", "openssl", "trivy 0.77.0"]
+}

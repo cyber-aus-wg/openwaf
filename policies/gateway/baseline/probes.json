@@ -5,5 +5,10 @@
   {"name": "sql injection", "method": "GET", "path": "/__openwaf_probe?id=1%27%20OR%20%271%27=%271",
    "expect": "deny", "ruleId": 942100},
   {"name": "script injection", "method": "GET", "path": "/__openwaf_probe?q=%3Cscript%3Ealert(1)%3C/script%3E",
-   "expect": "deny", "ruleId": 941100}
+   "expect": "deny", "ruleId": 941100},
+  {"name": "legitimate XML", "method": "POST", "path": "/__openwaf_probe", "body": "<r a=\"goat\">ok</r>",
+   "headers": {"Content-Type": "application/xml"}, "expect": "allow"},
+  {"name": "sql injection in an XML attribute", "method": "POST", "path": "/__openwaf_probe",
+   "body": "<r><a x=\"1' OR '1'='1\"/></r>", "headers": {"Content-Type": "application/xml"},
+   "expect": "deny", "ruleId": 942100}
 ]}

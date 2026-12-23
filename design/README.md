@@ -14,6 +14,13 @@ Public design inputs for CyberAus OpenWAF. The feature packages under
 (21 December 2026) of the specification set for people. It is not regenerated;
 edit the individual documents under `specs/`.
 
+## Decisions since 21 December 2026
+
+| Date | Decision | Record |
+| --- | --- | --- |
+| 2026-12-23 | 006 is the setup wizard and 007 is Docker distribution. Provider access and community reporting stay deferred, unnumbered. The dated documents above still describe five features. | [Registration](../specs/006-007-integration.md) |
+| 2026-12-23 | Constitution 2.0.0 applied for 006 and 007, with decisions D1 to D5 | [Amendment](constitution-amendment-006-007.md) |
+
 ## Companion documents not supplied
 
 The design names these companions. They are absent from this checkout and are

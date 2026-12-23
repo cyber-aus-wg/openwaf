@@ -14,10 +14,15 @@ import re
 import sys
 
 SITE_ROOT = "/srv/openwaf/"
+# The activation volume of FR-001-09: only the setup API, as its reserved user.
+ACTIVATION = "/srv/openwaf/activation"
+SETUP_API, SETUP_UID = "setup-api", "8060"
+ACTIVATION_MOUNTS = {f"{ACTIVATION}/requests": False, f"{ACTIVATION}/candidates": False,
+                     f"{ACTIVATION}/results": True}  # folder: must be read-only
 SECRET_NAME = re.compile("PASSWORD|SECRET|TOKEN|PRIVATE_KEY", re.IGNORECASE)
 
 
-def mounts(service):
+def mounts(name, service):
     for volume in service.get("volumes", []):
         if volume.get("type") != "bind":
             continue
@@ -26,12 +31,16 @@ def mounts(service):
             yield "RUNTIME_SOCKET", source
         elif not source.startswith(SITE_ROOT):
             yield "HOST_MOUNT", source
+        elif (source + "/").startswith(ACTIVATION + "/"):
+            required = ACTIVATION_MOUNTS.get(source)
+            if name != SETUP_API or required is None or (required and not volume.get("read_only")):
+                yield "ACTIVATION_VOLUME", source
         elif not volume.get("read_only"):
             yield "WRITABLE_MOUNT", source
 
 
-def service_findings(service, approved):
-    yield from mounts(service)
+def service_findings(name, service, approved):
+    yield from mounts(name, service)
     if service.get("privileged") or service.get("cap_add") or service.get("devices"):
         yield "PRIVILEGED", "privileged, added capability or device"
     for key in ("network_mode", "pid", "ipc", "userns_mode"):
@@ -40,6 +49,8 @@ def service_findings(service, approved):
     user = str(service.get("user") or "")
     if user.split(":")[0] in ("", "0", "root"):
         yield "ROOT_USER", user or "no user declared"
+    if (user.split(":")[0] == SETUP_UID) != (name == SETUP_API):
+        yield "ACTIVATION_IDENTITY", f"user {SETUP_UID} belongs to {SETUP_API} only"
     if "ALL" not in service.get("cap_drop", []):
         yield "CAPABILITIES", "cap_drop must include ALL"
     if "no-new-privileges:true" not in service.get("security_opt", []):
@@ -65,7 +76,7 @@ def check(candidate, approved):
     if not services:
         return ["-:NO_SERVICES: nothing to judge"]
     return [f"{name}:{code}: {detail}" for name, service in sorted(services.items())
-            for code, detail in service_findings(service, approved)]
+            for code, detail in service_findings(name, service, approved)]
 
 
 def main(argv):

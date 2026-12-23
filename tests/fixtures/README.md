@@ -18,6 +18,7 @@ the same examples. Base deployment name: `fixture-a`.
 | Two release manifests | 005 | 001, 003 | Installed identities match one manifest | Altered digest or wrong platform |
 | Incompatible versions of each contract | Each producer | Each consumer | Rejected with a reason | Silently accepted |
 | Valid and invalid policy | 002 | 001, 003, 004, 005 | Valid bundle is accepted with its digest | Invalid bundle is rejected and the active policy is unchanged |
+| Activation request and result | 001 | 004, 006 | One typed request, one consistent outcome | Stale, malformed or contradictory document |
 | Recovery set | 005 | All | Complete, aligned set restores with current revocations | Incomplete member or stale revocation list |
 
 ## Coverage of the planned fixture set

@@ -27,15 +27,16 @@ suite() {
         branding)   python3 -m unittest discover -s tests/administration -p 'test_*contrast.py' ;;
         gateway)    python3 -m unittest discover -s tests/protection/packaged -p 'test_*.py' ;;
         protection) each tests/protection/{us1,us2} ;;
-        monitoring) each tests/monitoring/{us1,us2,us3} ;;
+        monitoring) each tests/monitoring/{us1,us2,us3,delivery} ;;
         maintenance) each tests/maintenance/{us1,us2,us3,activation} tests/release ;;
         administration) bash tests/administration/run.sh ;;
         website)    each tests/administration/website ;;
+        docker)     python3 -m unittest discover -s tests/007-docker -p 'test_*.py' ;;
         *)          echo "unknown suite: $1" >&2; return 2 ;;
     esac
 }
 
-(( $# )) || set -- repository contracts appliance branding gateway protection monitoring maintenance administration website
+(( $# )) || set -- repository contracts appliance branding gateway protection monitoring maintenance administration website docker
 for name in "$@"; do
     echo "== $name"
     suite "$name"

@@ -19,7 +19,7 @@ Phase 3 work can start as soon as its listed dependencies exist. Complete the re
 
 - [X] T005 [US1] Write failing assertions under `tests/maintenance/us1/` for `FR-005-01`, `FR-005-02`. Cover `MAINT-01`, `SEC-03`, `MAINT-04`. Use controlled-clock inventories for both profiles, one outdated running kernel, an offline feed and overlapping asset classifications.
 - [X] T006 [US1] `tools/maintenance/assessment/` — Implement advisory ingestion, coverage reconciliation, deadline calculation and owner escalation with a controlled clock.
-- [ ] T007 [US1] `deploy/maintenance/` — Coordinate refresh and assessment jobs with 001 host timers. Record skipped runs, locks, retry limits and last success.
+- [X] T007 [US1] `deploy/maintenance/` — Coordinate refresh and assessment jobs with 001 host timers. Record skipped runs, locks, retry limits and last success.
 - [ ] T008 [US1] Check SC-005-01. Assert exact UTC deadlines for overlapping classes, leap years, overdue and unknown inputs. Report every missing asset or source. Clear stale status only after successful reassessment. Store the redacted run and failure history under the feature evidence reference.
 
 ### US2 · Restore before automating changes
@@ -54,7 +54,7 @@ FR-005-01 · Security engineer · Depends on `INV-10`.
 
 **Statement references** — `E8-ML2-APP-02`, `E8-ML2-OS-02`
 
-- [ ] T022 [US1] VUL-10 · `ops/advisories`, `tests/fixtures/advisories` — Record source, publication time, last successful refresh, feed hash and scanner version. Refresh every 6 hours from the approved upstream or signed offline mirror. Flag feed errors immediately. Default to incomplete after 24 hours without successful synchronisation, on evidence of a newer unprocessed feed or if the provider expiry passes earlier.
+- [X] T022 [US1] VUL-10 · `ops/advisories`, `tests/fixtures/advisories` — Record source, publication time, last successful refresh, feed hash and scanner version. Refresh every 6 hours from the approved upstream or signed offline mirror. Flag feed errors immediately. Default to incomplete after 24 hours without successful synchronisation, on evidence of a newer unprocessed feed or if the provider expiry passes earlier.
 - [ ] T023 [US1] VUL-10 · Vulnerability manager — Designate a feed owner and an offline import path. Supply vendor fixes and support dates for components outside scanner coverage.
 - [X] T024 [US1] TEST-VUL-10 · Use pytest with a fake feed and clock. Freeze time, simulate a failed refresh and feed expiry. Ensure the last successful time is unchanged and the affected scan cannot return clean. A verified refresh restores eligibility. Save `feed-health.json`. Every refresh and before each assessment.
 
@@ -68,7 +68,7 @@ FR-005-03 · Platform engineer · Depends on `INV-10`.
 
 - [ ] T025 [US2] BAK-10 · `tools/recovery/`, `schemas/recovery-set.json` — Implement a backup job using a consistent application export or native database snapshot and matching configuration, policy revisions, software release digest, migration version and protected key references. Make the export available only to the scoped backup worker. Have that worker write an encrypted snapshot and an integrity-checked manifest. Mark the set complete only after all members succeed.
 - [ ] T026 [US2] BAK-10 · Independent backup custodian — Set approved RPO, RTO and retention by business criticality. Schedule backups within the RPO and before risky changes. Preserve recovery keys and exact release artefacts separately from the host. Monitor the last complete set from outside the appliance.
-- [ ] T027 [US2] TEST-BAK-10 · Use Native data export and restic. Write a labelled test record during backup and validate recovery to the declared cut. Omit one member. The incomplete snapshot cannot replace the last complete reference and the job alerts. Save `backup-manifest.json`. Per approved schedule and before migration or major upgrade.
+- [X] T027 [US2] TEST-BAK-10 · Use Native data export and restic. Write a labelled test record during backup and validate recovery to the declared cut. Omit one member. The incomplete snapshot cannot replace the last complete reference and the job alerts. Save `backup-manifest.json`. Per approved schedule and before migration or major upgrade.
 
 **Failure response** — Preserve the last complete protected set. Isolate any failed restore, alert the backup owner and re-test from a verified set before reconnecting.
 

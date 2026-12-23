@@ -11,11 +11,15 @@ Anything else leaves the route closed. Runs on the host as root, never in a
 container. Exit 0 admitted or reported, 1 isolated, 2 refused.
 """
 import argparse
+import contextlib
+import fcntl
+import functools
 import json
 import os
 import shlex
 import subprocess
 import sys
+import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -117,9 +121,33 @@ class LinuxHost:
                 self.run(tool, "-w", "-A", "OPENWAF-ADMIT", "-j", "ACCEPT")
 
 
+def exclusive(method):
+    @functools.wraps(method)
+    def held(self, *args, **kwargs):
+        with self.locked():
+            return method(self, *args, **kwargs)
+    return held
+
+
 class Controller:
     def __init__(self, folder, host):
         self.path, self.host = Path(folder) / "activation.json", host
+        self._held = threading.local()
+
+    @contextlib.contextmanager
+    def locked(self):
+        """Hold the admission record against every other process; may be nested."""
+        if getattr(self._held, "depth", 0):
+            yield
+            return
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with open(self.path.parent / "lock", "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            self._held.depth = 1
+            try:
+                yield
+            finally:
+                self._held.depth = 0
 
     def _read(self):
         try:
@@ -154,6 +182,7 @@ class Controller:
         state.update(state="isolated", reasons=reasons)
         return self._write(state)
 
+    @exclusive
     def stage(self, config, expected):
         state = self._read()
         if expected != state["active"]:
@@ -175,18 +204,36 @@ class Controller:
             reasons = [f"{type(error).__name__}: {error}"]
         if reasons:
             return self._close(state, reasons)
-        if state["active"] != config["approvedRevision"]:
+        released = state["active"] != config["approvedRevision"]
+        if released:
             state["previousConfig"] = state["activeConfig"]
         state.update(state="admitted", reasons=[], active=config["approvedRevision"], activeConfig=config,
                      candidate=None, assessedAt=None)  # a change makes an assessment due
-        return self._write(state)
+        self._write(state)
+        if released:
+            self._signal_release(config["approvedRevision"])
+        return state
 
+    def _signal_release(self, revision):
+        """Tell the 005 jobs, where installed, that there is something new to assess."""
+        folder = self.path.parent / "maintenance"
+        if not folder.is_dir():
+            return
+        try:
+            temporary = folder / "release.tmp"
+            temporary.write_text(json.dumps({"revision": revision}))
+            os.replace(temporary, folder / "release.json")
+        except OSError as error:  # the 12-hour timer still covers it; admission stands
+            print(f"release not signalled: {error}", file=sys.stderr)
+
+    @exclusive
     def activate(self):
         state = self._read()
         if not state["candidate"]:
             raise Stale("nothing is staged")
         return self._admit(state, state["candidate"])
 
+    @exclusive
     def boot(self):
         state = self._read()
         if not state["activeConfig"]:
@@ -195,13 +242,19 @@ class Controller:
 
     def isolate(self):
         """Load the closed rules; used before the container runtime starts."""
-        state = self._read()
-        config = state["activeConfig"] or state["candidate"]
-        if not config:
-            raise Stale("no configuration to isolate with")
-        self.host.load(render.render(config))
-        return self._close(state, ["isolated on request"])
+        def close():
+            state = self._read()
+            config = state["activeConfig"] or state["candidate"]
+            if not config:
+                raise Stale("no configuration to isolate with")
+            self.host.load(render.render(config))
+            return state
 
+        close()  # at once: closing must not wait for an activation in progress
+        with self.locked():  # and again afterwards, so that activation cannot reopen it
+            return self._close(close(), ["isolated on request"])
+
+    @exclusive
     def revert(self, eligible):
         state = self._read()
         # After a failed change the last admitted revision is the predecessor.
@@ -211,6 +264,7 @@ class Controller:
             return self._close(state, ["no eligible predecessor"])
         return self._admit(state, previous)
 
+    @exclusive
     def assess(self, now):
         state = self._read()
         state["assessedAt"] = now

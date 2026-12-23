@@ -1,0 +1,6 @@
+{
+  "policy": "policy-a",
+  "revision": "p1",
+  "mode": "enforce",
+  "testMarker": true
+}

@@ -1,0 +1,148 @@
+{
+  "context": {
+    "activeRevision": "revision-a",
+    "approvedOrigins": [
+      {
+        "address": "origin-a.example.test",
+        "port": 8443
+      },
+      {
+        "address": "origin-b.example.test",
+        "port": 443
+      }
+    ],
+    "trustReferences": [
+      "system",
+      "secret:trust/origin-a"
+    ],
+    "applicationProfiles": [
+      "generic-https"
+    ],
+    "policies": [
+      {
+        "id": "policy-a",
+        "version": "1",
+        "defaults": {
+          "bodyBytes": 1048576,
+          "connectSeconds": 5,
+          "readSeconds": 30
+        },
+        "maximums": {
+          "bodyBytes": 10485760,
+          "connectSeconds": 30,
+          "readSeconds": 300
+        }
+      }
+    ],
+    "now": "2026-12-23T00:00:00Z"
+  },
+  "cases": [
+    {
+      "name": "stale revision",
+      "set": {
+        "context.activeRevision": "revision-c"
+      },
+      "expect": [
+        "STALE_REVISION"
+      ]
+    },
+    {
+      "name": "origin not in the approved matrix",
+      "set": {
+        "inputs.website.originPort": 9443
+      },
+      "expect": [
+        "ORIGIN_NOT_APPROVED"
+      ]
+    },
+    {
+      "name": "unapproved trust source",
+      "set": {
+        "inputs.website.trustReference": "secret:trust/other"
+      },
+      "expect": [
+        "UNAPPROVED_TRUST"
+      ]
+    },
+    {
+      "name": "unsupported profile",
+      "set": {
+        "inputs.website.applicationProfile": "iis"
+      },
+      "expect": [
+        "UNSUPPORTED_PROFILE"
+      ]
+    },
+    {
+      "name": "policy not approved",
+      "set": {
+        "inputs.protection.policyVersion": "2"
+      },
+      "expect": [
+        "UNAPPROVED_POLICY"
+      ]
+    },
+    {
+      "name": "upload limit above policy",
+      "set": {
+        "inputs.protection.bodyBytes": 104857600
+      },
+      "expect": [
+        "OUT_OF_POLICY"
+      ]
+    },
+    {
+      "name": "rate has no place in site 1.0.0",
+      "set": {
+        "inputs.protection.requestsPerSecond": 10
+      },
+      "expect": [
+        "NOT_REPRESENTABLE"
+      ]
+    },
+    {
+      "name": "exception awaiting approval",
+      "set": {
+        "inputs.protection.exceptions": [
+          {
+            "owner": "owner-a",
+            "reason": "upload form",
+            "route": "/upload",
+            "ruleId": 942100,
+            "expiresAt": "2030-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "expect": [
+        "EXCEPTION_PENDING"
+      ]
+    },
+    {
+      "name": "expired exception",
+      "set": {
+        "inputs.protection.exceptions": [
+          {
+            "owner": "owner-a",
+            "reason": "upload form",
+            "route": "/upload",
+            "ruleId": 942100,
+            "expiresAt": "2026-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "expect": [
+        "EXCEPTION_EXPIRED",
+        "EXCEPTION_PENDING"
+      ]
+    },
+    {
+      "name": "incomplete draft",
+      "set": {
+        "inputs.certificate": null
+      },
+      "expect": [
+        "INCOMPLETE"
+      ]
+    }
+  ]
+}

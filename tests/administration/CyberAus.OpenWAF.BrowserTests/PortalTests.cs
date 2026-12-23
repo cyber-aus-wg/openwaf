@@ -5,7 +5,7 @@ using static Microsoft.Playwright.Assertions;
 namespace CyberAus.OpenWAF.BrowserTests;
 
 /// <summary>FR-003-01..05; IDENTITY-01, UI-01, the permitted and denied parts of PORT-02..04.</summary>
-public sealed class PortalTests(Portal portal) : IClassFixture<Portal>
+public sealed partial class PortalTests(Portal portal) : IClassFixture<Portal>
 {
     private static BrowserNewContextOptions Size(int width, int height = 900) =>
         new() { ViewportSize = new() { Width = width, Height = height } };

@@ -1,0 +1,54 @@
+{
+  "contract": "activation-request",
+  "cases": [
+    {
+      "file": "valid/request.json",
+      "context": {
+        "activeRevision": "revision-a"
+      },
+      "expect": []
+    },
+    {
+      "file": "invalid/unknown-field.json",
+      "context": {},
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "A request carries nothing but the three values."
+    },
+    {
+      "file": "invalid/path-operation-id.json",
+      "context": {},
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "The operation ID names a result file."
+    },
+    {
+      "file": "invalid/short-digest.json",
+      "context": {},
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "The candidate is named by a full digest."
+    },
+    {
+      "file": "invalid/version.json",
+      "context": {},
+      "expect": [
+        "UNSUPPORTED_VERSION"
+      ],
+      "why": "Unknown versions are refused."
+    },
+    {
+      "file": "invalid/stale.json",
+      "context": {
+        "activeRevision": "revision-c"
+      },
+      "expect": [
+        "STALE_REVISION"
+      ],
+      "why": "Another change activated first."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# Used together with site-env-valid.env: two writers for one installation.
+sites:
+  - hostname: other.example.org
+    origin: https://192.0.2.30:443
+    originName: other.internal.example
+    trustRef: secret:trust/origin-ca
+    certificateRef: secret:tls/other-cert
+    profile: standard
+    limits: {bodyBytes: 1048576, connectSeconds: 5, readSeconds: 30}

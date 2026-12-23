@@ -142,11 +142,50 @@ class Sites(unittest.TestCase):
         self.assertEqual(status, 504)
         self.assertEqual(len(self.rig.receipts(case)), 1)
 
+    def test_only_approved_tls_protocols_are_accepted(self):
+        """TLS-01: a positive control first, then a protocol below the approved floor."""
+        def negotiate(version):
+            context = ssl._create_unverified_context()
+            context.set_ciphers("DEFAULT:@SECLEVEL=0")
+            context.minimum_version = context.maximum_version = version
+            with socket.create_connection(("127.0.0.1", self.rig.url_port), 5) as raw:
+                with context.wrap_socket(raw, server_hostname="a.example.test") as tls:
+                    return tls.version()
+
+        self.assertEqual(negotiate(ssl.TLSVersion.TLSv1_2), "TLSv1.2")
+        self.assertEqual(negotiate(ssl.TLSVersion.TLSv1_3), "TLSv1.3")
+        with self.assertRaisesRegex(ssl.SSLError, "PROTOCOL_VERSION|protocol version"):
+            negotiate(ssl.TLSVersion.TLSv1_1)
+
+    def test_an_untrusted_origin_chain_reaches_no_origin(self):
+        """TLS-01: the right name, signed by an authority the site does not trust."""
+        self.rig.authority("other-ca")
+        (self.rig.secrets / "trust/other.crt").write_bytes((self.rig.dir / "other-ca.crt").read_bytes())
+        sites = self.sites()
+        sites[0]["origin"]["trustRef"] = "secret:trust/other"
+        self.assertEqual(self.rig.activate(sites, [self.bundle], "r-chain")["result"], "accepted")
+        try:
+            status, _, _, case = self.rig.request("/")
+            self.assertEqual(status, 502)
+            self.assertEqual(self.rig.receipts(case), [])
+            self.assertEqual(self.rig.request("/", "site-b")[0], 200)
+        finally:
+            self.rig.activate(self.sites(), [self.bundle], "r-chain-restore")
+        self.assertEqual(self.rig.request("/")[0], 200)
+
+    def test_a_download_arrives_intact(self):
+        status, headers, body, _ = self.rig.request("/download")
+        self.assertEqual(status, 200)
+        self.assertEqual(headers["Content-Disposition"], 'attachment; filename="goat.bin"')
+        self.assertEqual(hashlib.sha256(body).hexdigest(), hashlib.sha256(bytes(range(256)) * 4096).hexdigest())
+
     def test_origin_outage_is_not_reported_as_a_block(self):
         self.rig.compose("pause", "origin-a")
         try:
-            status, headers, _, _ = self.rig.request("/")
+            status, headers, body, _ = self.rig.request("/")
             self.assertIn(status, (502, 504))
+            for secret in ("origin-a", "8443", "nginx/"):       # the error page discloses nothing
+                self.assertNotIn(secret, body.decode(errors="replace"))
             record = self.rig.last_dispatch(headers)
             self.assertNotEqual(record["upstream"], "")
             self.assertEqual(self.rig.rules(headers["X-Request-Id"]), [])

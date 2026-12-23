@@ -189,6 +189,9 @@ def pages():
 def llms():
     def item(title, path, text):
         return f"- [{title}]({path if path.startswith('http') else BASE + path}): {text}"
+
+    def source(title, path, text, kind="blob"):
+        return item(title, f"{REPOSITORY}/{kind}/main/{path}", text)
     return "\n".join([
         "# OpenWAF", "",
         "> A self-hosted, open-source web application firewall published by CyberAus. In development: there is no "
@@ -204,6 +207,21 @@ def llms():
         item("Monitoring", "markdown/guides/monitoring/README.md", "Monitoring services, operations and triage."),
         item("Maintenance", "markdown/guides/maintenance/README.md", "Updates and release decisions."),
         item("Recovery", "markdown/guides/maintenance/recovery/README.md", "Backup custody and restore order."), "",
+        "## Design documents and specifications", "",
+        "The design documents are the input for the feature specifications under `specs/`, and agents implement "
+        "the specifications. Those dated 21 December 2026 still describe five features; 006 (setup wizard) and "
+        "007 (Docker distribution) were added on 23 December.", "",
+        source("Design index", "design/README.md", "What each design document holds and later decisions."),
+        source("Design", "design/OpenWAF-design.md", "Problem, goals, features, component decisions and tests."),
+        source("Implementation plan", "design/OpenWAF-implementation-plan.md", "Implementation order and theme mapping."),
+        source("Portal design", "design/OpenWAF-portal.md", "Administration boundaries and documentation."),
+        source("Test plan", "design/OpenWAF-test-plan.md", "Cases, verdicts, evidence and release criteria."),
+        source("Constitution amendment for 006 and 007", "design/constitution-amendment-006-007.md",
+               "Applied on 23 December 2026 as constitution 2.0.0."),
+        source("Specification reading copy", "design/OpenWAF-specifications.md",
+               "A dated reading copy (21 December 2026) for people, not regenerated."),
+        source("Agent instructions", "AGENTS.md", "How agents work from the specifications."),
+        source("Feature specifications", "specs", "What agents implement.", "tree"), "",
         "## Project and community", "",
         item("About", "markdown/about.md", "Publisher and contribution options."),
         item("GitHub", REPOSITORY, "Source, specifications and project status."),

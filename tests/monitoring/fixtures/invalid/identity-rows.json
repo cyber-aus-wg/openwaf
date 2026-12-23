@@ -1,0 +1,4 @@
+{
+ "columns": ["id", "time", "successful", "username", "auth_type", "remote_ip"],
+ "rows": [[1, "2026-12-22 00:00:01+00:00", 1, "admin-a", "1FA", "192.0.2.7"]]
+}

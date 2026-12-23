@@ -130,3 +130,5 @@ Use the [eight-step protocol](plan.md) for WAF-01. A synthetic test rule only es
 The application owner sets real names, expected certificate identity, trusted hops, body and rate limits, timeouts, supported transfers and critical workflows. Agree load, resource budgets, tolerated non-critical denials and observation delay before measuring. Missing budgets leave the related result pending.
 
 The first independent result is a controlled development milestone. Product and site acceptance require the integrated observations in the [plan](plan.md), [backlog](tasks.md) and [review checklist](checklist.md).
+
+**Registered features** — 006 validates its candidates here (FR-006-07, FR-006-10; WIZ-07, WIZ-10). 007 uses the same site contract and gateway in every variant (FR-007-02, FR-007-08; DCK-02, DCK-08). These [006](../006-wizard/spec.md) and [007](../007-docker/spec.md) features are governed by the [006/007 amendment](../../design/constitution-amendment-006-007.md).

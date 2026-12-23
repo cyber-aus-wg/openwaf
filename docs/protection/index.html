@@ -83,6 +83,23 @@ inspection, plain HTTP listeners or origins.</p>
 is a prefix, otherwise it is exact. The rule tests the clock on each request, so
 the exception ends on time with no reload. An expired exception must be removed
 and the bundle signed again before the next activation is accepted.</p>
+<h2 id="changing-the-policy">Changing the policy</h2>
+<ol>
+<li>Note the running revision from <code>/ready</code>.</li>
+<li>Build and sign the new bundle with a new <code>--revision</code>, then activate it with
+<code>expectedActiveRevision</code> set to the running one and <code>--actor</code> naming who asked.</li>
+<li>On <code>accepted</code>, confirm <code>/ready</code> reports the new revision and policy digest.</li>
+<li>On <code>rejected</code>, nothing changed. The <code>reasons</code> say why: <code>STALE_REVISION</code> means
+another change activated first, so reread and reapply the edit; <code>PROBE</code> means a
+decision differs from the bundle&rsquo;s expectation; <code>RELOAD</code> means the running
+gateway kept the previous release.</li>
+</ol>
+<p>Each decided attempt adds one record to <code>observations.jsonl</code> in the state folder
+(actor, result, reason, active revision), and each release lists its image and
+rule bundle identities in <code>identity.json</code>.</p>
+<p>XML attribute values are inspected. This is an opt-in in CRS 4.25 LTS that the
+baseline policy turns on; an application that carries markup or query-like text
+in attributes may need a scoped exception.</p>
 <h2 id="operating">Operating</h2>
 <ul>
 <li>Readiness: the container healthcheck, or <code>/ready</code> on 127.0.0.1:8081 inside it,

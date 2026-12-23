@@ -45,6 +45,7 @@ Use the versioned declaration and approved manifest as inputs. Keep site secrets
 | --- | --- | --- | --- |
 | US1 | FR-001-01 to FR-001-03 | Implement the two installation profiles, independent expected inventory and host evidence boundary. Publish the component projection only after reconciliation. Assemble reviewed service fragments. Set explicit networks, validated bindings and least privileges. Compare the fully rendered output to policy before deployment. | SC-001-01 |
 | US2 | FR-001-04 to FR-001-06 | Render the approved matrix for both packet paths. Enforce origin, device, DNS, update, log and management restrictions. Isolate the temporary comparison path from deployment configuration. Implement stage, validate, activate, inspect and eligible revert with the expected active revision. Tie readiness to the running policy, effective bindings and health checks. | SC-001-02 |
+| US2 | FR-001-09 | Agree the request contract, observe the refusals fail, then add one host service that revalidates each request and activates through the existing staged path (T044 to T048). | HOST-04 |
 | US3 | FR-001-07 to FR-001-08 | Connect the reviewed execution fixtures to the runtime and 004 collector. Preserve allowed and denied results for each location and record unsupported coverage separately. | SC-001-03 |
 
 

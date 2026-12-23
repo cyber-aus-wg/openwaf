@@ -63,12 +63,47 @@
 			</tr>
 	</tbody>
 </table>
+<h2 id="certificate-failure">Certificate failure</h2>
+<ol>
+<li>Check the expiry, names and chain of <code>management/tls/portal.crt</code> from the
+site console.</li>
+<li>Obtain a replacement for the same management name from the site authority.</li>
+<li>Keep the old files, put the new certificate and key in <code>management/tls</code>
+(readable by uid 101), and restart the <code>management</code> service.</li>
+<li>Sign in from the administration workstation without any warning. To undo,
+put the old files back and restart.</li>
+</ol>
+<h2 id="identity-outage">Identity outage</h2>
+<p>Every protected page is refused while the identity service is down. Check its
+log, the time source, and that <code>identity</code> files and the <code>identity-state</code> volume
+are readable by uid 8000. Restart the <code>identity</code> service. Everyone signs in
+again.</p>
+<h2 id="configuration-failure">Configuration failure</h2>
+<p>Run <code>nginx -t</code> in the <code>management</code> service and read the identity log for the
+rejected key. Restore the last known files and restart the service that uses
+them.</p>
+<h2 id="portal-failure">Portal failure</h2>
+<p>Protection does not depend on the portal. Open this copy, and check protection
+separately with one permitted request and one denial observed at the origin.</p>
 <h2 id="emergency-access">Emergency access</h2>
 <p>Use the site&rsquo;s independent console. There is no hidden account and no switch
 that disables authentication.</p>
+<h2 id="roll-back">Roll back</h2>
+<p>For the portal and guides, publish the earlier inventory again with
+<code>portal/build.py publish</code>. Components revoked since then stay revoked. Release
+rollback of the services themselves follows the maintenance procedure.</p>
+<h2 id="restore">Restore</h2>
+<p>Restore identity files, the identity database and its separately held storage
+key together. Before management is reachable, restore the current access grants
+and revocation list and run <code>deploy/identity/grants.py reconcile</code>: a restored
+user file can otherwise name an administrator whose access has ended.</p>
 <h2 id="after-restoring">After restoring</h2>
 <p>Sign in afresh, check revoked people are still refused, and confirm the guides
 show the running version. Check protection separately from the portal.</p>
+<h2 id="copy-to-keep-off-the-appliance">Copy to keep off the appliance</h2>
+<p>Run <code>portal/recovery/package.py build PORTAL/current --out DIR</code>, move <code>DIR</code> to
+separate media and check it there with <code>portal/recovery/package.py verify DIR</code>.
+Repeat after each publication.</p>
 
 <p class="markdown"><a href="../markdown/guides/administration/recovery.md">View Markdown</a></p>
 </main>

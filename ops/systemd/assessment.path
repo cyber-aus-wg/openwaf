@@ -1,0 +1,11 @@
+[Unit]
+Description=OpenWAF: assess after an inventory, advisory or release change
+
+[Path]
+PathChanged=/etc/openwaf/assessment.json
+PathChanged=/var/lib/openwaf/maintenance/feeds
+PathChanged=/var/lib/openwaf/maintenance/release.json
+Unit=assessment.service
+
+[Install]
+WantedBy=paths.target

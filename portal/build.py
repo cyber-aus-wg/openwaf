@@ -9,6 +9,9 @@ marked stale. Revocations are recorded beside the revisions and apply to every
 later publication, including a rollback. Exit 0 published, 1 rejected, 2 error.
 """
 import argparse
+import contextlib
+import fcntl
+import html
 import json
 import os
 import re
@@ -140,6 +143,48 @@ def switch(out, revision):
     link.replace(out / "current")
 
 
+@contextlib.contextmanager
+def locked(out):
+    """One change of the live revision or of the revocation list at a time."""
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / ".lock", "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+ITEM = re.compile(r'(<li>)?<a\s[^>]*?href="([^"]*)"[^>]*>(.*?)</a>(</li>)?', re.DOTALL)
+
+
+def unlink(folder, component):
+    """Remove every link in a built guide tree that leads to the component's guides."""
+    withdrawn = (folder / "components" / component).resolve()
+    for page in folder.rglob("*.html"):
+        def replace(match, page=page):
+            opened, href, label, closed = match.groups()
+            path = html.unescape(href).split("#")[0].split("?")[0]
+            if not path or re.match(r"[a-z]+:|//", path):
+                return match.group(0)
+            target = (folder / path.removeprefix("/docs/") if path.startswith("/") else page.parent / path).resolve()
+            if target != withdrawn and withdrawn not in target.parents and target != withdrawn.with_suffix(".html"):
+                return match.group(0)
+            return "" if opened and closed else f"{opened or ''}{label}{closed or ''}"
+
+        text = page.read_text(encoding="utf-8")
+        if (changed := ITEM.sub(replace, text)) != text:
+            page.write_text(changed, encoding="utf-8")
+
+
+def withdraw(revision, component):
+    """Take a component out of a revision that is not live."""
+    document = read_json(revision / "data/portal.json", None)
+    document["entries"] = [e for e in document["entries"] if e["componentId"] != component]
+    write_json(revision / "data/portal.json", document)
+    write_json(revision / "routes.json", routes(document))
+    for name in ("docs", "recovery"):
+        unlink(revision / name, component)
+        shutil.rmtree(revision / name / "components" / component, ignore_errors=True)
+
+
 def new_revision(out, name):
     (out / "releases").mkdir(parents=True, exist_ok=True)
     return Path(tempfile.mkdtemp(prefix=f"{name}-", dir=out / "releases"))
@@ -153,7 +198,8 @@ def routes(document):
 def publish(inventory, metadata, docs, out, allowed_hosts, web=None):
     revision = None
     try:
-        document = project(inventory, metadata, docs, allowed_hosts, read_json(out / "revoked.json", []))
+        revoked = read_json(out / "revoked.json", [])
+        document = project(inventory, metadata, docs, allowed_hosts, revoked)
         revision = new_revision(out, document["release"])
         revision.chmod(0o755)
         if web:
@@ -166,7 +212,12 @@ def publish(inventory, metadata, docs, out, allowed_hosts, web=None):
         write_json(revision / "data/portal.json", document)
         write_json(revision / "data/status.json", {"release": document["release"], "generatedAt": now(), "stale": False})
         write_json(revision / "routes.json", routes(document))
-        switch(out, revision)
+        with locked(out):
+            # Anything withdrawn while this candidate was building stays withdrawn.
+            for component in set(read_json(out / "revoked.json", [])) - set(revoked):
+                withdraw(revision, component)
+            document = read_json(revision / "data/portal.json", None)
+            switch(out, revision)
     except Rejected as error:
         if revision:
             shutil.rmtree(revision, ignore_errors=True)
@@ -179,20 +230,16 @@ def publish(inventory, metadata, docs, out, allowed_hosts, web=None):
 
 def revoke(component, out):
     """Withdraw a component now, without rebuilding anything."""
-    write_json(out / "revoked.json", sorted({*read_json(out / "revoked.json", []), component}))
-    current = out / "current"
-    if not current.exists():
-        return
-    revision = new_revision(out, "revoked")
-    revision.chmod(0o755)
-    copy_tree(current.resolve(), revision)
-    document = read_json(revision / "data/portal.json", None)
-    document["entries"] = [e for e in document["entries"] if e["componentId"] != component]
-    write_json(revision / "data/portal.json", document)
-    write_json(revision / "routes.json", routes(document))
-    shutil.rmtree(revision / "docs/components" / component, ignore_errors=True)
-    shutil.rmtree(revision / "recovery/components" / component, ignore_errors=True)
-    switch(out, revision)
+    with locked(out):
+        write_json(out / "revoked.json", sorted({*read_json(out / "revoked.json", []), component}))
+        current = out / "current"
+        if not current.exists():
+            return
+        revision = new_revision(out, "revoked")
+        revision.chmod(0o755)
+        copy_tree(current.resolve(), revision)
+        withdraw(revision, component)
+        switch(out, revision)
 
 
 def main(argv=None):
