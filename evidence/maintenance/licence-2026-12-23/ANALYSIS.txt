@@ -1,0 +1,63 @@
+LICENCE GATE ANALYSIS - 2026-12-23
+===================================
+
+SUMMARY:
+--------
+The licence gate is blocking promotion with 2078 findings across 7 shipped images.
+These are NOT security vulnerabilities but SBOM quality and documentation gaps.
+
+BREAKDOWN BY TYPE:
+------------------
+  LICENCE_MISSING:        874  (no licence assertion in SBOM)
+  LICENCE_UNRECOGNISED:   695  (LicenseRef-* identifiers not in allow list)
+  NOTICE_MISSING:         448  (package not mentioned in THIRD-PARTY-NOTICES.md)
+  LICENCE_NOT_ALLOWED:     61  (licence found but not in allow list)
+
+BREAKDOWN BY IMAGE:
+-------------------
+  grafana:                542
+  prometheus:             252
+  gateway:                151
+  identity:               107
+  rsyslog:                 78
+  exporter:                77
+  management:              71
+
+ROOT CAUSE:
+-----------
+1. SBOM generation (syft) emits licenseConcluded="NOASSERTION" for most packages
+   even when licenseDeclared has real licence information.
+
+2. Debian/Alpine packages use LicenseRef-* identifiers (e.g., LicenseRef-Expat,
+   LicenseRef-GFDL-NIV-1.3) which the gate script treats as unrecognised.
+
+3. THIRD-PARTY-NOTICES.md is only 81 lines and does not mention most packages.
+
+4. The allow list has 58 SPDX identifiers but many packages use:
+   - Composite expressions (e.g., "BSD-3-Clause AND GPL-2.0-only")
+   - LicenseRef-* custom identifiers
+   - NOASSERTION (no licence information)
+
+REMEDIATION PATHS:
+------------------
+A. Improve SBOM generation to emit real licence info instead of NOASSERTION
+B. Map LicenseRef-* identifiers to standard SPDX where possible
+C. Expand the allow list to include common composite expressions
+D. Generate comprehensive THIRD-PARTY-NOTICES.md from SBOM data
+E. Accept that some packages genuinely have no licence assertion and document exceptions
+
+STATUS:
+-------
+This is an owner decision point. The licence-allow.json file is marked:
+  "status": "proposed: owner approval required"
+
+The gate cannot pass without either:
+1. Owner approval of the proposed allow list, OR
+2. Improved SBOM data with real licence assertions, OR
+3. Documented exceptions for packages with genuinely missing licences
+
+RELATED WORK:
+-------------
+- Vulnerability scan remediation: COMPLETE (commit c7efe3b)
+- All fixable vulnerabilities in shipped images resolved
+- Evidence: evidence/maintenance/scan-gate-2026-12-23/
