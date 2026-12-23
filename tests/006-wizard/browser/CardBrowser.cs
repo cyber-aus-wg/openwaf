@@ -29,10 +29,49 @@ public sealed class CardBrowser : IAsyncLifetime
 /// <summary>Helpers that mount one card alone and read what a person can see and reach.</summary>
 public static class CardPage
 {
+    /// <summary>
+    /// Opens one card in a fresh context. Chromium aborts in-flight loopback fetches with ERR_NETWORK_CHANGED when
+    /// the host's network routes change (other containers starting or stopping on the shared machine). Such an
+    /// aborted attempt never renders, so it is retried in a new context. Any other failure is not retried.
+    /// The 60-second render wait and every assertion stay as they are.
+    /// </summary>
     public static async Task<IPage> OpenAsync(CardBrowser browser, string card, string scenario, int width, int height = 900)
+    {
+        const int attempts = 3;
+        for (var attempt = 1; ; attempt++)
+        {
+            var result = await TryOpenAsync(browser, card, scenario, width, height, attempt);
+            if (result.Page is not null)
+            {
+                return result.Page;
+            }
+            if (!result.NetworkAborted || attempt >= attempts)
+            {
+                throw new Xunit.Sdk.XunitException(result.Message);
+            }
+            await result.Context!.CloseAsync();
+        }
+    }
+
+    private sealed record Attempt(IPage? Page, IBrowserContext? Context, bool NetworkAborted, string Message);
+
+    private static async Task<Attempt> TryOpenAsync(CardBrowser browser, string card, string scenario, int width, int height, int attempt)
     {
         var context = await browser.Browser.NewContextAsync(new() { ViewportSize = new() { Width = width, Height = height } });
         var page = await context.NewPageAsync();
+        var diagnostics = new List<string>();
+        var networkAborted = false;
+        page.Console += (_, message) => diagnostics.Add($"console.{message.Type}: {message.Text}");
+        page.PageError += (_, error) => diagnostics.Add($"pageerror: {error}");
+        page.RequestFailed += (_, request) =>
+        {
+            diagnostics.Add($"requestfailed: {request.Url} {request.Failure}");
+            if (request.Failure is not null && request.Failure.Contains("ERR_NETWORK_CHANGED"))
+            {
+                networkAborted = true;
+            }
+        };
+        page.Response += (_, response) => { if (response.Status >= 400) diagnostics.Add($"http {response.Status}: {response.Url}"); };
         await page.GotoAsync($"{browser.Url}/mount/{card}/{scenario}");
         // Wait for the card or for the host's placeholder, so a missing card fails with its stated reason.
         var deadline = DateTime.UtcNow.AddSeconds(60);
@@ -40,15 +79,25 @@ public static class CardPage
         {
             if (await page.Locator($"[data-card='{card}']").CountAsync() > 0)
             {
-                return page;
+                return new Attempt(page, context, false, string.Empty);
             }
             if (await page.Locator("[data-card-missing]").CountAsync() > 0)
             {
                 throw new Xunit.Sdk.XunitException($"Card not built: {card} (the host shows its placeholder)");
             }
+            if (networkAborted)
+            {
+                var message = $"Attempt {attempt} aborted by ERR_NETWORK_CHANGED: {card}/{scenario}\n"
+                    + $"Diagnostics ({diagnostics.Count}):\n  " + string.Join("\n  ", diagnostics.Take(50));
+                return new Attempt(null, context, true, message);
+            }
             await Task.Delay(100);
         }
-        throw new Xunit.Sdk.XunitException($"Card did not render within 60 seconds: {card}/{scenario}");
+        var html = await page.ContentAsync();
+        var failure = $"Card did not render within 60 seconds: {card}/{scenario} (attempt {attempt})\n"
+            + $"Diagnostics ({diagnostics.Count}):\n  " + string.Join("\n  ", diagnostics.Take(50))
+            + $"\nDOM (first 1500 chars):\n{html[..Math.Min(1500, html.Length)]}";
+        return new Attempt(null, context, false, failure);
     }
 
     /// <summary>The accessible label of each element reached by pressing Tab from the start of the card.</summary>

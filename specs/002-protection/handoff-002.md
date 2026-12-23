@@ -24,6 +24,8 @@ schema are in `docs/protection/README.md`. No task is ticked by this work.
 
 2026-12-23 review pass (delegated, protection suite only): re-ran `tools/test.sh protection`, which passed (us1 20, us2 57). No further task could be ticked: T001, T004, T009, T015-T017, T019-T025, T026-T032 each need an independent verifier, Windows Server and IIS, Goat, a site or application owner, 001 host network controls, 003 portal checks, real producer output, or the frozen candidate from 005. Their state is recorded under Outstanding work and must not be ticked from synthetic runs.
 
+2026-12-23 delegated pass (open tasks, local only): no code changed and no task ticked. Ran a Trivy scan of the pinned gateway image (`ghcr.io/coreruleset/modsecurity-crs@sha256:f53985c6...`, Debian 13.8, CRS 4.25.2). Result: 552 findings (1 CRITICAL, 87 HIGH, 211 MEDIUM, 227 LOW, 26 UNKNOWN); 0 with a fixed version. Every finding is `affected` or `fix_deferred`, so no corrected package exists to upgrade to. Unfixed items to recheck at each scan: CRITICAL CVE-2026-6653 in libxml2 (already in NOTES, 005 owns the release gate), and 83 HIGH in the same base. This is SEC-03 input only, not SEC-03: the scan covers the upstream image and not the rendered deployment, host coverage or privileges. Owner decision needed before a derived rebuild could change anything: the rebuild would add no fixes, so the upstream digest stays pinned unless a newer upstream release lands. The earlier browser-image scan is unchanged.
+
 ## Next action
 
 Owner decision needed before 006 can offer a policy: approve the limit values,
@@ -141,6 +143,7 @@ See `docs/protection/README.md` and `tests/protection/README.md`.
 | 2026-12-23 | Full US2 (57), no other `openwaf-002` rig up | Passed (57) | uncommitted | `T-us2-after-logvolume-fix.log` |
 | 2026-12-23 | US1 (20) after the log-volume fix | Passed | uncommitted | `T-us1-after-logvolume-fix.log` |
 | 2026-12-23 | `tools/test.sh protection` (us1 20, us2 57, rc 0) on a fresh pass with no other 002 rig checked | Passed | uncommitted | `evidence/002-protection/T-suite-protection-2026-12-23.log` |
+| 2026-12-23 | Trivy `image` on the pinned gateway image, before any change | 552 findings, 0 fixable (no fixed version); 1 CRITICAL (CVE-2026-6653, libxml2) | pinned upstream digest | `evidence/002-protection/trivy-gateway-image-before.json` |
 | 2026-12-23 | `tools/verify_repository.py` | 4 errors, all links to `review.md`, which is absent from the working tree (git shows it deleted). Not from 002 files | uncommitted | `T-verify-repository.txt` |
 
 ## Known issues and deviations

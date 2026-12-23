@@ -258,3 +258,65 @@ Ran `tools/inventory/collect.py` on the development host (ubuntu-desktop-1, not 
 Still open: the Syft join and register for T016, an inventory-diff.json for T018 with the three differences on real inputs, and the owner decision on whether one stale container should fail the whole images source. T016 and T018 are unticked.
 
 Next action: remove the stale 004 container (004 owner, or by stopping that stack) and rerun collect; or decide per-container reporting; then build the register from Syft output and save `inventory-diff.json`.
+
+## Update 2026-12-23 (implement pass 2: Syft leg, support status and retirement)
+
+No task was ticked in this pass. Each open clause that the evidence does not meet is listed below.
+
+**T024 (TEST-EXE-10), Syft leg closed, not ticked.** `tests/appliance/host/test_syft_leg.py` builds an inert
+package (`openwaf-fixture-tool` 1.0), installs it with `dpkg --root` under fakeroot so dpkg writes its own
+records, and runs Syft (1.58.0) on the disposable root. Syft catalogues the package. The signed-manifest diff
+flags an added benign file and a replaced approved file, and a rebuild of the identical release gives the same
+list. RED first: `evidence/001-appliance/t024-syft-001/red-no-dpkg-records.log` (Syft catalogue empty,
+`not found in []`). GREEN: `green.log` (4 tests, OK). Evidence: `execution-manifest-diff.json` in the same folder,
+written by `python3 tests/appliance/host/test_syft_leg.py --evidence <dir>`.
+Not met: the cadence clause "each build, package change and extension installation". No build pipeline runs the
+diff yet. The `build/execution-manifest` target does not exist. T024 stays open until the release build and
+the installer's package and extension steps run this diff.
+
+**T021 (TEST-INV-11), tests and status document done, not ticked.** `tools/inventory/support.py` gains
+`status` (live and recovery inventories, tickets, removal of unsupported components, blocked list) and `tickets`.
+RED: `evidence/001-appliance/t021-support-001/red-before-status.log` (4 errors, no `status`). GREEN: 9 tests,
+one of them the saved-shape check. `support-status-2026-12-23.json` (no block) and
+`support-status-2028-08-10-after-debian-end.json` (Debian and Alpine 3.24 unsupported and removed; Alpine 3.25 in a
+90-day window) come from synthetic inventories in the same folder. Not met: the daily, on-build and before-rollback
+cadence. The status run is not scheduled on an installed host. Rollback is not wired to the check.
+Two of my own test expectations were corrected during the GREEN run: an undated component is `review` and
+therefore blocked, so the expired and warning-window cases list it in `blocked`. The change is to the expectation
+for an undated component, not to the check.
+
+**T019 (INV-11), partial, not ticked.** `policies/support.json` now records Debian 13 (host), Debian recovery
+media (same date), Alpine 3.24 (gateway base, end of main support 2028-06-01) and Alpine 3.25 (identity base,
+2028-11-01), each with source and check date (2026-12-23) from alpinelinux.org/releases and debian.org.
+Correction: the earlier note in NOTES.md that Alpine 3.24 had support "until at least 2026-10" is not what the
+vendor page says; the page gives 2028-06-01. Not met: priority products (Grafana, Prometheus, rsyslog base, Python,
+Go, Node, NGINX unprivileged) have no dates and are `review`; the procedure is not tested in place.
+The procedure is `policies/retire.md`, not `ops/retire.md` as the task names. `ops/` is outside this feature's
+owned paths, so the integration owner should move it. Tests cover the rules; the replacement is not yet
+rebuilt and passed through the check.
+
+**T018, not ticked.** The Syft leg exists only for the package case above. The collector run on real inputs is
+still blocked by the stale 004 container (T016). No schedule exists. Nothing new was run.
+
+**Shared files for the coordinator (not edited here):**
+- `tools/test.sh appliance` runs `tests/appliance/us1..us3, support, composition, evidence` only. The new
+  `tests/appliance/host/test_syft_leg.py` is a host-level test (needs syft, fakeroot and dpkg-deb). It is not
+  in the suite and should be run from the host command line or registered in the host runner.
+- Remove the `skip` path from suites: the earlier env-gated evidence tests skipped and made the appliance suite
+  fail (`skipped or empty checks are failures`). They were replaced, and the suite passes again.
+
+**Tests run this pass:**
+- `tools/test.sh appliance` (after the changes): us1 21 OK, us2 128 OK, us3 12 OK, support 9 OK (1 skipped
+  before the skip was removed), composition 4 OK, evidence 14 OK. Log: `evidence/001-appliance/suite-after-t019-t021-t024.log`.
+  That run failed only on "skipped" (before the skip was removed). The re-run after the change passed:
+  `evidence/001-appliance/suite-after-t019-t021-t024-rerun.log` (`== appliance passed`, support 9 OK, no skip).
+- `python3 -m unittest tests/appliance/host/test_syft_leg.py tests/appliance/support/test_support.py`: 13 OK.
+- `python3 tools/verify_repository.py`: exit 0.
+
+**Stopping point:** T019, T021, T024 partial with evidence. T016, T018 and the rest of the Outstanding work table
+are unchanged.
+
+**Next action:** (1) done: `tools/test.sh appliance` passed after the change; (2) wire the Syft diff into the release build and installer's package and extension steps, then tick T024;
+(3) add the priority products to `policies/support.json` with dates, and test a rebuilt release through the status
+check, then tick T019; (4) schedule the status run on an installed host, then tick T021; (5) owner decision on the
+stale 004 container, then T016 and T018.

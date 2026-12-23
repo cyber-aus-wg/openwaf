@@ -2,7 +2,60 @@
 
 **Last updated**: 2026-12-23 · **Branch**: experimental · **Revision**: uncommitted (on bde589d)
 
-## Stopping point (session 3, latest)
+## Stopping point (session 4, latest)
+
+Delegated run: correct the IPv6 blocker record with evidence, then work open tasks in order.
+Nothing newly ticked in tasks.md this session.
+
+### IPv6 blocker record: corrected
+
+The recorded state "IPv6 blocked on the Docker daemon (EnableIPv6=false)" is wrong as a technical
+blocker. Evidence (2026-12-23, development host, Docker 29.10.2, Compose v5.8.1):
+
+- Daemon config: no `/etc/docker/daemon.json` and no `~/.config/docker/daemon.json`. `docker info`
+  shows no IPv6 flag. `docker network inspect bridge` reports `EnableIPv6=false` on the default
+  bridge only. The IPv6 cases never use the default bridge.
+- The IPv6 cases use `tests/007-docker/compose.ipv6.yaml`, which sets `enable_ipv6: true` and
+  `fd00:7007:1::/64` on the project's own `back` network. The host-side `[::1]:443` publish is
+  handled by docker-proxy, and kernel IPv6 is enabled (`net.ipv6.conf.all.disable_ipv6 = 0`).
+- Result: `tests/007-docker/test_core_traffic.py -k IPv6` passed 6 of 6, exit 0, 386.987 s
+  (`evidence/007-docker/session4-ipv6-classes.log`). Three restart windows on `::1`, with 9, 8 and
+  9 peer probes, no origin reach, answered writes with one receipt each, gaps reported, and the
+  log volume bounded (max 45056 of 67108864 bytes). Session 3 full docker suite also passed:
+  27 tests, OK, 812.620 s (`evidence/007-docker/session3-docker-suite.log`).
+
+Still open on the IPv6 point, and not a daemon blocker: H-15 (accepted 2026-12-23) says the IPv6
+cases run inside the disposable test VM, and `test_core_traffic.py` documents that rule. Every
+passing IPv6 run so far was on the development host, which H-15 does not allow for acceptance. The
+test code does not enforce this rule. Owner decision needed on whether these host runs count as
+acceptance evidence or a replica run is required before T007 and T008 are relied on as final.
+
+Note for the coordinator (not edited here): `status.md` line for 007 and the "Blocker" wording in
+the 007 handoff should say IPv6 cases pass on the development host, the daemon setting does not
+block them, and the replica-only rule (H-15) is the open item.
+
+### Open task classification (session 4)
+
+- T009, T020, T025, T030: need an independent run by another agent or person. Not run by this
+  agent; the implementer's run does not satisfy them.
+- T010, T011, T012, T013, T016, T017: Standard and Full still have no service fragment. Checked
+  this session: `deploy/management/compose.yaml` has only `management` and `identity`; no 006 setup
+  API, no static portal service, no 005 coordination service in any `deploy/*/compose*.yaml`.
+  `compose.yaml` includes gateway, management, monitoring and bindings only. Still blocked.
+- T014, T015: Monitored delivery and separate dashboard authentication. Monitored images exist
+  locally (`openwaf/exporter:local`, `openwaf/prometheus:local`, `openwaf/grafana:local`), but the
+  identity-independent start and the metrics and alert endpoints need the 004 stand-ins, which are
+  not started. Deferred.
+- T018, T019: replay across all four variants. Standard and Full are blocked, so the required
+  "all variants" test cannot be completed. No business corpus is frozen under `tests/007-docker/`
+  yet. Not started.
+- T021 to T024: variant switching and persistent state need Standard and Full. Blocked.
+- T026 to T029: signed bundle, per-platform artefacts and revocation need the 005 release SBOM and
+  signing, and the 001 release images. Blocked.
+- T031 to T039: integration, crosswalk, SEC-01 to SEC-06 and review. Blocked on 003 portal pages,
+  005 and 006 outputs, a clean release candidate, an independent reviewer, and the licence gate.
+
+## Stopping point (session 3)
 
 Delegated run on the owner's instruction: run the docker suite only, work open tasks in order,
 stop when none can proceed. No task was ticked in tasks.md this session.

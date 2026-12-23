@@ -71,6 +71,43 @@ Shared build is now clean (CA1416 fixed in the 2026-12-23 pass), so the official
 
 Not changed this session: T001 (no recorded owner approval of the registration was found in this checkout), T040, T042, T044 and T045 (need an independent run, 001 restore and real activation, and the 003 session), T048 to T053 (wait for T047 and T046), T054 to T062 (integration and release).
 
+## Session 4 (2026-12-23, Haiku delegated run): browser render timeout and WIZ-12 red
+
+### Diagnosis of the 60-second card-render timeout (T046 gate)
+
+- Captured the page's console, page errors, failed requests and a DOM excerpt in the failing context (`CardPage.OpenAsync` in `browser/CardBrowser.cs`). The timeout message now carries them.
+- Evidence: `evidence/006-t046-diag-run2.log` shows the failing card (`certificate/retry`) with its WebAssembly assets (`_framework/*.wasm`) aborted with `net::ERR_NETWORK_CHANGED`, so Blazor never starts and the card never mounts.
+- Cause (best supported, not fully proven): Chromium aborts in-flight loopback fetches with `ERR_NETWORK_CHANGED` when the host's network routes change. The shared machine has several other feature containers and their docker bridges and veths starting and stopping. `ip monitor link addr route` recorded 72 link and route events during the runs (`evidence/`, not kept; the counts are in this section). The run that failed `CompletionViewTests` (run 1, `006-t046-diag-run1.log`) predates the capture, so its cause is not confirmed.
+- The local server is not the cause: six parallel full fetches of all 48 wasm files returned 200 for every request (curl stress test).
+- Not done: the timeout was not raised. The 60-second wait and every assertion are unchanged.
+
+### Change made
+
+- `CardPage.OpenAsync` makes up to three attempts. It retries in a new context only when a request fails with `ERR_NETWORK_CHANGED` before the card mounts. Any other failure is not retried and fails with the diagnostics. Each attempt's failure reason is kept in the message.
+
+### Test runs (this session)
+
+| Run | Command | Result | Evidence |
+| --- | --- | --- | --- |
+| 1 | `tests/006-wizard/run-browser.sh` (before capture) | 56 of 59: `CompletionViewTests.AwaitingTrafficShowsAppliedButNotVerified` 60-second timeout; 2 T047 red | `006-t046-diag-run1.log` |
+| 2 | same, with capture | 56 of 59: `CertificateStepTests.AFailedIssuanceExplainsTheRecordAndOffersRetry` 60-second timeout with `ERR_NETWORK_CHANGED` on 48 wasm assets; 2 T047 red | `006-t046-diag-run2.log` |
+| 3, 4, 5 | same, with `ip monitor` running | Cards 57 of 57 passed in each run (run 3 with 0 network events; runs 4 and 5 with 72 events, no aborted card); only the T047 reds failed | `006-t046-diag-run3.log`, `-run4.log`, `-run5.log` |
+| 6, 7 | `run-browser.sh --filter "FullyQualifiedName!~SetupSequenceTests"`, after the retry change | Passed 57 of 57, 35 s each | `006-t046-cards-run6.log`, `-run7.log` |
+| red | `run-browser.sh --filter "FullyQualifiedName~SetupSequenceTests"` | 7 of 7 failed (the `/setup` page is not mounted; timeouts and "element(s) not found") | `006-t047-red-run2.log` |
+
+### Gate status
+
+- T046: NOT ticked. Two consecutive card-suite runs are green (57 of 57 cards pass in runs 6 and 7), but the literal full run of `run-browser.sh` cannot pass while the T047 red cases exist in the same project (`SetupSequenceTests`, red by design until T048). The coordinator or owner decides whether the browser project splits into a card gate and a sequence gate. The T046 xUnit part was already green in the official `run.sh` run (167 of 167 admin setup, from session 3).
+- T047: NOT ticked. Red recorded for all four WIZ-12 cases. The "interrupt on each step" clause is covered only for the Administrator step (reload); the other steps are not interrupted yet. Partial.
+- No other task changed state. T001, T040, T042, T044, T045 stay open for the reasons in Session 2 and 3.
+
+### Stopping point and next action
+
+1. Decide whether the browser project separates the card gate from the WIZ-12 sequence gate. Then tick T046 on the card-suite run.
+2. Finish T047: add interrupts at each of the eight steps (the task text says "each step"). Record the red again.
+3. T048 (sequencing and `/setup` page) is the next implementation. It needs the cards mounted in the 003 web project and the decision on the seeded-state query (`?state=`) used by the new red cases, which is a test-only route name and not a product contract.
+4. NOTES/CHANGELOG entries for this session (the coordinator records them): the ERR_NETWORK_CHANGED finding and the retry rule; the parallel-run note stays as before.
+
 ## Next action (session 3)
 
 1. Diagnose the card render timeouts in the browser suite (capture console errors and page errors from the failing context, then fix the cause). Rerun `tests/006-wizard/run-browser.sh` until one full run is green, then tick T046.

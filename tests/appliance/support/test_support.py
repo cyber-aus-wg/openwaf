@@ -45,5 +45,48 @@ class Support(unittest.TestCase):
             date.fromisoformat(product["checked"])
 
 
+class Retirement(unittest.TestCase):
+    """INV-11 / TEST-INV-11: expiry on a controlled clock blocks promotion, opens a ticket and
+    removes the component from the live and recovery inventories."""
+
+    LIVE = {"components": [{"id": "fixture-os", "version": "13.8"}, {"id": "other", "version": "1"}]}
+    RECOVERY = {"components": [{"id": "fixture-os", "version": "13.8"}]}
+
+    def run_status(self, today):
+        return support.status(POLICY, self.LIVE, self.RECOVERY, date.fromisoformat(today))
+
+    def test_expired_component_blocks_promotion_and_opens_a_retirement_ticket(self):
+        result = self.run_status("2027-07-01")
+        self.assertEqual(result["blocked"], ["fixture-os", "other", "fixture-os"])  # "other" has no recorded date
+        self.assertIn("RETIRE-fixture-os-13.8", [t["id"] for t in result["tickets"]])
+        ticket = next(t for t in result["tickets"] if t["id"] == "RETIRE-fixture-os-13.8")
+        self.assertEqual(ticket["action"], "retire")
+        self.assertEqual(ticket["due"], "2027-06-30")
+
+    def test_expired_component_is_removed_from_live_and_recovery_inventories(self):
+        result = self.run_status("2027-07-01")
+        self.assertEqual([c["id"] for c in result["live"]["components"]], ["other"])
+        self.assertEqual(result["recovery"]["components"], [])
+
+    def test_unknown_support_date_needs_review_and_is_kept(self):
+        result = self.run_status("2027-01-01")
+        self.assertEqual(result["blocked"], ["other"])
+        ticket = next(t for t in result["tickets"] if t["component"] == "other")
+        self.assertEqual(ticket["action"], "review")
+        self.assertEqual([c["id"] for c in result["live"]["components"]], ["fixture-os", "other"])
+
+    def test_warning_window_opens_a_replacement_ticket_without_removal(self):
+        result = self.run_status("2027-04-01")
+        self.assertEqual(result["blocked"], ["other"])  # only the undated component is blocked
+        ticket = next(t for t in result["tickets"] if t["component"] == "fixture-os")
+        self.assertEqual((ticket["action"], ticket["state"]), ("replace", "warn-90"))
+        self.assertEqual(len(result["live"]["components"]), 2)
+
+    def test_status_document_has_the_saved_shape(self):
+        document = support.status(POLICY, self.LIVE, self.RECOVERY, date(2027, 7, 1))
+        self.assertEqual(set(document), {"date", "live", "recovery", "results", "blocked", "tickets", "retired"})
+        self.assertEqual(document["retired"], ["fixture-os"])
+        json.dumps(document)
+
 if __name__ == "__main__":
     unittest.main()

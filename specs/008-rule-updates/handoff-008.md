@@ -1,8 +1,27 @@
 # 008 · Rule updates · Handoff
 
-**Last updated**: 2026-12-23 (session 3) · **Branch**: experimental · **Revision**: uncommitted (on d3729a0 and later checkpoints)
+**Last updated**: 2026-12-23 (session 4) · **Branch**: experimental · **Revision**: uncommitted (on d3729a0 and later checkpoints)
 
 ## Stopping point
+
+Session 4 (2026-12-23, coordinator brief "work through open tasks in order") continued from T020. Ticked T023 (activation RED, 8 cases, then 9 with the proof-removal case; GREEN in `tools/maintenance/rule_updates/activation.py`). Added T024 (GREEN, not ticked), T025 (RED partial, not ticked), T026 (partial GREEN, not ticked), T027 (RED partial, not ticked) and T028 (GREEN, not ticked). Nothing committed; the coordinator commits.
+
+Session 4 details, per task:
+
+| Task | State | What is missing for the tick |
+| --- | --- | --- |
+| T023 | Ticked. RED recorded in `evidence/008-rule-updates/T023-red.txt` (8 failed, against the stub) and `T023-red-late-case-stub.txt` (9 failed, the proof-removal case added afterwards and recorded against the stub). GREEN: 9 OK | None. Two of the RED cases were added after the first RED run; both were RED against the stub before GREEN |
+| T024 | GREEN, not ticked. `T024-green.txt` 9 OK | "Trusted time" is not checked; the pre-checks run before 005's lock (only the isolate and revert points run under it); ADM-10, BAK-12, APP-10 evidence not made |
+| T025 | RED partial. `T025-red.txt`: 4 errors (`resume_activation` absent), 2 passed on first run (wrong loaded digest, revoked predecessor) because 005 already handles them through the wrapper. Not a clean RED for those two | The live 1, 0, 1 proof through interrupted activation on a gateway (not built); RED for the two passing cases |
+| T026 | GREEN for the fake host. `T026-green.txt` 6 OK | Verification of the loaded revision and site behaviour on the live gateway; automatic recovery is shown on fakes only; BAK-12, VUL-13, IR-10 evidence |
+| T027 | RED partial. `T027-red.txt`: 6 errors, 1 failure (module stub) | "Exhaust storage" is not tested; a live fifth revision install is not done |
+| T028 | GREEN for the plan logic. `T028-green.txt` 7 OK | "Recheck eligibility on use" is not implemented (restore_candidates checks revocation only); in-flight protection is a parameter only; BAK-10, BAK-11 evidence |
+
+Design points (session 4):
+- `request_activation` wraps 005 `activate`. Duplicate operation IDs return `duplicate` with no switch. The base revision, approval and restore proof are checked before journaling, and again at 005's `isolate:before` or `revert:before` point under the lock. A refusal at those points removes the journal, because no host operation has happened yet.
+- A timer request without `unattended` is refused with `UNATTENDED_NOT_GRANTED`. No unattended authority is implied for manual requests.
+- `resume_activation` is a pass-through to 005 `resume` (eligibility asked again). Resume results are not recorded in `operations.json`.
+- `retention.plan_retention`: active and protected revisions are kept, the three newest verified prior revisions are kept, and the rest are removed. A protected and revoked revision is reported under `blocked`. `apply_plan` only removes folders directly under the revisions folder.
 
 Session 3 (2026-12-23, delegated brief) continued from T020. Ticked T020 (RED recorded). Added the replica gate `tools/maintenance/rule_updates/replica.py` and `tests/maintenance/rule_updates/test_replica.py`; the gate tests pass GREEN, but T021 stays unticked because no real replica run has happened (see Session 3 tests). Nothing was committed; the coordinator commits.
 
@@ -12,6 +31,7 @@ Session 1 (earlier, same date): T001 to T010 worked; T003, T004, T005, T007, T00
 
 ## Next action
 
+0. Session 4 position: T023 is ticked. In order, T024 to T028 need the items in the session 4 table. T025 and T026 need the live gateway run, and T029 needs an independent verifier. Resume at T021 (blocked on an application owner and a disposable replica run) or ask for the owner decisions in Blockers.
 1. Blocked on people or other features, in this order: (a) the production signer fingerprint and rollover record, a person's check from two channels (review.md H-13 input 2); (b) the 005 approval delivery path and its candidate-approval schema, which are not in 008's paths (H-13 input 4; `schemas/` and `tools/contracts.py` are shared); (c) a read-only policy mount for upstream rules through 001 and 002 with a negative write test (H-13 input 10; the gateway still reads rules from `/opt/owasp-crs` in the image, and 002 now has `/opt/openwaf/upstream`, not yet used by 008); (d) the notification destination (H-21, none by default).
 2. T021 is next and is open. The gate logic exists (T020 GREEN, session 3), but the real run is not done: start the 002 full configuration checks, a pinned go-ftw run (`~/.local/bin/go-ftw`, reuse `tests/protection/regression/run.py` read only) and independent application tests on a disposable Compose project named `openwaf-008-*` (the T004 harness is reusable), then feed the observed records to `replica.evaluate`. The independent application tests have no owner yet. T022 needs an independent verifier.
 3. Each GREEN left open needs the reconciliation named below before it can be ticked: T013 and T015 need EXE-10, ADM-11 and EXE-11 evidence from a host (001 and 003); T017 needs the pinned engine and the 002 order composed for real.
@@ -58,7 +78,8 @@ Full 008 runs at the end of this session: `python3 -m unittest discover -s tests
 | T020 | RED ticked (session 3). Gate logic GREEN in `replica.py` | Real evidence for T021 |
 | T021 | Open. Gate logic exists; no real replica run yet | 002 full checks, pinned go-ftw, application tests on `openwaf-008-*` |
 | T022 | Not started. Independent verification of SC-008-02 | T020, T021, independent verifier |
-| T023 to T056 | Not started | Later in order; see Blockers for the inputs they need |
+| T024 to T028 | Partly done (see session 4 table) | Items listed in the session 4 table |
+| T029 to T056 | Not started | Later in order; see Blockers for the inputs they need |
 
 ## Control reconciliation (session 2)
 
@@ -254,3 +275,20 @@ The 008 Python suite is registered in `tools/test.sh` as the `rules` suite (chec
 ## Migration and rollback
 
 Nothing is deployed. The 008 files are new. Reverting the working tree removes them. No active revision, rule, route or site is changed by this work. `status.md`, `CHANGELOG.md` and `NOTES.md` entries are listed in the report and are not made here. The `tools/test.sh` registration already exists.
+
+## Session 4 tests executed
+
+| Command or case | Result | Evidence |
+| --- | --- | --- |
+| `python3 -m unittest -v tests/maintenance/rule_updates/test_activation.py` against the stub (RED) | 8 failed | `evidence/008-rule-updates/T023-red.txt` |
+| same, with the proof-removal case, against the stub | 9 failed | `evidence/008-rule-updates/T023-red-late-case-stub.txt` |
+| same, GREEN | 9 OK | `evidence/008-rule-updates/T024-green.txt` |
+| `test_recovery.py` before `resume_activation` (RED) | 4 errors (AttributeError), 2 passed on first run | `evidence/008-rule-updates/T025-red.txt` |
+| `test_recovery.py` GREEN | 6 OK | `evidence/008-rule-updates/T026-green.txt` |
+| `test_retention.py` RED (stub) | 6 errors, 1 failure | `evidence/008-rule-updates/T027-red.txt` |
+| `test_retention.py` GREEN | 7 OK | `evidence/008-rule-updates/T028-green.txt` |
+| `python3 -m unittest discover -s tests/maintenance/rule_updates -p 'test_*.py'` | 108 OK, 14.1 s (includes the live gateway proof) | `evidence/008-rule-updates/T-session4-rules-suite.txt` |
+
+Not run in session 4: T021 (no application-test owner and no disposable replica run; the CRS archive used by `tests/protection/regression/run.py` is not in the checkout), and the .NET filter (no .NET change).
+
+Leftover: `/tmp/openwaf-008-t012-nb7o0rp5` from the session 2 provenance tests (a known issue below). It was not removed in this session.

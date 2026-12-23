@@ -1,6 +1,18 @@
 # 004 · Monitoring and incident response · Handoff
 
-**Last updated**: 2026-12-23 (session 4) · **Branch**: experimental · **Revision**: uncommitted
+**Last updated**: 2026-12-23 (session 5) · **Branch**: experimental · **Revision**: uncommitted
+
+## Session 5 (2026-12-23) · delegated pass over open tasks
+
+No code, test or tick changed in this session. Each open task was checked against its own clause:
+
+- Cannot proceed without another party: T001 (independent contract review), T004 (`tools/test.sh` is shared; integration owner adds `delivery`), T006 (shared schema), T008, T012, T017, T020, T023 (integrated Test IdP receipt), T029, T032 (site exercises), T019, T022, T025, T028, T031 (customer custodian, coordinator), T033 to T042 (003, 005, final candidate).
+- Blocked on a host that does not exist yet: T024 and T026 need auditd on a Debian host. The test VM (`tools/replica.sh`) is stopped; starting it and installing auditd inside it is a deliberate host step not taken this session.
+- Partial, needs product work not done this session: T021 (policy version, operator actor, `tests/monitoring/audit/` path), T027 (case creation with asset, evidence IDs, first-seen time, owner; timers from receipt; escalation), T015 (Authelia `grafana` OIDC client absent from `deploy/identity/configuration.yml`, owned by 003).
+- T005, T009, T013: assertions exist but were not written red-first; not re-created, so not ticked.
+- Monitoring suite not rerun this session. Last green run is session 4, run 4 (with jmespath pinned).
+
+Next action is unchanged: the 001 installer and host jobs, the 003 OIDC client, and the VM audit work for T024/T026 (start `tools/replica.sh`, install auditd in the VM, then write `deploy/audit/` and `commissioning/process-logs.yaml`).
 
 ## Stopping point
 

@@ -274,3 +274,44 @@ Still open, with the reason each task cannot be ticked:
 Next action: the owner regenerates scan results for the new `modsecurity-crs` target and the other
 items in the Next action above. Shared-file entries (status.md, NOTES.md, CHANGELOG.md, the
 `tools/test.sh` `each` fix and `tools/verify_repository.py` inventory rule) go to the coordinator.
+
+## Session 5 record, 2026-12-23
+
+Read AGENTS.md, status.md, tasks.md, this handoff and the 005 spec set. Re-ran the suites
+directly and through the shared command. No task was ticked: each open task still waits on a
+named person, a real producer output, a host, a frozen candidate or a file outside this
+feature's owned paths.
+
+| Step | Result | Evidence |
+| --- | --- | --- |
+| `unittest` us1 (69), us2 (9), us3 (4), activation (9), tests/release (76) | OK, all 107 maintenance and 76 release tests | `evidence/maintenance/session5-2026-12-23/suite-run.txt` |
+| `tools/test.sh maintenance` | exit 0, `== maintenance passed`; each suite printed OK, so the session 3 masking did not recur in this run | `evidence/maintenance/session5-2026-12-23/tools-test-maintenance.txt` |
+
+Open tasks and the reason each stays open:
+
+| Task | Reason |
+| --- | --- |
+| T001 | Supplying teams and independent review of `tests/maintenance/contracts/` |
+| T004 | CI run of this tree and independent reproduction (push and CI not available to this agent) |
+| T008, T012, T017, T021 | Real producer output from 001; approved recovery targets; disposable site with observed traffic |
+| T009, T013 | Independent restic worker; disposable site with observed traffic |
+| T018 | SBOM per platform, owner exception register, frozen candidate; SEC-01 to SEC-03 and OPS-01 excluded from this assignment |
+| T022, T023, T029, T035 | Feed owner, vulnerability manager, on-call destination (owner decisions) |
+| T025, T026 to T027 | Scoped worker identity on a host; custodian sets RPO, RTO, retention and schedule |
+| T028, T030 | Real inventory from 001; independent monitor for the overdue check |
+| T031 to T033 | `deploy/backup-receiver/` and `tests/backup-roles` are outside this feature's owned paths; custodian roles |
+| T037 to T039 | Fresh-VM restore run needs approved RPO and RTO, and a custodian-scheduled exercise |
+| T040, T041, T042 | `deploy/debian/apt/` is 001's path; signed origins and window values not approved |
+| T043, T044, T045 | Build signing authority; site release owner; release candidate |
+| T046 to T048 | OS-10 and APP-10 installers; release candidate; restart approval |
+| T049, T050 | 003 publication and PORT checks; versioned producer output |
+| T051, T052 | CI and independent verdicts; owner reviews of matrix rows |
+| T053 to T059 | SEC gates, excluded from this assignment (run after the last change) |
+
+Shared-file entries for the coordinator: status.md 005 row (still 15 of 59 ticked; session 5 added
+no ticks, rerun results above); NOTES.md nothing new beyond session 3 entries.
+
+Next action: the owners named in the Outstanding work table act first (feed owner, custodian,
+signing authority, site owners, 001 producer output). After that, the first agent-feasible item
+is T037, an isolated restore job under `tools/recovery/` with RED tests in `tests/maintenance/recovery/`,
+which needs a fresh VM from `tools/setup-vm.sh`. Its tick still waits on T026 targets.

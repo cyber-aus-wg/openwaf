@@ -155,3 +155,10 @@ is now available for those tasks to use.
 - **009 new test folders are not registered**: `tools/test.sh consolidation` does not list `tests/consolidation/variants`, `schedule` or `assurance`, so they run only by direct invocation. Registering them touches a shared file; the parent must decide.
 - **Lock file drift**: a local .NET build added `Microsoft.DotNet.HotReload.WebAssembly.Browser` to `src/CyberAus.OpenWAF.Web/packages.lock.json`. Reverted; it will return on the next build that restores this lock file. Pin or exclude it.
 - **Stale 004 container** (from the T016 run): still present and still breaks the 001 images collector; owner decision still open.
+
+## 2026-12-23 · implement round 2 findings
+
+- **007 IPv6 claim corrected**: the Docker daemon has no IPv6 setting and the default bridge has IPv6 off, but the ::1 restart-window tests pass (`evidence/007-docker/`). The earlier "blocked on the daemon" note was wrong.
+- **Support dates are sourced but not re-checked here**: `policies/support.json` now records Alpine 3.24 to 2028-06-01, Alpine 3.25 to 2028-11-01 and Debian recovery media to 2028-08-09, with vendor URLs. The earlier note of Alpine 3.24 support to 2026-10 is superseded. An independent check of the vendor pages is still needed.
+- **002 gateway scan**: Trivy finds 552 findings on the pinned gateway image, none with a fixed version, including CRITICAL libxml2 CVE-2026-6653. Fixable: none; re-check at each release scan (SEC-03).
+- **009 variants and schedule tests fail for stated reasons**: a renderer gap in 007 (Standard and Full absent, Grafana required in Monitored) and missing 15-minute and 6-hour timers. These are other features' work.

@@ -198,3 +198,19 @@ recorded above and are not re-verified here.
 Stopping point: unchanged from the section above. Next action: the 001 host
 service installs `deploy/management/compose.yaml` and supervises `grants.py
 watch`; then T007 and T008 can run on the installed profile.
+
+## Delegated run, 2026-12-23 (second, no task ticked)
+
+Re-ran the portable suites on the tree as found (`git status` showed the 003
+paths clean). `dotnet test` rewrote `src/CyberAus.OpenWAF.Web/packages.lock.json`;
+reverted with `git checkout` as the feature note allows. Nothing was built or
+ticked. Open tasks still need output from 001 (installed profile), 002 (running
+origin), 005 (release), 006 (call sites), a site owner, an independent operator,
+a Windows host or an endpoint owner, as listed in "Outstanding work".
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `python3 -m unittest discover -s tests/administration/{us1,us2,us3,access-coverage,access}` | Passed (22, 12, 10, 6, 11) | `evidence/003-administration/2026-12-23/session-rerun-*.log` |
+| `dotnet test tests/administration/CyberAus.OpenWAF.Tests` | Passed (254 of 254) | same log |
+
+Stopping point and next action are unchanged from the sections above.
