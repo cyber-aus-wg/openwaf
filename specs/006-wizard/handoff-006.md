@@ -2,7 +2,33 @@
 
 **Last updated**: 2026-12-23 · **Branch**: experimental · **Revision**: uncommitted (on d3729a0)
 
-## Session 6 (2026-12-23, speckit-implement run for 006): current checkpoint
+## Session 7 (2026-12-23, delegated Haiku run for 006): checkpoint, no task ticked
+
+Newest first. Re-checked the open tasks against their blockers. Every open task still waits for
+an owner decision, an independent person or verifier, another feature's real output, or a
+Windows or release gate. Nothing was implemented and nothing was ticked.
+
+| Task | Why it stays open |
+| --- | --- |
+| T001 | Owner must confirm the approval (assessment item 4). An agent cannot supply the owner's approval statement. |
+| T040, T045, T053 | Independent run and verifier, separate from the implementer. |
+| T042 | Real activation through 001 T046, and a restore request on the 001 volume (Session 2 gap). |
+| T044 | 003 production session principal and anti-forgery token issuance; `MapSetupApi` not mounted. |
+| T048 | Owner must confirm the `?state=` seam is test-only (assessment item 3). Not implemented. |
+| T049 | RED is written, but two observations are missing: the guide and recovery routes followed on the 003 management service, and an allowed request through the gateway while the setup API is stopped. |
+| T050 to T052 | Depend on T048 (`/setup` not mounted) and on T049 reds. T052 also needs the gateway. |
+| T054 to T062 | Integration, control crosswalk, SEC-01 to SEC-06 and review. |
+
+Card gate re-run this session (filtered, excludes the two red classes):
+`tests/006-wizard/run-browser.sh --filter "FullyQualifiedName!~SetupSequenceTests&FullyQualifiedName!~SetupExperienceTests"`
+Passed 57 of 57, 45 s. Evidence: `tests/006-wizard/evidence/006-s7-cards-gate.log`.
+
+Not run: the unfiltered browser run (red by design until T048), `tests/006-wizard/run.sh`, and `tools/test.sh`.
+
+Stopping point: unchanged from session 6. The next action is the owner's decisions (T001,
+`?state=` seam). After that, T048 GREEN can start.
+
+## Session 6 (2026-12-23, speckit-implement run for 006): checkpoint
 
 Newest first. Read this section first. No task was ticked in this session.
 

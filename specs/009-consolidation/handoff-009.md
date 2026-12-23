@@ -272,3 +272,55 @@ None. No new test was executed that satisfies a whole task text.
 2. Owner of 005: provide the release manifest and deployed identities; then T050 can be reconciled against real evidence.
 3. Parent: register `tests/consolidation/{variants,schedule,assurance,hardening,equivalence}` in `tools/test.sh` (shared file, not changed here).
 4. Decide the T047 RED design (stub or stated failing expectation) before writing it.
+
+## Session 6 (2026-12-23, delegated pass: open tasks, citation repair)
+
+Scope: 009 paths only (`tests/consolidation`, `tools/consolidation`, `specs/009-consolidation`). CON-12 and CON-14 (T034 to T037, T041 to T042) not touched; `design/owner-decisions-2026-12-23.md` not reopened. `tools/test.sh` not edited. No git write operations run; the coordinator commits.
+
+### Changes in this pass
+
+- `tests/consolidation/baseline/test_baseline.py`: the installer citation moved. The adapter copy is now at `deploy/debian/install_appliance.py:169` (`site_files`, copytree at 171). The test pointed at 167, so `test_delivery_citations_resolve` failed. Changed the line to 169. The token check is unchanged.
+- `tests/consolidation/baseline/roles-and-delivery.json` and `specs/009-consolidation/preflight.md`: the cited range `install_appliance.py:130-134` is now `169-171`. The claim (installer copies only `deploy/monitoring/adapter`, not the exporter) still holds on reading `site_files`.
+- `.specify/feature.json` was set to 009 for this pass and restored to `specs/001-appliance` at the end.
+
+### Tests run in this pass (actual results)
+
+| Command | Result |
+| --- | --- |
+| `python3 -I -B -m unittest discover -s tests/consolidation/<dir> -p 'test_*.py'`, baseline | before the citation fix: 4 run, 1 failure (`test_delivery_citations_resolve`); after: 4 OK |
+| same, fixtures | 4 OK |
+| same, inventory | 22 OK |
+| same, publish | 7 OK |
+| same, context | 16 OK |
+| same, layers | 31 OK |
+| same, gateway | 9 OK |
+| same, hardening | 11 OK |
+| same, equivalence | 11 OK |
+| same, variants | 8 run, 2 failures, 1 error (007 renderer gap, unchanged from session 5) |
+| same, schedule | 7 run, 2 failures, 2 errors (cadence and overlap stub, unchanged) |
+| same, assurance | 6 OK |
+| `dotnet test tests/administration/CyberAus.OpenWAF.Tests/CyberAus.OpenWAF.Tests.csproj --filter "FullyQualifiedName~ConsolidatedOperation|FullyQualifiedName~CliProcess|FullyQualifiedName~OperationContract|FullyQualifiedName~TelemetryTests"` | 50 run, 50 passed. The earlier T022 RED (compile errors) and T027 RED (9 failures) are no longer red, because the GREEN code now exists. Neither is re-recorded as a RED. |
+
+`packages.lock.json` was reverted after the dotnet run (`git checkout`).
+
+### Ticks in this pass
+
+None. Reasons:
+
+- T022, T027, T039: their RED records predate the GREEN code, so a RED now would need to be re-recorded against a stub. T027 also names HTTP requests, which need `src/CyberAus.OpenWAF.Api` (T029, T030), not yet tested.
+- T025, T026, T040 and T028: passing tests exist, but the whole task text was not reconciled. T025 names ADM-10, BAK-12 and LOG-10 evidence and T026 names failure injection at each transition. Neither was checked against its named tests in this pass.
+- T003, T004, T006, T008, T010, T012, T013, T014, T021, T032, T033, T043, T045, T046, T047, T050, T051 to T062: unchanged reasons from sessions 4 and 5 (running stacks, owner decisions, 007 renderer, clean worker, independent verifier, release build).
+
+### Stopping point and next action
+
+1. Parent: register `tests/consolidation/{variants,schedule,assurance,hardening,equivalence}` in `tools/test.sh` (shared file, not changed here).
+2. Decide the T047 RED design (stub or stated failing expectation).
+3. Reconcile T022 to T028 and T039 to T040 against their named tests. Re-record REDs where the GREEN code now exists. Do not tick until the whole text is met.
+4. Owners of 007 and 001: Standard and Full variants and optional Grafana in the renderer (T045).
+5. Owners of 005 and 008: 15-minute and 6-hour timers and an overlap semantics decision (T032).
+
+### Shared-file entries for the parent
+
+- `status.md` row 009: no tick change. Note the citation repair and the 50 passing C# tests.
+- `CHANGELOG.md` (append): 2026-12-23 · 009 · baseline citation drift repaired (installer line 167 to 169, copy citation 130-134 to 169-171); baseline suite OK.
+- `NOTES.md`: none new beyond the citation drift.

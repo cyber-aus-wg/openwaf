@@ -1,6 +1,43 @@
 # 007 · Docker distribution and installation variants · Handoff
 
-**Last updated**: 2026-12-23 · **Branch**: experimental · **Revision**: uncommitted (on bde589d)
+**Last updated**: 2026-12-23 (session 5) · **Branch**: experimental · **Revision**: uncommitted (on bde589d)
+
+## Stopping point (session 5, latest)
+
+Delegated run (Haiku agent) under the coordinator's brief: set `.specify/feature.json` to
+`specs/007-docker` (restored to `specs/001-appliance` at the end), read the handoffs and open
+tasks, re-check the blockers against the code, run the feature's own render and declaration
+tests. No code changed. Nothing newly ticked in tasks.md.
+
+### Verification this session
+
+- `python3 -m unittest -v tests/007-docker/test_variant_render.py tests/007-docker/test_site_declarations.py`
+  (log `evidence/007-docker/session5-render-and-declarations.log`): 9 tests, OK, exit 0, 8.9 s.
+- Blocker re-check: `deploy/management/compose.yaml` still has only the `management` and `identity`
+  services. It mounts `${OPENWAF_ROOT}/portal` read-only but defines no portal, setup API or 005
+  coordination service. Standard and Full therefore remain blocked (T010, T011, T012, T013, T016,
+  T017, T018, T019, T021 to T024).
+- `evidence/007-docker/T010-red.log` (2 failures) and `T011-green.log` (2 tests OK) remain the
+  Monitored-only evidence. They do not satisfy the all-four-selection wording of T010/T011.
+- Docker Engine 29.10.2 is reachable on the development host (not used further this session).
+
+### Task status (session 5)
+
+- T001: not ticked. The handoff is in place, but the task also requires updating `status.md`, which this
+  agent is not permitted to edit. Coordinator to record. `.specify/feature.json` restored at the end of the run.
+- T002: not ticked. `tests/007-docker/examples` and `expected` exist, but they were written by the
+  implementer; the task requires independent examples frozen by someone other than the implementer.
+- T009, T020, T025, T030: need an independent run by another agent or person. Not run.
+- T014, T015 (Monitored delivery and separate dashboard authentication): not started. Requires the 004
+  identity path with synthetic endpoints and the Monitored services started, which were not run in this session.
+- T031 to T039: blocked as recorded in session 4.
+
+### Next action (session 5)
+
+Owner decision on H-15 (whether development-host IPv6 runs count as acceptance evidence). Standard and Full
+need the 006 setup API, the 003 portal service and the 005 coordination service added to the 001 definition,
+which belongs to other features. T014 and T015 can start once the 004 identity stand-in and the Monitored stack
+run together on the development host.
 
 ## Stopping point (session 4, latest)
 

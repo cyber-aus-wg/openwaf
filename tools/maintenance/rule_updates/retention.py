@@ -17,9 +17,17 @@ def _prior_newest_first(revisions, active):
     return [r for r in reversed(revisions) if r != active]
 
 
-def restore_candidates(revisions, active, revoked):
-    """Prior revisions that may be restored, newest first. Revoked content is never a candidate."""
-    return [r for r in _prior_newest_first(revisions, active) if r not in revoked]
+def restore_candidates(revisions, active, revoked, eligible=None):
+    """Prior revisions that may be restored, newest first.
+
+    Revoked content is never a candidate. When `eligible` is given it is asked again for each
+    candidate at the point of use (T028): it returns a list of refusal reasons, and any revision
+    with reasons is not offered. Retained content is never trusted on the strength of an earlier check.
+    """
+    candidates = [r for r in _prior_newest_first(revisions, active) if r not in revoked]
+    if eligible is None:
+        return candidates
+    return [r for r in candidates if not eligible(r)]
 
 
 def plan_retention(revisions, active, protected, revoked, keep=KEEP):
@@ -36,14 +44,30 @@ def plan_retention(revisions, active, protected, revoked, keep=KEEP):
             keep_list.append(revision)
         else:
             remove.append(revision)
-    return {"keep": keep_list, "remove": remove, "blocked": blocked}
+    return {"active": active, "keep": keep_list, "remove": remove, "blocked": blocked}
 
 
 def apply_plan(revisions_dir, plan):
+    """Remove the planned surplus. Returns {"removed": [...], "failed": {name: reason}}.
+
+    A failure on one revision (for example a full or read-only volume) is reported with its reason
+    and the remaining surplus is still handled. The active revision is never removed, even if a plan
+    lists it, and a name outside the revisions folder is refused and reported.
+    """
     root = Path(revisions_dir).resolve()
+    report = {"removed": [], "failed": {}}
     for name in plan["remove"]:
+        if name == plan.get("active"):
+            report["failed"][name] = "ACTIVE_REVISION"
+            continue
         target = (root / name).resolve()
         if target.parent != root:
-            raise ValueError(f"refusing to remove outside the revisions folder: {name}")
-        if target.exists():
-            shutil.rmtree(target)
+            report["failed"][name] = "OUTSIDE_REVISIONS_FOLDER"
+            continue
+        try:
+            if target.exists():
+                shutil.rmtree(target)
+            report["removed"].append(name)
+        except OSError as error:
+            report["failed"][name] = f"STORAGE_ERROR: {error.strerror or error}"
+    return report

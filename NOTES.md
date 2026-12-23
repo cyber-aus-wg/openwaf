@@ -176,3 +176,9 @@ is now available for those tasks to use.
 - **T001 approval**: the 006/007 registration record in `design/constitution-amendment-006-007.md` was written by an agent, so it is not owner approval until the owner confirms it.
 - **Support dates** in `policies/support.json` were checked by the implementing agent against the vendor pages, not independently. An independent check is still needed.
 - **006 card gate** filter now also excludes `SetupExperienceTests`; the WIZ-13 red class takes about 14 minutes to run.
+
+## 2026-12-23 · non-Windows implementation round
+
+- Blocked tasks in every feature are unchanged: stale 004 container, owner decisions on the rollback gate and the ?state= contract, independent reviewers, Windows hosts, site owners.
+- `.specify/feature.json` was left pointing at different features by several agents; it has been reset to `specs/001-appliance`.
+- The 005 recovery suite was run directly, not through `tools/test.sh`, because its `each()` helper masks failures (handoff 005). Registering it is a shared-file change for the coordinator.

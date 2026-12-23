@@ -315,3 +315,33 @@ Next action: the owners named in the Outstanding work table act first (feed owne
 signing authority, site owners, 001 producer output). After that, the first agent-feasible item
 is T037, an isolated restore job under `tools/recovery/` with RED tests in `tests/maintenance/recovery/`,
 which needs a fresh VM from `tools/setup-vm.sh`. Its tick still waits on T026 targets.
+
+## Session 6 record, 2026-12-23 (T037 restore job)
+
+Scope: BAK-12 T037, the first agent-feasible item named by session 5. Read AGENTS.md, status.md,
+tasks.md, this handoff, NOTES.md and BLOCKERS-assessment. The RED suite
+`tests/maintenance/recovery/test_restore_job.py` (10 tests, untracked, written earlier) already
+existed and was run as-is; the implementation was added to meet it.
+
+| Step | Result | Evidence |
+| --- | --- | --- |
+| RED: `tests/maintenance/recovery` before `tools/recovery/restore_job.py` existed | Error: `ModuleNotFoundError: restore_job` (expected) | `evidence/maintenance/session6-2026-12-23/t037-red.txt` |
+| GREEN: `tools/recovery/restore_job.py` added (validate, repository check, restore into an empty target, manifest and member checks, eligibility, revocations applied before checks, service/network/policy/browser checks with timeouts, timing, approved targets, admit only when clean, report with no password) | 10 of 10 tests OK, first import-path fix then clean | `evidence/maintenance/session6-2026-12-23/t037-green-run2.txt` (`python3 -m unittest discover -s tests/maintenance/recovery -p 'test_*.py' -t tests/maintenance/recovery`) |
+
+T037 is NOT ticked. The task also requires the job to provision a fresh VM; `restore_job.py` does not
+provision anything, and the fresh-VM run (`tests/maintenance/recovery/host/run-t037.sh`, which the test
+docstring names) does not exist yet. The approved targets used by the tests are synthetic
+(`custodian-synthetic`), so the RPO/RTO clauses cannot be met until T026 sets them.
+
+Notes for the coordinator and next agent:
+
+- `restore_job.py` reads `targets` only from `targetsFile`; a missing approver or approval date refuses the run
+  (`NO_APPROVED_TARGETS`). It does not invent targets.
+- The job runs `repository.check()` (`restic check --read-data`) before every restore. Slow on large repositories.
+- Shared file, not edited here: `tools/test.sh` has no line for `tests/maintenance/recovery`, so this suite runs
+  only by direct invocation (same as the 009 folders noted by the implement pass).
+- The restic restore in the test uses `restic backup .` from the export folder; the suite confirms the
+  files land at the restore target root.
+
+Next action: T037 stays open until (1) a fresh-VM run script exists and passes on the 001 test VM
+(`tools/setup-vm.sh`), and (2) T026 sets the approved RPO/RTO. Then T039 (TEST-BAK-12) and T038 (custodian exercise).

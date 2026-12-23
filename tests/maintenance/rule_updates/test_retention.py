@@ -69,5 +69,56 @@ class Retention(unittest.TestCase):
         self.assertEqual((backups / "r1.tar").read_text(), "independent backup\n")
 
 
+    def test_restore_rechecks_eligibility_on_use(self):
+        # T028: a revision approved when retained but no longer eligible at use is not restored.
+        eligible = lambda r: ["APPROVAL_REVOKED"] if r == "r3" else []
+        candidates = retention.restore_candidates(REVISIONS, ACTIVE, revoked=[], eligible=eligible)
+        self.assertNotIn("r3", candidates)
+        self.assertEqual(candidates, ["r4", "r2", "r1"])
+
+    def test_restore_without_recheck_keeps_existing_behaviour(self):
+        candidates = retention.restore_candidates(REVISIONS, ACTIVE, revoked=[])
+        self.assertEqual(candidates, ["r4", "r3", "r2", "r1"])
+
+    def test_storage_failure_during_cleanup_is_reported_and_continues(self):
+        # T027: a removal that fails (for example on a full or read-only volume) is reported with
+        # its reason, the remaining surplus is still handled, and the active revision is untouched.
+        root = Path(tempfile.mkdtemp(prefix="openwaf-008-retention-"))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        revisions_dir = root / "revisions"
+        for name in REVISIONS:
+            (revisions_dir / name).mkdir(parents=True)
+        plan = {"keep": ["r2", "r3", "r5"], "remove": ["r1", "r4"], "blocked": []}
+        real_rmtree = shutil.rmtree
+
+        def failing_rmtree(path, *args, **kwargs):
+            if Path(path).name == "r1":
+                raise OSError(28, "No space left on device")
+            return real_rmtree(path, *args, **kwargs)
+
+        original = retention.shutil.rmtree
+        retention.shutil.rmtree = failing_rmtree
+        try:
+            report = retention.apply_plan(revisions_dir, plan)
+        finally:
+            retention.shutil.rmtree = original
+        self.assertEqual(report["removed"], ["r4"])
+        self.assertIn("r1", report["failed"])
+        self.assertTrue((revisions_dir / "r1").exists())
+        self.assertFalse((revisions_dir / "r4").exists())
+        self.assertTrue((revisions_dir / "r5").exists())
+
+    def test_apply_plan_refuses_to_remove_active(self):
+        root = Path(tempfile.mkdtemp(prefix="openwaf-008-retention-"))
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        revisions_dir = root / "revisions"
+        for name in REVISIONS:
+            (revisions_dir / name).mkdir(parents=True)
+        report = retention.apply_plan(
+            revisions_dir, {"active": ACTIVE, "keep": [], "remove": [ACTIVE], "blocked": []})
+        self.assertIn(ACTIVE, report["failed"])
+        self.assertTrue((revisions_dir / ACTIVE).exists())
+
+
 if __name__ == "__main__":
     unittest.main()

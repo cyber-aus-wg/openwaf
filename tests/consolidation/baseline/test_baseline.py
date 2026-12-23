@@ -45,7 +45,7 @@ class CitationTests(unittest.TestCase):
     def test_delivery_citations_resolve(self):
         self.assertEqual(line_of("tools/build-images.sh", 23).strip(),
                          'docker build --quiet --tag "openwaf/$name:local" "$dir" >&2')
-        self.assertIn("monitoring/adapter", line_of("deploy/debian/install_appliance.py", 167))
+        self.assertIn("monitoring/adapter", line_of("deploy/debian/install_appliance.py", 169))
         self.assertIn("RELEASE = ", line_of("deploy/debian/install_appliance.py", 26))
 
 

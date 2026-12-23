@@ -1,8 +1,17 @@
 # 008 · Rule updates · Handoff
 
-**Last updated**: 2026-12-23 (session 4) · **Branch**: experimental · **Revision**: uncommitted (on d3729a0 and later checkpoints)
+**Last updated**: 2026-12-23 (session 5) · **Branch**: experimental · **Revision**: uncommitted (on d3729a0 and later checkpoints)
 
 ## Stopping point
+
+Session 5 (2026-12-23, delegated brief "work the open tasks in order", Haiku agent) continued from the session 4 position. Closed two gaps named in the session 4 table, both in `tools/maintenance/rule_updates/retention.py`, under RED first:
+
+- T028: `restore_candidates` takes an optional `eligible` callable, asked again for each candidate at the point of use. An ineligible retained revision is not offered for restore.
+- T027: `apply_plan` reports `{"removed", "failed"}` instead of raising. A storage failure on one revision (injected ENOSPC) is reported with its reason, the remaining surplus is still removed, and the active revision is refused even if a plan lists it. `plan_retention` now returns `"active"` so the guard has the name.
+
+Neither T027 nor T028 is ticked: T027 still lacks a live fifth-revision install and a real full-volume run; T028 still lacks BAK-10 and BAK-11 evidence and in-flight protection is a parameter only. T024, T025 and T026 are unchanged from session 4 (see its table). No task was newly ticked in session 5. Nothing committed; the coordinator commits.
+
+Session 4 details, per task:
 
 Session 4 (2026-12-23, coordinator brief "work through open tasks in order") continued from T020. Ticked T023 (activation RED, 8 cases, then 9 with the proof-removal case; GREEN in `tools/maintenance/rule_updates/activation.py`). Added T024 (GREEN, not ticked), T025 (RED partial, not ticked), T026 (partial GREEN, not ticked), T027 (RED partial, not ticked) and T028 (GREEN, not ticked). Nothing committed; the coordinator commits.
 
@@ -14,8 +23,8 @@ Session 4 details, per task:
 | T024 | GREEN, not ticked. `T024-green.txt` 9 OK | "Trusted time" is not checked; the pre-checks run before 005's lock (only the isolate and revert points run under it); ADM-10, BAK-12, APP-10 evidence not made |
 | T025 | RED partial. `T025-red.txt`: 4 errors (`resume_activation` absent), 2 passed on first run (wrong loaded digest, revoked predecessor) because 005 already handles them through the wrapper. Not a clean RED for those two | The live 1, 0, 1 proof through interrupted activation on a gateway (not built); RED for the two passing cases |
 | T026 | GREEN for the fake host. `T026-green.txt` 6 OK | Verification of the loaded revision and site behaviour on the live gateway; automatic recovery is shown on fakes only; BAK-12, VUL-13, IR-10 evidence |
-| T027 | RED partial. `T027-red.txt`: 6 errors, 1 failure (module stub) | "Exhaust storage" is not tested; a live fifth revision install is not done |
-| T028 | GREEN for the plan logic. `T028-green.txt` 7 OK | "Recheck eligibility on use" is not implemented (restore_candidates checks revocation only); in-flight protection is a parameter only; BAK-10, BAK-11 evidence |
+| T027 | RED partial. `T027-red.txt`: 6 errors, 1 failure (module stub). Session 5: storage-failure and active-guard RED and GREEN added (`T028-session5-*.txt`, the file name is historical) | A real full-volume run and a live fifth revision install are not done |
+| T028 | GREEN for the plan logic. `T028-green.txt` 7 OK. Session 5: recheck on use added (`T028-session5-red.txt`, `T028-session5-green.txt`) | In-flight protection is a parameter only; BAK-10, BAK-11 evidence |
 
 Design points (session 4):
 - `request_activation` wraps 005 `activate`. Duplicate operation IDs return `duplicate` with no switch. The base revision, approval and restore proof are checked before journaling, and again at 005's `isolate:before` or `revert:before` point under the lock. A refusal at those points removes the journal, because no host operation has happened yet.
@@ -30,6 +39,8 @@ Session 2 (2026-12-23, brief from the coordinating session) continued from T011.
 Session 1 (earlier, same date): T001 to T010 worked; T003, T004, T005, T007, T009 ticked; T002 stays unticked (integration inputs open).
 
 ## Next action
+
+Session 5 position: 11 of 56 tasks ticked in tasks.md (T001, T003, T004, T005, T007, T009, T012, T014, T016, T020, T023; `grep -c '^- \[X\]'` gives 11). Session 5 ticked nothing.
 
 0. Session 4 position: T023 is ticked. In order, T024 to T028 need the items in the session 4 table. T025 and T026 need the live gateway run, and T029 needs an independent verifier. Resume at T021 (blocked on an application owner and a disposable replica run) or ask for the owner decisions in Blockers.
 1. Blocked on people or other features, in this order: (a) the production signer fingerprint and rollover record, a person's check from two channels (review.md H-13 input 2); (b) the 005 approval delivery path and its candidate-approval schema, which are not in 008's paths (H-13 input 4; `schemas/` and `tools/contracts.py` are shared); (c) a read-only policy mount for upstream rules through 001 and 002 with a negative write test (H-13 input 10; the gateway still reads rules from `/opt/owasp-crs` in the image, and 002 now has `/opt/openwaf/upstream`, not yet used by 008); (d) the notification destination (H-21, none by default).
@@ -292,3 +303,17 @@ Nothing is deployed. The 008 files are new. Reverting the working tree removes t
 Not run in session 4: T021 (no application-test owner and no disposable replica run; the CRS archive used by `tests/protection/regression/run.py` is not in the checkout), and the .NET filter (no .NET change).
 
 Leftover: `/tmp/openwaf-008-t012-nb7o0rp5` from the session 2 provenance tests (a known issue below). It was not removed in this session.
+
+## Session 5 tests executed
+
+| Command or case | Result | Evidence |
+| --- | --- | --- |
+| `python3 -m unittest -v tests/maintenance/rule_updates/test_retention.py` after adding the 4 new cases, against the unchanged module (RED). Three errors: no `eligible` parameter (TypeError), `apply_plan` returns nothing; the active-guard case errors on a missing key | 3 errors, 8 OK | `evidence/008-rule-updates/T028-session5-red.txt` |
+| An earlier RED run had a wrong test plan (`plan_retention` with r4 revoked keeps r1, so it does not remove r1). The plan was written out explicitly and the run recorded again; the earlier output was overwritten | n/a | `T028-session5-red.txt` (final) |
+| same file, after the change (GREEN). One follow-up: the active guard needs `"active"` in the plan, added to `plan_retention`, and the test plan was given the same key | 11 OK | `evidence/008-rule-updates/T028-session5-green.txt` |
+| `python3 -m unittest discover -s tests/maintenance/rule_updates -p 'test_*.py'` (includes the live gateway proof, project `openwaf-002-008-t004`, removed afterwards) | 112 OK, 14.9 s | `evidence/008-rule-updates/T-session5-rules-suite.txt` |
+
+Not run in session 5: the .NET `RuleUpdates` filter (no .NET change), `tools/verify_repository.py` (no registration change), and any dotnet build (so no `packages.lock.json` revert was needed).
+
+Changes that the coordinator should record and that are not made here: `status.md` should read 008 as 11 of 56 tasks ticked, with the session 5 state above; `CHANGELOG.md` should record the retention recheck and reported cleanup; `NOTES.md` should record that the storage-failure result is an injected ENOSPC, not a real full volume.
+

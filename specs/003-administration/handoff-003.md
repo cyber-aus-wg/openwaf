@@ -290,3 +290,34 @@ browser suite. Their earlier results stand as recorded and are not re-verified h
 Stopping point and next action for the other tasks are unchanged. For T012: owner confirms the
 final logo; the integration owner agrees a `portal-entry` field for an upstream reference that
 tracks latest, then 003 writes that test first.
+
+## Delegated run, 2026-12-23 (fifth, no task ticked)
+
+Feature pointer set to `specs/003-administration` and prerequisites checked. Read
+status.md, tasks.md, this handoff, the website handoff, and the blockers assessment
+(no 003 item in it beyond section 3, 006 `?state=`, and section 4, 006 registration,
+both owned by 006). The brief's step 2 contains a garbled instruction ("Continue T012
+only if its whole text is met"); T012's text is not met (see the fourth run), so T012
+was not continued.
+
+Re-ran the portable suites on the tree as found. Nothing new was built and no task was
+ticked. Every open task still needs a live stack, a site or owner value, an independent
+operator, a Windows host or output from 001, 002, 005 or 006.
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `python3 -m unittest discover -s tests/administration/us1` | Passed (25) | `evidence/003-administration/2026-12-23/session-fifth-unittest.log` |
+| `python3 -m unittest discover -s tests/administration/us2` | Passed (24) | same log |
+| `python3 -m unittest discover -s tests/administration/us3` | Passed (10) | same log |
+| `python3 -m unittest discover -s tests/administration/access-coverage` | Passed (6) | same log |
+| `dotnet test tests/administration/CyberAus.OpenWAF.Tests` | Passed (254 of 254) | `evidence/003-administration/2026-12-23/session-fifth-xunit.log` |
+
+Not run in this session: the live `access` suite (Docker Compose) and the browser suite
+(Chromium on the live stack). The `dotnet test` run rewrote
+`src/CyberAus.OpenWAF.Web/packages.lock.json`; it was reverted with `git checkout`.
+`specs/001-appliance/handoff-001.md` shows as modified in the working tree; this run did
+not touch it and it is left for its owner.
+
+Stopping point and next action are unchanged: 001 installs `deploy/management/compose.yaml`
+and supervises `grants.py watch`; call sites for `grants.py use` remain open in 001, 005,
+008 and 006; then T007 and T008 run on the installed profile.

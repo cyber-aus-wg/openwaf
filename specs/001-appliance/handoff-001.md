@@ -126,6 +126,42 @@ Shared files that need the integration owner (not edited here):
   T015 (need real 004 output and a central collector), T034 (`docs/appliance/` is outside 001's owned
   paths), T036 (owners not available), T037 to T043 (release candidate, needs the other features).
 
+## Update 2026-12-23 (implement pass 5: status re-check, no task ticked)
+
+No code changed and no task ticked. The coordinator's brief listed the Windows, site-owner and
+owner-decision tasks as skipped (T014, T015, T017, T020, T023, T025 to T027, T029, T031 to T033) and
+the SEC gates T037 to T042 as skipped. The stale container was not touched.
+
+Checked against code and the host:
+
+- `compose.yaml` has no `setup-api` service, so T047 stays open (waits on 006).
+- `docker ps -a`: `openwaf-004-us3-53eac6-logging-1` is still Up (004 owner decision open, assessment
+  item 1). Also present and not touched: `openwaf-004-us3-53eac6-exporter-1` (Exited 137),
+  `openwaf-004-us3-53eac6-collector-1` (Exited 0) and `openwaf-candidate-d942219f95c7` (Created). None of
+  these belong to 001 and none were stopped or removed.
+- No `build/execution-manifest` target and no build pipeline exists, so T022 and T024 cannot be closed.
+- The rollback gate (T021) and per-container reporting (T016, T018) wait on the owner decisions in
+  `specs/BLOCKERS-assessment-2026-12-23.md`, items 1 and 2. The coordinator's brief forbids implementing
+  them without that decision.
+- T004, T008, T012, T028, T030, T035 need separate peers, Goss, an independent report, or the physical
+  or customer hosts. None was run in this pass.
+- T001 and T036 need an independent reviewer or the named owners.
+- T034 needs `docs/appliance/`, which is outside 001's owned paths.
+- T037 to T043 need the other features and the SEC gates.
+
+Test run this pass (feature suite only):
+
+| Command | Result |
+| --- | --- |
+| `tools/test.sh appliance` | Passed, rc 0: us1 21, us2 128, us3 12, support 15, composition 4, evidence 14. Log: `evidence/001-appliance/implement-pass-5/suite-appliance.log` |
+
+**Stopping point:** unchanged from implement pass 4. Open tasks are listed in the Outstanding work table.
+
+**Next action:** no unblocked task remains for this agent. Owner decision on assessment items 1 and 2
+(stale 004 container; predecessor inventory for the rollback gate) unlocks T016, T018 and T021. The 006
+`setup-api` service unlocks T047. Site and independent-verifier work unlocks T001, T004, T008, T012, T035
+and T036. A build owner for `build/` unlocks T022 and T024.
+
 ## Next action
 
 Next, in this order: (1) the site's identity secrets and user file (site values, not

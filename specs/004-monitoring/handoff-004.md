@@ -1,6 +1,16 @@
 # 004 · Monitoring and incident response · Handoff
 
-**Last updated**: 2026-12-23 (session 5) · **Branch**: experimental · **Revision**: uncommitted
+**Last updated**: 2026-12-23 (session 6) · **Branch**: experimental · **Revision**: uncommitted
+
+## Session 6 (2026-12-23) · delegated implement pass (Haiku agent)
+
+No code, test or tick changed. Feature pointer set to specs/004-monitoring for the session and restored to specs/001-appliance afterwards.
+
+- Test run: `PATH=/git/openwaf/.venv/bin:$PATH tools/test.sh monitoring` (the repository `.venv` provides jmespath 1.0.1 and PyYAML). Exit 0, `== monitoring passed`. us1 47 OK (94 s), us2 7 OK (134 s; restart lost in flight 6; saturation spool 144 KiB, missing 856 = discarded 856), us3 12 OK (146 s), delivery 3 OK (149 s). No skipped check this time because jmespath was on the interpreter. Log kept in the agent scratchpad, not in the feature evidence folder.
+- Re-check against tasks.md: every open task still lacks its named evidence, so none is ticked. Reasons are unchanged from session 5 and listed below.
+- T004 clause "Check recovery and reconcile unique event IDs" and "observe producer, independently administered collector, monitoring status and the separate test recipient" still need case observations on an appliance. `delivery` is already present in `tools/test.sh` (line 34), so the earlier request for that entry is met.
+- T024 and T026 remain blocked. The test VM (`tools/replica.sh`) was not started and auditd was not installed in this session, because that changes a host.
+- Not done in this session: T027 product work (case, evidence IDs, owner, timers, escalation) and T021 (policy version, operator actor, audit path). Both need product changes that this pass did not start.
 
 ## Session 5 (2026-12-23) · delegated pass over open tasks
 
