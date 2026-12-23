@@ -2,7 +2,81 @@
 
 **Last updated**: 2026-12-23 · **Branch**: experimental · **Revision**: uncommitted (on d3729a0)
 
-## Session 5 (2026-12-23, speckit-implement run for 006): current checkpoint
+## Session 6 (2026-12-23, speckit-implement run for 006): current checkpoint
+
+Newest first. Read this section first. No task was ticked in this session.
+
+### T049 (WIZ-13 RED): written and red, NOT ticked
+
+New `tests/006-wizard/browser/SetupExperienceTests.cs`, 14 cases (11 methods): phone drawer
+(opens, keeps focus inside, Escape returns focus to its button), desktop timeline shown once
+beside one card, keyboard (skip link first, a step change focuses the new heading, focus never
+orphaned), 200% zoom (halved viewport), long labels at 320, 600 and 1280 px, system theme in
+dark and light, the Theme control, a stopped API (`/api/setup/**` aborted), blocked WebAssembly
+(`*.wasm` aborted), a lost identity (`/api/setup/**` answers 401), and help and recovery links
+that stay on the appliance with no request leaving it.
+
+Red for the intended reason, 14 of 14, none passing: `/setup` is not mounted, and the host page
+has no static fallback, so the timeline, the menu button, the headings and the three alerts are
+"element(s) not found" after the 60-second first-render wait.
+
+Why it is not ticked. The task text is not wholly met:
+
+- **"Protection continues"** is asserted only as text the page must show. That an allowed
+  request still reaches the origin while the setup API is stopped needs a running gateway, which
+  the card host does not have. Not observed, not claimed.
+- **"Local guide and separate recovery routes work"**: the cases assert that the links are
+  same-origin, under `/docs/` and `/docs/recovery/`, and open no new window. They do not follow
+  the links: `serve.py` answers every unknown path with `index.html`, so a followed link would
+  pass on anything. The routes need the 003 management service to be judged.
+- **Long labels and lost identity use `?state=`** (`review-long-labels`, `review`), the same
+  undecided seam as the T047 cases. If the owner rules it out, these two cases change with them.
+
+Wording the cases expect from T050 (change the test and the page together if the owner prefers
+other words): "Open setup progress", "Close", "Skip to content", "Theme" with menu items "Dark"
+and "Light", "Local help", "Setup guide", "Recovery guide", "Open components", "Setup is
+unavailable", "Protection continues with the active configuration", "OpenWAF setup could not
+start in this browser", "Your session has ended", "Sign in again".
+
+### Card gate filter changed
+
+The browser project now holds two red classes. The card gate (T046 reading) is:
+`tests/006-wizard/run-browser.sh --filter "FullyQualifiedName!~SetupSequenceTests&FullyQualifiedName!~SetupExperienceTests"`.
+The unfiltered run, and `tools/test.sh wizard`, are red until T048 and T050.
+
+### Blockers: recommendations written, nothing decided
+
+`specs/BLOCKERS-assessment-2026-12-23.md`, item 3 (T048) and item 4 (T001):
+
+- T048: the wireframes already say `Pages/Setup.razor` owns `/setup` and `/setup/{Step}` in the
+  web project and restores the saved draft on entry. Recommended: `?state=` stays a test-host
+  seam only and the product page reads no state from the query.
+- T001: an approval record does exist, in `design/constitution-amendment-006-007.md` (status
+  line) and owner decision Q4, not in the registration file where earlier sessions looked. It
+  was written by an agent session, so T001 is left unticked until the owner confirms it.
+
+### Tests executed this session
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `tests/006-wizard/run-browser.sh --filter "FullyQualifiedName~SetupExperienceTests"` | Failed 14 of 14 (intended red), 14 min | `evidence/006-t049-red-run1.log` |
+| `tests/006-wizard/run-browser.sh --filter "FullyQualifiedName!~SetupSequenceTests&FullyQualifiedName!~SetupExperienceTests"` | Passed 57 of 57, 35 s | `evidence/006-t049-cards-after-red.log` |
+
+Not run: `tests/006-wizard/run.sh` (no product or xUnit file changed), the sequence class, and
+the unfiltered browser run. `packages.lock.json` was not changed by these runs (`git status`).
+
+### Stopping point and next action (session 6)
+
+1. Owner: confirm T001 (one line) and the `?state=` seam (assessment item 3).
+2. T048 GREEN: add `Pages/Setup.razor` to the web project and a seeded wrapper in the test host;
+   make the 15 sequence reds pass.
+3. T050 GREEN against the 14 WIZ-13 reds. Before ticking T049, add the two missing observations:
+   the guide and recovery routes followed on the 003 management service, and an allowed request
+   through the gateway while the setup API is stopped.
+4. Each red case waits the full 60 seconds, so the red class takes 14 minutes. Do not shorten
+   the wait to speed it up; it is the same first-render wait as the cards.
+
+## Session 5 (2026-12-23, speckit-implement run for 006)
 
 Newest first. Read this section first; the older sessions below describe the state before it.
 

@@ -168,3 +168,11 @@ is now available for those tasks to use.
 - **003 tick audit**: an independent verifier found that T002 and T003 (ticked earlier) lacked the named fixtures and T012 lacked artwork evidence and link-labelling tests. Fixtures and tests were added for T002 and T003; T012 reverted to unticked. The logo suite must be run with `discover -s tests/administration -p 'test_*contrast.py'` (it does not import as a module path).
 - **006 T048 is blocked on a decision**: the sequenced `/setup` page needs the `?state=` seeded-state contract decided and the cards mounted in the 003 web project. Owner decision needed.
 - **001 rollback gate for T021** needs an owner decision on which inventory describes the predecessor release.
+
+## 2026-12-23 · blocker assessment
+
+- Recommendations for each blocker are in `specs/BLOCKERS-assessment-2026-12-23.md`. Recommendations are not decisions; owners still decide.
+- **Lock-file drift** is most likely a mismatch between the local .NET SDK (10.0.116) and CI (10.0.405). Inferred, not reproduced.
+- **T001 approval**: the 006/007 registration record in `design/constitution-amendment-006-007.md` was written by an agent, so it is not owner approval until the owner confirms it.
+- **Support dates** in `policies/support.json` were checked by the implementing agent against the vendor pages, not independently. An independent check is still needed.
+- **006 card gate** filter now also excludes `SetupExperienceTests`; the WIZ-13 red class takes about 14 minutes to run.

@@ -361,3 +361,29 @@ No task ticked in this pass.
 (pin the line), Grafana, Go, Prometheus, nginx, Playwright and rsyslog base, then build a replacement release
 and pass it through the status check; (4) build pipeline or owner for `build/` to wire the manifest diff, then
 T024; (5) owner decision on the stale 004 container, then T016 and T018.
+
+## Update 2026-12-23 (implement pass 4: blocker assessment, no task ticked)
+
+No code changed and no task ticked in this pass. Every open 001 task was checked against its
+blocker; none can run without an owner decision, another feature, a site role or an
+independent verifier.
+
+- Recommendations for the two 001 decisions (stale 004 container; predecessor inventory for the
+  rollback gate) are in `specs/BLOCKERS-assessment-2026-12-23.md`, items 1 and 2, each with the
+  test to write first. Neither is implemented: they are recommendations, not decisions.
+- The stale container `openwaf-004-us3-53eac6-logging-1` is still present (image ID
+  `05a96fa22254`) and was not removed. T016 and T018 are unchanged.
+- `policies/support.json` dates for Alpine 3.24, Alpine 3.25, Debian 13 (and recovery media)
+  and Python 3.14 were re-read on the vendor pages today and match (assessment item 10). This
+  is a check by the implementing side, not an independent one. The file was not edited.
+- The H-10 expectation named in handoff-002 (`web-broken` offered as `absent`) is already in
+  `tests/appliance/us2/test_appliance_activator.py`; nothing to change.
+
+**Tests run:** `tools/test.sh appliance`: passed (us1 21, us2 128, us3 12, support 15,
+composition 4, evidence 14). Log: `evidence/001-appliance/pass4/suite-appliance.log`.
+
+**Stopping point:** unchanged from implement pass 3.
+
+**Next action:** (1) owner decides assessment items 1 and 2; then write the stated test first
+and implement per-container reporting in `tools/inventory/collect.py` (T016, T018) and the
+revert gate in `activate.py` (T021); (2) the rest of the pass 3 list is unchanged.

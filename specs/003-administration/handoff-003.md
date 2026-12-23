@@ -239,3 +239,54 @@ Stopping point and next action are unchanged: 001 installs
 `deploy/management/compose.yaml` and supervises `grants.py watch`; then T007 and
 T008 run on the installed profile. Call sites for `grants.py use` remain open in 001, 005,
 008 and 006.
+
+## Delegated run, 2026-12-23 (fourth: T012 link labelling and artwork checks, no task ticked)
+
+Feature pointer set to `specs/003-administration`; prerequisites checked.
+
+**T012 (TASK-PORT-02), tests added, not ticked.** New
+`tests/administration/us2/test_link_labelling.py` (12 tests, run by `run.sh` through `us2`):
+
+- The labelling rule itself, with a positive control and six named defects.
+- Every published page (release A, guides plus the synthetic extension) keeps the rule: an
+  external link is HTTPS, ends with "(external website)" and carries `noreferrer noopener`; a
+  local link is not labelled external and opens no new window.
+- Inline, autolink, bare and reference-style external links are all labelled by the render
+  hook. A raw HTML anchor is not rendered at all.
+- The Blazor source has exactly one external link (the upstream link in `Home.razor`), labelled
+  and with `rel`. An upstream address that is not HTTPS is refused as `UNSAFE_LINK`.
+- Artwork: `artwork/logo.png` is a square PNG of at least 512 px; `logo-dark.png` and the badge
+  are reproduced exactly by `tools/artwork.py` from the originals; the dark variant has the
+  same transparency; the published portal ships byte-identical copies; the menu and guides
+  reference them.
+
+These tests passed on the existing product, so there is no red against a missing feature. The
+red shown is by mutation: with the label and `rel` removed from the render hook and from
+`Home.razor`, two tests fail (`run3-mutation-label-removed.log`); both files were restored.
+One test of mine was wrong and was removed after its first run (`run1-first.log`, 1 failure):
+it required an external reference in the shipped guides, but the upstream reference is in the
+menu, not the guides. The injected-link test is the positive control instead.
+
+Evidence: `evidence/003-administration/2026-12-23/t012/` (`run1-first.log`,
+`run2-after-test-correction.log` 12 OK, `run3-mutation-label-removed.log` 2 failures,
+`run4-us2-all.log` us2 24 OK).
+
+Not met, so T012 stays open:
+
+- **"Final" artwork.** The spec says the artwork owner supplies the final square PNG. No record
+  says the current `artwork/logo.png` is that final file (owner decision Q6 approves the group
+  mark and puts `artwork/` outside the MIT grant; it does not name the product logo as final).
+  Needs one line from the owner.
+- **"Labelled if it tracks latest"** (`design/OpenWAF-portal.md`). The three upstream addresses
+  in `portal/data/components.json` are unversioned, and the label does not say so. Saying so
+  needs a field in the shared `portal-entry` contract (strict, `additionalProperties: false`),
+  which changes only through CONTRIBUTING. Not changed here.
+- The link rule in the running menu is read from source, not from a browser. The browser suite
+  (live stack) was not run in this session.
+
+Not run in this session: xUnit, us1, us3, access-coverage, the live `access` suite and the
+browser suite. Their earlier results stand as recorded and are not re-verified here.
+
+Stopping point and next action for the other tasks are unchanged. For T012: owner confirms the
+final logo; the integration owner agrees a `portal-entry` field for an upstream reference that
+tracks latest, then 003 writes that test first.
