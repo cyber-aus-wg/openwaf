@@ -48,6 +48,11 @@ An implementer:
 | `deploy/monitoring/`, `tests/monitoring/`, `docs/monitoring/` | 004 |
 | `deploy/maintenance/`, `tools/maintenance/`, `tools/recovery/` | 005 |
 | `tests/maintenance/`, `tests/release/`, `docs/maintenance/` | 005 |
+| `src/CyberAus.OpenWAF.Api/`, `src/CyberAus.OpenWAF/Setup/`, `tests/006-wizard/` | 006 |
+| `deploy/docker/`, `tests/007-docker/` | 007 |
+| `src/CyberAus.OpenWAF/RuleUpdates/`, `tools/maintenance/rule_updates/`, `tests/maintenance/rule_updates/`, `tests/fixtures/rule-updates/` | 008 |
+| `tools/consolidation/`, `tests/consolidation/`, `src/CyberAus.OpenWAF.Services/`, `src/CyberAus.OpenWAF.Cli/`, `src/CyberAus.OpenWAF.Telemetry/` | 009; changes to another feature's paths are agreed with its owner |
+| `ops/`, `runbooks/` | Integration owner (owners pending assignment per status.md) |
 
 Shared files change only through the integration owner: `AGENTS.md`, `README.md`, the constitution, `schemas/`,
 `tests/fixtures/`, the shared assembly `src/CyberAus.OpenWAF/`, solution files,
@@ -59,6 +64,9 @@ Known overlaps to settle before parallel work starts:
 
 - `deploy/debian/apt/` is a 005 task target inside a 001 folder. 005 supplies
   the fragment; 001 integrates it.
+- 006 adds views under `src/CyberAus.OpenWAF.Web/`, which 003 owns, and code in
+  the shared assembly. 007 extends the renderer that 001 owns. Agree these with
+  the owner first.
 - `release-manifest.json` is named by SEC-01 in every backlog. 005 produces the
   manifest; other features supply their component identities to it.
 - `ops/`, `build/`, `config/`, `commissioning/`, `runbooks/`, `records/` and
@@ -81,8 +89,8 @@ other features supply service fragments under their own `deploy/` folder.
 Features are built concurrently and integrated in this order: protection
 (001, 002, 004), independent verification (Goat and Trex) alongside
 administration (003), maintainability (005, with unattended changes enabled
-only after recovery is proven), then release readiness with SEC-01 through
-SEC-06.
+only after recovery is proven), then the setup wizard (006) and Docker
+distribution (007), then rule updates (008), then consolidation (009), then release readiness with SEC-01 through SEC-06.
 
 ## Contract changes
 

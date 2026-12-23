@@ -1,0 +1,9 @@
+# Test overlay for 007, IPv6 cases only (never used by IPv4 cases or any variant): the gateway's
+# network gets an IPv6 subnet, so the origin and the gateway have IPv6 addresses there. The
+# host-side listener is ::1. Run inside the disposable replica only (docs/test-vm.md).
+networks:
+  back:
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: fd00:7007:1::/64

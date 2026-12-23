@@ -4,3 +4,8 @@ jsonschema==4.19.2
 jsonschema-specifications==2025.9.1
 referencing==0.37.0
 rpds-py==2026.9.1
+cryptography==46.0.5
+jmespath==1.0.1
+# Required by the host-tool check in tools/install-dev-tools.sh; no test imports it.
+pytest==9.0.2
+PyYAML==6.0.3

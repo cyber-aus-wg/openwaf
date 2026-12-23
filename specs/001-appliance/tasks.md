@@ -35,6 +35,16 @@ Phase 3 work can start as soon as its listed dependencies exist. Complete the re
 - [ ] T014 [US3] `tests/appliance/execution/` — Connect the reviewed execution fixtures to the runtime and 004 collector. Preserve allowed and denied results for each location and record unsupported coverage separately.
 - [ ] T015 [US3] Check SC-001-03. Use a controlled policy and disposable packages. Record the actual enforcement decision and central receipt. Revert test-only trust and check the original policy. Store the redacted run and failure history under the feature evidence reference.
 
+### US2 · Accept setup activation requests
+
+Added for decision D1 of the [006/007 amendment](../../design/constitution-amendment-006-007.md). Run in order, after T011. 006 T041 and T042 use the T044 contract; T042 needs the T046 service for its real activation.
+
+- [X] T044 [US2] `schemas/activation-request.schema.json`, `tests/fixtures/` — Agree the request and result contract for FR-001-09 with 006 and 002: draft digest, expected revision, operation ID, how the candidate is named on the volume, result states and safe error codes. Add one accepted and several rejected examples. Unknown fields are rejected.
+- [X] T045 [US2] Write failing assertions under `tests/appliance/us2/` for `FR-001-09`. Cover `HOST-04`. Use a stand-in activator that records every call: stale revision, digest mismatch, replayed operation ID with the same and a changed payload, unknown field, oversized file, symbolic link and path traversal, concurrent requests and interruption at each step. Every refusal makes zero activation calls. Confirm the intended failure.
+- [X] T046 [US2] `deploy/appliance/activation/` — Implement the host service for FR-001-09. Treat the volume as untrusted input. Revalidate the candidate with the 002 validator and approved signed policies, record intent before any change, activate through the existing staged path and write the result. Reconcile observed state before any retry.
+- [ ] T047 [US2] `deploy/debian/systemd/`, `deploy/appliance/`, `compose.yaml` — Install the service and its dedicated volume. Only the setup API may write requests; it cannot write results. Add no listener, runtime socket or host mount to any container, and extend the rendered-composition policy check to reject them. Where the service is not installed, the setup API reports that activation is unavailable.
+- [X] T048 [US2] On the test VM, check `HOST-04` with the real gateway: one accepted change, each refusal, a restart during activation and a removed service. Observe the active revision, routes and origin receipts independently. Store the redacted run and failure history under the feature evidence reference.
+
 ## 3. Control implementation and operator verification
 
 Use the order IDs for cross-feature dependencies. Each order binds a product or integration deliverable, customer work and an independently checkable result. For an external control, implement the evidence intake and verify the site outcome separately. A fixture alone cannot satisfy the site obligation. Store evidence under the protected deployment and run prefix. A filename below is the evidence leaf.

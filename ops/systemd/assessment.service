@@ -1,0 +1,15 @@
+[Unit]
+Description=OpenWAF: assess enrolled assets
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /opt/openwaf/tools/maintenance/assessment/job.py /var/lib/openwaf/maintenance/assessment.job.json --interval-hours 12 --retries 2 -- /usr/bin/python3 -I /opt/openwaf/tools/maintenance/assessment/assess.py run /etc/openwaf/assessment.json /var/lib/openwaf/maintenance
+StateDirectory=openwaf/maintenance
+StateDirectoryMode=0700
+Environment=TRIVY_CACHE_DIR=/var/lib/openwaf/maintenance/trivy
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+TimeoutStartSec=2h

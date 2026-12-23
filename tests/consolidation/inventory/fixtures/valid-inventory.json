@@ -1,0 +1,60 @@
+{
+  "schema": "openwaf.inventory/1",
+  "approval": {
+    "approvedBy": "Synthetic approver",
+    "approvedAt": "2026-12-23T00:00:00Z",
+    "reference": "SYNTH-009-INV-FIXTURE"
+  },
+  "entries": [
+    {
+      "id": "base-layer",
+      "kind": "layer",
+      "origin": "Synthetic fixture (tests/consolidation/inventory)",
+      "licence": "MIT",
+      "version": "1.0.0-test",
+      "support": {"status": "supported", "until": "2099-12-31"},
+      "platform": "linux/amd64",
+      "digest": "sha256:aa57f8eb61f3ba3c4b2f60cedc42324d97180123489c7ce79fa7944d946ed938",
+      "purpose": "Synthetic inherited base layer",
+      "owner": "Synthetic test owner"
+    },
+    {
+      "id": "policy-layer",
+      "kind": "layer",
+      "origin": "Synthetic fixture (tests/consolidation/inventory)",
+      "licence": "MIT",
+      "version": "1.0.0-test",
+      "support": {"status": "supported", "until": "2099-12-31"},
+      "platform": "linux/amd64",
+      "digest": "sha256:7c543d56a632ae2f1246587dd3a716b3a5dfe48050f0143ec1552e1ad885e397",
+      "purpose": "Synthetic policy layer",
+      "owner": "Synthetic test owner"
+    },
+    {
+      "id": "gateway-image",
+      "kind": "image",
+      "origin": "Synthetic fixture (tests/consolidation/inventory)",
+      "licence": "MIT",
+      "version": "1.0.0-test",
+      "support": {"status": "supported", "until": "2099-12-31"},
+      "platform": "linux/amd64",
+      "digest": "sha256:1adce60e2787989da1eb72582b17499b24e8b10595c1fb0501640e4aa01d575b",
+      "purpose": "Synthetic gateway image for inventory tests",
+      "owner": "Synthetic test owner",
+      "layers": ["base-layer", "policy-layer"]
+    },
+    {
+      "id": "gateway-helper",
+      "kind": "mounted-binary",
+      "origin": "Synthetic fixture (tests/consolidation/inventory)",
+      "licence": "MIT",
+      "version": "1.0.0-test",
+      "support": {"status": "supported", "until": "2099-12-31"},
+      "platform": "linux/amd64",
+      "digest": "sha256:c6cd7455275e02fe91ea699a999e9b5fd0cafa00e2d1d5e46fc07d68f31540eb",
+      "purpose": "Synthetic helper mounted into the gateway at its container path",
+      "owner": "Synthetic test owner",
+      "path": "/usr/local/bin/gateway-helper"
+    }
+  ]
+}

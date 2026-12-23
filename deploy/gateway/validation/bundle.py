@@ -25,6 +25,7 @@ import contracts  # noqa: E402
 CRS_VERSION = "4.25.2"
 SIGNED = ("policy.json", "probes.json", "settings.json")
 RULE_PATH = re.compile(r"rules/[a-z0-9][a-z0-9._-]*\.conf")
+LIMIT_KEYS = ("bodyBytes", "connectSeconds", "readSeconds")
 FORBIDDEN = re.compile(r"ctl:|exec:|@inspectFile|@pmFromFile|@pmf |@ipMatchFromFile|@rbl", re.I)
 
 
@@ -54,6 +55,22 @@ def rule_ids(statement):
 def blocking(statement):
     actions = re.findall(r'"([^"]*)"\s*$', statement)
     return bool(actions and re.search(r"(^|,)\s*(deny|block|drop|redirect)\b", actions[0]))
+
+
+def check_limits(limits):
+    """Optional owner-approved budgets: `defaults` and `maximums`, each with the three site limits as
+    positive integers, and no default above its maximum. Absent means no maximum is enforced."""
+    if limits is None:
+        return None
+    well_formed = isinstance(limits, dict) and set(limits) == {"defaults", "maximums"}
+    for part in ("defaults", "maximums") if well_formed else ():
+        values = limits[part]
+        well_formed = well_formed and isinstance(values, dict) and set(values) == set(LIMIT_KEYS) and all(
+            type(values[k]) is int and values[k] >= 1 for k in LIMIT_KEYS)
+    if not well_formed or any(limits["defaults"][k] > limits["maximums"][k] for k in LIMIT_KEYS):
+        raise Refused("LIMITS:defaults and maximums need positive integers for bodyBytes, connectSeconds "
+                      "and readSeconds, with no default above its maximum")
+    return limits
 
 
 def signed_bytes(folder):
@@ -90,7 +107,7 @@ def refresh(folder, key):
 
 
 def build(folder, sources, policy, revision, key, approver, approved_at=None, mode="enforce",
-          exceptions=(), rate=None):
+          exceptions=(), rate=None, limits=None):
     folder = Path(folder)
     (folder / "rules").mkdir(parents=True)
     probes = []
@@ -99,7 +116,10 @@ def build(folder, sources, policy, revision, key, approver, approved_at=None, mo
             shutil.copyfile(path, folder / "rules" / path.name)
         probes += json.loads((source / "probes.json").read_text())["probes"]
     (folder / "probes.json").write_text(json.dumps({"probes": probes}, indent=2) + "\n")
-    (folder / "settings.json").write_text(json.dumps({"rate": rate}) + "\n")
+    settings = {"rate": rate}
+    if limits is not None:
+        settings["limits"] = limits
+    (folder / "settings.json").write_text(json.dumps(settings) + "\n")
     approved_at = approved_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     document = {"schemaVersion": "1.0.0", "policy": policy, "revision": revision, "digest": "",
                 "mode": mode, "crsVersion": CRS_VERSION, "rules": [], "exceptions": list(exceptions),
@@ -165,7 +185,8 @@ def load(folder, public_key, now, allow_test_rules=False, allow_detection=False)
     rate = settings.get("rate")
     if rate is not None and not all(type(rate.get(k)) is int and rate[k] >= 1 for k in ("perSecond", "burst")):
         raise Refused("UNSAFE_VALUE:rate")
-    return {"policy": policy, "files": files, "probes": probes, "rate": rate}
+    limits = check_limits(settings.get("limits"))
+    return {"policy": policy, "files": files, "probes": probes, "rate": rate, "limits": limits}
 
 
 def main():
@@ -176,13 +197,16 @@ def main():
     make.add_argument("--source", action="append", required=True)
     make.add_argument("--exceptions", help="JSON file holding the exception list")
     make.add_argument("--rate", help="perSecond:burst")
+    make.add_argument("--limits", help="JSON file with defaults and maximums for the site limits")
     make.add_argument("--mode", default="enforce", choices=["enforce", "detect"])
     for name in ("policy", "revision", "key", "approver"):
         make.add_argument(f"--{name}", required=True)
     a = parser.parse_args()
     rate = dict(zip(("perSecond", "burst"), map(int, a.rate.split(":")))) if a.rate else None
     exceptions = json.loads(Path(a.exceptions).read_text()) if a.exceptions else []
-    build(a.out, a.source, a.policy, a.revision, a.key, a.approver, mode=a.mode, exceptions=exceptions, rate=rate)
+    limits = json.loads(Path(a.limits).read_text()) if a.limits else None
+    build(a.out, a.source, a.policy, a.revision, a.key, a.approver, mode=a.mode, exceptions=exceptions, rate=rate,
+          limits=limits)
 
 
 if __name__ == "__main__":

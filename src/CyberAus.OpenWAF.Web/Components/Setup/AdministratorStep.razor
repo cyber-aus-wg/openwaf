@@ -1,0 +1,37 @@
+@namespace CyberAus.OpenWAF.Web.Components.Setup
+@using CyberAus.OpenWAF.Web.ViewModels.Setup
+
+<section class="setup-card" data-card="administrator" aria-labelledby="administrator-title">
+    <h1 id="administrator-title">Secure OpenWAF</h1>
+
+    <ol class="setup-steps" aria-label="Administrator steps">
+        @foreach (var step in Model.Steps)
+        {
+            <li aria-current="@(step.Current ? "step" : null)" data-done="@step.Done.ToString().ToLowerInvariant()">
+                <span aria-hidden="true">@(step.Done ? "✓" : step.Current ? "→" : "○")</span>
+                <span>@step.Label</span>
+            </li>
+        }
+    </ol>
+
+    @foreach (var issue in Model.Errors)
+    {
+        <MudAlert Severity="Severity.Warning" role="alert" data-code="@issue.Code" Class="mb-3">@issue.Message</MudAlert>
+    }
+
+    <div class="setup-actions">
+        @foreach (var action in Model.Actions)
+        {
+            <MudButton Variant="Variant.Outlined" Class="setup-action" Disabled="@(!action.Enabled)"
+                       OnClick="@(() => Act(action.Id))">@action.Label</MudButton>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public AdministratorViewModel Model { get; set; } = null!;
+
+    [Parameter] public EventCallback<string> OnAction { get; set; }
+
+    private Task Act(string id) => OnAction.InvokeAsync(id);
+}

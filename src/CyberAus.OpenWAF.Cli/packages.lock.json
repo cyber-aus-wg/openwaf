@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "cyberaus.openwaf": {
+        "type": "Project"
+      },
+      "cyberaus.openwaf.services": {
+        "type": "Project",
+        "dependencies": {
+          "CyberAus.OpenWAF": "[1.0.0, )"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0.0",
+  "note": "Synthetic expectations written before the renderer. Codes are proposed names; the owner confirms them with the 006 contract.",
+  "cases": [
+    {"id": "DCK-02-env", "input": "examples/site-env-valid.env", "result": "accepted",
+     "output": "expected/site-valid.json", "mutation": "one site file written"},
+    {"id": "DCK-02-yaml", "input": "examples/site-yaml-valid.yaml", "result": "accepted",
+     "output": "expected/site-valid.json", "mutation": "one site file written"},
+    {"id": "DCK-02-missing-trust", "input": "examples/invalid/missing-trust.env", "result": "refused",
+     "code": "MISSING_REQUIRED", "field": "OPENWAF_TRUST_REF", "mutation": "none"},
+    {"id": "DCK-02-missing-hostname", "input": "examples/invalid/missing-hostname.env", "result": "refused",
+     "code": "MISSING_REQUIRED", "field": "OPENWAF_HOSTNAME", "mutation": "none"},
+    {"id": "DCK-02-missing-policy", "input": "examples/invalid/missing-profile.env", "result": "refused",
+     "code": "MISSING_REQUIRED", "field": "OPENWAF_PROFILE", "mutation": "none"},
+    {"id": "DCK-02-hostname-path", "input": "examples/invalid/hostname-with-path.env", "result": "refused",
+     "code": "INVALID_VALUE", "field": "OPENWAF_HOSTNAME", "mutation": "none"},
+    {"id": "DCK-02-unsupported-option", "input": "examples/invalid/unsupported-option.env", "result": "refused",
+     "code": "UNSUPPORTED_OPTION", "field": "OPENWAF_VERIFY_TLS", "mutation": "none"},
+    {"id": "DCK-02-duplicate-hostname", "input": "examples/invalid/duplicate-hostname.yaml", "result": "refused",
+     "code": "DUPLICATE_HOSTNAME", "field": "sites[1].hostname", "mutation": "none"},
+    {"id": "DCK-02-mixed-sources", "inputs": ["examples/site-env-valid.env", "examples/invalid/mixed-sources.yaml"],
+     "result": "refused", "code": "CONFLICTING_WRITERS", "field": "sites", "mutation": "none"},
+    {"id": "DCK-02-inline-key", "input": "examples/invalid/inline-key-material.env", "result": "refused",
+     "code": "SECRET_IN_INPUT", "field": "OPENWAF_TLS", "mutation": "none"}
+  ]
+}

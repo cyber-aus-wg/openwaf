@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maintenance tasks (Maintenance) | OpenWAF</title>
+<meta name="description" content="Under development; these steps have not been exercised on an installed host.">
+<link rel="canonical" href="https://cyber-aus-wg.github.io/openwaf/maintenance/how-to.html">
+<link rel="alternate" type="text/markdown" href="../markdown/guides/maintenance/how-to.md">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/openwaf-icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../assets/brand/openwaf-icon-16.png">
+<link rel="apple-touch-icon" href="../assets/brand/openwaf-icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="home" href="../" aria-label="OpenWAF home"><img src="../assets/brand/openwaf-logo.png" alt="" width="76" height="60"></a>
+<nav aria-label="Main"><ul>
+<li><a href="../#features">Features</a></li>
+<li><a href="../deployment/">Deployment</a></li>
+<li><a href="../guides/" aria-current="page">Guides</a></li>
+<li><a href="../about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+</ul></nav>
+</div></header>
+<main id="main" class="wrap guides">
+<h1 id="maintenance-tasks">Maintenance tasks</h1>
+<p>Under development; these steps have not been exercised on an installed host.</p>
+<h2 id="run-an-assessment-now">Run an assessment now</h2>
+<p><code>systemctl start assessment.service</code>, then read <code>gaps</code> in
+<code>/var/lib/openwaf/maintenance/scan-coverage.json</code>. A gap means that part is not covered.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Gap</th>
+					<th>Do</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>feed:NAME:...</code></td>
+					<td>Check the source and <code>feeds/NAME.feed.json</code>, then start <code>advisories.service</code></td>
+			</tr>
+			<tr>
+					<td><code>ASSET:NO_REPORT</code></td>
+					<td>Supply the vendor report</td>
+			</tr>
+			<tr>
+					<td><code>ASSET:SCAN_FAILED</code></td>
+					<td>Read <code>reason</code> for the asset under <code>reports</code></td>
+			</tr>
+			<tr>
+					<td><code>ASSET:UNSUPPORTED</code></td>
+					<td>Obtain vendor evidence; a scanner does not cover all of it</td>
+			</tr>
+			<tr>
+					<td><code>ASSET:SCANNER_DATA_STALE</code></td>
+					<td>Read <code>scanner-db.json</code>, then start <code>advisories.service</code></td>
+			</tr>
+			<tr>
+					<td><code>ASSET:REPORT_PREDATES_FEED</code> or <code>_CHANGE</code></td>
+					<td>Assess again</td>
+			</tr>
+			<tr>
+					<td><code>escalation:NO_OWNER</code></td>
+					<td>Name the escalation owner</td>
+			</tr>
+	</tbody>
+</table>
+<h2 id="check-from-outside-the-appliance">Check from outside the appliance</h2>
+<pre><code>python3 tools/maintenance/assessment/assess.py overdue assessment.json scan-coverage.json
+</code></pre>
+<p>Exit status 1 lists assets whose assessment is late or missing. Run it from a monitor that
+does not depend on the appliance&rsquo;s timers, on a copy of the coverage file.</p>
+<h2 id="import-advisories-offline">Import advisories offline</h2>
+<p>See <a href="https://github.com/cyber-aus-wg/openwaf/blob/main/ops/advisories/README.md">advisory sources</a>.</p>
+
+<p class="markdown"><a href="../markdown/guides/maintenance/how-to.md">View Markdown</a></p>
+</main>
+<footer><div class="wrap">
+<ul>
+<li><a href="../guides/">Guides</a></li>
+<li><a href="../about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+<li><a href="../llms.txt">Documentation for AI agents</a></li>
+</ul>
+<a class="publisher" href="https://www.linkedin.com/groups/40991368/" aria-label="CyberAus on LinkedIn"><span>Published by</span><img src="../assets/brand/cyberaus-logo.png" alt="" width="48" height="48"></a>
+</div></footer>
+</body>
+</html>

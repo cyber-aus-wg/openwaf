@@ -1,0 +1,22 @@
+# Installed only where the setup wizard may activate. activation-requests.env
+# holds the site's OPENWAF_STATE, OPENWAF_SECRETS, OPENWAF_POLICY_KEY,
+# OPENWAF_BUNDLES ("--bundle DIR ...") and OPENWAF_COMPOSE (compose arguments),
+# with any variable those compose files need.
+[Unit]
+Description=OpenWAF: apply waiting setup activation requests
+After=openwaf-admit.service docker.service
+Requires=docker.service
+# Every request starts the unit; the default start limit would leave it failed.
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+# The group the gateway runs as: release files must be readable by it.
+Environment=OPENWAF_GID=101
+Environment="OPENWAF_READINESS=/usr/bin/python3 -I /opt/openwaf/deploy/appliance/activation/readiness.py"
+EnvironmentFile=-/etc/openwaf/activation.env
+EnvironmentFile=/etc/openwaf/activation-requests.env
+ExecStart=/usr/bin/python3 -I /opt/openwaf/deploy/appliance/activation/request_service.py --volume /srv/openwaf/activation --state /var/lib/openwaf-activation --appliance-state /var/lib/openwaf --gateway-state ${OPENWAF_STATE} --secrets ${OPENWAF_SECRETS} --public-key ${OPENWAF_POLICY_KEY} --readiness ${OPENWAF_READINESS} $OPENWAF_BUNDLES --compose $OPENWAF_COMPOSE
+
+[Install]
+WantedBy=multi-user.target

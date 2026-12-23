@@ -14,6 +14,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 import verify_repository  # noqa: E402
 
 MATRIX = "specs/control-matrix.json"
+CROSSWALK = "specs/006-007-controls.md"
+RULE_PLAN = "specs/008-rule-updates/plan.md"
+CON_PLAN = "specs/009-consolidation/plan.md"
 
 
 class VerifyRepositoryTests(unittest.TestCase):
@@ -115,6 +118,80 @@ class VerifyRepositoryTests(unittest.TestCase):
     def test_missing_security_gate(self):
         self.replace("specs/004-monitoring/tasks.md", "SEC-04 ·", "Repair ·")
         self.assert_rejected("specs/004-monitoring/tasks.md", "SEC-04")
+
+    def test_missing_registered_feature(self):
+        shutil.rmtree(self.copy / "specs/007-docker")
+        self.assert_rejected("specs/007-docker/spec.md", "missing")
+
+    def test_missing_wizard_task(self):
+        self.write("specs/006-wizard/tasks.md",
+                   self.text("specs/006-wizard/tasks.md").replace("FR-006-02", "the requirement"))
+        self.assert_rejected("FR-006-02", "no implementation task")
+
+    def test_broken_docker_case(self):
+        self.replace("specs/007-docker/spec.md", "| DCK-01 | [Inherited]", "| DCK-99 | [Inherited]")
+        self.assert_rejected("FR-007-01", "unknown test case DCK-99")
+
+    def test_missing_inherited_control_row(self):
+        row = next(line for line in self.text(CROSSWALK).splitlines() if line.startswith("| FR-006-03 |"))
+        self.replace(CROSSWALK, row + "\n", "")
+        self.assert_rejected(CROSSWALK, "FR-006-03", "no inherited control row")
+
+    def test_missing_inherited_control_link(self):
+        self.replace("specs/007-docker/spec.md", "DCK-02 | [Inherited](../006-007-controls.md)", "DCK-02 | none")
+        self.assert_rejected("FR-007-02", "does not link the control crosswalk")
+
+    def test_unknown_inherited_work_order(self):
+        self.replace(CROSSWALK, "| INV-10 |\n", "| INV-99 |\n")
+        self.assert_rejected(CROSSWALK, "unknown work order INV-99")
+
+    def test_inherited_case_differs_from_specification(self):
+        self.replace(CROSSWALK, "| FR-007-01 | DCK-01 |", "| FR-007-01 | DCK-02 |")
+        self.assert_rejected(CROSSWALK, "FR-007-01", "case differs")
+
+    def test_missing_rule_update_feature_file(self):
+        (self.copy / "specs/008-rule-updates/plan.md").unlink()
+        self.assert_rejected("specs/008-rule-updates/plan.md", "missing")
+
+    def test_missing_rule_update_task(self):
+        self.write("specs/008-rule-updates/tasks.md",
+                   self.text("specs/008-rule-updates/tasks.md").replace("FR-008-02", "the requirement"))
+        self.assert_rejected("FR-008-02", "no implementation task")
+
+    def test_broken_rule_update_case(self):
+        self.replace("specs/008-rule-updates/spec.md", "| RULE-01 | [Inherited]", "| RULE-99 | [Inherited]")
+        self.assert_rejected("FR-008-01", "unknown test case RULE-99")
+
+    def test_missing_rule_update_control_row(self):
+        row = next(line for line in self.text(RULE_PLAN).splitlines() if line.startswith("| FR-008-03 |"))
+        self.replace(RULE_PLAN, row + "\n", "")
+        self.assert_rejected(RULE_PLAN, "FR-008-03", "no inherited control row")
+
+    def test_unknown_rule_update_work_order(self):
+        self.replace(RULE_PLAN, "| INV-10 EXE-10 |", "| INV-99 EXE-10 |")
+        self.assert_rejected(RULE_PLAN, "unknown work order INV-99")
+
+    def test_missing_consolidation_feature_file(self):
+        (self.copy / "specs/009-consolidation/plan.md").unlink()
+        self.assert_rejected("specs/009-consolidation/plan.md", "missing")
+
+    def test_missing_consolidation_task(self):
+        self.write("specs/009-consolidation/tasks.md",
+                   self.text("specs/009-consolidation/tasks.md").replace("FR-009-17", "the requirement"))
+        self.assert_rejected("FR-009-17", "no implementation task")
+
+    def test_broken_consolidation_case(self):
+        self.replace("specs/009-consolidation/spec.md", "| CON-01 | [Inherited]", "| CON-99 | [Inherited]")
+        self.assert_rejected("FR-009-01", "unknown test case CON-99")
+
+    def test_missing_consolidation_control_row(self):
+        row = next(line for line in self.text(CON_PLAN).splitlines() if line.startswith("| FR-009-03 |"))
+        self.replace(CON_PLAN, row + "\n", "")
+        self.assert_rejected(CON_PLAN, "FR-009-03", "no inherited control row")
+
+    def test_unknown_consolidation_work_order(self):
+        self.replace(CON_PLAN, "| INV-10 INV-11 |", "| INV-99 INV-11 |")
+        self.assert_rejected(CON_PLAN, "unknown work order INV-99")
 
     def test_non_square_logo(self):
         header = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" + (2).to_bytes(4, "big") + (1).to_bytes(4, "big")

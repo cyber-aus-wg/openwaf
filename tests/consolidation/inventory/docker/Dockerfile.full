@@ -1,0 +1,5 @@
+# Synthetic image with an approved base layer and one further layer.
+# Build from the local base tag only; nothing is pulled.
+ARG BASE_REFERENCE
+FROM ${BASE_REFERENCE}
+COPY policy.txt /synthetic/policy.txt

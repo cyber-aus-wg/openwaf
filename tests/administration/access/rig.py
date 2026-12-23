@@ -42,7 +42,7 @@ class Stack:
     def __enter__(self):
         self.folder = Path(tempfile.mkdtemp(prefix="openwaf-003-"))
         self.folder.chmod(0o755)
-        self.project = f"openwaf-003-{os.getpid()}"
+        self.project = "openwaf-003-test"
         self.port = free_port()
         self.url = f"https://{HOST}:{self.port}"
         try:
@@ -171,7 +171,7 @@ def main(argv):
     with Stack() as stack:
         env = {**os.environ, "OPENWAF_E2E_URL": stack.url, "OPENWAF_E2E_SPKI": stack.spki,
                "OPENWAF_E2E_PASSWORD": stack.password, "OPENWAF_E2E_SITE": str(stack.site),
-               "OPENWAF_E2E_PROJECT": stack.project}
+               "OPENWAF_E2E_PROJECT": stack.project, "OPENWAF_E2E_ROOT": str(ROOT)}
         code = subprocess.run(argv[1:], env=env).returncode
         if code:
             print(stack.compose("logs", "--no-color", "--tail", "40"))

@@ -11,7 +11,7 @@ import contracts  # noqa: E402
 
 class SharedExamples(unittest.TestCase):
     def test_every_contract_has_examples(self):
-        self.assertEqual(len(contracts.SCHEMAS), 12)
+        self.assertEqual(len(contracts.SCHEMAS), 16)
         for name in contracts.SCHEMAS:
             self.assertTrue((ROOT / "tests/fixtures" / name / "v1/expected.json").is_file(), name)
 
@@ -23,8 +23,8 @@ class SharedExamples(unittest.TestCase):
             self.assertEqual(present, listed, expected)
             for case in spec["cases"]:
                 with self.subTest(contract=spec["contract"], case=case["file"]):
-                    document = json.loads((expected.parent / case["file"]).read_text())
-                    self.assertEqual(contracts.check(spec["contract"], document, case["context"]), case["expect"])
+                    text = (expected.parent / case["file"]).read_text()
+                    self.assertEqual(contracts.check_text(spec["contract"], text, case.get("context", {})), case["expect"])
 
     def test_missing_contract_is_an_error_not_a_pass(self):
         with self.assertRaises(KeyError):

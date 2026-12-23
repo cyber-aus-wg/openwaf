@@ -1,0 +1,2 @@
+2026-12-23 10:00:00 {"origin":"core.queue","name":"forward queue","size":5,"discarded.full":1,"discarded.nf":0}
+2026-12-23 10:00:00 {"origin":"core.queue","name":"forward queue[DA]","size":0,"discarded.full":0,"discarded.nf":2}

@@ -1,0 +1,91 @@
+@page "/mount/{Card}/{Scenario}"
+@using CyberAus.OpenWAF.Web.Components.Setup
+@using CyberAus.OpenWAF.SetupHost
+@using CyberAus.OpenWAF.Web.ViewModels.Setup
+
+<MudPopoverProvider />
+<main id="main" class="setup-host">
+    @switch (Card)
+    {
+        case "welcome":
+            <WelcomeStep Model="welcome!" OnAction="OnAction" />
+            break;
+        case "administrator":
+            <AdministratorStep Model="administrator!" OnAction="OnAction" />
+            break;
+        case "website":
+            <WebsiteStep Model="website!" OnAction="OnAction" />
+            break;
+        case "certificate":
+            <CertificateStep Model="certificate!" OnAction="OnAction" />
+            break;
+        case "protection":
+            <ProtectionStep Model="protection!" OnAction="OnAction" />
+            break;
+        case "review":
+            <ReviewStep Model="review!" OnAction="OnAction" />
+            break;
+        case "verification":
+            <VerificationStep Model="verification!" OnAction="OnAction" />
+            break;
+        case "completion":
+            <CompletionView Model="completion!" OnAction="OnAction" />
+            break;
+        default:
+            <p role="alert" data-card-missing="@Card">Card not built: @Card</p>
+            break;
+    }
+</main>
+
+@code {
+    private CyberAus.OpenWAF.Web.ViewModels.Setup.WelcomeViewModel? welcome;
+    private CyberAus.OpenWAF.Web.ViewModels.Setup.AdministratorViewModel? administrator;
+    private CyberAus.OpenWAF.Web.ViewModels.Setup.WebsiteViewModel? website;
+    private CyberAus.OpenWAF.Web.ViewModels.Setup.CertificateViewModel? certificate;
+    private CyberAus.OpenWAF.Web.ViewModels.Setup.ProtectionViewModel? protection;
+    private CyberAus.OpenWAF.Web.ViewModels.Setup.ReviewViewModel? review;
+    private CyberAus.OpenWAF.Web.ViewModels.Setup.VerificationViewModel? verification;
+    private CyberAus.OpenWAF.Web.ViewModels.Setup.CompletionViewModel? completion;
+
+    [Parameter] public string Card { get; set; } = "";
+
+    [Parameter] public string Scenario { get; set; } = "";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Card == "website")
+        {
+            website = await CardScenarios.WebsiteAsync(Scenario);
+        }
+        if (Card == "completion")
+        {
+            completion = CardScenarios.Completion(Scenario);
+        }
+        if (Card == "verification")
+        {
+            verification = await CardScenarios.VerificationAsync(Scenario);
+        }
+        if (Card == "review")
+        {
+            review = CardScenarios.Review(Scenario);
+        }
+        if (Card == "protection")
+        {
+            protection = CardScenarios.Protection(Scenario);
+        }
+        if (Card == "certificate")
+        {
+            certificate = await CardScenarios.CertificateAsync(Scenario);
+        }
+        if (Card == "welcome")
+        {
+            welcome = CardScenarios.Welcome(Scenario);
+        }
+        if (Card == "administrator")
+        {
+            administrator = CardScenarios.Administrator(Scenario);
+        }
+    }
+
+    private Task OnAction(string id) => Task.CompletedTask;
+}

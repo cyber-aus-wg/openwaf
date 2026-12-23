@@ -1,0 +1,475 @@
+{
+  "_about": "Sanitised baseline of local images, from read-only docker image inspect on the development host (linux/amd64). Environment values, label values and maintainer contacts are omitted; env and label names are kept. Layer contents were not inspected (no save or export was run).",
+  "daemon": {
+    "serverVersion": "29.10.2",
+    "platform": "linux/amd64"
+  },
+  "images": [
+    {
+      "rawFile": "ghcr.io_coreruleset_modsecurity-crs_sha256_f53985c6fe56a4fc93abd6cb3c4f0753b5c8c9c469445b72dbf50c7f26195ad1.json",
+      "repoDigests": [
+        "ghcr.io/coreruleset/modsecurity-crs@sha256:f53985c6fe56a4fc93abd6cb3c4f0753b5c8c9c469445b72dbf50c7f26195ad1"
+      ],
+      "architecture": "amd64",
+      "os": "linux",
+      "created": "2026-12-20T03:14:21.517848995Z",
+      "user": "nginx",
+      "entrypoint": [
+        "/docker-entrypoint.sh"
+      ],
+      "cmd": [
+        "nginx",
+        "-g",
+        "daemon off;"
+      ],
+      "workingDir": null,
+      "exposedPorts": [
+        "8080/tcp"
+      ],
+      "onBuild": null,
+      "healthcheck": [
+        "CMD-SHELL",
+        "/usr/local/bin/healthcheck"
+      ],
+      "envNames": [
+        "ACCESSLOG",
+        "ANOMALY_INBOUND",
+        "ANOMALY_OUTBOUND",
+        "BACKEND",
+        "BLOCKING_PARANOIA",
+        "CLIENT_BODY_TIMEOUT",
+        "CORS_HEADER_403_ALLOW_METHODS",
+        "CORS_HEADER_403_ALLOW_ORIGIN",
+        "CORS_HEADER_403_CONTENT_TYPE",
+        "CORS_HEADER_403_MAX_AGE",
+        "CORS_HEADER_ACCESS_CONTROL_ALLOW_HEADERS",
+        "DYNPKG_RELEASE",
+        "ERRORLOG",
+        "HTTP2",
+        "HTTP3",
+        "HTTP3_ALT_SVC_PORT",
+        "KEEPALIVE_TIMEOUT",
+        "LD_LIBRARY_PATH",
+        "LOGLEVEL",
+        "METRICSLOG",
+        "METRICS_ALLOW_FROM",
+        "METRICS_DENY_FROM",
+        "MODSEC_ARGUMENTS_LIMIT",
+        "MODSEC_ARGUMENT_SEPARATOR",
+        "MODSEC_AUDIT_ENGINE",
+        "MODSEC_AUDIT_LOG",
+        "MODSEC_AUDIT_LOG_FORMAT",
+        "MODSEC_AUDIT_LOG_PARTS",
+        "MODSEC_AUDIT_LOG_RELEVANT_STATUS",
+        "MODSEC_AUDIT_LOG_TYPE",
+        "MODSEC_AUDIT_STORAGE_DIR",
+        "MODSEC_COOKIE_FORMAT",
+        "MODSEC_DATA_DIR",
+        "MODSEC_DEBUG_LOG",
+        "MODSEC_DEBUG_LOGLEVEL",
+        "MODSEC_DEFAULT_PHASE1_ACTION",
+        "MODSEC_DEFAULT_PHASE2_ACTION",
+        "MODSEC_DISABLE_BACKEND_COMPRESSION",
+        "MODSEC_PCRE_MATCH_LIMIT",
+        "MODSEC_PCRE_MATCH_LIMIT_RECURSION",
+        "MODSEC_REQ_BODY_ACCESS",
+        "MODSEC_REQ_BODY_JSON_DEPTH_LIMIT",
+        "MODSEC_REQ_BODY_LIMIT",
+        "MODSEC_REQ_BODY_LIMIT_ACTION",
+        "MODSEC_REQ_BODY_NOFILES_LIMIT",
+        "MODSEC_RESP_BODY_ACCESS",
+        "MODSEC_RESP_BODY_LIMIT",
+        "MODSEC_RESP_BODY_LIMIT_ACTION",
+        "MODSEC_RESP_BODY_MIMETYPE",
+        "MODSEC_RULE_ENGINE",
+        "MODSEC_STATUS_ENGINE",
+        "MODSEC_TAG",
+        "MODSEC_TMP_DIR",
+        "MODSEC_TMP_SAVE_UPLOADED_FILES",
+        "MODSEC_UNICODE_MAPPING",
+        "MODSEC_UPLOAD_DIR",
+        "MODSEC_UPLOAD_FILE_MODE",
+        "MODSEC_UPLOAD_KEEP_FILES",
+        "NGINX_ALWAYS_TLS_REDIRECT",
+        "NGINX_ENVSUBST_OUTPUT_DIR",
+        "NGINX_HOME",
+        "NGINX_PORT_IN_REDIRECT",
+        "NGINX_VERSION",
+        "NGINX_WORKER_PROCESSES",
+        "NGINX_X_FORWARDED_PORT",
+        "NGINX_X_FORWARDED_PROTO",
+        "NJS_RELEASE",
+        "NJS_VERSION",
+        "PATH",
+        "PKG_RELEASE",
+        "PORT",
+        "PROXY_HOST_HEADER",
+        "PROXY_SSL",
+        "PROXY_SSL_CA_CERT_FILE",
+        "PROXY_SSL_CERT_FILE",
+        "PROXY_SSL_CERT_KEY_FILE",
+        "PROXY_SSL_CIPHERS",
+        "PROXY_SSL_PROTOCOLS",
+        "PROXY_SSL_SERVER_NAME",
+        "PROXY_SSL_VERIFY",
+        "PROXY_SSL_VERIFY_DEPTH",
+        "PROXY_TIMEOUT",
+        "REAL_IP_HEADER",
+        "REAL_IP_PROXY_HEADER",
+        "REAL_IP_RECURSIVE",
+        "RESOLVERS",
+        "RESOLVER_CONFIG",
+        "SERVER_HEADER",
+        "SERVER_NAME",
+        "SERVER_TOKENS",
+        "SET_REAL_IP_FROM",
+        "SSL_CERT_FILE",
+        "SSL_CERT_KEY_FILE",
+        "SSL_CIPHERS",
+        "SSL_CLIENT_CA_CERT_FILE",
+        "SSL_CLIENT_CA_REVOCATION_CHECK",
+        "SSL_CLIENT_CA_REVOCATION_FILE",
+        "SSL_CLIENT_HEADER_PREFIX",
+        "SSL_DH_BITS",
+        "SSL_OCSP_STAPLING",
+        "SSL_PORT",
+        "SSL_PREFER_CIPHERS",
+        "SSL_PROTOCOLS",
+        "SSL_REDIRECT_PORT",
+        "SSL_VERIFY",
+        "SSL_VERIFY_DEPTH",
+        "WORKER_CONNECTIONS"
+      ],
+      "labelKeys": [
+        "maintainer",
+        "org.opencontainers.image.created",
+        "org.opencontainers.image.description",
+        "org.opencontainers.image.licenses",
+        "org.opencontainers.image.revision",
+        "org.opencontainers.image.source",
+        "org.opencontainers.image.title",
+        "org.opencontainers.image.url",
+        "org.opencontainers.image.version"
+      ],
+      "layerCount": 26
+    },
+    {
+      "rawFile": "openwaf-002-browser_test.json",
+      "repoDigests": [
+        "openwaf-002-browser@sha256:c2a195be6640ecbbb03193447ef32757dab1b20a063c90d2dfbd7b00c9097128"
+      ],
+      "architecture": "amd64",
+      "os": "linux",
+      "created": "2026-12-23T06:19:59.514001349Z",
+      "user": "pwuser",
+      "entrypoint": null,
+      "cmd": [
+        "/bin/bash"
+      ],
+      "workingDir": null,
+      "exposedPorts": [],
+      "onBuild": null,
+      "healthcheck": null,
+      "envNames": [
+        "LANG",
+        "LC_ALL",
+        "PATH",
+        "PLAYWRIGHT_BROWSERS_PATH"
+      ],
+      "labelKeys": [
+        "org.opencontainers.image.version"
+      ],
+      "layerCount": 7
+    },
+    {
+      "rawFile": "openwaf-004-rsyslog_test.json",
+      "repoDigests": [
+        "openwaf-004-rsyslog@sha256:28cbf4f672c36e72b0bf65252a7448bef8ea3327a5fd403024afbe8dbf5dcf75"
+      ],
+      "architecture": "amd64",
+      "os": "linux",
+      "created": "2026-12-23T05:27:09.214828508Z",
+      "user": "10514:10514",
+      "entrypoint": [
+        "/bin/sh",
+        "/usr/local/bin/start.sh"
+      ],
+      "cmd": null,
+      "workingDir": null,
+      "exposedPorts": [],
+      "onBuild": null,
+      "healthcheck": null,
+      "envNames": [
+        "PATH"
+      ],
+      "labelKeys": [],
+      "layerCount": 4
+    },
+    {
+      "rawFile": "openwaf_authelia_local.json",
+      "repoDigests": [
+        "openwaf/authelia@sha256:0937c0439004ce6558673f3a67c45a19b1a992a2354ead84e3962e9eaf19bfe3"
+      ],
+      "architecture": "amd64",
+      "os": "linux",
+      "created": "2026-12-23T00:04:49.195932698Z",
+      "user": "8000:8000",
+      "entrypoint": [
+        "authelia"
+      ],
+      "cmd": null,
+      "workingDir": "/app",
+      "exposedPorts": [],
+      "onBuild": null,
+      "healthcheck": null,
+      "envNames": [
+        "PATH",
+        "X_AUTHELIA_CONFIG"
+      ],
+      "labelKeys": [],
+      "layerCount": 4
+    },
+    {
+      "rawFile": "openwaf_exporter_local.json",
+      "repoDigests": [
+        "openwaf/exporter@sha256:12023c73a9787e205eae2bf04ebda594694da40f98864d6774eaf207fef9852a"
+      ],
+      "architecture": "amd64",
+      "os": "linux",
+      "created": "2026-12-23T05:24:50.730716921Z",
+      "user": "10514:10514",
+      "entrypoint": null,
+      "cmd": [
+        "python3"
+      ],
+      "workingDir": null,
+      "exposedPorts": [],
+      "onBuild": null,
+      "healthcheck": null,
+      "envNames": [
+        "LANG",
+        "PATH",
+        "PYTHON_SHA256",
+        "PYTHON_VERSION"
+      ],
+      "labelKeys": [],
+      "layerCount": 5
+    },
+    {
+      "rawFile": "openwaf_grafana_local.json",
+      "repoDigests": [
+        "openwaf/grafana@sha256:e55fe14625e994cc967d18e8cdc2733371fabcb2d5887d02af0a5490c7b4cc81"
+      ],
+      "architecture": "amd64",
+      "os": "linux",
+      "created": "2026-12-23T00:34:57.41827478Z",
+      "user": "472",
+      "entrypoint": [
+        "/usr/share/grafana/bin/grafana",
+        "server",
+        "--homepath=/usr/share/grafana",
+        "--config=/etc/grafana/grafana.ini",
+        "--packaging=docker"
+      ],
+      "cmd": [
+        "cfg:default.log.mode=console"
+      ],
+      "workingDir": "/usr/share/grafana",
+      "exposedPorts": [
+        "3000/tcp"
+      ],
+      "onBuild": null,
+      "healthcheck": null,
+      "envNames": [
+        "GF_PATHS_CONFIG",
+        "GF_PATHS_DATA",
+        "GF_PATHS_HOME",
+        "GF_PATHS_LOGS",
+        "GF_PATHS_PLUGINS",
+        "GF_PATHS_PROVISIONING",
+        "PATH",
+        "SSL_CERT_FILE"
+      ],
+      "labelKeys": [
+        "maintainer",
+        "org.opencontainers.image.source"
+      ],
+      "layerCount": 28
+    },
+    {
+      "rawFile": "openwaf_identity_local.json",
+      "repoDigests": [
+        "openwaf/identity@sha256:d476fb6fb2b7d2341e2a20e969182b036ba50891048a35f2b1ba710b58503fb4"
+      ],
+      "architecture": "amd64",
+      "os": "linux",
+      "created": "2026-12-23T00:04:49.195932698Z",
+      "user": "8000:8000",
+      "entrypoint": [
+        "authelia"
+      ],
+      "cmd": null,
+      "workingDir": "/app",
+      "exposedPorts": [],
+      "onBuild": null,
+      "healthcheck": null,
+      "envNames": [
+        "PATH",
+        "X_AUTHELIA_CONFIG"
+      ],
+      "labelKeys": [],
+      "layerCount": 4
+    },
+    {
+      "rawFile": "openwaf_management_local.json",
+      "repoDigests": [
+        "openwaf/management@sha256:45b0a4b91cd1dae8cbbb51c419d4b81ce54067a7aee68092dd773b406ca6531c"
+      ],
+      "architecture": "amd64",
+      "os": "linux",
+      "created": "2026-12-22T23:48:28.020603217Z",
+      "user": "101:101",
+      "entrypoint": [
+        "/docker-entrypoint.sh"
+      ],
+      "cmd": [
+        "nginx",
+        "-g",
+        "daemon off;"
+      ],
+      "workingDir": "/",
+      "exposedPorts": [
+        "8080/tcp"
+      ],
+      "onBuild": null,
+      "healthcheck": null,
+      "envNames": [
+        "DYNPKG_RELEASE",
+        "NGINX_VERSION",
+        "NJS_RELEASE",
+        "NJS_VERSION",
+        "PATH",
+        "PKG_RELEASE"
+      ],
+      "labelKeys": [
+        "maintainer",
+        "org.opencontainers.image.created",
+        "org.opencontainers.image.description",
+        "org.opencontainers.image.licenses",
+        "org.opencontainers.image.revision",
+        "org.opencontainers.image.source",
+        "org.opencontainers.image.title",
+        "org.opencontainers.image.url",
+        "org.opencontainers.image.version"
+      ],
+      "layerCount": 10
+    },
+    {
+      "rawFile": "openwaf_nginx_local.json",
+      "repoDigests": [
+        "openwaf/nginx@sha256:daa46df673a8909b256b6af9804ed0d2747524cbf6532cba8cede07f4f3cc3a9"
+      ],
+      "architecture": "amd64",
+      "os": "linux",
+      "created": "2026-12-22T23:48:28.020603217Z",
+      "user": "101:101",
+      "entrypoint": [
+        "/docker-entrypoint.sh"
+      ],
+      "cmd": [
+        "nginx",
+        "-g",
+        "daemon off;"
+      ],
+      "workingDir": "/",
+      "exposedPorts": [
+        "8080/tcp"
+      ],
+      "onBuild": null,
+      "healthcheck": null,
+      "envNames": [
+        "DYNPKG_RELEASE",
+        "NGINX_VERSION",
+        "NJS_RELEASE",
+        "NJS_VERSION",
+        "PATH",
+        "PKG_RELEASE"
+      ],
+      "labelKeys": [
+        "maintainer",
+        "org.opencontainers.image.created",
+        "org.opencontainers.image.description",
+        "org.opencontainers.image.licenses",
+        "org.opencontainers.image.revision",
+        "org.opencontainers.image.source",
+        "org.opencontainers.image.title",
+        "org.opencontainers.image.url",
+        "org.opencontainers.image.version"
+      ],
+      "layerCount": 10
+    },
+    {
+      "rawFile": "openwaf_prometheus_local.json",
+      "repoDigests": [
+        "openwaf/prometheus@sha256:50592c1fd3579345ae568d86f962d281e17b98ae33f29e45e547772177d4ab77"
+      ],
+      "architecture": "amd64",
+      "os": "linux",
+      "created": "2026-12-23T00:12:15.636978595Z",
+      "user": "65532:65532",
+      "entrypoint": [
+        "/bin/prometheus"
+      ],
+      "cmd": [
+        "--config.file=/etc/prometheus/prometheus.yml",
+        "--storage.tsdb.path=/prometheus"
+      ],
+      "workingDir": "/prometheus",
+      "exposedPorts": [
+        "9090/tcp"
+      ],
+      "onBuild": null,
+      "healthcheck": null,
+      "envNames": [
+        "PATH",
+        "SSL_CERT_FILE"
+      ],
+      "labelKeys": [
+        "io.prometheus.image.variant",
+        "org.opencontainers.image.authors",
+        "org.opencontainers.image.description",
+        "org.opencontainers.image.documentation",
+        "org.opencontainers.image.licenses",
+        "org.opencontainers.image.source",
+        "org.opencontainers.image.title",
+        "org.opencontainers.image.url",
+        "org.opencontainers.image.vendor"
+      ],
+      "layerCount": 19
+    },
+    {
+      "rawFile": "openwaf_rsyslog_local.json",
+      "repoDigests": [
+        "openwaf/rsyslog@sha256:2f1ecdd04fba55c41c4d9514f86479dd6200d4e3146c7086fca712dc1eb748b1"
+      ],
+      "architecture": "amd64",
+      "os": "linux",
+      "created": "2026-12-22T23:37:26.503787805Z",
+      "user": "10514:10514",
+      "entrypoint": [
+        "/bin/sh",
+        "/usr/local/bin/start.sh"
+      ],
+      "cmd": null,
+      "workingDir": null,
+      "exposedPorts": [],
+      "onBuild": null,
+      "healthcheck": null,
+      "envNames": [
+        "PATH"
+      ],
+      "labelKeys": [],
+      "layerCount": 4
+    }
+  ]
+}

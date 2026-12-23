@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "draftId": "draft-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "installationId": "fixture-a",
+  "siteId": "site-a",
+  "ownerScope": "admin-a",
+  "expectedActiveRevision": "revision-a",
+  "draftVersion": 3,
+  "lastValidStep": "protection",
+  "inputs": {
+    "website": {
+      "publicHostname": "a.example.test",
+      "originAddress": "origin-a.example.test",
+      "originPort": 8443,
+      "expectedName": "origin-a.example.test",
+      "trustReference": "secret:trust/origin-a",
+      "applicationProfile": "generic-https",
+      "trustedProxies": [],
+      "password": "synthetic-canary"
+    },
+    "certificate": {
+      "mode": "stored",
+      "reference": "secret:tls/site-a"
+    },
+    "protection": {
+      "policyId": "policy-a",
+      "policyVersion": "1",
+      "exceptions": []
+    }
+  },
+  "contentDigest": "sha256:37c3ae3b053afd1dadbd795380af9da003bad38ce3aab2701f6f70da304550e1"
+}

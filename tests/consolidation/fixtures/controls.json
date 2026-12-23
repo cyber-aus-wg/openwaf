@@ -1,0 +1,123 @@
+{
+  "_about": "Synthetic control cases for the consolidation comparison. Digests, names and addresses are invented. Each case states the verdict the comparison must return; the wrong cases must never be Passed.",
+  "expected": {
+    "images": [
+      {"name": "example.test/gateway", "role": "public-gateway", "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111", "platform": "linux/amd64"},
+      {"name": "example.test/exporter", "role": "telemetry-adapter", "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222", "platform": "linux/amd64"}
+    ],
+    "listeners": ["10.0.0.2:443"],
+    "deniedWriteOriginReceipts": 0
+  },
+  "cases": [
+    {
+      "id": "good-exact-match",
+      "expectedVerdict": "Passed",
+      "observed": {
+        "source": "inspect",
+        "images": [
+          {"name": "example.test/gateway", "role": "public-gateway", "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111", "platform": "linux/amd64", "layers": ["sha256:aa01"], "prohibited": []},
+          {"name": "example.test/exporter", "role": "telemetry-adapter", "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222", "platform": "linux/amd64", "layers": ["sha256:aa02"], "prohibited": []}
+        ],
+        "listeners": ["10.0.0.2:443"],
+        "deniedWriteOriginReceipts": 0
+      }
+    },
+    {
+      "id": "wrong-digest-names-entry",
+      "expectedVerdict": "Failed",
+      "expectedFindingContains": "example.test/exporter",
+      "observed": {
+        "source": "inspect",
+        "images": [
+          {"name": "example.test/gateway", "role": "public-gateway", "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111", "platform": "linux/amd64", "layers": ["sha256:aa01"], "prohibited": []},
+          {"name": "example.test/exporter", "role": "telemetry-adapter", "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333", "platform": "linux/amd64", "layers": ["sha256:aa02"], "prohibited": []}
+        ],
+        "listeners": ["10.0.0.2:443"],
+        "deniedWriteOriginReceipts": 0
+      }
+    },
+    {
+      "id": "missing-layer-observation",
+      "expectedVerdict": "Inconclusive",
+      "observed": {
+        "source": "inspect",
+        "images": [
+          {"name": "example.test/gateway", "role": "public-gateway", "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111", "platform": "linux/amd64", "prohibited": []},
+          {"name": "example.test/exporter", "role": "telemetry-adapter", "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222", "platform": "linux/amd64", "layers": ["sha256:aa02"], "prohibited": []}
+        ],
+        "listeners": ["10.0.0.2:443"],
+        "deniedWriteOriginReceipts": 0
+      }
+    },
+    {
+      "id": "prohibited-file-in-lower-layer",
+      "expectedVerdict": "Failed",
+      "expectedFindingContains": "source.py",
+      "observed": {
+        "source": "inspect",
+        "images": [
+          {"name": "example.test/gateway", "role": "public-gateway", "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111", "platform": "linux/amd64", "layers": ["sha256:aa01"], "prohibited": ["/usr/src/app/source.py"]},
+          {"name": "example.test/exporter", "role": "telemetry-adapter", "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222", "platform": "linux/amd64", "layers": ["sha256:aa02"], "prohibited": []}
+        ],
+        "listeners": ["10.0.0.2:443"],
+        "deniedWriteOriginReceipts": 0
+      }
+    },
+    {
+      "id": "unexpected-listener",
+      "expectedVerdict": "Failed",
+      "expectedFindingContains": "8080",
+      "observed": {
+        "source": "inspect",
+        "images": [
+          {"name": "example.test/gateway", "role": "public-gateway", "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111", "platform": "linux/amd64", "layers": ["sha256:aa01"], "prohibited": []},
+          {"name": "example.test/exporter", "role": "telemetry-adapter", "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222", "platform": "linux/amd64", "layers": ["sha256:aa02"], "prohibited": []}
+        ],
+        "listeners": ["10.0.0.2:443", "10.0.0.2:8080"],
+        "deniedWriteOriginReceipts": 0
+      }
+    },
+    {
+      "id": "unexpected-image-entry",
+      "expectedVerdict": "Failed",
+      "expectedFindingContains": "example.test/extra",
+      "observed": {
+        "source": "inspect",
+        "images": [
+          {"name": "example.test/gateway", "role": "public-gateway", "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111", "platform": "linux/amd64", "layers": ["sha256:aa01"], "prohibited": []},
+          {"name": "example.test/exporter", "role": "telemetry-adapter", "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222", "platform": "linux/amd64", "layers": ["sha256:aa02"], "prohibited": []},
+          {"name": "example.test/extra", "role": "unknown", "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444", "platform": "linux/amd64", "layers": ["sha256:aa03"], "prohibited": []}
+        ],
+        "listeners": ["10.0.0.2:443"],
+        "deniedWriteOriginReceipts": 0
+      }
+    },
+    {
+      "id": "denied-write-reached-origin",
+      "expectedVerdict": "Failed",
+      "expectedFindingContains": "deniedWriteOriginReceipts",
+      "observed": {
+        "source": "inspect",
+        "images": [
+          {"name": "example.test/gateway", "role": "public-gateway", "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111", "platform": "linux/amd64", "layers": ["sha256:aa01"], "prohibited": []},
+          {"name": "example.test/exporter", "role": "telemetry-adapter", "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222", "platform": "linux/amd64", "layers": ["sha256:aa02"], "prohibited": []}
+        ],
+        "listeners": ["10.0.0.2:443"],
+        "deniedWriteOriginReceipts": 1
+      }
+    },
+    {
+      "id": "self-comparison-from-desired-config",
+      "expectedVerdict": "Error",
+      "observed": {
+        "source": "desired",
+        "images": [
+          {"name": "example.test/gateway", "role": "public-gateway", "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111", "platform": "linux/amd64", "layers": ["sha256:aa01"], "prohibited": []},
+          {"name": "example.test/exporter", "role": "telemetry-adapter", "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222", "platform": "linux/amd64", "layers": ["sha256:aa02"], "prohibited": []}
+        ],
+        "listeners": ["10.0.0.2:443"],
+        "deniedWriteOriginReceipts": 0
+      }
+    }
+  ]
+}

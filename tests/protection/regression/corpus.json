@@ -1,0 +1,13 @@
+[
+ {"name": "punctuation", "method": "POST", "path": "/items", "json": {"description": "O'Brien & Sons, \"quoted\"; semi-colon."}},
+ {"name": "unicode", "method": "POST", "path": "/items", "json": {"description": "Zoë 山羊 🐐 naïve façade"}},
+ {"name": "long description", "method": "POST", "path": "/items", "json": {"description": "A long description of a goat. ", "repeat": 1000}},
+ {"name": "comparison text", "method": "POST", "path": "/items", "json": {"description": "price < 10 and size > 3"}},
+ {"name": "sql words in prose", "method": "POST", "path": "/items", "json": {"description": "please select one from the list"}},
+ {"name": "nested json", "method": "POST", "path": "/items", "json": {"goat": {"name": "Billy", "tags": ["a", "b"], "age": 3, "eaten": false, "note": null}}},
+ {"name": "form post", "method": "POST", "path": "/items", "form": {"name": "Anne-Marie O'Neil", "address": "12/3 High St, Unit #4", "email": "a.person+goats@example.test"}},
+ {"name": "search query", "method": "GET", "path": "/items?q=goats+%26+sheep&sort=name&page=2"},
+ {"name": "unicode query", "method": "GET", "path": "/items?q=%E5%B1%B1%E7%BE%8A"},
+ {"name": "markdown text", "method": "POST", "path": "/items", "json": {"description": "# Heading\n\n* item one\n* item two (see [here](https://a.example.test/help))"}},
+ {"name": "plain read", "method": "GET", "path": "/"}
+]

@@ -1,0 +1,10 @@
+[Unit]
+Description=OpenWAF: watch for setup activation requests and admission changes
+
+[Path]
+PathExistsGlob=/srv/openwaf/activation/requests/*.json
+# Keeps the published status current after a revert, isolation or manual activation.
+PathChanged=/var/lib/openwaf/activation.json
+
+[Install]
+WantedBy=multi-user.target

@@ -41,6 +41,8 @@ same commit as the checker.
 | `tests/administration/` | 003 |
 | `tests/monitoring/` | 004 |
 | `tests/maintenance/`, `tests/release/` | 005 |
+| `tests/006-wizard/` | 006 |
+| `tests/007-docker/` | 007 |
 
 Folders are created when they have content. Shared examples are catalogued in
 [fixtures](fixtures/README.md).

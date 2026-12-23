@@ -12,10 +12,15 @@ scheduled on a host yet, and unattended updates are not available.
 | Recoverable activation | `tools/maintenance/activation/activation.py` |
 | Promotion decision | `tools/maintenance/release/decide.py` |
 | Consistent backup and isolated restore | `tools/recovery/recovery.py` |
+| Scan inventory, scan and coverage, fixable and carried-findings gates | `tools/release/inventory.py`, `collect_scan.py`, `scan_gate.py` |
+| SBOM licence check | `tools/release/licence_gate.py` |
+| Acceptance ledger, one verdict per case | `tools/release/ledger.py` |
 
 Requirements: Python 3, `jsonschema`, OpenSSL 3 (Ed25519) and restic.
 
 [Recovery](recovery/README.md) covers backup custody and restore order.
+[Release gates](release-gates.md) covers the scan, licence and ledger checks and their current results.
+The [licence review pack](licence-review-pack.md) is what a qualified reviewer needs.
 
 ## Decide a candidate
 

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0.0",
+  "draftId": "draft-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "installationId": "fixture-a",
+  "siteId": "site-a",
+  "ownerScope": "admin-a",
+  "expectedActiveRevision": "revision-a",
+  "draftVersion": 3,
+  "lastValidStep": "secure",
+  "inputs": {
+    "website": {
+      "publicHostname": "a.example.test",
+      "trustedProxies": []
+    }
+  },
+  "contentDigest": "sha256:ccfc0450b44879ba792f6c0c18f4856abebdb25cdac45914bb01be7f21338e2b"
+}

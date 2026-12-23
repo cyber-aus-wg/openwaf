@@ -1,10 +1,15 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/CyberAus.OpenWAF/CyberAus.OpenWAF.csproj" />
+    <Project Path="src/CyberAus.OpenWAF.Api/CyberAus.OpenWAF.Api.csproj" />
+    <Project Path="src/CyberAus.OpenWAF.Cli/CyberAus.OpenWAF.Cli.csproj" />
+    <Project Path="src/CyberAus.OpenWAF.Services/CyberAus.OpenWAF.Services.csproj" />
+    <Project Path="src/CyberAus.OpenWAF.Telemetry/CyberAus.OpenWAF.Telemetry.csproj" />
     <Project Path="src/CyberAus.OpenWAF.Web/CyberAus.OpenWAF.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/administration/CyberAus.OpenWAF.BrowserTests/CyberAus.OpenWAF.BrowserTests.csproj" />
     <Project Path="tests/administration/CyberAus.OpenWAF.Tests/CyberAus.OpenWAF.Tests.csproj" />
+    <Project Path="tests/006-wizard/api/CyberAus.OpenWAF.Api.Tests/CyberAus.OpenWAF.Api.Tests.csproj" />
   </Folder>
 </Solution>

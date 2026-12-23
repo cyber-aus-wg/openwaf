@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1.0.0",
+  "revision": "revision-b",
+  "expectedActiveRevision": "revision-a",
+  "sites": [
+    {
+      "id": "site-a",
+      "hostname": "a.example.test",
+      "certificateRef": "secret:tls/site-a",
+      "origin": {
+        "address": "origin-a.example.test",
+        "port": 8443,
+        "expectedName": "origin-a.example.test",
+        "trustRef": "secret:trust/origin-a",
+        "verifyTls": true
+      },
+      "trustedProxies": [],
+      "limits": {
+        "bodyBytes": 65536,
+        "connectSeconds": 2,
+        "readSeconds": 3
+      },
+      "policyRef": "policy-a"
+    },
+    {
+      "id": "site-a",
+      "hostname": "b.example.test",
+      "certificateRef": "secret:tls/site-b",
+      "origin": {
+        "address": "origin-b.example.test",
+        "port": 8443,
+        "expectedName": "origin-b.example.test",
+        "trustRef": "secret:trust/origin-b",
+        "verifyTls": true
+      },
+      "trustedProxies": [],
+      "limits": {
+        "bodyBytes": 65536,
+        "connectSeconds": 2,
+        "readSeconds": 3
+      },
+      "policyRef": "policy-a"
+    }
+  ]
+}

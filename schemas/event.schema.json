@@ -187,6 +187,47 @@
                 "reason"
               ]
             }
+          },
+          {
+            "description": "unrecorded is allowed only where the source names no revision: the 005 job state (maintenance) and the 003 access files (identity privilege records). Every other record names its revision.",
+            "if": {
+              "properties": {
+                "activeRevision": {
+                  "const": "unrecorded"
+                }
+              },
+              "required": [
+                "activeRevision"
+              ]
+            },
+            "then": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "source": {
+                      "const": "maintenance"
+                    }
+                  },
+                  "required": [
+                    "source"
+                  ]
+                },
+                {
+                  "properties": {
+                    "source": {
+                      "const": "identity"
+                    },
+                    "kind": {
+                      "const": "privilege"
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "kind"
+                  ]
+                }
+              ]
+            }
           }
         ]
       },

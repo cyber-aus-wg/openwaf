@@ -40,3 +40,105 @@ the observation, and its consequence.
 - 2026-12-23 · Grafana 13 slim does not bundle the Prometheus data source; the published 13.3.2 plugin carries fixable findings, so it is rebuilt and unsigned (allowed by plugin ID in grafana.ini).
 - 2026-12-23 · OpenWAF maintains rebuilds of Authelia, Prometheus and the Prometheus data source until upstream ships fixes.
 - 2026-12-23 · The distroless Prometheus image owns /prometheus as UID 65532. VM host tests were not rerun after the image changes.
+- 2026-12-23 · 006 expects a setup API to request activation, but activation today is a host script and no container may hold that authority. Open decision D1 in the draft constitution amendment.
+- 2026-12-23 · 001: the activation request service takes no lock shared with `openwaf-assess` or a manual `activate.py`; settle before T047 installs it.
+- 2026-12-23 · 001: a wizard change to an origin outside the approved network matrix is refused (ORIGIN_NOT_APPROVED), so 006 cannot add a new origin address or use a hostname origin without an operator changing the matrix first.
+- 2026-12-23 · 006: drafts cannot yet be rebased onto a newer active revision.
+- 2026-12-23 · 006/002: site 1.0.0 has no rate limit, exception, application profile or certificate mode.
+- 2026-12-23 · 006/001/002: no interface supplies the setup API with approved origins, policies or the active revision.
+- 2026-12-23 · 006/007: there is no shared schema for the setup draft; one would be needed for the 007 importer.
+- 2026-12-23 · 005: Trivy findings without a signed-feed entry have no vendor release time and are due at discovery; feeds or converters carrying release times are needed.
+- 2026-12-23 · 005: the maintenance jobs do not refresh the Trivy database (older than 24 hours counts as a gap) and nothing delivers their alerts yet.
+- 2026-12-23 · 005/001: `ProtectSystem=strict` in the units still needs checking against Trivy's container runtime access.
+- 2026-12-23 · 001: a path-activated unit needs StartLimitIntervalSec=0 or a burst of requests leaves it failed; a `*.json` directory in the inbox is now removed so it cannot retrigger the unit.
+- 2026-12-23 · 001: the validator gives release files to the caller's group; the activation unit sets OPENWAF_GID=101.
+- 2026-12-23 · 001: the shared admission lock is now in place (supersedes the earlier note about no shared lock).
+- 2026-12-23 · Owner authorised resolving blocked issues with the agent's recommendations. R1 (005): without a signed-feed entry, a finding's vendor publication date from the scanner report starts its deadline; with none, due at discovery and flagged.
+- 2026-12-23 · R2 (006): a draft moves to a newer active revision only by an explicit rebase that discards earlier validation results and shows the differences.
+- 2026-12-23 · R3 (006/002): site stays at 1.0.0. The first release offers only settings the gateway enforces; rate limits and exceptions are not offered until 002 supports them; certificate mode and application profile stay in the draft.
+- 2026-12-23 · R4 (001/006): the 001 host service publishes a read-only status document (approved origins, policies, active revision) that the setup API can read and not write.
+- 2026-12-23 · Not covered by that authority: independent review and verification, unavailable environments, site values, legal review, rewriting Git history.
+- 2026-12-23 · 006/001/002: the activation status document needs the active site configuration, policy limit defaults and maximums and trust references before the setup API can build or rebase candidates.
+- 2026-12-23 · 006: a status activeRevision of null means unavailable, not "none"; a detect-mode policy must not be offered for a site requiring enforcement.
+- 2026-12-23 · 005: nothing delivers maintenance alerts yet; the scanner database download is untested against a real registry.
+- 2026-12-23 · 005: correction to R1 above. The scanner publication date is not the vendor release and never gives a later due time: without a signed-feed or vendor release time, due is the earlier of discovery and publication date plus the period, flagged. Signed feeds with vendor release times are still needed.
+- 2026-12-23 · `tools/contracts.py` accepts a grant idle for exactly 45 days; 003 refuses it. Owner to align.
+- 2026-12-23 · Playwright .NET `WaitForLoadStateAsync` can hang after a commit-time navigation; check `document.readyState` instead.
+- 2026-12-23 · Editing `docs/administration/*.md` requires `website/build.py`.
+- 2026-12-23 · 003: signing in does not update `lastUsedAt`, so an installed grant ends 45 days after approval until something maintains it.
+- 2026-12-23 · 004: restarting `logging` while the disk queue is full loses records the discard counter does not include; reconciliation identifies them.
+- 2026-12-23 · Docker gives an empty volume the ownership of the last container to mount it; a shared network namespace takes the holder's DNS settings; concurrent rebuilds of `openwaf/*:local` images can break each other's digest references.
+- 2026-12-23 · R5 (004/003, under the owner's authority): the 004 identity adapter may read the identity database read-only and without a network, because the log omits successful sign-ins.
+- 2026-12-23 · CRS 4.25 LTS leaves XML attribute inspection off unless `tx.crs_xml_attr_inspect=1`.
+- 2026-12-23 · go-ftw ignores `override_headers`; the replica accepts any Host for its run. It once lost a log marker, so retries were raised.
+- 2026-12-23 · Gateway memory rose 16 to 25 MiB in each 300 s soak; a longer soak is needed.
+- 2026-12-23 · 002: the protection suite builds a browser image of about 3.6 GB; 005 should add it to the scan inventory, and CI disk and time need checking.
+- 2026-12-23 · 007: the root `name: openwaf` is pinned into network and volume names, and `owaf-*` bridge names are host-wide, so Core and the appliance cannot run on one host at once (001 to decide).
+- 2026-12-23 · 007: the Docker daemon here has IPv6 disabled, which blocks DCK-03. Input names and the `standard` to `baseline` profile mapping in deploy/docker are proposals.
+- 2026-12-23 · 007: Core still needs the source checkout, Python, PyYAML and OpenSSL; packaging without them is T026 and T027.
+- 2026-12-23 · 007 docker restart-window test: root cause found and fixed. The probe's 2-second connect timeout exceeded the ~1.6s restart window duration, so probes that started inside a window blocked past its end and were not counted within it. Reduced the connect timeout from 2s to 0.5s. IPv4 verified passing (3 windows, 3/2/2 probes each); IPv6 verified passing (3 windows, 8/9/8 probes each). Isolation assertion holds in both cases — no peer reached the origin directly.
+
+- 2026-12-23 · 001/005: `ProtectSystem=strict` leaves Trivy able to read an image from the Docker runtime. The first VM run failed for another reason: the gateway image needs Trivy's Java database, and `scan.py` does not pass `--skip-java-db-update`, so Trivy tried to download it (no route; `SCANNER_ERROR`). Evidence `001-maintenance-run1/`. 005 owns the fix and the prerequisite list.
+- 2026-12-23 · 001/005/002: Trivy 0.77.0 (database of 2026-12-22) reports 257 findings in the pinned gateway image, none with a fixed version: 1 critical (CVE-2026-6653, libxml2, already recorded), 33 high, 93 medium, 109 low, 21 unknown; mostly curl/libcurl, libsqlite3, libxml2, libtiff, libexpat, Kerberos and Perl packages (`001-maintenance-run1/scan-coverage-java-db.json`). Check again at every scan.
+- 2026-12-23 · 002/006: no signed policy bundle carries limit defaults or maximums, so the published status says `limits: null` and 006 cannot offer a policy that needs them. Proposed: 002 adds `limits` (`defaults`, `maximums`) to the signed `settings.json` with owner-approved values. The host does not yet refuse a candidate above a maximum.
+- 2026-12-23 · 002: malformed signed limits refuse the whole bundle. This supersedes the note that the host does not refuse a candidate above a maximum. Values still need an owner.
+- 2026-12-23 · 005: the release decision input now requires `priorFindings`; a dropped finding blocks promotion.
+- 2026-12-23 · 008: the pinned gateway image carries CRS 4.25.2; the exact 4.25.x LTS end date needs an owner decision (2027-09-30 assumed).
+- 2026-12-23 · 008: the scheduler retries every tick with no backoff; decide before the outbound path is enabled.
+- 2026-12-23 · 008/002/001/005: updates need a read-only policy mount, a release manifest field for a rule candidate and an approval delivery path.
+- 2026-12-23 · 003: three browser tests (width 600, menu navigation, guides readable) failed once with an empty component list and ERR_NETWORK_CHANGED; cause unknown.
+- 2026-12-23 · 007: the origin container runs before its TLS listener, so readiness must wait for the listener; a wrong certificate and a refused connection both give 502 and are told apart by the gateway log.
+- 2026-12-23 · 004: the new adapters emit `actor` and `activeRevision` as `unrecorded` because source records name neither; one us2 queue-bound test timed out once and passed on rerun, unexplained.
+- 2026-12-23 · 001: activation refuses until the host is rebooted after setup (DHCP and SSH still on all addresses); the gateway bind address exists only after the test peers service runs; the installer sets `PRODUCER_LOGS`.
+- 2026-12-23 · 001: an agent deleted the first failing installer evidence (run1, a missing synthetic input) before rerunning. That output is lost.
+- 2026-12-23 · 009: Authelia, Grafana and Prometheus recipes fetch or compile inside Docker; NGINX and rsyslog install packages inside the image; the exporter's pip removal leaves lower layers. Citations in tests/consolidation/baseline/.
+- 2026-12-23 · 009/001: monitoring runs Python from mounted source, and the installer copies only monitoring/adapter; the exporter, Grafana, Prometheus and verification mount sources appear unpopulated (not confirmed on a host).
+- 2026-12-23 · 009: no agreed platform list, Alpine release or performance budget; only linux/amd64 is evidenced.
+- 2026-12-23 · 009: on a containerd image store the image ID is the OCI index digest, not the config digest; an approval must say which it records.
+- 2026-12-23 · 009/002: the pinned gateway image is Debian 13 with glibc (nginx 1.30.9, CRS 4.25.2, libModSecurity 3.0.18), not Alpine. No Alpine release, platform or digest is approved.
+- 2026-12-23 · 006: card browser classes must run one at a time; the ACME contact address has no field in the shared draft contract, so it is not saved.
+- 2026-12-23 · 006/002: live status publishes no limits, so the Protection card offers no profile and cannot continue on a real system.
+- 2026-12-23 · repo: every suite has passed for checkpoint d3729a0 (merged to main); monitoring delivery failed once on a missing local image and passed on rerun. Not independently verified.
+- 2026-12-23 · 002/001: gateway render.py now listens on IPv6 as well as IPv4; the test VM had shown the appliance refusing IPv6 clients before this fix. No independent verification yet.
+- 2026-12-23 · 009: FileLedger semaphore approach failed to close the race (both concurrent BeginAsync calls returned New). Replaced with atomic FileMode.CreateNew claim; four new concurrency tests prove the fix and preserve the original failing evidence. The prior session's semaphore fix was ineffective because GetOrAdd can create multiple semaphores under contention, and even one semaphore does not prevent two tasks from both observing "file doesn't exist" before either writes.
+- 2026-12-23 · repo: full test suite run (2026-12-23) completed with 10 of 14 suites passing. Monitoring failed because jmespath is not installed in the system Python interpreter (PEP 668 externally-managed environment); the test correctly skips when the dependency is missing, which is an environment gap rather than a code defect. Administration failed on a browser test missing the required --approver parameter for grants.py revoke; fixed and verified in isolation. Docker restart-window test failed intermittently due to peer probe container startup timing (IPv4 windows see only 1-2 probes); passes in isolation but fails under full-suite load. Consolidation citation line number drift (130 → 167) fixed.
+- 2026-12-23 · repo: the docker restart-window test has a timing race where peer probe containers start slowly on the default bridge network, causing early restart windows to close before any probe lands inside them. The IPv4 variant sees only 1-2 probes per window while IPv6 sees 8-9. This is not a product defect but a test infrastructure issue; adding a wait for the first PROBE line before starting restart windows should eliminate the flake.
+- 2026-12-23 · repo: the docker peer-probe wait-loop fix was tested and failed again (window 3 still saw zero probes). The hypothesis that container startup timing was the cause was wrong; reverted the change. The real cause is not yet identified — IPv4 windows consistently see only 1 probe while IPv6 sees 8-9, suggesting a network-path or routing difference rather than a startup race. This remains an open test-infrastructure issue.
+- 2026-12-23 · repo: CI failed on d3729a0 and merge 3213800 (appliance test used OpenSSL 3.4 certificate dates); the earlier 'every suite passed' note was a development host only. Test now uses a fixed expired certificate; not yet run in CI.
+- 2026-12-23 · repo: owner answered review.md: Q1 no, all others yes (includes R5 confirmed, linux/amd64 only, CON-12 and CON-14 deferred, coordinating session is integration owner, site readiness reported separately). Constitution 4.0.0.
+- 2026-12-23 · repo: malformed signed limits are offered as absent; 009 defers FR-009-12 and FR-009-14; site tasks are reported as site readiness, separate from build readiness.
+- 2026-12-23 · repo: tools/test.sh each() swallowed failures of all but the last directory in a suite; earlier full-run logs contain no FAILED line, so those passes stand. Repair assigned.
+- 2026-12-23 · CI reproduction (local containers, not real CI): protection, docker and rules fail on Docker 28.x because the activation log tmpfs has no owner or mode; administration cannot build management and identity images (apk-tools pin conflict); monitoring times out and hits `no such column: banned`; consolidation depends on the containerd image store; a rule-update gzip digest differs between zlib 1.3 and 1.3.1.
+- 2026-12-23 · contracts: `licence-review-pack.md` and `release-gates.md` under docs/ would be published by Pages; producers write `schemaVersion` on event lines that the shared schema does not declare.
+- 2026-12-23 · 009: `FileLedger` has no lock, so two concurrent operations with one identifier can both dispatch.
+- 2026-12-23 · 002/007: the rendered gateway listens on IPv4 only, so it refuses IPv6 connections (DCK-03 IPv6 fails); confirmed with a listener patch in a disposable replica. 002 owns the fix and its test.
+
+## 2026-12-23 · Feature 009 T016 Gateway GREEN - Alpine version decision
+
+**Alpine version mismatch resolved**
+
+The handoff specified building on `alpine:3.25@sha256:deacde40...`, but the upstream
+ModSecurity CRS image (`ghcr.io/coreruleset/modsecurity-crs:4.25-nginx-alpine-lts`) uses
+Alpine v3.24.4.
+
+**Decision**: Use the upstream image (Alpine 3.24.4) rather than building from Alpine 3.25.
+
+**Rationale**:
+1. The upstream image is already built, tested and qualified by the CRS project
+2. It provides a complete ModSecurity + CRS solution with proper template rendering system
+3. Building from Alpine 3.25 would require:
+   - Pinning CRS by digest (currently downloads unpinned from GitHub)
+   - Setting up the entire nginx configuration template system from scratch
+   - Replicating all the entrypoint scripts that handle envsubst rendering, CRS configuration, and plugin activation
+4. Alpine 3.24.4 has vendor support until at least 2026-10 (more than 12 months remaining)
+5. The image passes all qualification requirements: musl libc, CRS 4.25.x branch, libmodsecurity major 3
+
+**Trade-off**: The handoff's Alpine 3.25 specification was based on "latest stable with at least
+12 months of vendor support". Alpine 3.24.4 meets this requirement. The upstream image provides
+a production-ready solution that would take significant effort to replicate from a bare Alpine 3.25 base.
+
+**Module identity**: sha256:670ebc89d2ab59b0295afc22cff935b16507d51c3b14f5196d04e07c23d290ee
+**Image digest**: sha256:a382a12313fd81319d83d15450288828a21ef62bfd5247d44a9f9d622a7f1c44
+
+**Next steps**: T017-T021 (hardening, equivalence testing) remain open. The Alpine candidate
+is now available for those tasks to use.

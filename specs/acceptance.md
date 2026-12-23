@@ -1,6 +1,6 @@
 # OpenWAF · Integration and acceptance
 
-21 December 2026 · Shared requirements for [AGENTS.md](../AGENTS.md) and all five features. This is an acceptance plan. No build, deployment or assessment is represented as passing.
+21 December 2026 · Shared requirements for [AGENTS.md](../AGENTS.md) and all features. This is an acceptance plan. No build, deployment or assessment is represented as passing.
 
 ## Scope and responsibilities
 

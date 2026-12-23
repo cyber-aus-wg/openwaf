@@ -7,6 +7,10 @@
 Installation and updates use this same command and receive the same
 policy-validation result. Exit 0 accepted, 1 rejected, 2 could not run.
 A refused candidate leaves the active release untouched.
+
+Each decided attempt appends one `event` record to STATE/observations.jsonl
+(for 004), and each release states its image and rule bundle identities in
+identity.json (for the 001 inventory and 005).
 """
 import argparse
 import contextlib
@@ -14,6 +18,7 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -24,17 +29,42 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-for folder in ("deploy/gateway/sites", "deploy/gateway/tls", "deploy/gateway/validation", "tools"):
+for folder in ("deploy/gateway/sites", "deploy/gateway/tls", "deploy/gateway/upstream", "deploy/gateway/validation",
+               "tools"):
     sys.path.insert(0, str(ROOT / folder))
 
 import bundle  # noqa: E402
 import contracts  # noqa: E402
 import material  # noqa: E402
 import render  # noqa: E402
+import stage  # noqa: E402
 
-IMAGE = ("ghcr.io/coreruleset/modsecurity-crs@sha256:"
-         "f53985c6fe56a4fc93abd6cb3c4f0753b5c8c9c469445b72dbf50c7f26195ad1")
+IMAGE, CRS_VERSION = stage.IMAGE, stage.CRS_VERSION   # one source: deploy/gateway/upstream/stage.py
+UPSTREAM_IN_GATEWAY = render.UPSTREAM
 NONE = "sha256:" + "0" * 64
+
+
+def upstream_path():
+    """The host folder of the staged Core Rule Set, mounted read-only at UPSTREAM_IN_GATEWAY."""
+    return Path(os.environ.get("OPENWAF_UPSTREAM_RULES", "/srv/openwaf/upstream")).resolve()
+
+
+def upstream_check(path):
+    """Refuse a staged rule set that is missing, of another release or changed since staging."""
+    path = Path(path)
+    try:
+        manifest = json.loads((path / stage.MANIFEST).read_text())
+    except (OSError, ValueError):
+        return ["UPSTREAM_MISSING:no staged manifest"]
+    if manifest.get("crsVersion") != CRS_VERSION or manifest.get("image") != IMAGE:
+        return [f"UPSTREAM_VERSION:staged {manifest.get('crsVersion')}, expected {CRS_VERSION}"]
+    if not (path / "crs-setup.conf").is_file() or not any((path / "rules").glob("*.conf")):
+        return ["UPSTREAM_MISSING:crs-setup.conf or rules are absent"]
+    found = {p.relative_to(path).as_posix() for p in path.rglob("*") if p.is_file() and p.name != stage.MANIFEST}
+    changed = [name for name in sorted(found | set(manifest["files"]))
+               if name not in found or name not in manifest["files"]
+               or "sha256:" + hashlib.sha256((path / name).read_bytes()).hexdigest() != manifest["files"][name]]
+    return [f"UPSTREAM_CHANGED:{name}" for name in changed]
 
 
 def active(state):
@@ -76,6 +106,38 @@ def point(state, release):
     os.replace(temporary, state / "current")
 
 
+def identity(policies):
+    """Only what the gateway itself knows; owner and support values are the inventory's."""
+    image, digest = IMAGE.split("@")
+    found = [{"id": "gateway", "kind": "image", "name": "OWASP CRS NGINX gateway", "version": CRS_VERSION,
+              "source": image, "digest": digest}]
+    found += [{"id": f"gateway-{name}", "kind": "rule-bundle", "name": name,
+               "version": loaded["policy"]["revision"], "source": "signed policy bundle",
+               "digest": loaded["policy"]["digest"]} for name, loaded in sorted(policies.items())]
+    return {"components": found}
+
+
+def observe(state, gid, result, actor, policies):
+    """One allow-listed event per decided attempt: no site values, paths or probe text."""
+    word = lambda text: text if re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", text) else "unknown"
+    reasons = result["reasons"]
+    event = {"eventId": uuid.uuid4().hex, "correlationId": word(result["candidateRevision"]),
+             "time": result["checkedAt"], "source": "gateway-validation", "kind": "configuration",
+             "actor": actor, "target": "gateway-policy", "action": "activate",
+             "result": "succeeded", "activeRevision": word(active(state)["revision"])}
+    if reasons:
+        code = reasons[0].split(":")[0]
+        event["result"] = "failed" if code == "RELOAD" else "denied"
+        event["reason"] = word(code.lower())
+    if len(policies) == 1:
+        event["policyDigest"] = next(iter(policies.values()))["policy"]["digest"]
+    path = state / "observations.jsonl"
+    with open(path, "a") as log:
+        log.write(json.dumps(event, separators=(",", ":")) + "\n")
+    os.chown(path, -1, gid)
+    path.chmod(0o640)
+
+
 def assemble(folder, release, document, policies, secrets, resolver, digest, gid, probe):
     target = folder / "releases" / release
     for site in document["sites"]:
@@ -94,6 +156,7 @@ def assemble(folder, release, document, policies, secrets, resolver, digest, gid
     write(target / "release.json", json.dumps({"revision": document["revision"], "digest": digest,
                                                "release": release}) + "\n", gid)
     write(target / "site.json", json.dumps(document, indent=2) + "\n", gid)
+    write(target / "identity.json", json.dumps(identity(policies), indent=2) + "\n", gid)
     return target
 
 
@@ -102,8 +165,9 @@ def container(folder, gid):
     """A network-less copy of the gateway serving only the staged candidate."""
     name = f"openwaf-candidate-{uuid.uuid4().hex[:12]}"
     started = docker("run", "-d", "--rm", "--name", name, "--network", "none", "--read-only",
-                     "--tmpfs", "/tmp", "--tmpfs", render.LOGS, "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
-                     "--user", f"101:{gid}", "-v", f"{folder}:{render.MOUNT}:ro", "--entrypoint", "sleep",
+                     "--tmpfs", "/tmp", "--tmpfs", f"{render.LOGS}:uid=101,gid={gid},mode=0750", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
+                     "--user", f"101:{gid}", "-v", f"{folder}:{render.MOUNT}:ro",
+                     "-v", f"{upstream_path()}:{UPSTREAM_IN_GATEWAY}:ro", "--entrypoint", "sleep",
                      IMAGE, "120")
     if started.returncode:
         raise RuntimeError(started.stderr)
@@ -195,6 +259,10 @@ def check_inputs(state, document, bundles, secrets, public_key, options):
         raise bundle.Refused("UNKNOWN_POLICY")
     policies = {name: loaded for name, loaded in policies.items() if name in used}
     reasons = list(render.unsafe_values(document, policies))
+    for site in document["sites"]:
+        maximums = (policies[site["policyRef"]].get("limits") or {}).get("maximums") or {}
+        reasons += [f"LIMIT_ABOVE_MAXIMUM:{site['id']} {key}" for key in bundle.LIMIT_KEYS
+                    if key in maximums and site["limits"][key] > maximums[key]]
     if reasons:
         raise bundle.Refused(*reasons)
     for site in document["sites"]:
@@ -229,7 +297,7 @@ def reload(compose, state, previous, release, revision):
 
 
 def activate(state, document, bundles, secrets, public_key, compose=None, resolver="127.0.0.11",
-             gid=None, allow_test_rules=False, allow_detection=False):
+             gid=None, allow_test_rules=False, allow_detection=False, actor=None):
     state = Path(state).resolve()
     gid = int(os.environ.get("OPENWAF_GID", os.getgid())) if gid is None else gid
     (state / "releases").mkdir(parents=True, exist_ok=True)
@@ -237,13 +305,16 @@ def activate(state, document, bundles, secrets, public_key, compose=None, resolv
     with open(state / "lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         before = active(state)
-        digest, reasons = None, []
+        digest, reasons, policies = None, [], {}
         staging = Path(tempfile.mkdtemp(prefix=".staging-", dir=state))
         try:
+            reasons = upstream_check(upstream_path())
+            if reasons:
+                raise bundle.Refused(*reasons)
             options = {"allow_test_rules": allow_test_rules, "allow_detection": allow_detection}
             policies = check_inputs(state, document, bundles, secrets, public_key, options)
-            summary = json.dumps([document, {n: [p["policy"], p["rate"], p["probes"]] for n, p in policies.items()}],
-                                 sort_keys=True).encode()
+            signed = {n: [p["policy"], p["rate"], p["limits"], p["probes"]] for n, p in policies.items()}
+            summary = json.dumps([document, signed], sort_keys=True).encode()
             for site in document["sites"]:
                 for ref, kind in ((site["certificateRef"], "tls"), (site["origin"]["trustRef"], "trust")):
                     for path in material.resolve(ref, kind, secrets):
@@ -268,6 +339,7 @@ def activate(state, document, bundles, secrets, public_key, compose=None, resolv
                   "reasons": reasons, "checkedAt": now()}
         if digest:
             result["candidateDigest"] = digest
+        observe(state, gid, result, actor or f"uid-{os.getuid()}", policies)
         return {"schemaVersion": "1.0.0", **result}
 
 
@@ -277,6 +349,7 @@ def main():
         parser.add_argument(f"--{name}", required=True)
     parser.add_argument("--bundle", action="append", required=True)
     parser.add_argument("--resolver", default="127.0.0.11")
+    parser.add_argument("--actor", help="who asked for this change; default the calling user ID")
     parser.add_argument("--allow-detection", action="store_true", help="replica use only")
     parser.add_argument("--allow-test-rules", action="store_true", help="replica use only")
     parser.add_argument("--compose", nargs=argparse.REMAINDER, help="compose arguments of the running gateway")
@@ -284,7 +357,7 @@ def main():
     try:
         result = activate(a.state, json.loads(Path(a.site).read_text()), a.bundle, a.secrets, a.public_key,
                           compose=a.compose, resolver=a.resolver, allow_detection=a.allow_detection,
-                          allow_test_rules=a.allow_test_rules)
+                          allow_test_rules=a.allow_test_rules, actor=a.actor)
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         print(f"could not run: {error}", file=sys.stderr)
         return 2

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0.0",
+  "start": "2026-12-23T00:00:00Z",
+  "horizonHours": 24,
+  "policyCheckMinutes": 15,
+  "catalogueRefreshHours": 6,
+  "tickSeconds": 60
+}

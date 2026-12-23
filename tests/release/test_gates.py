@@ -29,7 +29,7 @@ def candidate(profile):
             "platforms": {"linux/amd64": D},
             "scans": [{"platform": "linux/amd64", "digest": D, "status": "ok", "packages": 10,
                        "unreviewed": 0, "feedAt": "2026-12-21T20:00:00Z"}],
-            "findings": [], "exceptions": [], "installed": {"linux/amd64": D}}
+            "findings": [], "priorFindings": [], "exceptions": [], "installed": {"linux/amd64": D}}
 
 
 class Gates(unittest.TestCase):

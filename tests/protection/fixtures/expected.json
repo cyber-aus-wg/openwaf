@@ -1,0 +1,66 @@
+{
+  "cases": [
+    {
+      "file": "valid/site.json",
+      "kind": "site",
+      "activeRevision": "none",
+      "expect": [],
+      "contract": []
+    },
+    {
+      "file": "valid/revision-permitted.json",
+      "kind": "site",
+      "activeRevision": "revision-a",
+      "expect": [],
+      "contract": []
+    },
+    {
+      "file": "valid/revision-rejected.json",
+      "kind": "site",
+      "activeRevision": "revision-a",
+      "expect": [
+        "UNKNOWN_POLICY"
+      ],
+      "contract": []
+    },
+    {
+      "file": "valid/receipts.json",
+      "kind": "receipts",
+      "expect": []
+    },
+    {
+      "file": "invalid/stale-site-change.json",
+      "kind": "site",
+      "activeRevision": "revision-c",
+      "expect": [
+        "STALE_REVISION"
+      ],
+      "contract": [
+        "STALE_REVISION"
+      ]
+    },
+    {
+      "file": "invalid/duplicate-ids.json",
+      "kind": "site",
+      "activeRevision": "revision-a",
+      "expect": [
+        "DUPLICATE_ID"
+      ],
+      "contract": [
+        "DUPLICATE_ID"
+      ]
+    },
+    {
+      "file": "invalid/wrong-upstream-identity.json",
+      "kind": "live",
+      "status": 502
+    },
+    {
+      "file": "invalid/incomplete-receipts.json",
+      "kind": "receipts",
+      "expect": [
+        "UNSUPPORTED_PASS"
+      ]
+    }
+  ]
+}

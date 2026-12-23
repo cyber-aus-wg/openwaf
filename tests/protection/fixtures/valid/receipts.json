@@ -1,0 +1,113 @@
+{
+  "client": [
+    {
+      "requestId": "fixture-1",
+      "method": "POST",
+      "path": "/goat",
+      "status": 200
+    },
+    {
+      "requestId": "fixture-2",
+      "method": "POST",
+      "path": "/goat",
+      "status": 403
+    },
+    {
+      "requestId": "fixture-3",
+      "method": "POST",
+      "path": "/goat",
+      "status": 200
+    }
+  ],
+  "gateway": [
+    {
+      "requestId": "fixture-1",
+      "dispatched": true,
+      "ruleId": null
+    },
+    {
+      "requestId": "fixture-2",
+      "dispatched": false,
+      "ruleId": 100001
+    },
+    {
+      "requestId": "fixture-3",
+      "dispatched": true,
+      "ruleId": null
+    }
+  ],
+  "origin": [
+    {
+      "requestId": "fixture-1",
+      "method": "POST",
+      "path": "/goat"
+    },
+    {
+      "requestId": "fixture-3",
+      "method": "POST",
+      "path": "/goat"
+    }
+  ],
+  "results": [
+    {
+      "schemaVersion": "1.0.0",
+      "run": "fixture-run",
+      "case": "WAF-01",
+      "requestId": "fixture-1",
+      "observer": "synthetic",
+      "expected": "allow",
+      "actual": "allow",
+      "dispatched": true,
+      "ruleId": null,
+      "originReceipts": 1,
+      "invocations": 1,
+      "stateBefore": "Alive",
+      "stateAfter": "Eaten",
+      "windowComplete": true,
+      "verdict": "Passed",
+      "evidenceRefs": [
+        "fixtures/valid/receipts.json"
+      ]
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "run": "fixture-run",
+      "case": "WAF-01",
+      "requestId": "fixture-2",
+      "observer": "synthetic",
+      "expected": "deny",
+      "actual": "deny",
+      "dispatched": false,
+      "ruleId": 100001,
+      "originReceipts": 0,
+      "invocations": 0,
+      "stateBefore": "Eaten",
+      "stateAfter": "Eaten",
+      "windowComplete": true,
+      "verdict": "Passed",
+      "evidenceRefs": [
+        "fixtures/valid/receipts.json"
+      ]
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "run": "fixture-run",
+      "case": "WAF-01",
+      "requestId": "fixture-3",
+      "observer": "synthetic",
+      "expected": "allow",
+      "actual": "allow",
+      "dispatched": true,
+      "ruleId": null,
+      "originReceipts": 1,
+      "invocations": 1,
+      "stateBefore": "Eaten",
+      "stateAfter": "Eaten",
+      "windowComplete": true,
+      "verdict": "Passed",
+      "evidenceRefs": [
+        "fixtures/valid/receipts.json"
+      ]
+    }
+  ]
+}

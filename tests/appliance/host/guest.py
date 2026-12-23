@@ -4,6 +4,7 @@
     guest.py setup | paths | after-boot-unready | cut-egress | after-boot-ready
 """
 import json
+import os
 import subprocess
 import sys
 import time
@@ -77,7 +78,7 @@ def setup():
     READY.parent.mkdir(parents=True, exist_ok=True)
     READY.write_text("revision-a")
     (HERE / "network.json").write_text(json.dumps(CONFIG))
-    sh("cp /opt/openwaf/deploy/debian/systemd/openwaf-* /etc/systemd/system/")
+    sh(f"cp {os.environ.get('OPENWAF_SOURCE', '/opt/openwaf')}/deploy/debian/systemd/openwaf-* /etc/systemd/system/")
     sh("systemctl daemon-reload && systemctl restart systemd-resolved")
     sh("systemctl enable openwaf-test-peers.service")
 

@@ -1,0 +1,11 @@
+[Unit]
+Description=OpenWAF: refresh advisory feeds every 6 hours, caught up after downtime
+
+[Timer]
+OnBootSec=5min
+OnCalendar=*-*-* 00/6:00:00
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

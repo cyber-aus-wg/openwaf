@@ -10,6 +10,15 @@
       "expect": []
     },
     {
+      "file": "valid/idle-one-second-short.json",
+      "context": {
+        "now": "2026-12-22T00:00:00Z",
+        "revoked": []
+      },
+      "expect": [],
+      "why": "One second inside the limit is still accepted."
+    },
+    {
       "file": "invalid/expired.json",
       "context": {
         "now": "2026-12-22T00:00:00Z",
@@ -43,6 +52,17 @@
         "IDLE"
       ],
       "why": "Disable after 45 days idle."
+    },
+    {
+      "file": "invalid/idle-at-limit.json",
+      "context": {
+        "now": "2026-12-22T00:00:00Z",
+        "revoked": []
+      },
+      "expect": [
+        "IDLE"
+      ],
+      "why": "The limit is 45 days exactly: refused from the instant of the limit (003 decision)."
     },
     {
       "file": "invalid/not-revalidated.json",

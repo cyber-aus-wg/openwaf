@@ -1,0 +1,73 @@
+@namespace CyberAus.OpenWAF.Web.Components.Setup
+@using CyberAus.OpenWAF.Web.ViewModels.Setup
+
+<section class="setup-card" data-card="website" aria-labelledby="website-title">
+    <h1 id="website-title">Your website</h1>
+    <p>Tell us where to send approved requests.</p>
+
+    @foreach (var issue in Model.Errors)
+    {
+        <MudAlert Severity="Severity.Warning" role="alert" data-code="@issue.Code" Class="mb-3">@issue.Message</MudAlert>
+    }
+
+    <div class="setup-fields">
+        <MudTextField T="string" Label="Public hostname" Variant="Variant.Outlined" Immediate="true"
+                      HelperText="What visitors type" Value="@Model.Input.PublicHostname"
+                      ValueChanged="@(value => Edit(input => input with { PublicHostname = value }))" />
+        <MudTextField T="string" Label="Internal server" Variant="Variant.Outlined" Immediate="true"
+                      HelperText="Where your application runs" Value="@Model.Input.OriginAddress"
+                      ValueChanged="@(value => Edit(input => input with { OriginAddress = value }))" />
+        <MudTextField T="string" Label="HTTPS port" Variant="Variant.Outlined" Immediate="true"
+                      InputMode="InputMode.numeric" Value="@Model.Input.Port"
+                      ValueChanged="@(value => Edit(input => input with { Port = value }))" />
+    </div>
+
+    @if (Model.PublicHostname is not null)
+    {
+        <p class="setup-summary" data-parsed="public">Visitors reach @Model.PublicHostname.</p>
+    }
+    @if (Model.OriginAddress is not null)
+    {
+        <p class="setup-summary" data-parsed="server">Connects to @Model.OriginAddress on HTTPS port @Model.OriginPort.</p>
+    }
+    <p class="setup-summary">Application type: Generic HTTPS</p>
+    <p class="setup-summary">@Model.MatrixNotice</p>
+
+    <div class="setup-actions">
+        @foreach (var action in Model.Actions)
+        {
+            <MudButton Variant="Variant.Outlined" Class="setup-action" Disabled="@(!action.Enabled)"
+                       OnClick="@(() => Act(action.Id))">@action.Label</MudButton>
+        }
+    </div>
+
+    <details class="setup-advanced" open="@(Model.Errors.Any(issue => issue.Field == "website.expectedName"))">
+        <summary>Advanced settings</summary>
+        <MudTextField T="string" Label="Server certificate name" Variant="Variant.Outlined" Immediate="true"
+                      HelperText="Required for an IP address. Taken from the server name otherwise."
+                      Value="@Model.Input.ExpectedName"
+                      ValueChanged="@(value => Edit(input => input with { ExpectedName = value }))" />
+        <p class="setup-summary">Trust source: System trust</p>
+    </details>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public WebsiteViewModel Model { get; set; } = null!;
+
+    [Parameter] public EventCallback<string> OnAction { get; set; }
+
+    private void Edit(Func<WebsiteInput, WebsiteInput> change)
+    {
+        Model.Edit(change(Model.Input));
+    }
+
+    private async Task Act(string id)
+    {
+        if (id is "test" or "retest")
+        {
+            await Model.TestConnectionAsync();
+            StateHasChanged();
+        }
+        await OnAction.InvokeAsync(id);
+    }
+}

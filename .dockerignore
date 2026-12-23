@@ -8,6 +8,8 @@
 **/australian-control-map.json
 **/OpenWAF-specifications.zip
 **/OpenWAF-repository-setup.md
+# Design mock-ups for 006; never a build input.
+specs/006-wizard/reference
 
 **/.env
 **/.env.*

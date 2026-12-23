@@ -1,8 +1,11 @@
+# dns_search "." stops a name that fails to resolve from being retried under the
+# host's search domain. Name the collector and recipient in full.
 # 004 service fragment for 001 to assemble. No published ports: Grafana is
 # reached only through the management service (003). Site values have no
 # defaults. Image digests for the locally built services come from the release.
 services:
   logging:
+    dns_search: "."
     image: ${OPENWAF_RSYSLOG_IMAGE:?release image reference}
     stop_grace_period: 30s
     user: "10514:10514"
@@ -20,6 +23,8 @@ services:
       - ${OPENWAF_SITE:-/srv/openwaf}/monitoring/tls:/etc/openwaf/tls:ro
       - ${PRODUCER_LOGS:-producer-logs}:/var/log/openwaf/in:ro
       - ${GATEWAY_EVENTS:-gateway-events}:/var/log/openwaf/gateway-events:ro
+      # nocopy: only the adapter may set the ownership of this volume.
+      - identity-events:/var/log/openwaf/identity-events:ro,nocopy
       - logging-spool:/var/spool/openwaf
       - logging-records:/var/lib/openwaf-logs
     tmpfs: [/run, /tmp]
@@ -40,7 +45,26 @@ services:
       - ${OPENWAF_SITE:-/srv/openwaf}/monitoring/adapter:/app:ro
       - ${GATEWAY_LOGS:-gateway-logs}:/var/log/openwaf/gateway
       - ${GATEWAY_EVENTS:-gateway-events}:/var/log/openwaf/gateway-events
+  # Reads the identity service's sign-in records read-only. No network. The
+  # forwarder and protection do not depend on it.
+  adapter-identity:
+    image: ${OPENWAF_EXPORTER_IMAGE:?release image reference}
+    command: ["python3", "-I", "-B", "/app/identity.py", "/var/lib/identity/db.sqlite3",
+              "/etc/openwaf/identity-configuration.yml", "/var/lib/openwaf-adapter", "--follow", "2"]
+    user: "8000:${OPENWAF_GID:-101}"
+    read_only: true
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy: {resources: {limits: {memory: 128M, cpus: "0.25"}}}
+    restart: unless-stopped
+    volumes:
+      - ${OPENWAF_SITE:-/srv/openwaf}/monitoring/adapter:/app:ro
+      - identity-state:/var/lib/identity:ro
+      - ${OPENWAF_ROOT:-/srv/openwaf}/identity/configuration.yml:/etc/openwaf/identity-configuration.yml:ro
+      - identity-events:/var/lib/openwaf-adapter
   exporter:
+    dns_search: "."
     image: ${OPENWAF_EXPORTER_IMAGE:?release image reference}
     command: ["python3", "-I", "-B", "/app/exporter.py"]
     user: "10514:10514"
@@ -75,6 +99,7 @@ services:
     tmpfs: [/tmp]
     networks: [monitoring]
   grafana:
+    dns_search: "."
     image: ${OPENWAF_GRAFANA_IMAGE:?release image reference}
     # The image passes its own --config and ignores GF_PATHS_CONFIG, which would
     # silently drop our sign-in restrictions.
@@ -113,6 +138,10 @@ volumes:
       type: tmpfs
       device: tmpfs
       o: "uid=101,gid=${OPENWAF_GID:-101},mode=0755,size=48m,nosuid,nodev,noexec"
+  # Owned by 003; named here so the adapter can read it.
+  identity-state: {}
+  # Persistent, so that a restart does not send every sign-in again.
+  identity-events: {}
   logging-spool: {}
   logging-records: {}
   prometheus-data: {}

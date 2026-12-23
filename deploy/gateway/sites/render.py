@@ -12,7 +12,7 @@ import time
 NAME = re.compile(r"(?=.{1,253}$)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*")
 ROUTE = re.compile(r"/[A-Za-z0-9._~/-]*")
 MOUNT = "/etc/openwaf"
-CRS = "/opt/owasp-crs"
+UPSTREAM = "/opt/openwaf/upstream"   # read-only mount of the staged Core Rule Set (deploy/gateway/upstream)
 LOGS = "/var/log/openwaf"
 
 
@@ -92,11 +92,11 @@ SecRule REQBODY_ERROR "!@eq 0" "id:200002,phase:2,t:none,log,deny,status:400,msg
 SecRule MULTIPART_STRICT_ERROR "!@eq 0" "id:200003,phase:2,t:none,log,deny,status:400,msg:'Multipart rejected'"
 SecRule MULTIPART_UNMATCHED_BOUNDARY "@eq 1" "id:200004,phase:2,t:none,log,deny,msg:'Unmatched boundary'"
 SecRule TX:/^MSC_/ "!@streq 0" "id:200005,phase:2,t:none,log,deny,msg:'ModSecurity internal error'"
-Include {CRS}/crs-setup.conf
+Include {UPSTREAM}/crs-setup.conf
 """
     own = [e for e in policy["exceptions"] if e["site"] == site["id"]]
     local = "".join(f"Include {base}/policies/{policy['policy']}/{name}\n" for name in sorted(loaded["files"]))
-    return settings + "".join(exception_rules(own)) + local + f"Include {CRS}/rules/*.conf\n"
+    return settings + "".join(exception_rules(own)) + local + f"Include {UPSTREAM}/rules/*.conf\n"
 
 
 def server(site, loaded, base, probe):
@@ -115,6 +115,7 @@ def server(site, loaded, base, probe):
                         for port in (f":{origin['port']}", ""))
     return f"""server {{
     listen 8443 ssl;
+    listen [::]:8443 ssl;
     server_name {host};
     ssl_certificate {base}/tls/{sid}.crt;
     ssl_certificate_key {base}/tls/{sid}.key;
@@ -198,6 +199,7 @@ http {{
 {kept}{zones}  map "" $openwaf_none {{ default ""; }}
   server {{
     listen 8443 ssl default_server;
+    listen [::]:8443 ssl default_server;
     server_name _;
     ssl_reject_handshake on;
     set $openwaf_site "";

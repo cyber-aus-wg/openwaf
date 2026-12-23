@@ -1,0 +1,23 @@
+# Keeps administrator membership equal to the current access grants (FR-003-03).
+# The identity service rereads the user file on every request, so a withdrawn
+# grant ends a running session. Restarts on failure: a stopped watcher would
+# leave a revoked administrator in place.
+[Unit]
+Description=OpenWAF: apply access grants to administrator membership
+After=local-fs.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I /opt/openwaf/deploy/identity/grants.py watch --grants /srv/openwaf/identity/grants.json --revocations /srv/openwaf/identity/revocations.json --users /srv/openwaf/identity/users/users.yml
+Restart=always
+RestartSec=15
+NoNewPrivileges=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/openwaf/identity
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+# Groups that other features map to roles (feature 003, review H-16).
+# A group here is a label. It grants nothing by itself: no access_control rule in
+# configuration.yml names it, grants.py manages only openwaf-admins, and the identity
+# service has no OIDC client. Grafana sign-in stays withheld until revocation is shown
+# to end its session; until then these groups confer no access anywhere.
+groups:
+  - name: openwaf-analyst
+    purpose: read-only monitoring dashboards (004, Grafana role Viewer)
+    grants: []
+    signIn: withheld
+  - name: openwaf-monitoring-admin
+    purpose: monitoring configuration (004, Grafana role Editor)
+    grants: []
+    signIn: withheld

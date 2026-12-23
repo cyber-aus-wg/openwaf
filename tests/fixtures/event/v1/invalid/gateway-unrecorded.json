@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0.0",
+  "events": [
+    {
+      "eventId": "evt-1",
+      "correlationId": "evt-1",
+      "time": "2026-12-22T00:00:00Z",
+      "source": "gateway",
+      "kind": "configuration",
+      "actor": "gateway",
+      "target": "site-a",
+      "action": "write",
+      "result": "succeeded",
+      "activeRevision": "unrecorded"
+    }
+  ]
+}

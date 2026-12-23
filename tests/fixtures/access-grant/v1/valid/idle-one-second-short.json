@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "1.0.0",
+  "grant": "grant-admin",
+  "actor": "admin-a",
+  "approver": "owner-a",
+  "target": "management",
+  "scope": "admin",
+  "approvedAt": "2026-12-01T00:00:00Z",
+  "lastUsedAt": "2026-11-07T00:00:01Z",
+  "revalidatedAt": "2026-12-01T00:00:00Z",
+  "expiresAt": "2027-06-01T00:00:00Z",
+  "revokedAt": null
+}

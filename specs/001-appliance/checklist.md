@@ -22,6 +22,7 @@ Review [requirements](spec.md), [implementation plan](plan.md) and [tasks](tasks
 - [ ] CHK010 The matrix covers approved, denied and comparison-only paths on each family.
 - [ ] CHK011 Restart traces show no uninspected interval or transient public management binding.
 - [ ] CHK012 Execution evidence covers profiles, mounts and overlay paths. Unsupported cases stay visible.
+- [ ] CHK018 Activation requests have working evidence for FR-001-09 and `HOST-04`. No container gained host or runtime authority.
 
 ## Coverage and handoff
 

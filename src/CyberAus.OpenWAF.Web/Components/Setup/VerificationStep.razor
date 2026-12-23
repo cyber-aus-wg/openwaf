@@ -1,0 +1,94 @@
+@namespace CyberAus.OpenWAF.Web.Components.Setup
+@using CyberAus.OpenWAF
+@using CyberAus.OpenWAF.Web.ViewModels.Setup
+
+<section class="setup-card" data-card="verification" aria-labelledby="verification-title">
+    <h1 id="verification-title">Verify and activate</h1>
+
+    <p class="setup-summary">@WebsiteViewModel.MatrixText</p>
+
+    <ul class="setup-checks" aria-label="Verification checks">
+        @foreach (var check in Model.Checks)
+        {
+            <li data-check="@check.Id" data-status="@StatusText(check.Status).ToLowerInvariant()">
+                <span aria-hidden="true">@Icon(check.Status)</span>
+                <span class="setup-check-label">@Label(check.Id)</span>
+                <span class="setup-check-status">@StatusText(check.Status)</span>
+            </li>
+        }
+    </ul>
+
+    @foreach (var issue in Model.Errors)
+    {
+        <MudAlert Severity="Severity.Warning" role="alert" data-code="@issue.Code" Class="mb-3">@issue.Message</MudAlert>
+    }
+
+    @if (Model.Outcome is { } outcome)
+    {
+        <p role="status" class="setup-outcome">@outcome</p>
+    }
+
+    <div class="setup-actions">
+        @foreach (var action in Model.Actions)
+        {
+            <MudButton Variant="@(action.Id == "activate" ? Variant.Filled : Variant.Outlined)"
+                       Color="@(action.Id == "activate" ? Color.Primary : Color.Default)"
+                       Class="setup-action" Disabled="@(!action.Enabled)" OnClick="@(() => Act(action.Id))">@action.Label</MudButton>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public VerificationViewModel Model { get; set; } = null!;
+
+    [Parameter] public EventCallback<string> OnAction { get; set; }
+
+    private async Task Act(string id)
+    {
+        switch (id)
+        {
+            case "runChecks":
+                await Model.RunValidationAsync();
+                break;
+            case "activate":
+                await Model.ActivateAsync();
+                break;
+            case "reconcile":
+                await Model.ReconcileAsync();
+                break;
+            default:
+                await OnAction.InvokeAsync(id);
+                break;
+        }
+        StateHasChanged();
+    }
+
+    private static string Icon(CheckStatus status) => status switch
+    {
+        CheckStatus.Passed => "✓",
+        CheckStatus.Running => "…",
+        CheckStatus.Failed => "✗",
+        CheckStatus.Inconclusive => "?",
+        CheckStatus.Unavailable => "–",
+        _ => "○",
+    };
+
+    private static string StatusText(CheckStatus status) => status switch
+    {
+        CheckStatus.Passed => "Passed",
+        CheckStatus.Running => "Running",
+        CheckStatus.Failed => "Failed",
+        CheckStatus.Inconclusive => "Inconclusive",
+        CheckStatus.Unavailable => "Unavailable",
+        _ => "Pending",
+    };
+
+    private static string Label(string id) => id switch
+    {
+        "configuration" => "Configuration and signatures",
+        "connection" => "Server connection and certificates",
+        "allowed-request" => "Allowed request reached the intended test origin",
+        "denial" => "Expected denial and independent receipt check",
+        _ => "Audit delivery",
+    };
+}

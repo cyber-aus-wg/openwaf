@@ -38,7 +38,7 @@ RUN go build -buildmode=pie -trimpath -o /out/authelia \
     -ldflags "-linkmode=external -s -w -X $VERSION.BuildTag=v4.39.28 -X $VERSION.BuildCommit=8da42b2348b0351c6284a2940a9c5eec3d4cd3fd -X $VERSION.BuildBranch=openwaf-rebuild" \
     ./cmd/authelia/
 
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 RUN apk upgrade --no-cache && apk add --no-cache ca-certificates tzdata
 COPY --from=build /out/authelia /src/LICENSE /app/
 ENV PATH="/app:$PATH" X_AUTHELIA_CONFIG=/config/configuration.yml

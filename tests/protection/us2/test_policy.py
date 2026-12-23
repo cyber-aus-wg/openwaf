@@ -126,6 +126,51 @@ class Refusals(unittest.TestCase):
         self.refused("SECRET", sites=[{**site, "certificateRef": "secret:tls/../../sign"}])
         self.refused("SECRET", sites=[{**site, "certificateRef": "secret:tls/absent"}])
 
+    def signed_limits(self, limits):
+        """A bundle whose signed settings.json carries `limits`, re-signed after the edit."""
+        import bundle
+        folder = self.material.policy()
+        settings = json.loads((folder / "settings.json").read_text())
+        settings["limits"] = limits
+        (folder / "settings.json").write_text(json.dumps(settings) + "\n")
+        bundle.refresh(folder, self.material.key)
+        return folder
+
+    def test_signed_limits_refuse_a_site_above_a_maximum(self):
+        # Synthetic budgets. The owner sets the real values; these only prove the refusal.
+        limits = {"defaults": {"bodyBytes": 16384, "connectSeconds": 2, "readSeconds": 5},
+                  "maximums": {"bodyBytes": 32768, "connectSeconds": 5, "readSeconds": 10}}
+        policy = self.signed_limits(limits)
+        site = self.material.site("site-a")
+        above = {"bodyBytes": 32769, "connectSeconds": 2, "readSeconds": 5}, \
+                {"bodyBytes": 16384, "connectSeconds": 6, "readSeconds": 5}, \
+                {"bodyBytes": 16384, "connectSeconds": 2, "readSeconds": 11}
+        for values in above:
+            with self.subTest(values=values):
+                result = self.validate(sites=[{**site, "limits": values}], bundles=[policy])
+                self.assertEqual(result["result"], "rejected", result)
+                self.assertTrue(any(r.startswith("LIMIT_ABOVE_MAXIMUM:site-a") for r in result["reasons"]),
+                                result["reasons"])
+        at_maximum = {"bodyBytes": 32768, "connectSeconds": 5, "readSeconds": 10}
+        self.assertEqual(self.validate(sites=[{**site, "limits": at_maximum}], bundles=[policy])["result"],
+                         "accepted")
+
+    def test_signed_limits_must_be_well_formed(self):
+        full = {"bodyBytes": 1, "connectSeconds": 1, "readSeconds": 1}
+        for limits in ({"defaults": full},
+                       {"maximums": full},
+                       {"defaults": {**full, "bodyBytes": 2}, "maximums": full},
+                       {"defaults": full, "maximums": {**full, "extra": 1}}):
+            with self.subTest(limits=limits):
+                self.refused("LIMITS", bundles=[self.signed_limits(limits)])
+
+    def test_signed_limits_cannot_be_raised_after_signing(self):
+        limits = {"defaults": {"bodyBytes": 1024, "connectSeconds": 1, "readSeconds": 1},
+                  "maximums": {"bodyBytes": 2048, "connectSeconds": 2, "readSeconds": 2}}
+        folder = self.signed_limits(limits)
+        self.edit(folder, "settings.json", '"bodyBytes": 2048', '"bodyBytes": 65536')
+        self.refused("SIGNATURE", bundles=[folder])
+
     def test_expired_and_untrusted_certificates(self):
         m = Material()
         self.addCleanup(m.close)
@@ -204,6 +249,21 @@ class Enforcement(unittest.TestCase):
         for path, rule in (("/items?id=1%27%20OR%20%271%27=%271", 942100),
                            ("/items?q=%3Cscript%3Ealert(1)%3C/script%3E", 941100)):
             self.denied(self.rig.request(path), rule)
+
+    def test_xml_attribute_values_are_inspected(self):
+        """GHSA-6jp8-c2w2-x7wr: CRS 4.25 LTS leaves this off unless the policy opts in."""
+        payload = "1' OR '1'='1"
+        for kind in ("application/xml", "text/xml", "application/soap+xml"):
+            for body in (f'<r><a>{payload}</a></r>', f'<r><a x="{payload}"/></r>',
+                         '<r a="&lt;script&gt;alert(1)&lt;/script&gt;"/>'):
+                with self.subTest(kind=kind, body=body):
+                    status, headers, _, case = self.rig.request("/items", method="POST", body=body,
+                                                                headers={"Content-Type": kind})
+                    self.assertEqual(status, 403)
+                    self.assertEqual(self.rig.last_dispatch(headers)["upstream"], "")
+                    self.assertEqual(self.rig.receipts(case), [])
+            self.allowed(self.rig.request("/items", method="POST", body='<r a="O&apos;Brien">goat</r>',
+                                          headers={"Content-Type": kind}))
 
     def test_a_refused_candidate_leaves_the_active_policy(self):
         before = self.rig.ready()
@@ -333,6 +393,7 @@ class Enforcement(unittest.TestCase):
         from rig import run
         rendered = run("docker", "compose", "-f", str(ROOT / "deploy/gateway/compose.yaml"), "config",
                        "--format", "json", env={**self.rig.env, "OPENWAF_STATE": "/srv/openwaf/gateway",
+                                                "OPENWAF_UPSTREAM_RULES": "/srv/openwaf/upstream",
                                                 "OPENWAF_PUBLIC_IP": "192.0.2.10"})
         approved = {("192.0.2.10", "443", "tcp")}
         self.assertEqual(compose_policy.check(json.loads(rendered.stdout), approved), [])

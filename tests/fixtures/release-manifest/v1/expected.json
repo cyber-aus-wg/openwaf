@@ -68,6 +68,28 @@
         "UNSUPPORTED_VERSION"
       ],
       "why": "An unrecognised version is never read as the current one."
+    },
+    {
+      "file": "invalid/missing-prior-findings.json",
+      "context": {},
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "A release decision must state the findings the previous release carried; an absent list would hide a dropped finding."
+    },
+    {
+      "file": "invalid/duplicate-prior-finding.json",
+      "context": {},
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "Each prior finding is listed once."
+    },
+    {
+      "file": "valid/prior-finding-carried.json",
+      "context": {},
+      "expect": [],
+      "why": "A carried finding is listed by ID; whether it is still in the scan is decided by 005."
     }
   ]
 }

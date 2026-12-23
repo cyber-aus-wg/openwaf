@@ -1,0 +1,71 @@
+{
+  "contract": "activation-status",
+  "cases": [
+    {
+      "file": "valid/published.json",
+      "context": {},
+      "expect": []
+    },
+    {
+      "file": "valid/revision-unknown.json",
+      "context": {},
+      "expect": []
+    },
+    {
+      "file": "invalid/secret-added.json",
+      "context": {},
+      "expect": [
+        "SCHEMA"
+      ]
+    },
+    {
+      "file": "invalid/detect-policy.json",
+      "context": {},
+      "expect": [
+        "SCHEMA"
+      ]
+    },
+    {
+      "file": "invalid/repeated-policy.json",
+      "context": {},
+      "expect": [
+        "SCHEMA"
+      ]
+    },
+    {
+      "file": "invalid/two-revisions-of-one-policy.json",
+      "context": {},
+      "expect": [
+        "DUPLICATE_ID"
+      ]
+    },
+    {
+      "file": "invalid/key-material-as-trust.json",
+      "context": {},
+      "expect": [
+        "SITE_INVALID"
+      ]
+    },
+    {
+      "file": "invalid/extra-site-member.json",
+      "context": {},
+      "expect": [
+        "SITE_INVALID"
+      ]
+    },
+    {
+      "file": "invalid/site-of-another-revision.json",
+      "context": {},
+      "expect": [
+        "REVISION_MISMATCH"
+      ]
+    },
+    {
+      "file": "invalid/site-with-unknown-revision.json",
+      "context": {},
+      "expect": [
+        "REVISION_MISMATCH"
+      ]
+    }
+  ]
+}

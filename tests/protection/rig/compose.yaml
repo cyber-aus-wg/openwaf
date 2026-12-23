@@ -3,6 +3,8 @@ services:
   gateway:
     ports: !override ["127.0.0.1::8443"]
     depends_on: [origin-a, origin-b]
+    networks:
+      back: {aliases: [a.example.test, b.example.test]}
   origin-a: &origin
     image: python:3.14-slim@sha256:f184ac0582d6fbb935f7398493e0e2dc0a378afb0ee0ce9fe9cf42529e419f76
     command: ["python3", "-I", "-u", "/app/origin.py"]
@@ -30,5 +32,15 @@ services:
     networks:
       back: {aliases: [origin-b.example.test]}
       compare: {}
+  # Chromium for the browser journey. Run on demand, never part of the gateway.
+  browser:
+    profiles: [browser]
+    build: ${RIG_DIR:?}/../application
+    image: openwaf-002-browser:test
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ${RIG_DIR:?}/../application/journey.py:/app/journey.py:ro
+    networks: [back]
 networks:
   compare: {}

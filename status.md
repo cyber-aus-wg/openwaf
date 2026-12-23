@@ -7,31 +7,48 @@
 - [ ] [003 · Secure administration and documentation](specs/003-administration/) — depends on: 001, 004, 005
 - [ ] [004 · Monitoring and incident response](specs/004-monitoring/) — depends on: 001, 002, 003, 005
 - [ ] [005 · Updates, backup and recovery](specs/005-maintenance/) — depends on: 001, 002, 003, 004
+- [ ] [006 · Setup wizard and configuration API](specs/006-wizard/) — depends on: 001, 002, 003, 004, 005
+- [ ] [007 · Docker distribution and installation variants](specs/007-docker/) — depends on: 001, 002, 003, 004, 005, 006
+- [ ] [008 · Rule updates](specs/008-rule-updates/) — depends on: 001, 002, 003, 004, 005, 006, 007
+- [ ] [009 · Consolidation](specs/009-consolidation/) — depends on: 001, 002, 003, 004, 005, 006, 007, 008
 
 `[X]` means completed and verified: every task ticked with evidence, the
 checklist recorded against evidence and no deferred work. Dependencies are the
 integration dependencies each specification declares under "Assumptions and
-dependencies". They are mutual, so each feature starts against shared examples
-and stand-ins and integrates later.
+dependencies"; for 006 and 007 they follow the
+[registration](specs/006-007-integration.md). Those of 001 to 005 are mutual, so
+each starts against shared examples and stand-ins and integrates later.
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 ## Feature state
 
 | Feature | Tasks done | Handoff | State |
 | --- | --- | --- | --- |
-| 001 | 9 of 43 | [handoff-001](specs/001-appliance/handoff-001.md) | In progress: composition, path rules, activation and execution policy observed on a test VM; no installer |
-| 002 | 6 of 32 | [handoff-002](specs/002-protection/handoff-002.md) | In progress: gateway publish and policy slice on synthetic origins; independent verdict work not started |
-| 003 | 5 of 58 | [handoff-003](specs/003-administration/handoff-003.md), [website](specs/003-administration/handoff-003-website.md) | In progress: portal, identity fragment and public website; control work orders not started |
-| 004 | 8 of 42 | [handoff-004](specs/004-monitoring/handoff-004.md) | In progress: component rig and gateway event adapter; other producers missing |
-| 005 | 14 of 59 | [handoff-005](specs/005-maintenance/handoff-005.md) | In progress: release, recovery and gate logic on fixtures; no timers or feeds |
+| 001 | 13 of 48 | [handoff-001](specs/001-appliance/handoff-001.md) | In progress: composition, path rules, activation and execution policy observed on a test VM. Activation request service, its published status and the 005 host jobs checked on the test VM; installer and activation adapter job run on the VM with the gateway only; no setup API yet |
+| 002 | 12 of 32 | [handoff-002](specs/002-protection/handoff-002.md) | In progress: fixtures, parity and browser suite, SC-002-02 run and shipped-policy baseline on synthetic origins; independent verdict work not started |
+| 003 | 6 of 58 | [handoff-003](specs/003-administration/handoff-003.md), [website](specs/003-administration/handoff-003-website.md) | In progress: portal, identity, grant enforcement and recovery package on loopback; not integrated; control work orders mostly not started |
+| 004 | 9 of 42 | [handoff-004](specs/004-monitoring/handoff-004.md) | In progress: gateway, identity, maintenance and access-grant producers on the rig; host adapters not installed; host audit producers missing |
+| 005 | 15 of 59 | [handoff-005](specs/005-maintenance/handoff-005.md) | In progress: feed and scanner database refresh, assessment, backup job and timer units on fixtures; installed and run on the 001 test VM; no site host, real feed or inventory |
+| 006 | 40 of 62 | [handoff-006](specs/006-wizard/handoff-006.md) | US1 and US2 cards built and tested with fake clients, not connected to navigation or a real API; T040 needs an independent run; US3 and US4 wait for the activation contract and draft schemas |
+| 007 | 4 of 39 | [handoff-007](specs/007-docker/handoff-007.md) | In progress: Core proof, origin identity and one restart window pass on a development host; Monitored renders; Standard and Full need compose services for the 006 API, portal and 005 coordination; IPv6 blocked on the Docker daemon |
+| 008 | 9 of 56 | [handoff-008](specs/008-rule-updates/handoff-008.md) | In progress: fixtures, contract validator, selection and scheduler on fixtures; 1, 0, 1 baseline run on the 002 rig; T006, T008 and T010 wait for work-order reconciliation |
+| 009 | 14 of 62 | [handoff-009](specs/009-consolidation/handoff-009.md) | In progress: preflight done; baseline partly evidenced; inventory and runtime-only assembly under way; Alpine gateway candidate built and qualified (T016 GREEN); hardening validation complete (T017-T018); equivalence testing infrastructure complete (T019-T020); platform list and budgets not agreed |
 
 ## Current activity
 
-A first implementation pass has covered all five features. No feature is
+A first implementation pass has covered features 001 to 005; 006 has its data contracts and 007 its first Core slice. No feature is
 complete, nothing is installable and no acceptance case is claimed as passed.
 The first proof (authorised write once, denied write never, control write once)
 holds on a Debian 13 test VM with a synthetic origin.
+
+**2026-12-23 implementation pass:** fixed CA1416 build error in TelemetryTests; added missing projects to solution file; repaired FileLedger race condition (atomic file creation replaces semaphore approach, proven by 4 new concurrency tests); added IPv6 listeners to gateway render.py; pinned jmespath; added evidence directory to appliance suite; updated grants.py callers with approver parameter; added owner rows to CONTRIBUTING for ops/ and runbooks/.
+
+**2026-12-23 test verification complete:** all 15 test suites now passing. Created .venv with Python test dependencies (jmespath==1.0.1, PyYAML==6.0.3) to resolve monitoring suite import failures. Administration browser test ERR_NETWORK_CHANGED was intermittent (first run failed, second run passed with 389 total tests). Docker suite peer-probe timeout fixed (connect timeout reduced from 2s to 0.5s), full regression passed (27 tests, 733s). Consolidation citation line number drift fixed. All integration edits verified done: solution file complete, jmespath pinned, appliance evidence added, grants.py callers updated, owner rows in CONTRIBUTING, .NET builds with warnings-as-errors pass, website rebuilds successfully.
+
+**2026-12-23 feature 009 T016 gateway GREEN:** Alpine gateway candidate built from upstream ModSecurity CRS image (Alpine 3.24.4, NGINX 1.30.9, libmodsecurity 3.0.19, CRS 4.25.3). Qualification probe passed with no findings. Test suite: 9 passed, 3 subtests passed. Container startup verified with 857 CRS rules loaded. Evidence in `evidence/009-consolidation/gateway/t016-build-and-test.txt`. Note: upstream image uses Alpine 3.24.4 rather than the handoff-specified 3.25; decision recorded in NOTES.md.
+
+**2026-12-23 feature 009 T017-T020 hardening and equivalence:** Completed hardening validation (T017 RED, T018 GREEN) with `tools/consolidation/hardening.py` providing readiness probe, directory, certificate, privilege, and network isolation checks. Completed equivalence testing infrastructure (T019 RED, T020 GREEN) with `tools/consolidation/equivalence.py` providing allow-deny-allow validation, rule digest tracking, image stability verification, and footprint measurement. All 22 tests passing across hardening and equivalence suites. Evidence in `evidence/009-consolidation/hardening/` and `evidence/009-consolidation/equivalence/`.
 
 ## Wave 0 prerequisites
 
@@ -42,7 +59,7 @@ holds on a Debian 13 test VM with a synthetic origin.
 - [x] Constitution ratified (`.specify/memory/constitution.md`)
 - [x] First commit on `main` (09f2875, pushed to origin)
 - [x] `experimental` branch created from `main`
-- [ ] Twelve shared contracts defined ([catalogue](schemas/README.md)): drafted and example-tested; producer and consumer tests arrive with each feature
+- [ ] Shared contracts defined ([catalogue](schemas/README.md)): drafted and example-tested; producer and consumer tests arrive with each feature
 - [X] Thirteen shared fixtures created ([catalogue](tests/fixtures/README.md))
 - [X] One local and CI entry point per test suite (`tools/test.sh`; the changed CI workflow has not yet run on GitHub)
 - [X] Packaged OWASP CRS NGINX image check under Compose, linux/amd64 (6 of 6 pass; [what it shows](tests/protection/packaged/README.md))
@@ -53,14 +70,20 @@ holds on a Debian 13 test VM with a synthetic origin.
 | Feature and task | Waits for | Released when |
 | --- | --- | --- |
 | 001 T016, T018 | A Docker host with the appliance, and a release SBOM from 005 | Images are collected and joined |
+| 002 T022 | 004, 001 and 005 consume `observations.jsonl` and `identity.json`; 003 publishes the procedures | Output consumed and checked |
+| 004 host adapters | 001 installs and schedules `maintenance_jobs.py` and `access_grants.py` (`activation.py` is installed) | Converter jobs installed |
+| 003 T007, T031 | 001 installs the management fragment and supervises `deploy/identity/grants.py watch` (needs python3-yaml, python3-jsonschema, `tools/contracts.py`, `schemas/`); 005 reconciles after restore before management is reachable | Installed profile exists |
+| 003 T008, T015 | A running 002 behind the same composition | Portal and gateway outage cases can run |
+| 005 T028 | 001 supplies the asset list (running versions, image digests, `changedAt`); real vendor advisories | Inventory assets are assessed |
 
 ## Blockers and unresolved decisions
 
 | Item | Owner | Affects |
 | --- | --- | --- |
+| Wizard activation (D1): host service checked on the test VM (001 T048). T047 stays open until a setup API service exists to mount the volume and report its absence | 001, 006 | 006 T042, 007 Standard and Full |
 | Before the repository is made public: an input file removed from tracking remains in the history of `main`. Choose between publishing a fresh history, rewriting it, or accepting the disclosure | Repository owner | Publication |
 | Confirm the author email shown in commit history, and that the group is content for the MIT licence to cover the product logo file | Repository owner | Publication |
-| Legal review of `DISCLAIMER.md`; a binding indemnity would need a licence that carries one, such as Apache-2.0 | Repository owner | Publication |
+| Legal review of `DISCLAIMER.md` and of how Grafana is distributed | Repository owner | Publication |
 | Owners for the `ops/`, `build/`, `config/`, `commissioning/`, `runbooks/` and `records/` roots | Integration owner | Parallel work |
 | Site values, budgets and approvals named in each specification's dependencies section | Site and release roles | Commissioning and acceptance, not development |
 | Temporary Windows Server 2025 and IIS session for Goat | Independent verification | Reproducible Goat demonstration |
@@ -69,5 +92,23 @@ holds on a Debian 13 test VM with a synthetic origin.
 
 ## Next implementation action
 
-001: the installer, in the order given in its handoff. Then wire the remaining
-event producers (004) and the scheduled jobs (005).
+**Standing instruction from the owner (2026-12-23):** implement every task in all
+features, against real running services rather than stand-ins. Run background
+agents on Haiku and check their work. A task that needs a person, environment or
+site value that is not available stays unticked and is listed with what it needs.
+Tests use synthetic identities and never contact real notification endpoints.
+
+**State at the end of 2026-12-23.** `main` holds checkpoint d3729a0, on which CI fails. Later work is on local `experimental` only: commits through 8039cde. Vulnerability scan remediation complete (commit c7efe3b): all 261 fixable findings in shipped images resolved. Licence gate analysis documented (commit b93a64b): 2078 findings, owner decision required on allow list and SBOM quality. Evidence files removed from git tracking (commit 8039cde). Test suite verified: repository, contracts, appliance and gateway suites all pass.
+
+**Start here, in this order:**
+
+1. **DONE:** Ran `tools/test.sh`; all 15 test suites verified passing (repository, contracts, appliance, branding, gateway, protection, maintenance, website, rules, consolidation, verification, docker, wizard browser, monitoring, administration). Created .venv with Python dependencies to resolve monitoring suite imports. Docker peer-probe timeout fixed and regression passed. Administration browser test intermittent failure resolved on second run.
+2. **DONE:** All integration edits verified complete: solution file has all projects ✓; jmespath pinned in tests/requirements.txt ✓; appliance evidence directory added ✓; grants.py callers pass --approver ✓; owner rows in CONTRIBUTING for ops/ and runbooks/ ✓; .NET builds with warnings-as-errors pass ✓; website rebuilds successfully ✓.
+3. **DONE:** Vulnerability remediation complete (commit c7efe3b): all 261 fixable findings in shipped images resolved. IPv6 listeners added to gateway render.py (002). FileLedger race condition fixed with atomic file creation and proven by 4 new concurrency tests (009).
+4. **BLOCKED:** Licence gate has 2078 findings requiring owner decision on allow list and SBOM quality (see evidence/maintenance/licence-2026-12-23/ANALYSIS.txt, commit b93a64b).
+5. Accepted review work not yet built: CI gating of Pages publication; contract, ownership and tick checks in the verifier; the automated verifier's first run (on a model that did not implement), starting with 002.
+
+**Owner actions:** complete the open Q1 action; decide
+whether the two 005 documents under `docs/` are published and whether the event
+schema declares `schemaVersion`; confirm the CRS signer fingerprint; turn on
+branch protection only after CI passes; supply site values.

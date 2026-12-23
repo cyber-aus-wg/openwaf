@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cyberaus:openwaf:activation-status:1.0.0",
+  "title": "Site activation status published by the host",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "recordedAt",
+    "activeRevision",
+    "origins",
+    "policies",
+    "activeSite",
+    "trustReferences"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "recordedAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "activeRevision": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "origins": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "address",
+          "port"
+        ],
+        "properties": {
+          "address": {
+            "type": "string",
+            "maxLength": 253,
+            "pattern": "^[0-9A-Za-z.:-]+$"
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          }
+        }
+      }
+    },
+    "policies": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "revision",
+          "digest",
+          "mode",
+          "limits"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "revision": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "mode": {
+            "const": "enforce"
+          },
+          "limits": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "defaults",
+              "maximums"
+            ],
+            "properties": {
+              "defaults": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "bodyBytes",
+                  "connectSeconds",
+                  "readSeconds"
+                ],
+                "properties": {
+                  "bodyBytes": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "connectSeconds": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "readSeconds": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "maximums": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "bodyBytes",
+                  "connectSeconds",
+                  "readSeconds"
+                ],
+                "properties": {
+                  "bodyBytes": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "connectSeconds": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "readSeconds": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "activeSite": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "trustReferences": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^secret:trust/[a-z0-9][a-z0-9._-]{0,63}$"
+      }
+    }
+  },
+  "description": "Advice for the setup API; the host checks every request again. activeRevision null means unavailable, never \"none\". activeSite is the served site 1.0.0 document, or null when nothing is active or it cannot be confirmed. References name host secrets; no key or certificate content appears."
+}

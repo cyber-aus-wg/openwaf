@@ -1,0 +1,15 @@
+{
+  "cases": [
+    {"file": "valid/configure.json", "outcome": "valid", "fields": []},
+    {"file": "valid/validate.json", "outcome": "valid", "fields": []},
+    {"file": "valid/rules-check.json", "outcome": "valid", "fields": []},
+    {"file": "valid/rules-update.json", "outcome": "valid", "fields": []},
+    {"file": "valid/status.json", "outcome": "valid", "fields": []},
+    {"file": "invalid/unknown-kind.json", "outcome": "invalid", "fields": [{"field": "kind", "code": "unknown"}]},
+    {"file": "invalid/bad-operation-id.json", "outcome": "invalid", "fields": [{"field": "operationId", "code": "format"}]},
+    {"file": "invalid/missing-revision.json", "outcome": "invalid", "fields": [{"field": "expectedRevision", "code": "required"}]},
+    {"file": "invalid/bad-schema.json", "outcome": "invalid", "fields": [{"field": "schemaVersion", "code": "unsupported"}]},
+    {"file": "invalid/unknown-member.json", "outcome": "invalid", "fields": [{"field": "actor", "code": "unknown-member"}]},
+    {"file": "invalid/bad-digest.json", "outcome": "invalid", "fields": [{"field": "expectedRevision", "code": "format"}]}
+  ]
+}

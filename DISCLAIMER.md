@@ -1,4 +1,4 @@
-# Disclaimer of warranty, limitation of liability and indemnity
+# Disclaimer of warranty and limitation of liability
 
 OpenWAF is free, open-source software made by volunteers of the CyberAus
 Working Group. It is released under the [MIT licence](LICENSE). This page
@@ -28,14 +28,6 @@ for any claim, loss or damage, whether direct, indirect, incidental, special,
 consequential or punitive, including loss of data, revenue or business,
 security incidents, service interruption or regulatory penalties, however
 caused and on any theory of liability, even if advised that it was possible.
-
-## Indemnity when you offer your own warranty or support
-
-You may offer, and charge for, support, warranty, indemnity or other
-obligations to people who receive this software from you. If you do, you act
-only on your own behalf and at your own responsibility, not on behalf of any
-contributor, and you agree to indemnify, defend and hold harmless each
-contributor against any liability or claim arising from your offer.
 
 ## Rights that cannot be excluded
 

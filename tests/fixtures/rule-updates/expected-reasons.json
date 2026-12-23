@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0.0",
+  "note": "Reason codes each fixture must produce, written by hand from the spec. An empty list means the document is accepted. Every validator (.NET and Python) must agree with this table.",
+  "cases": [
+    {"file": "provider/owasp-crs.json", "kind": "provider", "reasons": []},
+    {"file": "provider/invalid/missing-trust.json", "kind": "provider", "reasons": ["MISSING_TRUST_REFERENCE"]},
+    {"file": "provider/invalid/unknown-source.json", "kind": "provider", "reasons": ["UNAPPROVED_SOURCE"]},
+    {"file": "provider/invalid/second-crs-registry.json", "kind": "registry", "reasons": ["COLLECTION_CLAIMED"]},
+    {"file": "settings/default.json", "kind": "settings", "reasons": []},
+    {"file": "settings/disconnected.json", "kind": "settings", "reasons": []},
+    {"file": "settings/current-approved.json", "kind": "settings", "reasons": []},
+    {"file": "settings/invalid/current-unapproved.json", "kind": "settings", "reasons": ["CURRENT_NOT_APPROVED"]},
+    {"file": "settings/invalid/current-automatic.json", "kind": "settings", "reasons": ["AUTOMATIC_NOT_STABLE"]},
+    {"file": "settings/invalid/unapproved-line.json", "kind": "settings", "reasons": ["UNAPPROVED_LINE"]},
+    {"file": "request/canonical.json", "kind": "request", "reasons": []},
+    {"file": "request/invalid/unknown-version.json", "kind": "request", "reasons": ["UNKNOWN_VERSION"]},
+    {"file": "request/invalid/tag-form.json", "kind": "request", "reasons": ["AMBIGUOUS_TAG"]},
+    {"file": "request/invalid/unknown-provider.json", "kind": "request", "reasons": ["UNKNOWN_PROVIDER"]}
+  ]
+}

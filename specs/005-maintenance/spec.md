@@ -147,3 +147,5 @@ Consume 001 inventory and host operations, 002 site validator and proof, 003 ide
 The release owner must verify signing authorities, expiry and revocation sources, exact supported builds and platforms before promotion. The customer approves maintenance and reboot windows, backup schedule, custody, retention, recovery time and data-age objectives before any unattended changes.
 
 The first independent result is a controlled development milestone. Product and site acceptance require the integrated observations in the [plan](plan.md), [backlog](tasks.md) and [review checklist](checklist.md).
+
+**Registered features** — 006 activation preserves recovery state (FR-006-10, WIZ-10). 007 uses this feature for persistence, updates, packaging and restore (FR-007-09 to FR-007-12; DCK-09 to DCK-12). These [006](../006-wizard/spec.md) and [007](../007-docker/spec.md) features are governed by the [006/007 amendment](../../design/constitution-amendment-006-007.md).

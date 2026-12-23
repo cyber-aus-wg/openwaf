@@ -1,0 +1,9 @@
+[Unit]
+Description=OpenWAF: convert new setup activation results
+
+[Path]
+PathChanged=/srv/openwaf/activation/results
+# The adapter's own state file sits beside its output, not in the results folder.
+
+[Install]
+WantedBy=multi-user.target

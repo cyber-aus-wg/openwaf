@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>openwaf</AssemblyName>
+    <RootNamespace>CyberAus.OpenWAF.Cli</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../CyberAus.OpenWAF.Services/CyberAus.OpenWAF.Services.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CyberAus.OpenWAF.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,411 @@
+{
+  "schemaVersion": "1.0.0",
+  "note": "Hand-written expectations. Calls are destination names; the spies record them in order.",
+  "scenarios": [
+    {
+      "schemaVersion": "1.0.0",
+      "clock": "2026-12-23T10:00:00Z",
+      "grantExpiresAt": "2026-12-23T18:00:00Z",
+      "scopes": [
+        "rules:write",
+        "rules:read",
+        "configure:read",
+        "configure:write",
+        "status:read",
+        "host:recovery"
+      ],
+      "subject": "owasp-crs",
+      "activeRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "activeAfterSubmit": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "recoveryEligible": true,
+      "expectedRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "name": "rules-update-success",
+      "kind": "rules-update",
+      "runs": [
+        {
+          "calls": [
+            "ledger.begin",
+            "ledger.record",
+            "revision",
+            "recovery",
+            "rules.submit",
+            "ledger.complete",
+            "audit"
+          ],
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "clock": "2026-12-23T10:00:00Z",
+      "grantExpiresAt": "2026-12-23T18:00:00Z",
+      "scopes": [
+        "rules:write",
+        "rules:read",
+        "configure:read",
+        "configure:write",
+        "status:read",
+        "host:recovery"
+      ],
+      "subject": "owasp-crs",
+      "activeRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "activeAfterSubmit": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "recoveryEligible": true,
+      "expectedRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "name": "rules-update-repeat-after-success",
+      "kind": "rules-update",
+      "runs": [
+        {
+          "calls": [
+            "ledger.begin",
+            "ledger.record",
+            "revision",
+            "recovery",
+            "rules.submit",
+            "ledger.complete",
+            "audit"
+          ],
+          "outcome": "succeeded"
+        },
+        {
+          "calls": [
+            "ledger.begin",
+            "audit"
+          ],
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "clock": "2026-12-23T10:00:00Z",
+      "grantExpiresAt": "2026-12-23T18:00:00Z",
+      "scopes": [
+        "rules:write",
+        "rules:read",
+        "configure:read",
+        "configure:write",
+        "status:read",
+        "host:recovery"
+      ],
+      "subject": "owasp-crs",
+      "activeRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "activeAfterSubmit": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "recoveryEligible": true,
+      "expectedRevision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "name": "rules-update-stale-revision",
+      "kind": "rules-update",
+      "runs": [
+        {
+          "calls": [
+            "ledger.begin",
+            "ledger.record",
+            "revision",
+            "ledger.complete",
+            "audit"
+          ],
+          "outcome": "conflict"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "clock": "2026-12-23T10:00:00Z",
+      "grantExpiresAt": "2026-12-23T18:00:00Z",
+      "scopes": [
+        "rules:write",
+        "rules:read",
+        "configure:read",
+        "configure:write",
+        "status:read",
+        "host:recovery"
+      ],
+      "subject": "owasp-crs",
+      "activeRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "activeAfterSubmit": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "recoveryEligible": false,
+      "expectedRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "name": "rules-update-missing-recovery",
+      "kind": "rules-update",
+      "runs": [
+        {
+          "calls": [
+            "ledger.begin",
+            "ledger.record",
+            "revision",
+            "recovery",
+            "ledger.complete",
+            "audit"
+          ],
+          "outcome": "unavailable"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "clock": "2026-12-23T10:00:00Z",
+      "grantExpiresAt": "2026-12-23T09:59:59Z",
+      "scopes": [
+        "rules:write",
+        "rules:read",
+        "configure:read",
+        "configure:write",
+        "status:read",
+        "host:recovery"
+      ],
+      "subject": "owasp-crs",
+      "activeRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "activeAfterSubmit": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "recoveryEligible": true,
+      "expectedRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "name": "rules-update-expired-grant",
+      "kind": "rules-update",
+      "runs": [
+        {
+          "calls": [
+            "audit"
+          ],
+          "outcome": "denied"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "clock": "2026-12-23T10:00:00Z",
+      "grantExpiresAt": "2026-12-23T18:00:00Z",
+      "scopes": [
+        "status:read"
+      ],
+      "subject": "owasp-crs",
+      "activeRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "activeAfterSubmit": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "recoveryEligible": true,
+      "expectedRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "name": "rules-update-missing-scope",
+      "kind": "rules-update",
+      "runs": [
+        {
+          "calls": [
+            "audit"
+          ],
+          "outcome": "denied"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "clock": "2026-12-23T10:00:00Z",
+      "grantExpiresAt": "2026-12-23T18:00:00Z",
+      "scopes": [
+        "rules:write",
+        "rules:read",
+        "configure:read",
+        "configure:write",
+        "status:read",
+        "host:recovery"
+      ],
+      "subject": "owasp-crs",
+      "activeRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "activeAfterSubmit": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "recoveryEligible": true,
+      "expectedRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "name": "rules-update-cancelled-before-start",
+      "kind": "rules-update",
+      "runs": [
+        {
+          "calls": [],
+          "outcome": "interrupted",
+          "cancelBefore": true
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "clock": "2026-12-23T10:00:00Z",
+      "grantExpiresAt": "2026-12-23T18:00:00Z",
+      "scopes": [
+        "rules:write",
+        "rules:read",
+        "configure:read",
+        "configure:write",
+        "status:read",
+        "host:recovery"
+      ],
+      "subject": "owasp-crs",
+      "activeRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "activeAfterSubmit": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "recoveryEligible": true,
+      "expectedRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "name": "rules-update-dispatch-failure-then-retry",
+      "kind": "rules-update",
+      "runs": [
+        {
+          "calls": [
+            "ledger.begin",
+            "ledger.record",
+            "revision",
+            "recovery",
+            "rules.submit",
+            "ledger.complete",
+            "audit"
+          ],
+          "outcome": "interrupted",
+          "failAt": "rules.submit"
+        },
+        {
+          "calls": [
+            "ledger.begin",
+            "audit"
+          ],
+          "outcome": "pending"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "clock": "2026-12-23T10:00:00Z",
+      "grantExpiresAt": "2026-12-23T18:00:00Z",
+      "scopes": [
+        "rules:write",
+        "rules:read",
+        "configure:read",
+        "configure:write",
+        "status:read",
+        "host:recovery"
+      ],
+      "subject": "site-example",
+      "activeRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "activeAfterSubmit": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "recoveryEligible": true,
+      "expectedRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "name": "validate-read-only",
+      "kind": "validate",
+      "runs": [
+        {
+          "calls": [
+            "revision",
+            "config.validate",
+            "audit"
+          ],
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "clock": "2026-12-23T10:00:00Z",
+      "grantExpiresAt": "2026-12-23T18:00:00Z",
+      "scopes": [
+        "rules:write",
+        "rules:read",
+        "configure:read",
+        "configure:write",
+        "status:read",
+        "host:recovery"
+      ],
+      "subject": "operator-example",
+      "activeRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "activeAfterSubmit": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "recoveryEligible": true,
+      "name": "status-read-only",
+      "kind": "status",
+      "runs": [
+        {
+          "calls": [
+            "revision",
+            "audit"
+          ],
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "clock": "2026-12-23T10:00:00Z",
+      "grantExpiresAt": "2026-12-23T18:00:00Z",
+      "scopes": [
+        "rules:write",
+        "rules:read",
+        "configure:read",
+        "configure:write",
+        "status:read",
+        "host:recovery"
+      ],
+      "subject": "owasp-crs",
+      "activeRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "activeAfterSubmit": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "recoveryEligible": true,
+      "name": "rules-check-read-only",
+      "kind": "rules-check",
+      "runs": [
+        {
+          "calls": [
+            "rules.check",
+            "audit"
+          ],
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "clock": "2026-12-23T10:00:00Z",
+      "grantExpiresAt": "2026-12-23T18:00:00Z",
+      "scopes": [
+        "rules:write",
+        "status:read"
+      ],
+      "subject": "operator-example",
+      "activeRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "activeAfterSubmit": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "recoveryEligible": true,
+      "expectedRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "name": "backup-host-only-remote-caller",
+      "kind": "backup",
+      "runs": [
+        {
+          "calls": [
+            "audit"
+          ],
+          "outcome": "denied"
+        }
+      ]
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "clock": "2026-12-23T10:00:00Z",
+      "grantExpiresAt": "2026-12-23T18:00:00Z",
+      "scopes": [
+        "rules:write",
+        "rules:read",
+        "configure:read",
+        "configure:write",
+        "status:read",
+        "host:recovery"
+      ],
+      "subject": "operator-example",
+      "activeRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "activeAfterSubmit": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "recoveryEligible": true,
+      "expectedRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "name": "backup-host-scope-without-host-destination",
+      "kind": "backup",
+      "runs": [
+        {
+          "calls": [
+            "ledger.begin",
+            "ledger.record",
+            "revision",
+            "recovery",
+            "host",
+            "ledger.complete",
+            "audit"
+          ],
+          "outcome": "unavailable"
+        }
+      ]
+    }
+  ],
+  "amendment": "2026-12-23: the repeat run now expects an audit record. The first GREEN run showed that a replay was answered without audit, so its correlation identifier did not match any record. Every accepted request is audited, including replays. Recorded in evidence/009-consolidation/T024-amendment.txt."
+}

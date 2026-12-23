@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1.0.0",
+  "site": "site-a",
+  "hostname": "a.example.test",
+  "exclusions": [
+    {"id": "excl-a-1", "ruleId": 942100, "path": "/search", "owner": "synthetic-owner-a", "expiresAt": "2027-06-30T00:00:00Z"}
+  ],
+  "localRules": ["local-a-1"]
+}

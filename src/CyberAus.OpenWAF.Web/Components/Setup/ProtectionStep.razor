@@ -1,0 +1,111 @@
+@namespace CyberAus.OpenWAF.Web.Components.Setup
+@using CyberAus.OpenWAF.Web.ViewModels.Setup
+
+<section class="setup-card" data-card="protection" aria-labelledby="protection-title">
+    <h1 id="protection-title">Choose protection</h1>
+
+    @foreach (var issue in Model.Errors)
+    {
+        <MudAlert Severity="Severity.Warning" role="alert" data-code="@issue.Code" Class="mb-3">@issue.Message</MudAlert>
+    }
+
+    <fieldset class="setup-methods">
+        <legend>Protection profile</legend>
+
+        <label class="setup-choice">
+            <input type="radio" name="protection-profile" checked="@(Model.SelectedProfile == "standard")"
+                   disabled="@(!Model.OfferedProfiles.Contains("standard"))"
+                   @onchange="@(() => Model.SelectProfile("standard"))" />
+            <span>Standard <span class="setup-summary">Recommended for most websites</span></span>
+        </label>
+
+        <label class="setup-choice">
+            <input type="radio" name="protection-profile" checked="@(Model.SelectedProfile == "enhanced")"
+                   disabled="@(!Model.OfferedProfiles.Contains("enhanced"))"
+                   @onchange="@(() => Model.SelectProfile("enhanced"))" />
+            <span>Enhanced <span class="setup-summary">Test compatibility with your application first</span></span>
+        </label>
+
+        <label class="setup-choice">
+            <input type="radio" name="protection-profile" checked="@IsCustom"
+                   @onchange="@(() => Model.SelectProfile(FirstCustom()))" />
+            <span>Custom <span class="setup-summary">Choose an approved signed policy</span></span>
+        </label>
+        @if (IsCustom)
+        {
+            <label class="setup-field setup-expanded">
+                <span>Approved policy</span>
+                <select aria-label="Approved policy" @onchange="@(e => Model.SelectProfile(e.Value?.ToString() ?? ""))">
+                    @foreach (var id in Model.OfferedProfiles.Where(id => id is not ("standard" or "enhanced")))
+                    {
+                        <option value="@id" selected="@(id == Model.SelectedProfile)">@id</option>
+                    }
+                </select>
+            </label>
+        }
+    </fieldset>
+
+    <details class="setup-advanced" open="@(Model.Errors.Count > 0)">
+        <summary>Advanced settings</summary>
+        <MudTextField T="string" Label="Upload limit (bytes)" Variant="Variant.Outlined" Immediate="true"
+                      HelperText="Profile default unless you change it." Value="@Model.EffectiveBodyBytes?.ToString()"
+                      ValueChanged="@(value => SetNumber(value, Model.SetBodyBytes))" />
+        <MudTextField T="string" Label="Connection timeout (seconds)" Variant="Variant.Outlined" Immediate="true"
+                      Value="@Model.EffectiveConnectSeconds?.ToString()"
+                      ValueChanged="@(value => SetNumber(value, Model.SetConnectSeconds))" />
+        <MudTextField T="string" Label="Read timeout (seconds)" Variant="Variant.Outlined" Immediate="true"
+                      Value="@Model.EffectiveReadSeconds?.ToString()"
+                      ValueChanged="@(value => SetNumber(value, Model.SetReadSeconds))" />
+    </details>
+
+    <div class="setup-actions">
+        @foreach (var action in Model.Actions)
+        {
+            <MudButton Variant="@(action.Id == "continue" ? Variant.Filled : Variant.Outlined)"
+                       Color="@(action.Id == "continue" ? Color.Primary : Color.Default)"
+                       Class="setup-action" Disabled="@(!action.Enabled)" OnClick="@(() => Act(action.Id))">@action.Label</MudButton>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public ProtectionViewModel Model { get; set; } = null!;
+
+    [Parameter] public EventCallback<string> OnAction { get; set; }
+
+    private bool IsCustom => Model.SelectedProfile is not (null or "standard" or "enhanced");
+
+    private string FirstCustom() =>
+        Model.OfferedProfiles.FirstOrDefault(id => id is not ("standard" or "enhanced")) ?? "custom";
+
+    private static void SetNumber(string? value, Action<int?> apply)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            apply(null);
+        }
+        else
+        {
+            // Text that is not a number is refused by the view model as out of policy, never silently defaulted.
+            apply(int.TryParse(value, out var number) ? number : 0);
+        }
+    }
+
+    private async Task Act(string id)
+    {
+        switch (id)
+        {
+            case "restoreDefaults":
+                Model.RestoreDefaults();
+                StateHasChanged();
+                break;
+            case "removeExceptions":
+                Model.RemoveExceptions();
+                StateHasChanged();
+                break;
+            default:
+                await OnAction.InvokeAsync(id);
+                break;
+        }
+    }
+}

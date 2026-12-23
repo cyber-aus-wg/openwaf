@@ -1,0 +1,15 @@
+[Unit]
+Description=OpenWAF: refresh advisory feeds
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /opt/openwaf/tools/maintenance/assessment/job.py /var/lib/openwaf/maintenance/advisories.job.json --interval-hours 6 --retries 2 -- /usr/bin/python3 -I /opt/openwaf/tools/maintenance/assessment/feed.py refresh /etc/openwaf/advisories.json /var/lib/openwaf/maintenance
+StateDirectory=openwaf/maintenance
+StateDirectoryMode=0700
+Environment=TRIVY_CACHE_DIR=/var/lib/openwaf/maintenance/trivy
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+TimeoutStartSec=2h

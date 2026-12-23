@@ -1,0 +1,123 @@
+@namespace CyberAus.OpenWAF.Web.Components.Setup
+@using CyberAus.OpenWAF
+@using CyberAus.OpenWAF.Web.ViewModels.Setup
+
+<section class="setup-card" data-card="review" aria-labelledby="review-title">
+    <h1 id="review-title">Review your website</h1>
+
+    @foreach (var issue in Model.Errors)
+    {
+        <MudAlert Severity="Severity.Warning" role="alert" data-code="@issue.Code" Class="mb-3">@issue.Message</MudAlert>
+        @if (issue.Code == "INCOMPLETE")
+        {
+            <MudButton Variant="Variant.Outlined" Class="setup-action mb-3" OnClick="@(() => OpenStep(issue.Field))">@OpenLabel(issue.Field)</MudButton>
+        }
+    }
+
+    <p class="setup-summary">@WebsiteViewModel.MatrixText</p>
+
+    <dl class="setup-rows">
+        @foreach (var row in Model.Rows)
+        {
+            <div class="setup-row">
+                <dt>@row.Label</dt>
+                <dd>@row.Value</dd>
+                <MudButton Variant="Variant.Text" Class="setup-action" aria-label="@($"Edit {row.Label.ToLowerInvariant()}")"
+                           OnClick="@(() => Model.BeginEdit(row.Step))">Edit</MudButton>
+            </div>
+        }
+    </dl>
+
+    @if (Model.EditingStep is { } step)
+    {
+        <div class="setup-confirm" role="region" aria-label="Editing">
+            @if (step == SetupStep.Website)
+            {
+                <MudTextField T="string" Label="Public hostname" Variant="Variant.Outlined" Immediate="true"
+                              Value="@Model.Working.Website?.PublicHostname"
+                              ValueChanged="@(value => ChangeHostname(value))" />
+            }
+            else
+            {
+                <p>Change this step in its card. Cancel restores the saved draft.</p>
+            }
+            <div class="setup-actions">
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="setup-action" OnClick="@(() => Save())">Save changes</MudButton>
+                <MudButton Variant="Variant.Outlined" Class="setup-action" OnClick="@(() => Model.Cancel())">Cancel</MudButton>
+            </div>
+        </div>
+    }
+
+    @if (Model.StaleChecks.Count > 0)
+    {
+        <p class="setup-summary" role="status">Checks need to run again: @Model.StaleChecks.Count checks were invalidated by this change.</p>
+    }
+
+    @if (Model.Changes.Count > 0)
+    {
+        <details class="setup-advanced">
+            <summary>Show changes from the active version</summary>
+            <ul>
+                @foreach (var change in Model.Changes)
+                {
+                    <li>
+                        @if (change.Masked)
+                        {
+                            @($"{FieldLabel(change.Field)} changed (value hidden)")
+                        }
+                        else
+                        {
+                            @($"{FieldLabel(change.Field)}: {change.Before} → {change.After}")
+                        }
+                    </li>
+                }
+            </ul>
+        </details>
+    }
+
+    <div class="setup-actions">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="setup-action" Disabled="@(!Model.CanVerify)"
+                   OnClick="@(() => OnAction.InvokeAsync("verify"))">Verify configuration →</MudButton>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public ReviewViewModel Model { get; set; } = null!;
+
+    [Parameter] public EventCallback<string> OnAction { get; set; }
+
+    private void ChangeHostname(string value)
+    {
+        var working = Model.Working;
+        Model.ChangeWorking(working with { Website = working.Website! with { PublicHostname = value } });
+    }
+
+    private async Task Save()
+    {
+        await Model.SaveAsync();
+        StateHasChanged();
+    }
+
+    private Task OpenStep(string field) => OnAction.InvokeAsync("open:" + field);
+
+    private static string OpenLabel(string field) => field switch
+    {
+        "website" => "Open website",
+        "certificate" => "Open certificates",
+        _ => "Open protection",
+    };
+
+    private static string FieldLabel(string field) => field switch
+    {
+        "website.publicHostname" => "Public hostname",
+        "website.originAddress" => "Internal server",
+        "website.originPort" => "HTTPS port",
+        "website.expectedName" => "Server certificate name",
+        "website.trustReference" => "Trust reference",
+        "certificate.mode" => "Certificate method",
+        "certificate.reference" => "Certificate reference",
+        "protection.policyId" => "Protection profile",
+        "protection.policyVersion" => "Protection version",
+        _ => field,
+    };
+}

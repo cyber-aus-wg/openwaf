@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0.0",
+  "provider": "owasp-crs",
+  "listedAt": "2026-12-23T00:00:00Z",
+  "branches": [
+    {"branch": "4.25", "track": "lts", "supportUntil": "2027-07-01"},
+    {"branch": "4.24", "track": "legacy", "supportUntil": "2026-10-31"},
+    {"branch": "4.26", "track": "stable", "supportUntil": null}
+  ],
+  "releases": [
+    {"version": "4.24.1", "state": "stable", "publishedAt": "2026-06-01T00:00:00Z", "engineMinimum": "3.0.14"},
+    {"version": "4.25.0", "state": "stable", "publishedAt": "2025-12-01T00:00:00Z", "engineMinimum": "3.0.14"},
+    {"version": "4.25.1", "state": "stable", "publishedAt": "2026-03-01T00:00:00Z", "engineMinimum": "3.0.14"},
+    {"version": "4.25.2", "state": "stable", "publishedAt": "2026-09-01T00:00:00Z", "engineMinimum": "3.0.14"},
+    {"version": "4.25.2", "state": "stable", "publishedAt": "2026-09-01T00:00:00Z", "engineMinimum": "3.0.14"},
+    {"version": "4.25.3-rc1", "state": "preview", "publishedAt": "2026-12-15T00:00:00Z", "engineMinimum": "3.0.14"},
+    {"version": "4.25.4", "state": "stable", "publishedAt": "2026-12-20T00:00:00Z", "engineMinimum": "3.0.19"},
+    {"version": "4.25.5", "state": "draft", "publishedAt": null, "engineMinimum": "3.0.14"},
+    {"version": "4.26.0", "state": "stable", "publishedAt": "2026-12-10T00:00:00Z", "engineMinimum": "3.0.14"}
+  ]
+}

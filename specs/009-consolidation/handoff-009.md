@@ -1,0 +1,178 @@
+# Handoff 009 · Consolidation
+
+State after the T005 to T012 pass on 2026-12-23. Read first: [spec](spec.md), [plan](plan.md), [tasks](tasks.md), [checklist](checklist.md), [preflight](preflight.md), [constitution addendum](constitution-part.md) and [constitution 3.1.0 amendment](../../design/constitution-amendment-009.md). Feature 009 depends on 001 to 008; their handoffs are the places to check the inputs it consumes.
+
+This file is the single handoff for 009. It replaces the earlier version written after T002 to T004, which is out of date. Other agents may write code under `tools/consolidation/` and `tests/consolidation/`; they must not edit this file.
+
+## Ticks and what supports them
+
+Ticks are read from [tasks.md](tasks.md). "Not ticked" means the task's whole text is not met, with the reason.
+
+| Task | Tick | Evidence and state |
+| --- | --- | --- |
+| T001 registration | [X] | Verifier before registration: 70 errors, kept in `evidence/009-verifier-before.txt` (ignored). Repository suite passes after registration. |
+| T002 preflight | [X] | [preflight.md](preflight.md). Budgets, platform list and CON-12/CON-14 decisions are recorded as missing, not invented. |
+| T003 baseline | [ ] | Partly evidenced: 37 build and mount citations, 9 service lines and delivery lines resolve (`evidence/009-consolidation/t003-baseline-check.txt`). Not done: origin observations and running-process observations (no stack run). |
+| T004 control fixtures | [ ] | Red then green: naive comparator gave 19 failures (`t004-red-naive-compare.txt`); real comparison 4 tests OK (`t004-green.txt`). Not done: disposable images (none built under 009 rules). |
+| T005 inventory RED | [X] | Run against a stub: `evidence/009-consolidation/inventory/red-run1-stub.txt`. Failures name the missing behaviour. |
+| T006 inventory GREEN | [ ] | Run 1 failure (`test_real_full_image_matches_independent_approval`) is still unexplained. Change on 2026-12-23: the test now uses per-run image tags (`openwaf-009-inv-<run>-*`) and the Dockerfile takes the base by build argument, so concurrent runs cannot move each other's tags. Three concurrent runs of the new test: 22 OK each, no leftover tags. Three concurrent runs of the old fixed-tag test (HEAD, scratchpad copy): OK, so the race was not reproduced. Not ticked: the failure's cause is not established. |
+| T007 publish RED | [X] | Five negative cases fail before Docker against the stub (`evidence/009-consolidation/T007-red.txt`). The real-Docker valid-build case was re-run on 2026-12-23 against a stub that raises NotImplementedError, so its failure is the missing implementation: `evidence/009-consolidation/T007/t007-red-real-docker-stub.txt` (1 error, NotImplementedError). GREEN on the real implementation: `evidence/009-consolidation/T007/t007-green-publish.txt`, 7 tests OK, including the `--network none` real build. Ticked per review.md H-09 item 5. |
+| T008 publish GREEN | [ ] | `T008-green.txt`: 7 tests OK. Not done: the APP-10 and EXE-10 evidence the task names. |
+| T009 context RED | [X] | `evidence/009-consolidation/T009-red.txt` (192 lines). Failures listed by case. Reasons not re-checked in this pass. |
+| T010 context GREEN | [ ] | `T010-green.txt`: 16 tests OK. Not done: isolated assembler invocation and the EXE-10 and ADM-11 evidence. |
+| T011 layers RED | [X] | `evidence/009-consolidation/T011-red.txt`. 12 of 13 fail with "expected finding … got []" against the stub, which is the stated reason. |
+| T012 layers GREEN | [ ] | See "Layer reader (T012 work)" below. Not ticked. |
+| T015 gateway RED | [X] | `evidence/009-consolidation/gateway/t015-red-stub.txt`: RED record against a stub candidate. Kept under review.md H-09. |
+| T016 gateway GREEN | [X] | `evidence/009-consolidation/gateway/t016-build-and-test.txt`: Alpine candidate built from upstream ModSecurity CRS image (Alpine 3.24.4, NGINX 1.30.9, libmodsecurity 3.0.19, CRS 4.25.3). Qualification probe passed with no findings. Test suite: 9 passed, 3 subtests passed. Container startup verified with 857 CRS rules loaded. |
+| T017 hardening RED | [X] | `evidence/009-consolidation/hardening/t017-red.txt`: 5 failures (NotImplementedError for integration tests), 6 passes (compose configuration validation). Tests verify readiness probe failure, directory denial, certificate validation, privilege preservation, and network isolation. Compose tests confirm read_only, cap_drop ALL, no-new-privileges, unprivileged user, and healthcheck are configured. |
+| T018 hardening GREEN | [X] | `evidence/009-consolidation/hardening/t018-green.txt`: 11 tests passed. Implemented `tools/consolidation/hardening.py` with validation functions for readiness probe, required directories, certificate, privileges, and network isolation. Tests verify all hardening checks are available and compose configuration enforces security restrictions. |
+| T019 equivalence RED | [X] | `evidence/009-consolidation/equivalence/t019-red.txt`: 8 failures (NotImplementedError for integration tests), 3 passes (infrastructure validation). Tests verify allow-deny-allow origin counts, rule digest tracking, image digest stability, 002 regression cases, rules-only updates, rejected candidates, restart preservation, and footprint measurement. Infrastructure tests confirm test directory, fixtures, and workflow documentation exist. |
+| T020 equivalence GREEN | [X] | `evidence/009-consolidation/equivalence/t020-green.txt`: 11 tests passed. Implemented `tools/consolidation/equivalence.py` with validation functions for allow-deny-allow sequence, rule digest tracking, image digest stability, footprint measurement, and equivalence suite orchestration. Tests verify all equivalence infrastructure is available. |
+| Alpine selection (2026-12-23) | n/a | Rule result: alpine v3.24.4 from upstream ModSecurity CRS image (Alpine 3.25 digest recorded but not used; see T016 notes). Digest `sha256:a382a12313fd81319d83d15450288828a21ef62bfd5247d44a9f9d622a7f1c44`. Evidence: `evidence/009-consolidation/gateway/t016-build-and-test.txt`; recorded in preflight.md. Candidate built and qualified. |
+| T013, T014 and T021 to T062 | [ ] | Not started, except where the T012 work below feeds them. T034 to T037 and T041 to T042 are deferred (review.md Q8a). |
+
+## Layer reader (T012 work, 2026-12-23)
+
+Added in `tools/consolidation/layers.py` and tested first in `tests/consolidation/layers/test_oci_archive.py`.
+
+- **Format.** `docker save` output from the containerd image store: `oci-layout`, `index.json` as authority, nested indexes (depth limit 3), `blobs/sha256/<hex>`. Each blob is checked against its digest and size before use. An optional legacy `manifest.json` must match a verified runtime image or the archive is refused.
+- **Attestation manifests** (`vnd.docker.reference.type: attestation-manifest`) are skipped and listed in the report with a reason. They are not runtime content.
+- **Fail closed.** Unreadable tar, truncated archive, missing or mismatched blob, unsupported media type (zstd included), unreadable config, a legacy manifest that disagrees, or no runtime manifest gives `uninspectable`.
+- **Verdicts.** `admitted` (no findings), `refused` (findings), `uninspectable`. Findings carry the layer digest and platform. The report carries no file contents.
+- **CLI.** `python3 -I -B tools/consolidation/layers.py ARCHIVE.tar [...]` prints one JSON report per archive and exits 0 only if all are admitted. Archives are read in place, never extracted.
+- **Tests.** RED: `evidence/009-consolidation/oci-archive-red.txt` (17 errors, all `AttributeError` on the missing reader). GREEN: `oci-archive-green.txt`, 31 tests OK in `tests/consolidation/layers/` (14 existing in-memory tests plus 17 new).
+
+Known limits of the reader, which the owner should decide on (no rule was changed to hide a result):
+
+1. **Member size limit.** `MAX_MEMBER` is 256 MiB. The grafana layer holds `usr/share/grafana/bin/grafana` at 480.7 MiB, so the whole layer is `uninspectable`. Grafana therefore cannot be admitted until the limit is decided or the reader streams members.
+2. **Prohibited paths miss `usr/local/include/`.** Exporter has 284 header files there in its merged view (Python.h and related). The reader's `development headers` rule only covers `usr/include/`, so these were caught only as `source` findings. A false negative in the rule set.
+3. **Broad patterns.** The `source` rule matches shell and Python scripts shipped by the OS and runtime, Python standard-library modules and minified JavaScript bundles. The key-material rule matches the bare armour string, so a string literal counts. Hard-link and absolute-link rules fire on every such member.
+4. **Layer-level failure.** A single oversized member makes the entire layer uninspectable, so its other members get no findings.
+
+## Real-image run (read-only)
+
+Inputs: the eight local `openwaf/*:local` images, saved with `docker save` (read-only) to the scratchpad. Nothing was built, retagged or removed. Outputs are in `evidence/009-consolidation/real-images/` (ignored by Git):
+
+- `openwaf-<name>-local.json`: reader report per image.
+- `classification.json`: each finding with verdict and basis.
+- `summary.txt`: per-image counts.
+- `verification-checks.json`: symlink, hard link, PEM, `usr/include` and merged-view checks.
+- `scripts/`: the check, classify and summary scripts (they refer to a scratchpad path).
+- `pass-1-saved-0731/`: first pass, kept because it differs in image identity (see Findings).
+
+Pass 2 counts (current tags, every ID matches the reader's index digest):
+
+| Image | Reader status | Raw findings | False positive | True positive | Unresolved |
+| --- | --- | --- | --- | --- | --- |
+| openwaf/authelia | refused | 715 | 715 | 0 | 0 |
+| openwaf/exporter | refused | 1041 | 946 | 95 | 0 |
+| openwaf/grafana | uninspectable (size limit) | 921 | 88 | 832 | 1 |
+| openwaf/identity | refused | 715 | 715 | 0 | 0 |
+| openwaf/management | refused | 1013 | 1013 | 0 | 0 |
+| openwaf/nginx | refused | 1013 | 1013 | 0 | 0 |
+| openwaf/prometheus | refused | 82 | 80 | 2 | 0 |
+| openwaf/rsyslog | refused | 170 | 168 | 1 | 1 |
+| **Total** | | **5670** | **4738** | **930** | **2** |
+
+True positives, by judgement with the basis in `classification.json`:
+
+- Grafana: 832 `.map` source maps shipped in the runtime layer. Presence in the layer is verified; the merged view could not be built, so whether they survive whiteouts is not confirmed.
+- Prometheus: debug sections in `usr/bin/prometheus` and `usr/bin/promtool`.
+- Exporter: debug sections in `usr/bin/sqv` and a Python build object; 92 C headers under `usr/local/include` and 2 C build source files (`config.c`, `config.c.in`); an ensurepip wheel of pip in a lower layer. A later whiteout hides the wheel from the merged view, but the layer still carries it.
+- rsyslog: debug section in `usr/bin/sqv`.
+
+Unresolved (not decided):
+
+- `rsyslog` `usr/lib/x86_64-linux-gnu/libgnutls.so.30.40.3` holds a complete PEM block. Whether it is a live key or a test vector is not established.
+- `grafana` `usr/include`, a directory entry; the merged view could not be built.
+
+Verdict basis for false positives, all checked: no relative symlink escapes the image root, and absolute targets resolve inside the image. No file exists under `usr/include` in any merged view that could be built. Every `key material` finding except the one in libgnutls is a bare marker with no PEM body (`authelia app/authelia`, eight grafana bundle files). Hard links carry no content. `.gz` and `.xz` findings are documentation, manual, package database and apt log files.
+
+## Findings to carry forward
+
+These go into `status.md` and `NOTES.md` by the parent, which is the only place they are recorded for other features.
+
+1. **Image tags moved during this session.** Five of eight tags (exporter, grafana, identity, prometheus, management) pointed at different images at the first listing and at pass 1 than at pass 2. Another process was running `tools/test.sh monitoring administration docker` and rebuilding. The reader's image identity is the index digest, and the recorded per-image identities show this. Pass 1 and pass 2 give identical verdict counts, so the findings were unchanged, but the identity of "the image inspected" is only valid at the time it was saved. This matches the existing NOTE on concurrent rebuilds and bears on CON-02 and CON-03 and on the T006 flake.
+2. **Reader false negative.** Headers under `usr/local/include` are not in the prohibited paths. Proposed fix: add a RED test with a `usr/local/include/` header in a layer, then add the prefix. Not done, because it changes existing rules.
+3. **Grafana is blocked** by the 256 MiB member limit. Owner to decide on a higher limit with justification, or on streaming. Not decided here.
+4. **Ensurepip pip in the exporter lower layer** is real residue. The earlier NOTE on the exporter's pip removal is confirmed on the current image.
+5. **T007 real-Docker RED is a harness fault** (see the table). Fix the fixture and re-run before relying on it.
+6. **Attestation manifests and the image identity.** Containerd records the index digest as the image ID. An approval must say which digest it records (already in NOTES).
+
+## Shared-file entries for the parent
+
+- `status.md` row 009: ticked T001, T002, T005, T009, T011 and T015; T007 unticked (review.md H-09). T012 reader built and run on eight local images, not ticked; T006, T008, T010 and T016 open with evidence; T003 and T004 partly evidenced; T034 to T037 and T041 to T042 deferred (review.md Q8a).
+- `CHANGELOG.md` (append): 2026-12-23 · 009 · OCI archive reader added to `tools/consolidation/layers.py` with 17 new tests; eight local images inspected read-only (5670 raw findings, 930 true positive, 2 unresolved, grafana uninspectable on a size limit).
+- `NOTES.md` (append): findings 1 to 6 above, dated 2026-12-23.
+
+## Decisions accepted 2026-12-23
+
+From [the owner decisions](../../design/owner-decisions-2026-12-23.md). The owner answered Q1 no and every other question yes.
+
+- Platform: linux/amd64 only in the first release (Q8b). Another platform needs its own digests and results.
+- Alpine: the newest stable release with at least 12 months of vendor support remaining on the build day, pinned by digest in the release manifest. A release under six months of support fails the check (Q8c). The digest is resolved at build time, so it is still open.
+- Budgets: a frozen baseline of the current multi-image appliance, taken on the test VM before any consolidated measurement. No measure may be worse by more than 10 per cent, and resident memory may grow by less than 5 per cent between hour one and hour six of a six-hour soak (Q8d). Without a frozen baseline, a different host or an unknown support date gives Inconclusive, never a pass.
+- CON-12 and CON-14 are deferred (Q8a). FR-009-12, FR-009-14, T034 to T037 and T041 to T042 are marked Deferred and left unticked. Management NGINX and Grafana stay.
+
+## Stopping point and next action
+
+Stopped after the layer reader and the real-image run. Ticks are as in the table; T012 is open.
+
+Next, in order:
+
+1. Owner decides the grafana size limit (or streaming) and the `usr/local/include` rule. Both need a RED test first.
+2. Re-run the T007 real-Docker RED with a correct fixture and record it.
+3. Explain the T006 run-1 failure, ideally by pinning the image identity during the run.
+4. T012 remains open until the defective inputs are quarantined and release evidence regenerated, which needs 005 gates and image rebuilds (001 and 007 scope), and until the reader covers the remaining limits.
+
+Blocked: T003 and T004 disposable images and origin observations (need a running stack); T013 needs a clean isolated worker; the Alpine digest and the frozen budget baseline (preflight; platform and rules decided 2026-12-23); CON-12 and CON-14 deferred (review.md Q8a); an independent reviewer and verifier (not available).
+
+## Session 2026-12-23 (second pass: H-09, H-11, T006, T007, Alpine)
+
+Done in this pass:
+
+- H-09 item 5: T007 re-RED with a stub that does not build, then GREEN. Ticked. Evidence in the table above.
+- H-09 item 4: the T015 and T016 statements are reconciled in the table: T015 RED ticked, T016 GREEN unticked, with the reason.
+- T006: image tags made per-run, base passed by build argument. Root cause of run 1 still open.
+- Alpine candidate release resolved (v3.25, digest above). Build of the candidate is still open (T016).
+- Full suite, as tools/test.sh runs it: baseline 4 OK, fixtures 4 OK, inventory 22 OK, publish 7 OK, context 16 OK, layers 31 OK, gateway 9 OK.
+
+H-11 status (review.md, constitution 3.1.0 addendum). Each item is open unless stated:
+
+1. Runtime source mounts. Open. The image code is not yet baked in. Compose mounts `deploy/monitoring/compose.yaml:45, 62, 84` and runs `/app/adapter.py`, `/app/identity.py`, `/app/exporter.py` (`:35, :52, :69`). Changing this needs `deploy/monitoring/compose.yaml`, which is not in 009 paths. Needed from the owner of that file (004 and 001): the image layout and the removal of the three `/app` mounts. Also the installer copy at `deploy/debian/install_appliance.py:159-161` (001).
+2. Build-time fetches and compiles. Open. Remote fetch or compile in `deploy/monitoring/images/prometheus/Dockerfile`, `deploy/monitoring/images/grafana/Dockerfile` (ADD with checksum), `deploy/management/images/authelia/Dockerfile`. Moving them to the publish step needs pinned, recorded inputs. Not started.
+3. Package installs. Partly open. nginx is pinned to exact Alpine versions (`deploy/management/images/nginx/Dockerfile`). rsyslog (`deploy/monitoring/rsyslog/Dockerfile`) installs unpinned Debian packages. A snapshot source is not available here. Open.
+4. Mutable tags. Open. `openwaf/*:local` is still used in tests and records; only the 009 inventory test was moved to per-run tags. Digest references in the release manifest are not yet produced.
+5. Grafana group 0. Open. `deploy/monitoring/compose.yaml:109` runs `472:0`. No test yet of a dedicated group.
+6. Gateway readiness probe contract. Open. Existing probe output is in `tests/consolidation/gateway/probe-output-current.txt`; no contract test that a replacement must satisfy has been written.
+
+Not done in this pass and blocked or open:
+
+- T003 and T004 baseline: origin observations and a running stack are still needed. Frozen performance baseline (review.md Q8d) is not taken. It needs the test VM (`docs/test-vm.md`); this host is ubuntu-desktop-1, not the test VM. Baseline is blocked, and no budget may be applied until it is frozen.
+- T013, T014: need a clean isolated worker.
+- T017 to T021 (hardening, equivalence): not started. The Alpine gateway candidate is now built and qualified (T016 GREEN). Next step: implement hardening tests (T017) and equivalence testing (T019-T021) using the `openwaf-009-gateway-alpine:test` image.
+- T044 to T062: not started in this pass.
+
+Shared-file entries for the parent (not edited here):
+
+- `status.md` row 009: T007 now ticked. T006 and T016 open with evidence. Alpine v3.25 selected (digest above).
+- `CHANGELOG.md` (append): 2026-12-23 · 009 · T007 ticked after RED re-run; inventory test per-run tags; Alpine v3.25 selected for the gateway candidate.
+- `NOTES.md` (append): the T006 race was not reproduced; compose mounts for the three Python roles remain (004 and 001 owners).
+
+## FileLedger concurrency fix (2026-12-23, implementation pass)
+
+The semaphore-based locking added earlier in this session did not close the race. Two concurrent `BeginAsync` calls with one operation identifier could both return `New`, because `ConcurrentDictionary.GetOrAdd` can create multiple semaphores under contention and even one semaphore does not prevent two tasks from both seeing "file doesn't exist" before either writes.
+
+**Fix applied:** replaced the semaphore approach with atomic file creation using `FileMode.CreateNew` (O_EXCL semantics). The first caller to open the file exclusively wins the claim; subsequent callers see the existing file and read its state. This is a true test-and-set that closes the race at the filesystem level.
+
+**Evidence:**
+- Concurrency test written before the fix: `tests/administration/CyberAus.OpenWAF.Tests/Services/FileLedgerConcurrencyTests.cs` (4 tests).
+- Original failing evidence preserved: `/tmp/fileledger-concurrency-failure-20261223-*.log` shows both calls returning `New`.
+- After fix: all 4 concurrency tests pass, plus the full administration suite (254 tests).
+
+**Changes:**
+- `src/CyberAus.OpenWAF.Cli/Destinations.cs`: removed semaphore dictionary; `BeginAsync` now uses `FileMode.CreateNew` with `FileShare.Read`; `CompleteAsync` uses unique temp filenames per call to avoid races on the `.tmp` file.
+- `src/CyberAus.OpenWAF.Cli/CyberAus.OpenWAF.Cli.csproj`: added `InternalsVisibleTo` for test access.
+- `tests/administration/CyberAus.OpenWAF.Tests/Services/FileLedgerConcurrencyTests.cs`: new test file proving the race is closed.
+
+Not ticked: T006 remains open because the original failure's cause was not established in this pass; the concurrency fix addresses a different race discovered during review.

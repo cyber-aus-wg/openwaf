@@ -61,12 +61,18 @@ def backup(repository, site, database, export, last_complete, release, at, revoc
         missing.append(DATABASE)
     if missing:
         return {"result": "incomplete", "reasons": [f"MISSING_MEMBER:{n}" for n in missing]}
+    before = {name: digest(Path(site) / name) for name in FILE_MEMBERS}
     for name in FILE_MEMBERS:
         shutil.copyfile(Path(site) / name, export / name)
     with closing(sqlite3.connect(database)) as source, closing(sqlite3.connect(export / DATABASE)) as target:
         source.backup(target)
         if target.execute("pragma integrity_check").fetchone() != ("ok",):
             return {"result": "incomplete", "reasons": [f"INCONSISTENT_MEMBER:{DATABASE}"]}
+    # The file members must be one cut: any that moved while the set was exported spoils it.
+    changed = [name for name in FILE_MEMBERS
+               if digest(Path(site) / name) != before[name] or digest(export / name) != before[name]]
+    if changed:
+        return {"result": "incomplete", "reasons": [f"INCONSISTENT_MEMBER:{n}" for n in changed]}
     manifest = {"schemaVersion": "1.0.0", "set": "set-" + at.replace(":", "").replace("-", "").lower(),
                 "createdAt": at, "release": release,
                 "members": [{"kind": n, "sha256": digest(export / n), "consistent": True}

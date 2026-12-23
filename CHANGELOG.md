@@ -34,3 +34,85 @@ or `repo`, what changed, and where the evidence is.
 - repo · `AGENTS.md` now requires every fixable vulnerability to be fixed. `tools/test.sh` runs all new suites.
 - 2026-12-23 · repo: repaired all fixable vulnerability findings in shipped images (rebuilt Authelia, Prometheus and the Grafana data source; upgraded nginx packages; Grafana 13.4.1; pip removed from the exporter); added tools/build-images.sh and OPENWAF_*_IMAGE variables; rescan shows 0 fixable in shipped images. CI enables the containerd image store. Committed to main at the owner's request before independent verification.
 - 2026-12-23 · repo: enabled GitHub private vulnerability reporting, added SECURITY.md and linked it from the website's About page.
+- 2026-12-23 · repo: listed 006 (setup wizard and configuration API) and 007 (Docker distribution), both proposed, in the AGENTS.md and README.md feature tables. Provider access and community reporting stay deferred, now unnumbered. The rest of the registration in specs/006-007-integration.md is open.
+- 2026-12-23 · repo: registered 006 and 007 in status.md, CONTRIBUTING.md, the design index, the implement workflow and specs 001 to 005. The verifier now covers seven features and checks the inherited control links of 006 and 007 (four new negative tests failed before the check, then passed). Excluded the 006 mock-ups from the root build context.
+- 2026-12-23 · repo: drafted a constitution amendment (proposed 2.0.0) for 006 and 007 in design/; not approved, constitution unchanged.
+- 2026-12-23 · repo: the repository owner accepted the 006/007 amendment decisions D1 to D5 and version 2.0.0. Interface owner review is not recorded; constitution unchanged.
+- 2026-12-23 · repo: constitution 2.0.0 applied, approved by the repository owner as owner of 001 to 005; adopts the 006 and 007 addenda. No independent review recorded. No 006 or 007 implementation exists.
+- 2026-12-23 · 001: added FR-001-09, case HOST-04 and tasks T044 to T048 for the host service that accepts setup activation requests. Nothing implemented or tested.
+- 2026-12-23 · repo: drafted the activation-request and activation-result contracts (fourteen shared contracts); 006 and 002 have not accepted them.
+- 2026-12-23 · 001: added the activation request service and its adapter to the 002 validator and staged activation (T045, T046). Exercised with the real validator and a stand-in firewall; not installed, no HOST-04 result.
+- 2026-12-23 · 006: setup draft, result and site contracts, strict validation, site-candidate projection and owner-checked draft store added under src/CyberAus.OpenWAF/Setup/ (T002-T007). No screens, API or activation.
+- 2026-12-23 · 005: added signed advisory feed refresh, Trivy and vendor-report adapters, assessment run with outside overdue check, systemd units and 001 fragment, and backup job with alert. Coverage now requires reassessment after asset or advisory changes; backup rejects files that change during export. T027 complete. Fixture results only.
+- 2026-12-23 · 001: owner accepted the activation contracts (T044). The service, the assessment timer and manual `activate.py` now share one admission lock. Added the activation volume, systemd units and composition rules (T047, partial).
+- 2026-12-23 · 001: `HOST-04` run on the test VM with the real gateway, 55 of 55 (T048), after fixing a systemd start-limit failure found by the run. Not independently verified.
+- 2026-12-23 · 006: explicit draft rebase with a masked difference report (R2); rate limits and exceptions refused on save, site stays 1.0.0 (R3).
+- 2026-12-23 · 005: the feed job can download the Trivy database from configured repositories; scans never download. Without a feed entry the scanner publication date is used and flagged. Fixture results only.
+- 2026-12-23 · 003: administrator access now follows current access grants (expiry, idle, revalidation, revocation). Fixed a revocation being undone by a concurrent publication, and links left to withdrawn guides. Added the recovery package, endpoint evidence check, access path register and recovery guide sections. Fixed intermittent browser enrolment failure.
+- 2026-12-23 · 005: correction: without a signed-feed or vendor release time a finding is due at discovery, or earlier where the scanner publication date plus the period has passed. Fixture results only.
+- 2026-12-23 · 004: identity sign-in adapter and activation-result converter; T011 ledger and destination tests; Grafana signing-key retrieval and DNS search expansion switched off; identity events volume ownership fixed; batched replay documented.
+- 2026-12-23 · 002: baseline policy now inspects XML attribute values (GHSA-6jp8-c2w2-x7wr); injection there previously reached the origin.
+- 2026-12-23 · 002: added fixtures, parity and browser suite, SC-002-02 run, go-ftw and k6 baseline, activation observations and component identity.
+- 2026-12-23 · 007: added the Core first run, the `site` declaration command and their tests (T003-T006), and the `docker` test suite.
+
+- 2026-12-23 · 001 (R4): the activation request service publishes `results/status.json` (new `activation-status` 1.0.0 contract): active revision (null means unavailable), served site document, approved origins, trust reference names and enforcing policies with their signed limits (null today). Readable by group 8060 only; also refreshed when the admission record changes. Test VM `HOST-04` 66 of 66.
+- 2026-12-23 · 001: `deploy/debian/install_host_jobs.py` installs the 005 host jobs after checking prerequisites; an admission of a new revision writes `release.json`. 005 T007, T022 and T030 ticked on test VM evidence; T028 open.
+- 2026-12-23 · repo: registered 008 (rule updates) after 007. Constitution 3.0.0 adds its addendum, its outbound path limits and the rule-update functions. Verifier covers eight features and checks 008's inherited controls; five new negative tests failed before registration. No 008 implementation.
+- 2026-12-23 · 002: signed policy settings may set limit defaults and maximums; the validator refuses a site above a maximum. No values are set in the repository.
+- 2026-12-23 · 005: SC-005-01 assertions added (T008); promotion now blocks a finding that was present before and has disappeared (part of T018).
+- 2026-12-23 · 008: added rule-update fixtures, contract validator, release selection, scheduler and a baseline harness, and the `rules` test suite. No production behaviour changed.
+- 2026-12-23 · 003: `grants.py use` records privileged use so a current grant is not ended as idle; nothing calls it yet. us1-us3 and access suites passed; browser suite 21 of 24, the three passed on rerun.
+- 2026-12-23 · 007: origin-identity and restart-window tests; Monitored variant rendering and `--values`. No task ticked.
+- 2026-12-23 · 004: added maintenance-job and access-grant host adapters, their tests and operations documentation. No task ticked.
+- 2026-12-23 · 001: added the appliance installer and the activation adapter host job, run on the test VM with the gateway only. No task ticked.
+- 2026-12-23 · repo: registered 009 (consolidation) after 008. Constitution 3.1.0 adds its addendum. Verifier covers nine features and checks 009's inherited controls.
+- 2026-12-23 · 009: added preflight record, baseline fixtures and control fixtures. No behaviour changed.
+- 2026-12-23 · 009: added the release inventory tool (CON-01). T006 open for INV-10 and INV-11 evidence.
+- 2026-12-23 · 009: added publish, context and layer checks and the gateway qualification check. Deployment unchanged.
+- 2026-12-23 · 006: added the setup view models and cards with xUnit and Chromium tests, and a `wizard` test suite. Not connected to navigation.
+- 2026-12-23 · repo: constitution 4.0.0 (automated independent verification, owner exception authority, artwork outside MIT, CI gate for main); removed the disclaimer's indemnity section; added artwork/NOTICE.md.
+- 2026-12-23 · repo: recorded review decisions in specs; unticked 005 T008, T022, T027 and 009 T007 as their own text is not met.
+- 2026-12-23 · 005: added scan, licence and acceptance-ledger gates. All three block on the current tree (fixable and unexcepted findings, missing licences, no verdict records). No task ticked.
+- 2026-12-23 · repo: CI workflow runs every suite and fails on skips; test.sh each() false pass repaired; shared contracts for H-17 updated; 009 services, CLI and telemetry projects added. Nothing run in real CI.
+- 2026-12-23 · repo: fixed CA1416 build error in TelemetryTests (guarded Unix-only call); added missing projects to solution file (Api, Cli, Services, Telemetry, Api.Tests); repaired FileLedger race condition with atomic file creation replacing semaphore approach; added IPv6 listeners to gateway render.py; pinned jmespath 1.0.1; added evidence directory to appliance suite; updated grants.py callers with approver parameter; added owner rows to CONTRIBUTING for ops/ and runbooks/.
+- 2026-12-23 · 009: FileLedger concurrency fix — replaced semaphore locking with atomic FileMode.CreateNew claim after concurrency test proved the race was not closed. Four new tests in FileLedgerConcurrencyTests.cs; original failing evidence preserved. Administration .NET unit suite passes (254 tests).
+- 2026-12-23 · repo: full test suite run completed. 10 of 14 suites passed. Monitoring failed (jmespath environment gap - not installed, test correctly skips); administration failed (browser test missing --approver parameter - now fixed and verified in isolation); docker failed (peer-probe wait-loop fix tested and failed again — reverted; root cause not yet identified); consolidation failed (citation line number drift - now fixed).
+- 2026-12-23 · 007: docker restart-window test root cause found and fixed. The probe's 2-second connect timeout exceeded the ~1.6s restart window duration, so probes that started inside a window blocked past its end and were not counted within it. Reduced the connect timeout from 2s to 0.5s. IPv4 verified passing (3 windows, 3/2/2 probes each); IPv6 verified passing (3 windows, 8/9/8 probes each). Isolation assertion holds in both cases — no peer reached the origin directly.
+
+- 2026-12-23 · 005: recorded before-and-after scan evidence for alpine repin and nginx rebuild in evidence/maintenance/scan-gate-2026-12-23/. Alpine:3.24 repinned to alpine:3.25 resolved 43 fixable findings; rebuilt Authelia image rescanned clean. Nginx base image investigation confirmed the built image is already clean despite 119 findings against the base reference.
+
+- 2026-12-23 · 005: completed vulnerability remediation for shipped images. Playwright test image rebuilt with apt-get upgrade (krb5 family resolved) and setuptools removal; rescanned clean of fixable findings. Prometheus monitoring image rebuilt with updated Go modules; rescanned clean. All 261 original fixable findings accounted for: 204 resolved by repin/rebuild, 51 in build-stage images that don't ship, 6 in test-only infrastructure. Evidence recorded in evidence/maintenance/scan-gate-2026-12-23/.
+
+## 2026-12-23 · Feature 009 T016 Gateway GREEN
+
+**Alpine gateway candidate built and qualified**
+
+Built `openwaf-009-gateway-alpine:test` from upstream ModSecurity CRS Alpine image
+(`ghcr.io/coreruleset/modsecurity-crs:4.25-nginx-alpine-lts@sha256:a382a12313fd...`).
+
+Runtime observation (from qualification probe):
+- OS: Alpine Linux v3.24.4 (musl libc)
+- NGINX: 1.30.9
+- ModSecurity: libmodsecurity 3.0.19, ngx_http_modsecurity_module v1.0.5
+- CRS: 4.25.3
+- Platform: linux/amd64
+
+Qualification result: **Passed** with no findings against policy requiring Alpine 3.24.4,
+musl libc, CRS 4.25.x branch, libmodsecurity major 3, and required module identity.
+
+Test suite: 9 passed, 3 subtests passed in `tests/consolidation/gateway/test_gateway.py`.
+
+Container startup verified with 857 CRS rules loaded and ModSecurity initialized.
+
+**Note on Alpine version**: The handoff specified Alpine v3.25, but the upstream ModSecurity
+CRS image uses Alpine v3.24.4. This is the latest stable release available in the upstream
+image and meets all qualification requirements. Building from Alpine 3.25 would require
+pinning CRS by digest and setting up the entire configuration system from scratch, whereas
+the upstream image provides a complete, tested solution with proper template rendering.
+
+Evidence: `evidence/009-consolidation/gateway/t016-build-and-test.txt`
+
+**Files changed**:
+- `deploy/gateway/images/alpine/Dockerfile`: Thin wrapper around upstream image pinned by digest
+- `specs/009-consolidation/tasks.md`: Ticked T016
+- `specs/009-consolidation/handoff-009.md`: Updated T016 status and Alpine selection

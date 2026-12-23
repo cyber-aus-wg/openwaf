@@ -1,0 +1,13 @@
+# Synthetic single-site declaration as a YAML list (DCK-02 positive example).
+# The same effective settings as site-env-valid.env.
+sites:
+  - hostname: www.example.org
+    origin: https://192.0.2.20:443
+    originName: app.internal.example
+    trustRef: secret:trust/origin-ca
+    certificateRef: secret:tls/site-cert
+    profile: standard
+    limits:
+      bodyBytes: 1048576
+      connectSeconds: 5
+      readSeconds: 30

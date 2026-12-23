@@ -1,0 +1,15 @@
+# Turns the 005 host job state into release events (FR-004-02). Reads job state,
+# writes the producer directory the logging service reads. No network.
+[Unit]
+Description=OpenWAF: convert maintenance job state into release events
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /srv/openwaf/monitoring/adapter/maintenance_jobs.py /var/lib/openwaf/maintenance /srv/openwaf/producer-logs
+PrivateNetwork=yes
+ProtectSystem=strict
+ReadOnlyPaths=/var/lib/openwaf/maintenance /srv/openwaf/monitoring/adapter
+ReadWritePaths=/srv/openwaf/producer-logs
+PrivateTmp=yes
+NoNewPrivileges=yes
