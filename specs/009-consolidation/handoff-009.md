@@ -233,3 +233,42 @@ Next, in order:
 3. Owner of 005 and 008 timers: add the 15-minute and 6-hour cadence (T032 needs this and an overlap semantics decision).
 4. T050 needs real 005 evidence reconciliation before GREEN can be ticked.
 5. Register `tests/consolidation/{variants,schedule,assurance,hardening,equivalence}` in the consolidation suite (shared file `tools/test.sh`).
+
+## Session 5 (2026-12-23, delegated pass: T045 and T050 priority, open tasks)
+
+Scope: owned paths only. CON-12 and CON-14 (T034 to T037, T041 to T042) not touched; `design/owner-decisions-2026-12-23.md` not reopened. Commits limited to this feature's paths per the parent's request.
+
+### Re-run of the new suites (actual results)
+
+Evidence: `evidence/009-consolidation/session5/suites-run.txt`.
+
+| Suite | Result |
+| --- | --- |
+| `tests/consolidation/variants` (T044 RED, T045 GREEN) | 8 tests: 2 failures, 1 error. Same 007 renderer gap as before: `VARIANTS` is only core and monitored; standard missing; Grafana required in monitored. |
+| `tests/consolidation/assurance` (T049 RED, T050 GREEN) | 6 of 6 OK. Fixture-only; no real 005 evidence used. |
+| `tests/consolidation/schedule` (T031 RED, T032 GREEN) | 7 tests: 2 failures (cadence), 2 errors (overlap stub). 3 pass. |
+| `tests/consolidation/hardening` (T017, T018) | 11 OK. |
+| `tests/consolidation/equivalence` (T019, T020) | 11 OK. |
+
+### T045 and T050 (priority in the brief)
+
+- T045: not ticked. Its RED tests read `deploy/docker/openwaf_docker.py` (007 renderer, read-only). The failing assertions need Standard and Full variants and optional Grafana in the renderer. Those are 007 and 001 changes outside 009 paths. No change was made in 009 paths that would pass these tests, because that would mean editing the expected manifest or the test, which is weakening a check.
+- T050: not ticked. The assurance gate passes its six fixture tests, but the task's GREEN clause requires reconciling the inherited control matrix, the release inventory, evidence freshness and deployed identities after every correction. No release manifest (SEC-01) exists and no deployed identities are available, so the clause is not met. Remains partial.
+
+### Tasks reviewed, no change
+
+- T047 (recovery RED): still needs a decision. A RED that calls the existing 005 `restore()` would probably pass already, so it cannot serve as a RED without a stub or a stated failing expectation.
+- T032 (schedule GREEN): needs 005 and 001 timer changes (15-minute policy timer, 6-hour 008 catalogue refresh) and an overlap semantics decision.
+- T022, T023, T025 to T030, T040: C# and `src/` targets outside this brief's owned paths (see the Session 4 conflict note).
+- T003, T004, T013, T014, T021, T033, T043, T046, T051 to T062: need running stacks, a clean isolated worker, the test VM, an independent verifier, a release build or owner decisions.
+
+### Ticks in this pass
+
+None. No new test was executed that satisfies a whole task text.
+
+### Stopping point and next action
+
+1. Owner of 007 and 001: add Standard and Full to the renderer and make Grafana optional in Monitored; then rerun `tests/consolidation/variants`, which is expected to pass without edits to 009 tests.
+2. Owner of 005: provide the release manifest and deployed identities; then T050 can be reconciled against real evidence.
+3. Parent: register `tests/consolidation/{variants,schedule,assurance,hardening,equivalence}` in `tools/test.sh` (shared file, not changed here).
+4. Decide the T047 RED design (stub or stated failing expectation) before writing it.
