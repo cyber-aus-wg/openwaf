@@ -162,3 +162,9 @@ is now available for those tasks to use.
 - **Support dates are sourced but not re-checked here**: `policies/support.json` now records Alpine 3.24 to 2028-06-01, Alpine 3.25 to 2028-11-01 and Debian recovery media to 2028-08-09, with vendor URLs. The earlier note of Alpine 3.24 support to 2026-10 is superseded. An independent check of the vendor pages is still needed.
 - **002 gateway scan**: Trivy finds 552 findings on the pinned gateway image, none with a fixed version, including CRITICAL libxml2 CVE-2026-6653. Fixable: none; re-check at each release scan (SEC-03).
 - **009 variants and schedule tests fail for stated reasons**: a renderer gap in 007 (Standard and Full absent, Grafana required in Monitored) and missing 15-minute and 6-hour timers. These are other features' work.
+
+## 2026-12-23 · speckit-implement 001, 003, 006
+
+- **003 tick audit**: an independent verifier found that T002 and T003 (ticked earlier) lacked the named fixtures and T012 lacked artwork evidence and link-labelling tests. Fixtures and tests were added for T002 and T003; T012 reverted to unticked. The logo suite must be run with `discover -s tests/administration -p 'test_*contrast.py'` (it does not import as a module path).
+- **006 T048 is blocked on a decision**: the sequenced `/setup` page needs the `?state=` seeded-state contract decided and the cards mounted in the 003 web project. Owner decision needed.
+- **001 rollback gate for T021** needs an owner decision on which inventory describes the predecessor release.

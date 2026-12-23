@@ -31,6 +31,14 @@
       "note": "Base of the identity image (deploy/management/images/authelia). Main and community repositories.",
       "source": "https://alpinelinux.org/releases/",
       "checked": "2026-12-23"
+    },
+    {
+      "component": "python",
+      "version": "3.14",
+      "supportEnds": "2030-10-31",
+      "note": "Python 3.14 security support end, from the devguide release table (month only shown; day set to the month end). Bugfix support ends earlier and is not relied on.",
+      "source": "https://devguide.python.org/versions/",
+      "checked": "2026-12-23"
     }
   ]
 }

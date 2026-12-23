@@ -1,0 +1,9 @@
+[Unit]
+Description=OpenWAF: judge installed components against vendor support dates (INV-11)
+Documentation=file:///opt/openwaf/policies/retire.md
+
+[Service]
+Type=oneshot
+# A blocked result (exit 1) keeps its document and fails the unit, so the failure is visible.
+# The saved status is replaced only when the check wrote a document; a crash keeps the last status.
+ExecStart=/bin/sh -c '/usr/bin/python3 -I /opt/openwaf/tools/inventory/support.py status /opt/openwaf/policies/support.json /srv/openwaf/inventory/live.json /srv/openwaf/inventory/recovery.json > /srv/openwaf/evidence/support-status.json.new; rc=$?; [ -s /srv/openwaf/evidence/support-status.json.new ] && mv /srv/openwaf/evidence/support-status.json.new /srv/openwaf/evidence/support-status.json; exit $rc'

@@ -2,7 +2,54 @@
 
 **Last updated**: 2026-12-23 · **Branch**: experimental · **Revision**: uncommitted (on d3729a0)
 
-## Stopping point
+## Session 5 (2026-12-23, speckit-implement run for 006): current checkpoint
+
+Newest first. Read this section first; the older sessions below describe the state before it.
+
+Resume point: the first unticked task was T001. Each unticked task (T001, T040, T042, T044, T045, T048 to T062) was checked against its blocker before acting.
+
+### Ticked this session
+
+| Task | Reason | Evidence |
+| --- | --- | --- |
+| T046 | Card gate: the eight card classes (Welcome, Administrator, Website, Certificate, Protection, Review, Verification, Completion) passed 57 of 57 in one run that excludes `SetupSequenceTests`. The xUnit clauses (guards, revision invalidation, edit-return, history, reload, sign-out, interrupted apply) are the nine `SetupViewModelTests`, red first (`006-t046-red.log`), and 167 of 167 in the setup suite. The literal full `run-browser.sh` still fails on the WIZ-12 reds by design. If the coordinator reads T046 as requiring the full run, reverse this tick. | `evidence/006-t046-cards-run8-s5.log`, `evidence/006-t046-xunit-run-s5.log` |
+| T047 | WIZ-12 red: all four cases are written (timeline, Back and Forward, reload, hostname change after verification, reopen during activation, add another website), plus a per-step reload theory over all eight cards (interrupt on each step). Red for the intended reason: `/setup` is not mounted in the card host (12 "element(s) not found" and 3 timeouts waiting for "Get started"). No case passes. | `evidence/006-t047-red-run-s5.log` (full run: 7 red, 57 green, before the theory), `evidence/006-t047-red-run-s5b.log` (sequence class: 15 red, after the theory) |
+
+### Test-only corrections (before the T047 red was recorded)
+
+- The sequence tests used card names (`Administrator`, `Website`, `Verification`) as headings. The real `h1` headings are `Secure OpenWAF`, `Your website` and `Verify and activate`. Changed to match the components, so the red fails for the page-not-mounted reason. The earlier red log (`006-t047-red-run2.log`) is kept as it was.
+
+### Blocked, not changed this session
+
+| Task | Reason |
+| --- | --- |
+| T001 | No owner approval of the 006 and 007 registration was found in the repository. `specs/006-007-integration.md` still asks for the constitution amendment record, owner and approval. Needs the repository owner. |
+| T040, T045, T053 | Independent run and verifier, separate from the implementer. |
+| T042 | Real activation through the 001 host service (001 T046), and a restore request on the 001 volume protocol (Session 2 gap). |
+| T044 | 003 production session principal and anti-forgery token issuance. `MapSetupApi` is not mounted. |
+| T048 | Needs (a) a decision on the seeded-state query `?state=` used by the red tests (a product contract if the page reads it; not decided), and (b) the cards mounted in the 003 web project, which needs owner direction. Not started. |
+| T049 to T052 | Wait for T048. T049 RED could be written against the card host without the sequence page; not started this session. |
+| T054 to T062 | Integration, control crosswalk, SEC-01 to SEC-06, review. |
+
+Not changed: `specs/007`, `specs/009.S.md`, `status.md`, `NOTES.md`, `CHANGELOG.md`, the solution file, `tools/test.sh`, and the `packages.lock.json` files (no local dotnet build by this agent rewrote them; check `git status` before commit).
+
+### Tests executed this session
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `tests/006-wizard/run-browser.sh --filter "FullyQualifiedName!~SetupSequenceTests"` | Passed 57 of 57, 36 s | `evidence/006-t046-cards-run8-s5.log` |
+| `tests/006-wizard/run-browser.sh` (full, before the per-step theory) | Failed 7 (all `SetupSequenceTests`), passed 57 | `evidence/006-t047-red-run-s5.log` |
+| `tests/006-wizard/run.sh` | Setup xUnit 167 of 167; API 12 of 12 | `evidence/006-t046-xunit-run-s5.log` |
+| `tests/006-wizard/run-browser.sh --filter "FullyQualifiedName~SetupSequenceTests"` (after the per-step theory) | Failed 15 of 15 (page not mounted) | `evidence/006-t047-red-run-s5b.log` |
+
+### Stopping point and next action (session 5)
+
+1. Owner decides T001 (registration approval), where the cards are mounted (003 web project), and the `?state=` seeded-state contract (test-only or product).
+2. T048 GREEN: mount the sequenced `/setup` page and make the 15 sequence reds pass. Then run `run-browser.sh` with no filter and record one full run.
+3. T049 RED (mobile, keyboard, zoom, themes, stopped API, blocked WebAssembly, lost identity) can start without the sequence page.
+4. Coordinator records in NOTES, CHANGELOG and status: T046 and T047 ticked; the browser project's full run is red until T048; the test-only heading corrections; the T046 reading (filtered card run).
+
+## Stopping point (session 2 and 3 summary)
 
 US1 (T002 to T007) and US2 (T008 to T039) are built. Every view model and every isolated card has a red
 result recorded before its green, and the full suites pass on the working tree: 135 setup xUnit cases,

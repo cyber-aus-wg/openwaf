@@ -214,3 +214,28 @@ a Windows host or an endpoint owner, as listed in "Outstanding work".
 | `dotnet test tests/administration/CyberAus.OpenWAF.Tests` | Passed (254 of 254) | same log |
 
 Stopping point and next action are unchanged from the sections above.
+
+## Delegated run, 2026-12-23 (third, no task ticked)
+
+Feature pointer set to `specs/003-administration`; prerequisites checked. Read
+status.md, tasks.md, both handoffs and the 001 handoff section on the management
+fragment. Re-ran the suites on the tree as found. Nothing new was built and no
+task was ticked: every open task still needs output from 001 (installed
+profile on a host), 002 (running origin), 005 (release), 006 (call sites), a
+site owner, an independent operator, a Windows host or an endpoint owner.
+T004 stays partial (external denied path on a real network not shown).
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `python3 -m unittest discover -s tests/administration/{us1,us2,us3,access-coverage,access}` | Passed (22, 12, 10, 6, 11) | console, this session |
+| `dotnet test tests/administration/CyberAus.OpenWAF.Tests` | Passed (254 of 254) | console, this session |
+
+`dotnet test` rewrote `src/CyberAus.OpenWAF.Web/packages.lock.json`; reverted
+with `git checkout`. No 003 containers were running at the end of the run.
+Docker shows 004 containers (`openwaf-004-us3-*`) that were not created here and
+were left alone. Browser suite (Chromium) not run in this session.
+
+Stopping point and next action are unchanged: 001 installs
+`deploy/management/compose.yaml` and supervises `grants.py watch`; then T007 and
+T008 run on the installed profile. Call sites for `grants.py use` remain open in 001, 005,
+008 and 006.

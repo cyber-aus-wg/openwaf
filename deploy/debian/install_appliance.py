@@ -39,8 +39,10 @@ COMPOSE_FILE = f"{OPT}/compose.yaml"
 ALWAYS_UNITS = ("openwaf-isolate.service", "openwaf-admit.service", "openwaf-assess.service",
                 "openwaf-assess.timer", "openwaf-activation-adapter.service", "openwaf-activation-adapter.path",
                 "openwaf-grants.service", "openwaf-maintenance-adapter.service", "openwaf-maintenance-adapter.timer",
-                "openwaf-access-adapter.service", "openwaf-access-adapter.timer")
-ENABLE_UNITS = ("openwaf-isolate.service", "openwaf-admit.service", "openwaf-assess.timer")
+                "openwaf-access-adapter.service", "openwaf-access-adapter.timer",
+                "openwaf-support.service", "openwaf-support.timer")
+ENABLE_UNITS = ("openwaf-isolate.service", "openwaf-admit.service", "openwaf-assess.timer",
+                "openwaf-support.timer")
 # Started by the adapter-job step: the watcher keeps administrator membership to the grants (FR-003-03).
 SUPERVISED_UNITS = ("openwaf-grants.service", "openwaf-maintenance-adapter.timer", "openwaf-access-adapter.timer")
 IDENTITY = f"{SRV}/identity"

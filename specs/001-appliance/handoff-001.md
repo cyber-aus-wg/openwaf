@@ -320,3 +320,44 @@ are unchanged.
 (3) add the priority products to `policies/support.json` with dates, and test a rebuilt release through the status
 check, then tick T019; (4) schedule the status run on an installed host, then tick T021; (5) owner decision on the
 stale 004 container, then T016 and T018.
+
+## Update 2026-12-23 (implement pass 3: T021 daily schedule, T019 one date)
+
+No task ticked in this pass.
+
+**T021 (TEST-INV-11), daily schedule added, rollback gate open, not ticked.**
+- New `deploy/debian/systemd/openwaf-support.service` (oneshot: `support.py status` on
+  `/srv/openwaf/inventory/live.json` and `recovery.json`, saves `/srv/openwaf/evidence/support-status.json`
+  by temp file and rename, only when the check wrote a document; a blocked result exits 1 and fails the unit)
+  and `openwaf-support.timer` (`OnCalendar=daily`, `Persistent=true`, 15 min random delay).
+- `deploy/debian/install_appliance.py`: both units added to `ALWAYS_UNITS`; timer added to `ENABLE_UNITS`.
+- RED: `evidence/001-appliance/t021-schedule-001/red-before-units.log` (2 failures, 4 errors).
+  GREEN: `green.log` (6 tests OK). `systemd-analyze verify` on both units: rc 0.
+- `tools/test.sh appliance` passed: `evidence/001-appliance/t021-schedule-001/suite-appliance.log`
+  (support suite now 15 tests including the 6 new ones).
+- Not met: the cadence has not run on an installed host (no status output from a real inventory exists; the
+  live and recovery inventory files are not yet produced by any collector run, see T016). Rollback is not
+  gated: `activate.py revert` does not consult the support check. Open decision: which inventory describes
+  the predecessor release, since the check currently judges the running inventory.
+
+**T019 (INV-11), one priority-product date added, still partial.**
+- `policies/support.json`: Python 3.14 security support end 2030-10 (devguide, month only; day set to 31),
+  source and check date recorded. Support tests pass (`support-tests-after-python-date.log`).
+- Images in use and their state: Node (`node:lts-alpine`, a moving tag with no pinned line; the schedule
+  lists v22 2027-04-30, v24 2028-04-30, v26 2029-04-30, but which line the digest is remains unknown),
+  Grafana 13.4.1 (release-policy URL returned 404; no date), Go 1.27.5, Prometheus v3.17.0, nginx-unprivileged
+  1.31.7, Playwright v1.66.1 (noble base), rsyslog base. None dated yet; all stay `review`.
+- Not met: priority-product dates, and the tested replacement (a rebuilt release passing the status check
+  with empty `blocked` and starting on the test VM).
+
+**T024 (TEST-EXE-10), unchanged this pass.** No build pipeline or `build/execution-manifest` target exists;
+`build/` has no owner assigned (see status blockers). Cadence wiring not started.
+
+**T018, unchanged.** Collector run on real inputs still blocked by the stale 004 container
+(`openwaf-004-us3-53eac6-logging-1`). It was not removed (004 owner decision).
+
+**Next action:** (1) owner decision on the predecessor inventory for the rollback gate, then wire `revert`;
+(2) run `openwaf-support.service` on an installed host and save its output, then tick T021; (3) date Node
+(pin the line), Grafana, Go, Prometheus, nginx, Playwright and rsyslog base, then build a replacement release
+and pass it through the status check; (4) build pipeline or owner for `build/` to wire the manifest diff, then
+T024; (5) owner decision on the stale 004 container, then T016 and T018.

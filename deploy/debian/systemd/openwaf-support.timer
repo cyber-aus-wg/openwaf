@@ -1,0 +1,11 @@
+[Unit]
+Description=OpenWAF: daily support status check, caught up after downtime
+
+[Timer]
+OnBootSec=15min
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=15min
+
+[Install]
+WantedBy=timers.target
