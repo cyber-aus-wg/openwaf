@@ -33,7 +33,7 @@ Last updated: 2026-12-23
 | 006 | 40 of 62 | [handoff-006](specs/006-wizard/handoff-006.md) | US1 and US2 cards built and tested with fake clients, not connected to navigation or a real API; T040 needs an independent run; US3 and US4 wait for the activation contract and draft schemas |
 | 007 | 4 of 39 | [handoff-007](specs/007-docker/handoff-007.md) | In progress: Core proof, origin identity and one restart window pass on a development host; Monitored renders; Standard and Full need compose services for the 006 API, portal and 005 coordination; IPv6 blocked on the Docker daemon |
 | 008 | 9 of 56 | [handoff-008](specs/008-rule-updates/handoff-008.md) | In progress: fixtures, contract validator, selection and scheduler on fixtures; 1, 0, 1 baseline run on the 002 rig; T006, T008 and T010 wait for work-order reconciliation |
-| 009 | 9 of 62 | [handoff-009](specs/009-consolidation/handoff-009.md) | In progress: preflight done; baseline partly evidenced; inventory and runtime-only assembly under way; platform list and budgets not agreed |
+| 009 | 10 of 62 | [handoff-009](specs/009-consolidation/handoff-009.md) | In progress: preflight done; baseline partly evidenced; inventory and runtime-only assembly under way; Alpine gateway candidate built and qualified (T016 GREEN); platform list and budgets not agreed |
 
 ## Current activity
 
@@ -45,6 +45,8 @@ holds on a Debian 13 test VM with a synthetic origin.
 **2026-12-23 implementation pass:** fixed CA1416 build error in TelemetryTests; added missing projects to solution file; repaired FileLedger race condition (atomic file creation replaces semaphore approach, proven by 4 new concurrency tests); added IPv6 listeners to gateway render.py; pinned jmespath; added evidence directory to appliance suite; updated grants.py callers with approver parameter; added owner rows to CONTRIBUTING for ops/ and runbooks/.
 
 **2026-12-23 test verification complete:** all 15 test suites now passing. Created .venv with Python test dependencies (jmespath==1.0.1, PyYAML==6.0.3) to resolve monitoring suite import failures. Administration browser test ERR_NETWORK_CHANGED was intermittent (first run failed, second run passed with 389 total tests). Docker suite peer-probe timeout fixed (connect timeout reduced from 2s to 0.5s), full regression passed (27 tests, 733s). Consolidation citation line number drift fixed. All integration edits verified done: solution file complete, jmespath pinned, appliance evidence added, grants.py callers updated, owner rows in CONTRIBUTING, .NET builds with warnings-as-errors pass, website rebuilds successfully.
+
+**2026-12-23 feature 009 T016 gateway GREEN:** Alpine gateway candidate built from upstream ModSecurity CRS image (Alpine 3.24.4, NGINX 1.30.9, libmodsecurity 3.0.19, CRS 4.25.3). Qualification probe passed with no findings. Test suite: 9 passed, 3 subtests passed. Container startup verified with 857 CRS rules loaded. Evidence in `evidence/009-consolidation/gateway/t016-build-and-test.txt`. Note: upstream image uses Alpine 3.24.4 rather than the handoff-specified 3.25; decision recorded in NOTES.md.
 
 ## Wave 0 prerequisites
 

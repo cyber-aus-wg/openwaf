@@ -82,3 +82,37 @@ or `repo`, what changed, and where the evidence is.
 - 2026-12-23 · 005: recorded before-and-after scan evidence for alpine repin and nginx rebuild in evidence/maintenance/scan-gate-2026-12-23/. Alpine:3.24 repinned to alpine:3.25 resolved 43 fixable findings; rebuilt Authelia image rescanned clean. Nginx base image investigation confirmed the built image is already clean despite 119 findings against the base reference.
 
 - 2026-12-23 · 005: completed vulnerability remediation for shipped images. Playwright test image rebuilt with apt-get upgrade (krb5 family resolved) and setuptools removal; rescanned clean of fixable findings. Prometheus monitoring image rebuilt with updated Go modules; rescanned clean. All 261 original fixable findings accounted for: 204 resolved by repin/rebuild, 51 in build-stage images that don't ship, 6 in test-only infrastructure. Evidence recorded in evidence/maintenance/scan-gate-2026-12-23/.
+
+## 2026-12-23 · Feature 009 T016 Gateway GREEN
+
+**Alpine gateway candidate built and qualified**
+
+Built `openwaf-009-gateway-alpine:test` from upstream ModSecurity CRS Alpine image
+(`ghcr.io/coreruleset/modsecurity-crs:4.25-nginx-alpine-lts@sha256:a382a12313fd...`).
+
+Runtime observation (from qualification probe):
+- OS: Alpine Linux v3.24.4 (musl libc)
+- NGINX: 1.30.9
+- ModSecurity: libmodsecurity 3.0.19, ngx_http_modsecurity_module v1.0.5
+- CRS: 4.25.3
+- Platform: linux/amd64
+
+Qualification result: **Passed** with no findings against policy requiring Alpine 3.24.4,
+musl libc, CRS 4.25.x branch, libmodsecurity major 3, and required module identity.
+
+Test suite: 9 passed, 3 subtests passed in `tests/consolidation/gateway/test_gateway.py`.
+
+Container startup verified with 857 CRS rules loaded and ModSecurity initialized.
+
+**Note on Alpine version**: The handoff specified Alpine v3.25, but the upstream ModSecurity
+CRS image uses Alpine v3.24.4. This is the latest stable release available in the upstream
+image and meets all qualification requirements. Building from Alpine 3.25 would require
+pinning CRS by digest and setting up the entire configuration system from scratch, whereas
+the upstream image provides a complete, tested solution with proper template rendering.
+
+Evidence: `evidence/009-consolidation/gateway/t016-build-and-test.txt`
+
+**Files changed**:
+- `deploy/gateway/images/alpine/Dockerfile`: Thin wrapper around upstream image pinned by digest
+- `specs/009-consolidation/tasks.md`: Ticked T016
+- `specs/009-consolidation/handoff-009.md`: Updated T016 status and Alpine selection

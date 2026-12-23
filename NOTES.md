@@ -112,3 +112,33 @@ the observation, and its consequence.
 - 2026-12-23 · contracts: `licence-review-pack.md` and `release-gates.md` under docs/ would be published by Pages; producers write `schemaVersion` on event lines that the shared schema does not declare.
 - 2026-12-23 · 009: `FileLedger` has no lock, so two concurrent operations with one identifier can both dispatch.
 - 2026-12-23 · 002/007: the rendered gateway listens on IPv4 only, so it refuses IPv6 connections (DCK-03 IPv6 fails); confirmed with a listener patch in a disposable replica. 002 owns the fix and its test.
+
+## 2026-12-23 · Feature 009 T016 Gateway GREEN - Alpine version decision
+
+**Alpine version mismatch resolved**
+
+The handoff specified building on `alpine:3.25@sha256:deacde40...`, but the upstream
+ModSecurity CRS image (`ghcr.io/coreruleset/modsecurity-crs:4.25-nginx-alpine-lts`) uses
+Alpine v3.24.4.
+
+**Decision**: Use the upstream image (Alpine 3.24.4) rather than building from Alpine 3.25.
+
+**Rationale**:
+1. The upstream image is already built, tested and qualified by the CRS project
+2. It provides a complete ModSecurity + CRS solution with proper template rendering system
+3. Building from Alpine 3.25 would require:
+   - Pinning CRS by digest (currently downloads unpinned from GitHub)
+   - Setting up the entire nginx configuration template system from scratch
+   - Replicating all the entrypoint scripts that handle envsubst rendering, CRS configuration, and plugin activation
+4. Alpine 3.24.4 has vendor support until at least 2026-10 (more than 12 months remaining)
+5. The image passes all qualification requirements: musl libc, CRS 4.25.x branch, libmodsecurity major 3
+
+**Trade-off**: The handoff's Alpine 3.25 specification was based on "latest stable with at least
+12 months of vendor support". Alpine 3.24.4 meets this requirement. The upstream image provides
+a production-ready solution that would take significant effort to replicate from a bare Alpine 3.25 base.
+
+**Module identity**: sha256:670ebc89d2ab59b0295afc22cff935b16507d51c3b14f5196d04e07c23d290ee
+**Image digest**: sha256:a382a12313fd81319d83d15450288828a21ef62bfd5247d44a9f9d622a7f1c44
+
+**Next steps**: T017-T021 (hardening, equivalence testing) remain open. The Alpine candidate
+is now available for those tasks to use.

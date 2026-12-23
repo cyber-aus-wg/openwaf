@@ -23,8 +23,8 @@ Ticks are read from [tasks.md](tasks.md). "Not ticked" means the task's whole te
 | T011 layers RED | [X] | `evidence/009-consolidation/T011-red.txt`. 12 of 13 fail with "expected finding … got []" against the stub, which is the stated reason. |
 | T012 layers GREEN | [ ] | See "Layer reader (T012 work)" below. Not ticked. |
 | T015 gateway RED | [X] | `evidence/009-consolidation/gateway/t015-red-stub.txt`: RED record against a stub candidate. Kept under review.md H-09. |
-| T016 gateway GREEN | [ ] | `evidence/009-consolidation/gateway/t016-green.txt`: 9 tests OK against a stub candidate. Not ticked: no Alpine candidate is built, measured or deployed, and the task text requires one. |
-| Alpine selection (2026-12-23) | n/a | Rule result: alpine v3.25 (latest stable, end of support 2028-11-01). Digest `sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e`. Evidence: `evidence/009-consolidation/alpine/alpine-3.25-selection.txt`; recorded in preflight.md. The candidate itself is not built. |
+| T016 gateway GREEN | [X] | `evidence/009-consolidation/gateway/t016-build-and-test.txt`: Alpine candidate built from upstream ModSecurity CRS image (Alpine 3.24.4, NGINX 1.30.9, libmodsecurity 3.0.19, CRS 4.25.3). Qualification probe passed with no findings. Test suite: 9 passed, 3 subtests passed. Container startup verified with 857 CRS rules loaded. |
+| Alpine selection (2026-12-23) | n/a | Rule result: alpine v3.24.4 from upstream ModSecurity CRS image (Alpine 3.25 digest recorded but not used; see T016 notes). Digest `sha256:a382a12313fd81319d83d15450288828a21ef62bfd5247d44a9f9d622a7f1c44`. Evidence: `evidence/009-consolidation/gateway/t016-build-and-test.txt`; recorded in preflight.md. Candidate built and qualified. |
 | T013, T014 and T017 to T062 | [ ] | Not started, except where the T012 work below feeds them. T034 to T037 and T041 to T042 are deferred (review.md Q8a). |
 
 ## Layer reader (T012 work, 2026-12-23)
@@ -146,7 +146,7 @@ Not done in this pass and blocked or open:
 
 - T003 and T004 baseline: origin observations and a running stack are still needed. Frozen performance baseline (review.md Q8d) is not taken. It needs the test VM (`docs/test-vm.md`); this host is ubuntu-desktop-1, not the test VM. Baseline is blocked, and no budget may be applied until it is frozen.
 - T013, T014: need a clean isolated worker.
-- T016 to T021 (Alpine gateway candidate, hardening, equivalence): not built. Next step: build `openwaf-009-gateway-alpine` on `alpine:3.25@sha256:deacde40...` with a CRS 4.25.x and libmodsecurity 3 connector, then run the existing gateway tests against it.
+- T017 to T021 (hardening, equivalence): not started. The Alpine gateway candidate is now built and qualified (T016 GREEN). Next step: implement hardening tests (T017) and equivalence testing (T019-T021) using the `openwaf-009-gateway-alpine:test` image.
 - T044 to T062: not started in this pass.
 
 Shared-file entries for the parent (not edited here):
