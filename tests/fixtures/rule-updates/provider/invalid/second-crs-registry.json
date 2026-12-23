@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "providers": [
+    {
+      "schemaVersion": "1.0.0",
+      "provider": "owasp-crs",
+      "collection": "crs",
+      "source": {"kind": "github-releases", "repository": "coreruleset/coreruleset"},
+      "trust": {"keyring": "owasp-crs-signers", "fingerprint": "0123456789abcdef0123456789abcdef01234567"}
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "provider": "fixture-crs-copy",
+      "collection": "crs",
+      "source": {"kind": "github-releases", "repository": "fixture/crs-copy"},
+      "trust": {"keyring": "fixture-signers", "fingerprint": "fedcba9876543210fedcba9876543210fedcba98"}
+    }
+  ]
+}

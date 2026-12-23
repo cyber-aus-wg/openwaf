@@ -28,6 +28,7 @@ PINNED_GATEWAY = ("ghcr.io/coreruleset/modsecurity-crs@sha256:"
 HOSTNAME = "www.example.org"
 sys.path.insert(0, str(ROOT / "deploy/gateway/validation"))
 sys.path.insert(0, str(ROOT / "deploy/gateway/tls"))
+sys.path.insert(0, str(ROOT / "deploy/gateway/upstream"))
 
 
 def run(*command, timeout=900, env=None):
@@ -40,7 +41,12 @@ def require(tool):
 
 
 class Harness(unittest.TestCase):
-    """Synthetic authority, site certificate, signing key and a site declaration."""
+    """Synthetic authority, site certificate, signing key and a site declaration.
+
+    ADDRESS is the loopback listener the tests use: 127.0.0.1 for IPv4, ::1 for IPv6
+    (the IPv6 cases run inside the disposable replica, see docs/test-vm.md).
+    """
+    ADDRESS = "127.0.0.1"
 
     @classmethod
     def setUpClass(cls):
@@ -58,10 +64,21 @@ class Harness(unittest.TestCase):
         self.out = self.dir / "out"
         self.issue_material()
         self.bundle = self.build_bundle()
+        # The approved Core Rule Set, staged from the pinned image (002 stage.py), read by
+        # activation and mounted by the gateway. Its path is passed to both through the environment.
+        self.upstream = self.dir / "upstream"
+        import stage  # 002 product code: copies the rule set out of the pinned image
+        stage.stage(self.upstream)
+        self.saved_upstream = os.environ.get("OPENWAF_UPSTREAM_RULES")
+        os.environ["OPENWAF_UPSTREAM_RULES"] = str(self.upstream)
 
     def tearDown(self):
         run("docker", "compose", "-p", PROJECT, "down", "--volumes", "--remove-orphans",
             "--timeout", "3")
+        if self.saved_upstream is None:
+            os.environ.pop("OPENWAF_UPSTREAM_RULES", None)
+        else:
+            os.environ["OPENWAF_UPSTREAM_RULES"] = self.saved_upstream
         shutil.rmtree(self.dir, ignore_errors=True)
 
     def openssl(self, *args):
@@ -117,7 +134,7 @@ class Harness(unittest.TestCase):
         command = ["python3", "-I", str(TOOL), "first-run", "--variant", "core",
                    "--site", str(site), "--secrets", str(self.secrets),
                    "--public-key", str(self.pub), "--state", str(self.state),
-                   "--out", str(self.out), "--public-ip", "127.0.0.1", "--gid", str(os.getgid())]
+                   "--out", str(self.out), "--public-ip", self.ADDRESS, "--gid", str(os.getgid())]
         for folder in (bundles if bundles is not None else [self.bundle]):
             command += ["--bundle", str(folder)]
         return run(*command)
@@ -126,7 +143,7 @@ class Harness(unittest.TestCase):
         return run("docker", "compose", "-p", PROJECT, "-f", str(self.out / "compose.core.yaml"),
                    *args, timeout=timeout, env={"PATH": "/usr/bin:/bin:/usr/local/bin",
                                                 "HOME": "/nonexistent",
-                                                "OPENWAF_PUBLIC_IP": "127.0.0.1"})
+                                                "OPENWAF_PUBLIC_IP": self.ADDRESS})
 
     def wait_live(self, seconds=90):
         """Poll until the loopback listener answers; a start that never answers is a failure."""
@@ -144,7 +161,7 @@ class Harness(unittest.TestCase):
     def tls_answers(self):
         """True only if the loopback listener completes a TLS handshake for the site name."""
         try:
-            raw = socket.create_connection(("127.0.0.1", 443), timeout=3)
+            raw = socket.create_connection((self.ADDRESS, 443), timeout=3)
         except OSError:
             return False
         try:
@@ -174,6 +191,16 @@ class CoreStartsOnlyTheGateway(Harness):
         self.assertEqual(served, activated, "the gateway serves a release other than the one activated")
         identity = json.loads((self.state / "current" / "identity.json").read_text())
         self.assertIn("baseline", json.dumps(identity), "the expected policy is not in the release")
+
+    def test_rendered_upstream_mount_is_the_set_activation_checked(self):
+        # Red until the renderer passes OPENWAF_UPSTREAM_RULES to the model: otherwise the gateway
+        # mounts the default /srv path while activation checked the staged set.
+        first = self.first_run(self.site_declaration())
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        rendered = json.loads((self.out / "compose.core.yaml").read_text())
+        mounts = [v["source"] for v in rendered["services"]["gateway"]["volumes"]
+                  if v.get("target") == "/opt/openwaf/upstream"]
+        self.assertEqual(mounts, [str(self.upstream)], "the gateway mounts a rule set other than the one checked")
 
     def test_missing_trust_prevents_exposure(self):
         self.positive_control()

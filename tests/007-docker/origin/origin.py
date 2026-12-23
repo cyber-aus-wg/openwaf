@@ -6,6 +6,7 @@ so that the origin's own log, not the gateway, says what it received.
 import hashlib
 import json
 import os
+import socket
 import ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -35,8 +36,17 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+class DualStackServer(ThreadingHTTPServer):
+    """Listens on IPv6 and, with V6ONLY off, IPv4 as well, so both address families reach the origin."""
+    address_family = socket.AF_INET6
+
+    def server_bind(self):
+        self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+        super().server_bind()
+
+
 if __name__ == "__main__":
-    server = ThreadingHTTPServer(("0.0.0.0", 8443), Handler)
+    server = DualStackServer(("::", 8443), Handler)
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.load_cert_chain("/tls/origin.crt", "/tls/origin.key")
     server.socket = context.wrap_socket(server.socket, server_side=True)

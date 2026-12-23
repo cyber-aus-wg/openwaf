@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maintenance operations (Maintenance) | OpenWAF</title>
+<meta name="description" content="Under development. No maintenance job has been installed or run on a host.">
+<link rel="canonical" href="https://cyber-aus-wg.github.io/openwaf/maintenance/operations.html">
+<link rel="alternate" type="text/markdown" href="../markdown/guides/maintenance/operations.md">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/openwaf-icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../assets/brand/openwaf-icon-16.png">
+<link rel="apple-touch-icon" href="../assets/brand/openwaf-icon-180.png">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="home" href="../" aria-label="OpenWAF home"><img src="../assets/brand/openwaf-logo.png" alt="" width="76" height="60"></a>
+<nav aria-label="Main"><ul>
+<li><a href="../#features">Features</a></li>
+<li><a href="../deployment/">Deployment</a></li>
+<li><a href="../guides/" aria-current="page">Guides</a></li>
+<li><a href="../about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+</ul></nav>
+</div></header>
+<main id="main" class="wrap guides">
+<h1 id="maintenance-operations">Maintenance operations</h1>
+<p>Under development. No maintenance job has been installed or run on a host.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Item</th>
+					<th>Detail</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Component</td>
+					<td>OpenWAF maintenance jobs, unreleased (no version yet)</td>
+			</tr>
+			<tr>
+					<td>Purpose</td>
+					<td>Advisory refresh, assessment and patch deadlines, release decisions, backup and restore</td>
+			</tr>
+			<tr>
+					<td>Needs</td>
+					<td>Python 3 with <code>jsonschema</code>, OpenSSL 3, Trivy 0.77.0, restic (0.20.0 tested), systemd</td>
+			</tr>
+			<tr>
+					<td>Administration</td>
+					<td>Headless: files in <code>/etc/openwaf</code>, <code>systemctl</code>, <code>journalctl</code>. No web interface</td>
+			</tr>
+			<tr>
+					<td>Upstream</td>
+					<td><a href="https://restic.readthedocs.io/">restic documentation</a>, <a href="https://trivy.dev/docs/">Trivy documentation</a></td>
+			</tr>
+	</tbody>
+</table>
+<h2 id="state">State</h2>
+<p>Everything is in <code>/var/lib/openwaf/maintenance</code>. Keep <code>findings.json</code>: it holds the original
+due times. If it is damaged the assessment stops with an error; restore it, do not delete it.</p>
+<table>
+	<thead>
+			<tr>
+					<th>File</th>
+					<th>Read it for</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>*.job.json</code></td>
+					<td>Last attempt, last success, missed runs, last error</td>
+			</tr>
+			<tr>
+					<td><code>feeds/*.feed.json</code></td>
+					<td>Each source&rsquo;s last success, digest, expiry and error</td>
+			</tr>
+			<tr>
+					<td><code>scanner-db.json</code></td>
+					<td>Trivy database: last success, data time and error</td>
+			</tr>
+			<tr>
+					<td><code>scan-coverage.json</code></td>
+					<td>Gaps, findings, missed updates, alerts, next due time</td>
+			</tr>
+	</tbody>
+</table>
+<p>A finding&rsquo;s <code>releaseSource</code> says what its due time rests on: the signed feed, a vendor
+report, or the scanner&rsquo;s publication date. Without a signed-feed or vendor release time the
+finding is flagged <code>UNKNOWN_RELEASE_TIME</code> and is due at discovery, or earlier if the
+publication date plus the period has already passed (also flagged
+<code>RELEASE_FROM_PUBLICATION</code>). The publication date is usually the CVE date, not the vendor&rsquo;s
+release, so it never moves a due time later. Add the vendor release to the signed feed.</p>
+<p>The scheduled jobs write alerts to <code>scan-coverage.json</code> only. Nothing delivers them yet.</p>
+<h2 id="backup">Backup</h2>
+<p><code>tools/recovery/backup_job.py CONFIG.json</code> takes one set. It is not scheduled: the schedule
+follows the approved recovery point, and it runs from the separately administered worker.
+<code>backup-alert.json</code> names why the last attempt was incomplete. See <a href="recovery/">recovery</a>.</p>
+
+<p class="markdown"><a href="../markdown/guides/maintenance/operations.md">View Markdown</a></p>
+</main>
+<footer><div class="wrap">
+<ul>
+<li><a href="../guides/">Guides</a></li>
+<li><a href="../about/">About</a></li>
+<li><a href="https://github.com/cyber-aus-wg/openwaf">GitHub</a></li>
+<li><a href="../llms.txt">Documentation for AI agents</a></li>
+</ul>
+<a class="publisher" href="https://www.linkedin.com/groups/40991368/" aria-label="CyberAus on LinkedIn"><span>Published by</span><img src="../assets/brand/cyberaus-logo.png" alt="" width="48" height="48"></a>
+</div></footer>
+</body>
+</html>

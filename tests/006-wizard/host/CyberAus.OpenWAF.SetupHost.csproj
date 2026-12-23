@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+  <!--
+    Isolated test host for feature 006 cards. It mounts one card at a time with a deterministic
+    client. It is never published with the appliance: the release build does not reference it.
+    The web project is referenced by its built assembly, because a second Blazor WebAssembly
+    project would add its own static assets under the same target paths.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>CyberAus.OpenWAF.SetupHost</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPackable>false</IsPackable>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
+    <PackageReference Include="MudBlazor" Version="9.16.0" />
+    <ProjectReference Include="../../../src/CyberAus.OpenWAF/CyberAus.OpenWAF.csproj" />
+    <Reference Include="CyberAus.OpenWAF.Web">
+      <HintPath>../../../src/CyberAus.OpenWAF.Web/bin/$(Configuration)/net10.0/CyberAus.OpenWAF.Web.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="../../../src/CyberAus.OpenWAF.Web/wwwroot/setup/setup.css" Link="wwwroot/setup/setup.css" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="BuildCardsAssembly" BeforeTargets="ResolveAssemblyReferences">
+    <MSBuild Projects="../../../src/CyberAus.OpenWAF.Web/CyberAus.OpenWAF.Web.csproj" Targets="Build"
+             Properties="Configuration=$(Configuration)" />
+  </Target>
+</Project>

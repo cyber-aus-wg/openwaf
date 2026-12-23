@@ -35,11 +35,18 @@ MANIFEST = HERE / "generated.txt"
 GUIDES = [
     "getting-started.md", "test-vm.md", "protection/README.md",
     "monitoring/README.md", "monitoring/operations.md", "monitoring/how-to.md", "monitoring/developer.md",
-    "monitoring/triage.md", "maintenance/README.md", "maintenance/recovery/README.md",
+    "monitoring/triage.md", "maintenance/README.md", "maintenance/operations.md", "maintenance/how-to.md",
+    "maintenance/developer.md", "maintenance/recovery/README.md",
     "administration/_index.md", "administration/getting-started.md", "administration/configuration.md",
     "administration/implementation.md", "administration/recovery.md", "administration/components/_index.md",
 ] + [f"administration/components/{c}/{n}.md" for c in ("portal", "management", "identity")
      for n in ("_index", "developer", "operations", "how-to")]
+
+# Guides under docs/<feature>/ that are kept in the repository but not published. Each needs a reason.
+EXCLUDED_GUIDES = {
+    "maintenance/licence-review-pack.md": "Added on the working tree by feature 005; the owner of publication has not decided whether it is published.",
+    "maintenance/release-gates.md": "Added on the working tree by feature 005; the owner of publication has not decided whether it is published.",
+}
 
 PAGES = {
     "home": ("OpenWAF | Self-hosted web application firewall",

@@ -61,10 +61,24 @@ scheduled on a host yet, and unattended updates are not available.</p>
 					<td>Consistent backup and isolated restore</td>
 					<td><code>tools/recovery/recovery.py</code></td>
 			</tr>
+			<tr>
+					<td>Scan inventory, scan and coverage, fixable and carried-findings gates</td>
+					<td><code>tools/release/inventory.py</code>, <code>collect_scan.py</code>, <code>scan_gate.py</code></td>
+			</tr>
+			<tr>
+					<td>SBOM licence check</td>
+					<td><code>tools/release/licence_gate.py</code></td>
+			</tr>
+			<tr>
+					<td>Acceptance ledger, one verdict per case</td>
+					<td><code>tools/release/ledger.py</code></td>
+			</tr>
 	</tbody>
 </table>
 <p>Requirements: Python 3, <code>jsonschema</code>, OpenSSL 3 (Ed25519) and restic.</p>
-<p><a href="recovery/">Recovery</a> covers backup custody and restore order.</p>
+<p><a href="recovery/">Recovery</a> covers backup custody and restore order.
+<a href="https://github.com/cyber-aus-wg/openwaf/blob/main/docs/maintenance/release-gates.md">Release gates</a> covers the scan, licence and ledger checks and their current results.
+The <a href="https://github.com/cyber-aus-wg/openwaf/blob/main/docs/maintenance/licence-review-pack.md">licence review pack</a> is what a qualified reviewer needs.</p>
 <h2 id="decide-a-candidate">Decide a candidate</h2>
 <pre><code>python3 tools/maintenance/release/decide.py candidate.json
 </code></pre>

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "note": "Hand-computed. Policy checks: 24 h x 60 / 15 = 96. Catalogue refreshes: 24 / 6 = 4. The first check and the first refresh are due at the start instant.",
+  "policyChecksIn24Hours": 96,
+  "catalogueRefreshesIn24Hours": 4,
+  "firstDueAt": {"policyCheck": "2026-12-23T00:00:00Z", "catalogueRefresh": "2026-12-23T00:00:00Z"},
+  "missedChecks": {
+    "outageStart": "2026-12-23T01:00:00Z",
+    "outageEnd": "2026-12-23T03:00:00Z",
+    "expectedAfterRecovery": "one catch-up policy check, no duplicate refresh inside the outage"
+  }
+}

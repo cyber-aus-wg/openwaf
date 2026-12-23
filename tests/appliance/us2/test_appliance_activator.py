@@ -4,6 +4,7 @@ The validator is a stand-in command. The activation controller is the real one
 over the stand-in host of the network tests.
 """
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -79,12 +80,12 @@ class Activator(unittest.TestCase):
         root = Path(self.gateway).parent / "secrets"
         (root / "trust").mkdir(parents=True)
         (root / "tls").mkdir()
-        for name, days in (("origin-a", "1"), ("expired", "-1")):
-            subprocess.run(["openssl", "req", "-x509", "-newkey", "ed25519", "-nodes", "-subj", f"/CN={name}",
-                            "-keyout", root / f"{name}.key", "-out", root / f"trust/{name}.crt",
-                            *(["-not_before", "20190101000000Z", "-not_after", "20200101000000Z"]
-                              if days == "-1" else ["-days", days])],
-                           check=True, capture_output=True)
+        subprocess.run(["openssl", "req", "-x509", "-newkey", "ed25519", "-nodes", "-subj", "/CN=origin-a",
+                        "-keyout", root / "origin-a.key", "-out", root / "trust/origin-a.crt", "-days", "1"],
+                       check=True, capture_output=True)
+        # A fixed certificate that expired in 2020, with its key discarded: OpenSSL
+        # before 3.4 cannot set validity dates in the past.
+        shutil.copy(Path(__file__).with_name("expired-origin.crt"), root / "trust/expired.crt")
         (root / "trust/broken.crt").write_text("not a certificate")
         self.target.secrets = root
         self.assertEqual(["secret:trust/origin-a"], self.target.trust_references())
@@ -116,7 +117,7 @@ class Activator(unittest.TestCase):
                   "maximums": {"bodyBytes": 20, "connectSeconds": 3, "readSeconds": 4}}
         for name, settings, mode, expected in (
                 ("web-limits", {"rate": None, "limits": limits}, "enforce", limits),
-                ("web-broken", {"rate": None, "limits": {**limits, "maximums": {"bodyBytes": 1}}}, "enforce", None),
+                ("web-broken", {"rate": None, "limits": {**limits, "maximums": {"bodyBytes": 1}}}, "enforce", "absent"),
                 ("web-detect", {"rate": None}, "detect", "absent")):
             bundle.build(root / name, [source], name, "policy-1", root / "approved.key", "fixture-approver",
                          mode=mode)

@@ -129,6 +129,9 @@ public sealed record ActivationOperation(
 {
     public string? ObservedRevision { get; init; }
     public string? ErrorCode { get; init; }
+
+    /// <summary>sha256 of the candidate bytes handed to 001. Reconciliation compares against it.</summary>
+    public string? CandidateDigest { get; init; }
 }
 
 /// <summary>A changed field. References are reported as changed without their values.</summary>

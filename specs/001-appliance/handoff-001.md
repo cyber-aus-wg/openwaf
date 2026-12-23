@@ -5,8 +5,9 @@
 ## Stopping point
 
 The composition, firewall rules, activation and a first execution policy are in
-place and observed on a Debian 13 test VM. There is still no installer, and no
-independent review or separate-machine observation.
+place and observed on a Debian 13 test VM. The installer runs there with synthetic
+inputs (see the updates below). There is still no independent review or
+separate-machine observation.
 
 The activation request service (FR-001-09) is installed and checked on the test
 VM with the real gateway. No setup API exists to write to it, so T047 is open.
@@ -16,14 +17,106 @@ setup API (R4), and 001 installs the 005 jobs with
 `deploy/debian/install_host_jobs.py`; both observed on the test VM (66 of 66 and,
 for the jobs, 85 of 87 with the two failed checks rerun 4 of 4).
 
+## Update 2026-12-23 (installer and host adapter)
+
+The installer `deploy/debian/install_appliance.py` runs the handoff order (preflight,
+release, site files, packages, gateway activation, stage, units, environment,
+start, activate, adapter job; wizard step only with `--wizard-env`). It refuses before
+any write and stops at the first failed step, so a failed stage or start never reaches
+activation. The 004 activation adapter is installed as a host job
+(`openwaf-activation-adapter.path` and `.service`, `PrivateNetwork=yes`, reads
+`/srv/openwaf/activation/results`, writes `/srv/openwaf/producer-logs`).
+
+Installed and run on the test VM (replica `a001`, snapshot `base`) with synthetic
+inputs and only the `gateway` service started: 14 of 14 in
+`evidence/fixture-a/001-installer-run5/`. Earlier runs kept: run2 and run3 (failures
+found and fixed in the harness or the run order), run4 (13 of 14; one expectation
+string was wrong, corrected).
+
+Not done: T008 stays open. It needs Goss, an independent installation report,
+the redacted removal and rollback repeats, and a start of the full composition, which
+needs the management and monitoring release images (none exist yet). The installer
+does not run the 005 host jobs; `deploy/debian/install_host_jobs.py` stays a separate
+command needing the pinned Trivy archive.
+
+Evidence: run1 and the first run2 attempt failed before the gateway started (missing
+synthetic input; gateway address not yet assigned). run1's folder was removed
+before run2 and its console log overwritten, so that failing output is not kept.
+
+## Update 2026-12-23 (review H-14, H-16, H-19; grants watcher and host adapters)
+
+Done in this pass. Tests were written first and seen to fail for the stated reason, except
+the two guard cases for a probe that cannot run (`FileNotFoundError`) and for a host without
+Docker: those were written with their fix in one step and their red was not seen separately.
+The watcher and adapter tests failed first (units absent), as did the guard refusals (the
+parameter was added first so they failed on the missing check):
+
+- **Single installation (H-14).** `install_appliance.py` `preflight` refuses before any write when
+  an `owaf*` bridge or an `openwaf_*`/`openwaf-*` Compose network exists. A probe that cannot
+  list bridges refuses (fail closed). Without Docker there are no Compose networks, and the later
+  `docker compose version` check names the missing tool. Tests: `tests/appliance/us2/test_appliance_installer.py`
+  (`SingleInstallation`, 6 cases). On the clean replica the probe returns `[]`.
+- **Grants watcher and host adapters (H-16, handoff-004).** New units in `deploy/debian/systemd/`:
+  `openwaf-grants.service` (`grants.py watch`, `Restart=always`, `PrivateNetwork=yes`),
+  `openwaf-maintenance-adapter.{service,timer}` (`maintenance_jobs.py`, 5 min) and
+  `openwaf-access-adapter.{service,timer}` (`access_grants.py`, 5 min, reads the identity files,
+  never writes them). The installer copies them in `units` and starts the watcher and timers in
+  `adapter-job`. `openwaf-activation-adapter.path` was already installed. Python `python3-yaml` is
+  now installed. Tests: `tests/appliance/us2/test_management_units.py` (12).
+- **Management fragment (003).** The installer's `site-files` step places
+  `management/nginx.conf.template` and the shipped identity `configuration.yml` and `notifier.yml`
+  (only where absent). It creates an empty grant store `{"grants": []}` and revocation list `[]`
+  only where absent, and never replaces a restored one. Identity secrets and the user file are site
+  values and are not created. The report field `management` is `ready` only when `users/users.yml`
+  and the three identity secrets exist and the watcher was started; otherwise it names the missing
+  file. Grant store and revocation paths (`/srv/openwaf/identity/grants.json`,
+  `revocations.json`, `users/users.yml`) are engineering names taken from the 003 and 004 tests.
+- **Evidence writer (H-19).** `tools/evidence/evidence.py`: `new_run` creates a numbered folder that
+  is never reused (the index remembers deleted runs), `write` creates files exclusively and indexes
+  SHA-256 in `index.jsonl`, `console` puts console logs inside the run, and `verify` reports missing,
+  changed or unindexed files. Tests: `tests/appliance/evidence/test_evidence.py` (14).
+  Residual risk, as H-19 states: an agent can delete the index with the evidence.
+
+Run on the test VM replica `a001` (synthetic inputs and identity files, no real endpoint):
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| `systemd-analyze verify` of the five new units | Passed (rc 0; a warning about another unit's KillMode only) | `evidence/001-appliance/vm-units-repro-001/console.log` |
+| Watcher under systemd, one kill with restart | Active, `NRestarts=1` after kill; `PrivateNetwork=yes`, `NoNewPrivileges=yes` | same |
+| Access and maintenance adapters, one start each | `Result=success`, `ExecMainStatus=0`; `access.log`, `access.state`, `maintenance.state` written to producer-logs | same |
+| run1 reproduction on a clean host (missing synthetic input) | Refused at preflight, `refused: missing input`, nothing written under `/etc/openwaf` or `/srv/openwaf` | same |
+
+This is a **reproduction**, not the original. The original run1 output was lost (see the evidence
+notes above) and is not restored.
+
+Local suites on the current tree (`evidence/001-appliance/unit-suite-002/`): us1, us2 (128 tests with
+the new ones), us3, support, composition and evidence all pass. `tools/verify_repository.py` and
+`tests/repository` pass.
+
+Not done and not claimed: T008 and T012 (still need the independent installation report and the
+Goss records); the full composition start on the VM (needs the management and monitoring release
+images); the watcher has not been shown to change group membership for a real grant (the 003 and
+004 tests cover `reconcile` and `revoke`); no operator-side `lastUsedAt` call yet (006 and 003).
+
+Shared files that need the integration owner (not edited here):
+
+- `tools/test.sh` `appliance`: add `tests/appliance/evidence`. Add an evidence check scoped to
+  `evidence/001-appliance` (`python3 tools/evidence/evidence.py verify evidence/001-appliance`). Scope
+  it per root: older evidence was not written by the writer and would fail.
+- `CONTRIBUTING.md`: the root-owner table for `ops/` and `runbooks/` (review H-14 item 3).
+
 ## Next action
 
-The installer, as below. T047 closes when 006 adds the `setup-api` service:
-mount the volume as the policy allows and report its absence.
+Next, in this order: (1) the site's identity secrets and user file (site values, not
+created here) so that `management` reads `ready`; (2) T047 closes when 006 adds the
+`setup-api` service: mount the volume as the policy allows and report its absence;
+(3) the 005 host jobs and the root-owner table (shared files, above); (4) T008 and T012
+need Goss and an independent report, which no agent can supply.
 
-The installer must, in order: copy the release to `/opt/openwaf` and the site
-files to `/srv/openwaf` (including `deploy/monitoring/adapter/`), install
-`python3-jsonschema` and OpenSSL, activate the gateway release, run
+The installer's order, as implemented: copy the release to `/opt/openwaf` and the site
+files to `/srv/openwaf` (including `deploy/monitoring/adapter/`, the management template
+and identity defaults), install `python3-jsonschema`, `python3-yaml` and OpenSSL, activate
+the gateway release, run
 `activate.py stage` (closes published routes), enable the `openwaf-*` units,
 start the composition, then `activate.py activate`. Where the wizard may
 activate, also create the volume with
@@ -87,6 +180,10 @@ Also added, without completing a task: `tools/inventory/support.py` and
 
 | Date | Decision | Reason | Requirement |
 | --- | --- | --- | --- |
+| 2026-12-23 | Malformed signed `limits` are offered as absent: a bundle with malformed limits is refused whole by the 002 validator, so the 001 reader does not offer it. The activation test expectation changes from `limits: null` to `absent`; that test change is for 001 and is not made in the decision pass | Accepted by the owner (review.md H-10). Fail closed is what principle II requires | 002 FR-002-08 (limits) |
+| 2026-12-23 | One installation per host: the installer and `first-run` refuse, before changing anything, when the appliance bridges or project already exist | Accepted (review.md H-14, item 1). Core beside the appliance is refused rather than served | — |
+| 2026-12-23 | Origin refusal is kept. The origin matrix changes only through the 001 host tool, run by a host administrator, as one reviewed unit | Accepted (review.md H-14, item 2). Which origins a site approves is a site value (review.md H-21) | — |
+| 2026-12-23 | 005 supplies its own assessment and feed timers under 005 ownership; 001 installs them. `openwaf-assess` stays a drift check. Confirm what is installed before adding units | Accepted (review.md H-14, item 4) | — |
 | 2026-12-23 | The setup API runs as user 8060; one admission lock for the service, the timer and `activate.py`; origins outside the network matrix are refused | The volume needs one writer identity; the lock stops a check judging a half-made change; 006 screens must state the refusal | FR-001-09 |
 | 2026-12-22 | Own iptables chains loaded with `--noflush`; publication gated by `OPENWAF-ADMIT` | Docker chains stay intact; closed by default | FR-001-05, -06 |
 | 2026-12-22 | The first `stage` loads the closed rules | The proof showed the gateway reachable before first admission | FR-001-06 |

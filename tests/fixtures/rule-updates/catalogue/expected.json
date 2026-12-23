@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.0.0",
+  "note": "Hand-derived from the spec, the catalogue and the pinned image (libModSecurity 3.0.18). Not produced by any program. 'catalogueFilter' keeps only the listed versions of catalogue/owasp-crs.json.",
+  "clock": "2026-12-23T00:00:00Z",
+  "cases": [
+    {
+      "name": "default-settings-select-the-stable-patch",
+      "settings": "settings/default.json",
+      "selected": "4.25.2",
+      "reasons": [],
+      "notices": ["MIGRATION_REQUIRED:4.26.0"],
+      "excluded": {
+        "4.24.1": "END_OF_SUPPORT",
+        "4.25.0": "OLDER_PATCH",
+        "4.25.1": "OLDER_PATCH",
+        "4.25.3-rc1": "PREVIEW",
+        "4.25.4": "UNSUPPORTED_ENGINE",
+        "4.25.5": "DRAFT",
+        "4.26.0": "OTHER_BRANCH"
+      }
+    },
+    {
+      "name": "current-without-approval-is-unavailable",
+      "settings": "settings/invalid/current-unapproved.json",
+      "selected": null,
+      "reasons": ["CURRENT_NOT_APPROVED"],
+      "notices": []
+    },
+    {
+      "name": "conflicting-duplicate-is-refused",
+      "catalogue": "catalogue/invalid/conflicting-duplicate.json",
+      "settings": "settings/default.json",
+      "selected": null,
+      "reasons": ["AMBIGUOUS_RELEASE"],
+      "notices": []
+    },
+    {
+      "name": "after-the-lts-line-ends-nothing-is-offered",
+      "settings": "settings/default.json",
+      "clock": "2027-10-01T00:00:00Z",
+      "selected": null,
+      "reasons": ["END_OF_SUPPORT"],
+      "notices": []
+    },
+    {
+      "name": "no-jump-to-a-newer-branch",
+      "settings": "settings/default.json",
+      "catalogueFilter": ["4.24.1", "4.26.0"],
+      "selected": null,
+      "reasons": ["NO_ELIGIBLE_RELEASE"],
+      "notices": ["MIGRATION_REQUIRED:4.26.0"]
+    },
+    {
+      "name": "current-with-approval-offers-the-newest-stable-for-manual-activation",
+      "settings": "settings/current-approved.json",
+      "selected": "4.26.0",
+      "reasons": [],
+      "notices": []
+    }
+  ]
+}

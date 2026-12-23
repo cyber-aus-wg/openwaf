@@ -1,0 +1,17 @@
+[Unit]
+Description=OpenWAF: convert setup activation results into configuration events
+# Every result starts the unit; the default start limit would leave it failed.
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+# Runs on the host, never in a container: no container but the setup API may
+# see the activation volume (FR-004-02, FR-001-09). Reads results, writes the
+# producer directory that the logging service reads. No network (FR-004-02).
+ExecStart=/usr/bin/python3 -I /srv/openwaf/monitoring/adapter/activation.py /srv/openwaf/activation/results /srv/openwaf/producer-logs
+PrivateNetwork=yes
+ProtectSystem=strict
+ReadOnlyPaths=/srv/openwaf/activation/results /srv/openwaf/monitoring/adapter
+ReadWritePaths=/srv/openwaf/producer-logs
+PrivateTmp=yes
+NoNewPrivileges=yes

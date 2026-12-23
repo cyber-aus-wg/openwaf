@@ -1,0 +1,49 @@
+@namespace CyberAus.OpenWAF.Web.Components.Setup
+@using CyberAus.OpenWAF.Web.ViewModels.Setup
+
+<section class="setup-card" data-card="completion" aria-labelledby="completion-title">
+    <h1 id="completion-title">@Model.Heading</h1>
+    <p>@Model.Context.WebsiteName · @(Model.Context.ActiveRevision ?? "revision not confirmed")</p>
+
+    @foreach (var issue in Model.Errors)
+    {
+        <MudAlert Severity="Severity.Warning" role="alert" data-code="@issue.Code" Class="mb-3">@issue.Message</MudAlert>
+    }
+
+    <h2 class="setup-subhead">Next steps</h2>
+    <div class="setup-actions">
+        <MudButton Variant="Variant.Outlined" Class="setup-action" OnClick="@(() => OnAction.InvokeAsync("dns"))">Check DNS</MudButton>
+        <MudButton Variant="Variant.Outlined" Class="setup-action" OnClick="@(() => OnAction.InvokeAsync("origin"))">Check origin restrictions</MudButton>
+        <MudButton Variant="Variant.Outlined" Class="setup-action" OnClick="@(() => OnAction.InvokeAsync("traffic"))">Verify traffic</MudButton>
+    </div>
+
+    <p role="status" class="setup-outcome">@Model.TrafficText</p>
+    @if (Model.ProtectionVerified)
+    {
+        <p class="setup-outcome">Protection verified</p>
+    }
+
+    <div class="setup-actions">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="setup-action" OnClick="@(() => OnAction.InvokeAsync("another"))">Add another website</MudButton>
+        @if (Model.Links.Count > 0)
+        {
+            <a class="mud-button-root setup-action setup-link" href="@Model.Links[0]">Open components</a>
+        }
+    </div>
+
+    <div class="setup-actions">
+        <MudButton Variant="Variant.Text" Class="setup-action" OnClick="@(() => showExport = true)">Copy redacted summary</MudButton>
+    </div>
+    @if (showExport)
+    {
+        <pre class="setup-export" data-export>@Model.RedactedExport()</pre>
+    }
+</section>
+
+@code {
+    private bool showExport;
+
+    [Parameter, EditorRequired] public CompletionViewModel Model { get; set; } = null!;
+
+    [Parameter] public EventCallback<string> OnAction { get; set; }
+}

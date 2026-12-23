@@ -1,19 +1,26 @@
 # 005 · Updates, backup and recovery · Handoff
 
-**Last updated**: 2026-12-23 · **Branch**: experimental · **Revision**: uncommitted (on bde589d)
+**Last updated**: 2026-12-23 (session 3) · **Branch**: experimental · **Revision**: uncommitted (on a8f7b88 with other agents' changes)
 
 ## Stopping point
 
-Feed refresh, scanning, the assessment run, the backup job and the host units exist and pass
-on synthetic fixtures. 001 has since installed and run the two jobs on its test VM; nothing is on a site host, no real feed or inventory
-is connected and unattended mutation is not enabled.
+Session 3 added the H-08, H-05 and H-23 release checks (scan coverage, freshness, fixable and carried
+findings; SBOM licence; acceptance ledger) with tests under `tests/release/`, all passing. Each check
+blocks on the real checkout, which is the honest state: the candidate is not frozen and several
+owners must act (see Outstanding work). T027's clauses ran on test VM b005 except the approved schedule.
+T008 and T022 cannot close: both need a real advisory feed (T023) and inventory from 001. Nothing is
+ticked in session 3. No site host, real feed or real inventory is connected; unattended mutation stays off.
 
 ## Next action
 
-The 001 test VM run is done (T007, T022, T030). Remaining for T028: inventory assets from
-001 and real vendor advisories. In `tools/maintenance/assessment/scan.py`, pass
-`--skip-java-db-update` or manage Trivy's Java database (without it an image holding Java
-archives reports `SCANNER_ERROR` where there is no route).
+1. Owners of the images named in `docs/maintenance/release-gates.md` update pins or rebuild, then
+   `tools/release/collect_scan.py` and `scan_gate.py` run again on a fresh database (the current one is
+   from 2026-12-22 19:13 UTC and goes stale after 24 hours).
+2. Owner decides the proposed allow list (`tools/release/licence-allow.json`) and approves or amends
+   the notices and source approach; a person does the legal review in `docs/maintenance/licence-review-pack.md`.
+3. Owner signs the exception register for unfixable findings (H-08), or none promotes.
+4. T023 (feed owner and offline import path), T026 (backup schedule, custodian), then T012 and T017.
+5. Shared-file changes listed under "Shared-file entries" below go to the integration owner.
 
 ## Completed work
 
@@ -26,7 +33,7 @@ archives reports `SCANNER_ERROR` where there is no route).
 | T015, T016 | `tools/maintenance/activation/`, stand-in host | `tests/maintenance/activation` |
 | T019, T020 | release manifest fields; `tools/maintenance/release/decide.py` | contracts suite, `tests/release` |
 | T024, T036 | controlled-clock tests; `feed-health.json`, `patch-deadlines.json` | `evidence/maintenance/fixture-run/` (ignored, synthetic) |
-| T027 | `tools/recovery/backup_job.py`; write during backup, omitted member, alert | `tests/maintenance/us2/test_backup_job.py`; `evidence/maintenance/fixture-2026-12-23/backup-manifest.json` |
+| T027 (not ticked; see session 3) | `tools/recovery/backup_job.py`; write during backup, omitted member, alert | `tests/maintenance/us2/test_backup_job.py`; `evidence/maintenance/fixture-2026-12-23/backup-manifest.json`; test VM run `evidence/maintenance/t027-b005-20261223T082450Z/` |
 | T034 | deadline calculator | `tests/maintenance/us1` |
 
 ## Outstanding work
@@ -36,12 +43,13 @@ archives reports `SCANNER_ERROR` where there is no route).
 | T001 | open | supplying teams and independent review |
 | T004 | partial: suite runs from `tools/test.sh`; CI step present but no CI run of this tree | CI run, independent reproduction, real observations and restore |
 | T007 | done: installed by 001 on the test VM; skipped run, held lock, retries and last success observed (`evidence/fixture-a/001-maintenance-run5/`) | |
-| T008 | partial: missing sources and assets named; stale coverage clears only on reassessment | real producer output, MAINT-01/04 and SEC-03 observations, run history |
-| T022 | done on fixtures: 6-hour timer fired by its calendar, signed offline mirror, bad signature flagged, stale after 25 hours. Fixtures are under `tests/maintenance/`, not `tests/fixtures/advisories` | T023: named sources; a converter for each vendor's advisory format |
+| T008 | unticked 2026-12-23 (review.md H-09); fixture assertions pass: exact UTC table, leap years, overdue, unknowns, every missing asset and source named (`tests/maintenance/us1/test_sc_005_01.py`); evidence `evidence/maintenance/sc-005-01/`. The redacted real-producer run history is still to come from 001 | real producer output and MAINT-01/04, SEC-03 observations on a host |
+| T022 | unticked 2026-12-23 (review.md H-09); fixture evidence only: 6-hour timer fired by its calendar, signed offline mirror, bad signature flagged, stale after 25 hours. Fixtures are under `tests/maintenance/`, not `tests/fixtures/advisories` | T023: named sources; a converter for each vendor's advisory format |
 | T028 | partial: image scanned by real Trivy under the unit; 12-hour timer, change and release triggers observed. No root filesystem or SBOM asset run on a host | inventory from 001, unmanaged software and OS build matching against real vendor advisories |
 | T030 | partial (unticked at the checkpoint): container current, host missing, firmware unsupported, timers really stopped, `overdue` run off the VM flags all three | an independently operated monitor |
 | T025 | partial: aligned export with change detection, encrypted snapshot, complete-only reference | scoped worker identity, protected key references on a host |
-| T009, T013, T018 | partial: tests use a local repository and a stand-in host | independent worker, disposable site with observed traffic |
+| T018 | partial: coverage-shrink gate (`FINDING_DROPPED`, `priorFindings` required in a candidate) written red first and then passing, in `tests/release/test_shrunk_coverage.py` (moved from `tests/maintenance/us4/` so `tools/test.sh` runs it); FR-005-09 SBOM and identity, SEC-01/02/03 and OPS-01 cases not written | SBOM per platform and an independent second decision run |
+| T009, T013 | partial: tests use a local repository and a stand-in host | independent worker, disposable site with observed traffic |
 | T012, T017, T021 | open | real producer output and approved recovery targets |
 | T026 | not started | backup custodian: RPO, RTO, retention, schedule, outside monitor |
 | T031 to T033 | not started | separately administered backup target and roles; `deploy/backup-receiver/` path ownership |
@@ -129,6 +137,17 @@ python3 tests/maintenance/record_evidence.py
   digests; it is not separately signed.
 - The 001 `openwaf-assess` timer is a daily drift check, not the 005 `assessment.timer`.
 
+## Session 2 record, 2026-12-23
+
+| Step | Result | Evidence |
+| --- | --- | --- |
+| T008 assertions (`test_sc_005_01.py`) | First run failed on the test's own fixture: the runner returned a valid report for the `host` rootfs, so the host was not missing. Corrected the fixture to two undelivered vendor reports; all 5 then pass. The assertions pass on the existing code, so no defect was found | `evidence/maintenance/sc-005-01/test-output.txt` |
+| T018 red | Before the change: 3 failures, a dropped prior finding promoted (`promote: true`) and a candidate without `priorFindings` was not refused (exit 0) | `evidence/maintenance/red-2026-12-23/us4-shrunk-coverage.txt` |
+| T018 green | `decide.py` blocks `FINDING_DROPPED:<id>` for a prior finding absent from `findings`; a missing `priorFindings` key exits 2. `tests/release/test_gates.py` candidate gained `"priorFindings": []` | `tools/test.sh maintenance` (exit 0, `sc-005-01/test-output.txt`) |
+
+Schema change needed outside this feature: `schemas/release-manifest.schema.json` should gain a
+required `priorFindings` array of finding IDs (owner: shared schemas, not edited here).
+
 ## Migration and rollback
 
 Nothing is deployed. Reverting the working tree removes the feature; manifests written
@@ -137,3 +156,84 @@ for the earlier draft schema lack the new required fields.
 ## Checkpoint correction, 2026-12-23
 
 T030 is unticked again. The overdue check on the stopped timer was run by hand from the development machine, not by an independently operated monitor. The other T030 observations stand. `scan.py` now passes `--skip-java-db-update`; the VM maintenance proof has not been rerun since.
+
+## Session 3 record, 2026-12-23
+
+### What was built
+
+| Item | Code | Tests |
+| --- | --- | --- |
+| Scan inventory from tracked compose files and Dockerfiles; drift check | `tools/release/inventory.py`, `tools/release/scan-inventory.json` (19 targets, 20 references, six variables bound by image ID) | `tests/release/test_inventory.py` |
+| Scan of every target with the cached Trivy database, offline; failures recorded as failed | `tools/release/collect_scan.py` | `tests/release/test_scan_gate.py` (fake Trivy) |
+| Coverage, freshness (24 h), fixable and carried-findings gates; occurrences and unique pairs from one result; exception must be signed by someone other than the implementer | `tools/release/scan_gate.py` | `tests/release/test_scan_gate.py` (27 tests, red first) |
+| SBOM licence check: missing SBOM, no licence, disallowed or unrecognised licence, WITH exceptions, no notices line, AGPL without an exact-version source | `tools/release/licence_gate.py`; proposed `tools/release/licence-allow.json` (status: owner approval required); `tools/release/licence-sources.json` (empty) | `tests/release/test_licence_gate.py` (16 tests) |
+| Acceptance ledger: one verdict per case in `specs/acceptance.md` (36 rows), for the exact candidate; flake and independence rules | `tools/release/ledger.py` | `tests/release/test_ledger.py` (13 tests) |
+| Host run of TEST-BAK-10 (T027) on replica b005 with restic 0.20.0 | `tests/maintenance/host/run-t027.sh`, `tests/maintenance/host/t027_backup_guest.py` | Guest checks, all passed |
+| Docs: release gates, licence review pack; overview and developer links | `docs/maintenance/release-gates.md`, `docs/maintenance/licence-review-pack.md` | not a code path |
+| Fixture repair: `priorFindings` added to manifest fixtures (the shared schema now requires it) | `tests/maintenance/fixtures/valid/release-a.json`, `release-b.json`, `invalid/prohibited-rollback.json`, `invalid/wrong-platform.json` | us3 suite (4 tests) |
+
+### Commands and real results
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `tests/release/test_scan_gate.py` before the module existed | Error: no module (expected) | `evidence/maintenance/scan-gate-2026-12-23/red.txt` |
+| `collect_scan.py` on the 19 targets, cached database, offline | Exit 0 after the rerun; the first run failed three local images by digest reference (the daemon cannot resolve them), so they are now bound by image ID | `scan-run1-digest-refs.json`, `collect-run1.log`, `scan-run2.json`, `collect-run2.log` |
+| `scan_gate.py` on run 2 | Blocked: 261 fixable findings, 3,770 unfixable findings with no exception, `UNRESOLVED_REFERENCE:${BASE_REFERENCE}`; occurrences critical 2, high 517, medium 2,524, low 855, unknown 141; unique pairs critical 2, high 511, medium 2,522, low 855, unknown 141 (database 2026-12-22 19:13 UTC) | `gate-input-run2.json`, `gate-run2.json` (regenerated after the register dedupe; counts unchanged) |
+| `licence_gate.py` on seven Syft SBOMs (1,612 components) | Blocked, 2,078 reasons: 874 `LICENCE_MISSING`, 695 `LICENCE_UNRECOGNISED`, 448 `NOTICE_MISSING`, 61 `LICENCE_NOT_ALLOWED`. The first output (2,181 reasons, before the allow list was extended) was overwritten by the second; the counts here are its replacement | `licence-2026-12-23/` |
+| `ledger.py` for the current candidate, no records | Exit 1: 36 of 36 `Inconclusive` (`NO_RECORD`); candidate `a8f7b88+tree:9931ab…` | `ledger-2026-12-23/` |
+| `tests/release` (all) | 75 tests OK | `test-output-release-final.txt` |
+| `us1`, `us2`, `us3`, `activation` run directly | All OK (us3 failed 4 before the fixture repair, then OK) | `us3-before-priorFindings.txt`, `us3-after-priorFindings.txt` |
+| `tools/test.sh maintenance` | Printed `== maintenance passed`, but us3 printed `FAILED (failures=4)` before the repair: the `each` helper does not fail the suite (see Known issues) | console (scratch copy) |
+| `run-t027.sh` on replica b005 (Debian 13, restic 0.20.0, synthetic data) | Pass: complete backup with a writer running (126 labelled writes; 13 inside the cut, an exact prefix); restore integrity ok; manifest has eight members and the cut time; omitted member refused with exit 1 and `MISSING_MEMBER:documents`; last complete reference and manifest unchanged; no plaintext export left; one snapshot | `t027-b005-20261223T082450Z/` |
+
+### Decisions
+
+| Date | Decision | Reason | Affected requirement |
+| --- | --- | --- | --- |
+| 2026-12-23 | Local `openwaf/*:local` images are bound by immutable image ID (`sha256:…`), not by digest reference | The daemon reports a different digest (index) than Trivy (config) for the same image and cannot resolve the digest form | FR-005-09, H-08 |
+| 2026-12-23 | `BASE_REFERENCE` (009 test Dockerfile, per-run base image) stays unbound and is reported; the repository test pins this single known gap | It names an ephemeral local tag, so no immutable identity exists; the release gate must still block | H-08 coverage |
+| 2026-12-23 | Licence allow list is a proposal (permissive licences and copyleft system components); owner decides | Policy, not an engineering fact (H-05) | FR-005-09 |
+| 2026-12-23 | GATE-01 to GATE-06 are not recorded as verdicts: the decision-logic tests are not independent of the implementer | Principle VI and H-07; the ledger refuses a record whose verifier is the implementer | acceptance ledger |
+| 2026-12-23 | T027 not ticked: the approved-schedule clause depends on T026 | The task text names a schedule; none is approved | FR-005-03 |
+
+### Still open, per task
+
+| Task | State after session 3 |
+| --- | --- |
+| T008 | Real producer history still needs a real feed (T023) and inventory from 001. Not ticked |
+| T022 | Named source and converters (T023) still open. Not ticked |
+| T027 | Test-VM run recorded; approved schedule (T026) open. Not ticked |
+| T018 | Gates built and tested; SEC-01 to SEC-03 and OPS-01 need a frozen candidate, the image fixes above, and the owner's exceptions. Not ticked |
+| T051 | Decision-logic tests exist in `tests/release/`; CI run and independent verdict records not done. Not ticked |
+| T004 | CI run of this tree and independent reproduction not done |
+
+## Known issues and deviations (session 3)
+
+- `tools/test.sh` `each()` does not stop on a failing directory, so the `maintenance` suite printed "passed" while us3 failed. Shared file: integration owner to fix (not edited here).
+- Debian host packages of the test VM are not in the inventory; no rootfs scan has run. Trivy and its database were not copied to replica b005.
+- Licence data: Syft reports no licence for most Debian packages (`NOASSERTION`) and only `LicenseRef-*` hashes for many more; Grafana's Go modules carry no licence, so the AGPL check cannot see them. The gate blocks on this; it does not pass.
+- Trivy's database is dated 2026-12-22 19:13 UTC and goes stale on 2026-12-23 19:13 UTC; the gate then blocks with `STALE_DB`.
+- The Grafana data source plugin is rebuilt from a pinned upstream commit (`deploy/monitoring/images/grafana/Dockerfile`); that is a source reference, but it is not in `licence-sources.json` because it does not match an SBOM name.
+- Trivy reports zero findings for several local images (identity, management with Alpine 3.24.2 and nginx 1.31.7, Grafana, Prometheus) and for the upstream Grafana distroless-slim base (521 packages). Checked by hand for the management image only; the rest are not independently verified.
+
+## Shared-file entries (for the integration owner, not edited here)
+
+| File | Change needed |
+| --- | --- |
+| `status.md` | 005 counts: T008, T022, T027 remain unticked; add the scan, licence and ledger checks to the 005 row; the scan database must be refreshed daily |
+| `CHANGELOG.md` | Session 3 release gates, b005 T027 run, fixture `priorFindings` repair |
+| `NOTES.md` | Trivy digest vs image ID mismatch for local images; `tools/test.sh` masking; licence data gaps; BASE_REFERENCE gap |
+| `tools/test.sh` | Make `each` fail the suite when any directory fails; the release tests run through the existing `each tests/release` line |
+| `tools/verify_repository.py` | Add a rule that `tools/release/scan-inventory.json` matches the tracked files (`inventory.py --check`) |
+| `.github/workflows/repository-checks.yml` | Run the `tests/release` ledger and gates in CI (T051); the ledger has no CI record yet |
+| `schemas/release-manifest.schema.json` | `priorFindings` added by a shared-schema change; the 005 fixtures now carry it |
+| `DISCLAIMER.md` | Q7: remove the indemnity section (owner answered yes); not done here |
+| `THIRD-PARTY-NOTICES.md` | Needs entries or a generated appendix for distribution packages before the licence gate can pass; the Grafana row needs the reviewer's note |
+| `deploy/monitoring/images/grafana/Dockerfile`, `tests/protection/*`, `tests/007-docker/*`, `tests/monitoring/*` | Fixable findings in these images (see `docs/maintenance/release-gates.md`); owners to rebuild or update pins |
+| `tests/consolidation/inventory/docker/Dockerfile.full` (009) | `BASE_REFERENCE` argument needs an immutable binding or removal from the shipped scan |
+
+## Migration and rollback, session 3
+
+Nothing is deployed. The new files are self-contained under `tools/release/`, `tests/release/`,
+`tests/maintenance/host/` and `docs/maintenance/`. Reverting them removes the checks; the bindings in
+`scan-inventory.json` are local image IDs and are not release identities.

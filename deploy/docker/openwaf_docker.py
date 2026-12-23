@@ -3,7 +3,11 @@
 
     openwaf_docker.py first-run --variant core --site SITE.json --bundle DIR... \\
         --secrets DIR --public-key sign.pub --state DIR --out DIR \\
-        --public-ip ADDRESS [--gid N]
+        --public-ip ADDRESS [--gid N] [--values FILE]
+
+--values names the operator values of the variant (KEY=VALUE lines). Core needs none.
+Monitored needs every value its services use; a missing one is refused before any
+activation.
 
 1. Activates the site and policy candidate with the 002 validator, unchanged.
    A refused candidate exits 1 and renders nothing.
@@ -11,7 +15,7 @@
    services the variant names, plus the networks and volumes they use. Nothing
    is copied or edited by hand; the output is the resolved model of 001.
 
-Exit 0 rendered, 1 refused before rendering, 2 could not run.
+Exit 0 rendered, 1 refused (a named refusal, JSON on stdout), 2 could not run (any other failure, including a crash).
 """
 import argparse
 import json
@@ -31,7 +35,12 @@ import activate  # noqa: E402  (002 product code, used unchanged)
 DEFINITION = ["compose.yaml", "deploy/gateway/compose.yaml", "deploy/management/compose.yaml",
               "deploy/monitoring/compose.yaml", "deploy/appliance/compose.bindings.yaml"]
 INERT = Path(__file__).with_name("core-inert.env")
-VARIANTS = {"core": ["gateway"]}
+VARIANTS = {
+    "core": ["gateway"],
+    # Monitored: gateway, 004 delivery, adapter, exporter, Prometheus and Grafana. The
+    # identity adapter is not included: Monitored has no identity integration.
+    "monitored": ["gateway", "logging", "adapter", "exporter", "prometheus", "grafana"],
+}
 # Set by the operator for this installation; never taken from the inert file.
 OPERATOR = ("OPENWAF_PUBLIC_IP", "OPENWAF_STATE", "OPENWAF_GID")
 PLACEHOLDER = "inert-not-used-by-variant"
@@ -86,18 +95,58 @@ def select(resolved, services):
     return out
 
 
-def render(variant, out, state, public_ip, gid):
+def load_values(path):
+    values = {}
+    for line in Path(path).read_text().splitlines():
+        if not line or line.startswith("#"):
+            continue
+        key, sep, value = line.partition("=")
+        if not sep or key not in required_names():
+            raise RuntimeError(f"UNKNOWN_VALUE: {key or line!r} is not a value of the 001 definition")
+        values[key] = value
+    return values
+
+
+def used_names(variant):
+    """The required names that the variant's selected services reference, found by sentinel values."""
+    # Compose validates every service's addresses, so each name gets a distinct valid
+    # address from the 10.0.0.0/16 range, which is then mapped back to its name.
+    names = sorted(required_names())
+    sentinel = {name: f"10.0.{i // 256}.{i % 256}" for i, name in enumerate(names)}
+    environment = dict(sentinel)
+    # Operator names are never reported as missing.
+    environment.update({"OPENWAF_PUBLIC_IP": "127.0.0.1", "OPENWAF_STATE": "/nonexistent",
+                        "OPENWAF_GID": "1"})
+    text = json.dumps(select(model(environment), VARIANTS[variant]))
+    by_address = {address: name for name, address in sentinel.items()}
+    found = re.findall(r"(?<![0-9.])10\.0\.\d+\.\d+(?![0-9.])", text)
+    return {by_address[a] for a in found if a in by_address}
+
+
+def missing_values(variant, values):
+    if variant == "core":
+        return []   # Core takes its unused names from the inert file
+    return sorted(n for n in used_names(variant) if n not in values and n not in OPERATOR)
+
+
+def render(variant, out, state, public_ip, gid, values=None):
+    values = values or {}
     if public_ip in ("0.0.0.0", "::", ""):
         raise ValueError("refused: a wildcard public address is not an approved binding")
-    environment = {**inert_values(), **{name: PLACEHOLDER for name in required_names()
-                                        if name not in inert_values()}}
-    environment.update({"OPENWAF_PUBLIC_IP": public_ip, "OPENWAF_STATE": str(state),
-                        "OPENWAF_GID": str(gid)})
+    inert = inert_values()
+    environment = {**inert, **{name: PLACEHOLDER for name in required_names() if name not in inert}}
+    environment.update(values)
+    # Compose reads an IPv6 host address in a port mapping only inside brackets: [::1]:443:8443.
+    bracketed = f"[{public_ip}]" if ":" in public_ip else public_ip
+    environment.update({"OPENWAF_PUBLIC_IP": bracketed, "OPENWAF_STATE": str(state),
+                        "OPENWAF_GID": str(gid),
+                        # The rule set that activation checked is the one the gateway mounts.
+                        "OPENWAF_UPSTREAM_RULES": str(activate.upstream_path())})
     # Names the variant does not use keep their inert values; the operator values win.
     resolved = select(model(environment), VARIANTS[variant])
     text = json.dumps(resolved, indent=2, sort_keys=True) + "\n"
-    inert = [v for k, v in inert_values().items() if k not in OPERATOR and len(v) > 6]
-    if PLACEHOLDER in text or any(v in text for v in inert):
+    unused_inert = [v for k, v in inert.items() if k not in OPERATOR and k not in values and len(v) > 6]
+    if PLACEHOLDER in text or any(v in text for v in unused_inert):
         raise RuntimeError("inert values reached the rendered variant")
     out.mkdir(parents=True, exist_ok=True)
     path = out / f"compose.{variant}.yaml"
@@ -279,6 +328,11 @@ def first_run(args):
         print(f"variant not built: {args.variant}", file=sys.stderr)
         return 2
     gid = os.getgid() if args.gid is None else args.gid
+    values = load_values(args.values) if args.values else {}
+    missing = missing_values(args.variant, values)
+    if missing:
+        print("MISSING_VALUE: " + ", ".join(missing), file=sys.stderr)
+        return 2   # refused before any activation or output
     document = json.loads(Path(args.site).read_text())
     bundles = [Path(b) for b in args.bundle]
     result = activate.activate(args.state, document, bundles, args.secrets, args.public_key,
@@ -286,7 +340,7 @@ def first_run(args):
     print(json.dumps(result, indent=2))
     if result["result"] != "accepted":
         return 1
-    path = render(args.variant, Path(args.out), Path(args.state).resolve(), args.public_ip, gid)
+    path = render(args.variant, Path(args.out), Path(args.state).resolve(), args.public_ip, gid, values)
     print(f"rendered {path}")
     return 0
 
@@ -300,6 +354,7 @@ def main(argv=None):
     declared.set_defaults(handler=site_command)
     run = sub.add_parser("first-run")
     run.add_argument("--variant", required=True, choices=sorted(VARIANTS))
+    run.add_argument("--values")
     run.add_argument("--site", required=True)
     run.add_argument("--bundle", action="append", default=[])
     run.add_argument("--secrets", required=True)
@@ -312,8 +367,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         return args.handler(args)
-    except (RuntimeError, OSError, ValueError, KeyError) as error:
-        print(f"could not run: {error}", file=sys.stderr)
+    except Exception as error:   # every uncaught failure is "could not run" (exit 2), never a refusal (exit 1)
+        print(f"could not run: {type(error).__name__}: {error}", file=sys.stderr)
         return 2
 
 

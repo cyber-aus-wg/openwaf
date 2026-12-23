@@ -23,12 +23,20 @@ FEATURES = (
     "005-maintenance",
     "006-wizard",
     "007-docker",
+    "008-rule-updates",
+    "009-consolidation",
 )
 FEATURE_FILES = ("constitution-part.md", "spec.md", "plan.md", "tasks.md", "checklist.md")
 # Features registered after the control baseline own no work orders. Each of
-# their requirements inherits existing orders through the crosswalk instead.
-INHERITING = ("006-wizard", "007-docker")
+# their requirements inherits existing orders through a crosswalk instead:
+# feature -> (file, section, columns, link the requirement row must carry).
 CROSSWALK = "specs/006-007-controls.md"
+INHERITING = {
+    "006-wizard": (CROSSWALK, "Feature checks", 5, "](../006-007-controls.md)"),
+    "007-docker": (CROSSWALK, "Feature checks", 5, "](../006-007-controls.md)"),
+    "008-rule-updates": ("specs/008-rule-updates/plan.md", "Essential Eight", 3, "](plan.md#essential-eight)"),
+    "009-consolidation": ("specs/009-consolidation/plan.md", "Essential Eight", 3, "](plan.md#essential-eight)"),
+}
 SHARED_FILES = (
     "AGENTS.md",
     "design/OpenWAF-specifications.md",
@@ -272,26 +280,25 @@ def check_inherited(root, report, requirements):
         orders = json.loads(read(root, "specs/control-matrix.json"))["workOrders"]
     except (ValueError, KeyError, TypeError):
         return  # check_matrix reports the unreadable matrix.
-    rows = {}
-    for row in table_rows(section(read(root, CROSSWALK), "Feature checks")):
-        if len(row) == 5 and row[0].startswith("FR-"):
-            rows.setdefault(row[0], []).append(row)
     for ident, item in requirements.items():
         if item["feature"] not in INHERITING:
             continue
-        if "](../006-007-controls.md)" not in item["link"]:
+        source, title, columns, link = INHERITING[item["feature"]]
+        if link not in item["link"]:
             report.error(f"specs/{item['feature']}/spec.md", ident, "does not link the control crosswalk")
-        if ident not in rows:
-            report.error(CROSSWALK, ident, "no inherited control row")
-        for row in rows.get(ident, []):
+        rows = [row for row in table_rows(section(read(root, source), title))
+                if len(row) == columns and row[0] == ident]
+        if not rows:
+            report.error(source, ident, "no inherited control row")
+        for row in rows:
             if [row[1]] != item["cases"]:
-                report.error(CROSSWALK, ident, "case differs from the specification")
-            inherited = row[4].split()
+                report.error(source, ident, "case differs from the specification")
+            inherited = row[-1].split()
             if not inherited:
-                report.error(CROSSWALK, ident, "no inherited work order")
+                report.error(source, ident, "no inherited work order")
             for order in inherited:
                 if order not in orders:
-                    report.error(CROSSWALK, ident, f"unknown work order {order}")
+                    report.error(source, ident, f"unknown work order {order}")
 
 
 def check_backlogs(report, cases, tasks):
@@ -532,6 +539,67 @@ def check_instructions(root, report):
         report.notes.append("root AGENTS.md does not mention: " + ", ".join(absent))
 
 
+# Artwork and constitution amendments ------------------------------------------
+
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"}
+ARTWORK_NOTICE = "artwork/NOTICE.md"
+CONSTITUTION = ".specify/memory/constitution.md"
+ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def tracked_artwork(root):
+    """Image files tracked under artwork/. Without a Git checkout, the files present."""
+    if (root / ".git").exists():
+        listed = git(root, "ls-files", "-z", "--", "artwork")
+        if listed.returncode == 0:
+            return [r for r in listed.stdout.split("\0") if r and Path(r).suffix.lower() in IMAGE_SUFFIXES]
+    return [r for r in walk(root) if r.startswith("artwork/") and Path(r).suffix.lower() in IMAGE_SUFFIXES]
+
+
+def check_artwork_notice(root, report):
+    images = tracked_artwork(root)
+    if not images:
+        return
+    if not exact_case_exists(root, ARTWORK_NOTICE):
+        report.error(ARTWORK_NOTICE, "NOTICE",
+                     f"images are tracked under artwork/ ({len(images)} files) but the notice file is missing")
+    elif not read(root, ARTWORK_NOTICE).strip():
+        report.error(ARTWORK_NOTICE, "NOTICE", "notice file is empty while images are tracked under artwork/")
+
+
+def approved(text):
+    """True when the Approval section has an owner row with an ISO date and a decision."""
+    rows = list(table_rows(section(text, "Approval")))
+    if not rows:
+        return False
+    for row in rows[1:]:
+        if len(row) < 3 or set("".join(row)) <= {"-", " ", ":"}:
+            continue
+        if "owner" not in row[0].lower():
+            continue
+        cells = [c for c in row[1:] if c and c not in {"-", "—"}]
+        if any(ISO_DATE.fullmatch(c) for c in cells) and len(cells) >= 2:
+            return True
+    return False
+
+
+def check_constitution_amendments(root, report):
+    match = re.search(r"\*\*Version\*\*:\s*(\d+\.\d+\.\d+)", read(root, CONSTITUTION))
+    if not match:
+        report.error(CONSTITUTION, "VERSION", "constitution version line is missing")
+        return
+    version = match.group(1)
+    found = [rel for rel in walk(root)
+             if rel.startswith("design/constitution-amendment-") and rel.endswith(".md")
+             and re.search(rf"(?i)applied as constitution {re.escape(version)}\b", read(root, rel))]
+    if not found:
+        report.error(CONSTITUTION, version, "no amendment file records this version as applied")
+    elif not any(approved(read(root, rel)) for rel in found):
+        report.error(CONSTITUTION, version,
+                     "no amendment for this version has a filled approval table "
+                     "(owner row with a decision and an ISO date)")
+
+
 def verify(root):
     root = Path(root).resolve()
     report = Report()
@@ -545,6 +613,8 @@ def verify(root):
     check_publication(root, report)
     check_pending(root, report)
     check_instructions(root, report)
+    check_artwork_notice(root, report)
+    check_constitution_amendments(root, report)
     return report
 
 

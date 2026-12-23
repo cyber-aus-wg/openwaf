@@ -57,3 +57,20 @@ or `repo`, what changed, and where the evidence is.
 
 - 2026-12-23 · 001 (R4): the activation request service publishes `results/status.json` (new `activation-status` 1.0.0 contract): active revision (null means unavailable), served site document, approved origins, trust reference names and enforcing policies with their signed limits (null today). Readable by group 8060 only; also refreshed when the admission record changes. Test VM `HOST-04` 66 of 66.
 - 2026-12-23 · 001: `deploy/debian/install_host_jobs.py` installs the 005 host jobs after checking prerequisites; an admission of a new revision writes `release.json`. 005 T007, T022 and T030 ticked on test VM evidence; T028 open.
+- 2026-12-23 · repo: registered 008 (rule updates) after 007. Constitution 3.0.0 adds its addendum, its outbound path limits and the rule-update functions. Verifier covers eight features and checks 008's inherited controls; five new negative tests failed before registration. No 008 implementation.
+- 2026-12-23 · 002: signed policy settings may set limit defaults and maximums; the validator refuses a site above a maximum. No values are set in the repository.
+- 2026-12-23 · 005: SC-005-01 assertions added (T008); promotion now blocks a finding that was present before and has disappeared (part of T018).
+- 2026-12-23 · 008: added rule-update fixtures, contract validator, release selection, scheduler and a baseline harness, and the `rules` test suite. No production behaviour changed.
+- 2026-12-23 · 003: `grants.py use` records privileged use so a current grant is not ended as idle; nothing calls it yet. us1-us3 and access suites passed; browser suite 21 of 24, the three passed on rerun.
+- 2026-12-23 · 007: origin-identity and restart-window tests; Monitored variant rendering and `--values`. No task ticked.
+- 2026-12-23 · 004: added maintenance-job and access-grant host adapters, their tests and operations documentation. No task ticked.
+- 2026-12-23 · 001: added the appliance installer and the activation adapter host job, run on the test VM with the gateway only. No task ticked.
+- 2026-12-23 · repo: registered 009 (consolidation) after 008. Constitution 3.1.0 adds its addendum. Verifier covers nine features and checks 009's inherited controls.
+- 2026-12-23 · 009: added preflight record, baseline fixtures and control fixtures. No behaviour changed.
+- 2026-12-23 · 009: added the release inventory tool (CON-01). T006 open for INV-10 and INV-11 evidence.
+- 2026-12-23 · 009: added publish, context and layer checks and the gateway qualification check. Deployment unchanged.
+- 2026-12-23 · 006: added the setup view models and cards with xUnit and Chromium tests, and a `wizard` test suite. Not connected to navigation.
+- 2026-12-23 · repo: constitution 4.0.0 (automated independent verification, owner exception authority, artwork outside MIT, CI gate for main); removed the disclaimer's indemnity section; added artwork/NOTICE.md.
+- 2026-12-23 · repo: recorded review decisions in specs; unticked 005 T008, T022, T027 and 009 T007 as their own text is not met.
+- 2026-12-23 · 005: added scan, licence and acceptance-ledger gates. All three block on the current tree (fixable and unexcepted findings, missing licences, no verdict records). No task ticked.
+- 2026-12-23 · repo: CI workflow runs every suite and fails on skips; test.sh each() false pass repaired; shared contracts for H-17 updated; 009 services, CLI and telemetry projects added. Nothing run in real CI.

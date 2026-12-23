@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "note": "Expected digest of the archive built by tests/maintenance/rule_updates/fixturegen.py from its inert members. Recorded with sha256sum on the built file, not from the generator's return value. The members are inert text and are never executed. The archive is not committed.",
+  "archive": "synthetic-crs-fixture.tar.gz",
+  "sha256": "sha256:8c03af2514f59d6e768fcc9ac17950d141cf649fef92f5f58ae155e9df0d498d",
+  "bytes": 312,
+  "members": [
+    "LICENSE",
+    "rules/REQUEST-901-INITIALIZATION.conf",
+    "rules/REQUEST-949-BLOCKING-EVALUATION.conf"
+  ]
+}

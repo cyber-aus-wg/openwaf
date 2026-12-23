@@ -1,0 +1,290 @@
+{
+  "schemaVersion": "1.0.0",
+  "note": "Hand-written expectations for real CLI processes. Placeholders: {grant} is a grant file written by the test, {revision} the active revision file, {audit} the audit file, {state} a fresh state folder. Expected values never come from the CLI.",
+  "revision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "cases": [
+    {
+      "name": "status-granted",
+      "grant": "status:read",
+      "args": [
+        "status",
+        "--operation-id",
+        "op-cli-0001",
+        "--grant",
+        "{grant}"
+      ],
+      "exit": 0,
+      "outcome": "succeeded",
+      "observedRevision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "auditLines": 1
+    },
+    {
+      "name": "status-without-grant-is-denied",
+      "grant": null,
+      "args": [
+        "status",
+        "--operation-id",
+        "op-cli-0002",
+        "--grant",
+        "{grant}"
+      ],
+      "exit": 3,
+      "outcome": "denied",
+      "auditLines": 1
+    },
+    {
+      "name": "status-expired-grant-is-denied",
+      "grant": "status:read",
+      "expired": true,
+      "args": [
+        "status",
+        "--operation-id",
+        "op-cli-0003",
+        "--grant",
+        "{grant}"
+      ],
+      "exit": 3,
+      "outcome": "denied",
+      "auditLines": 1
+    },
+    {
+      "name": "missing-operation-id-is-invalid",
+      "grant": "status:read",
+      "args": [
+        "status",
+        "--grant",
+        "{grant}"
+      ],
+      "exit": 2,
+      "outcome": "invalid",
+      "auditLines": 0
+    },
+    {
+      "name": "unknown-command-is-invalid",
+      "grant": "status:read",
+      "args": [
+        "shell",
+        "--operation-id",
+        "op-cli-0005",
+        "--grant",
+        "{grant}"
+      ],
+      "exit": 2,
+      "outcome": "invalid",
+      "auditLines": 0
+    },
+    {
+      "name": "rules-update-stale-revision-conflicts",
+      "grant": "rules:write",
+      "args": [
+        "rules",
+        "update",
+        "--operation-id",
+        "op-cli-0006",
+        "--subject",
+        "owasp-crs",
+        "--expected-revision",
+        "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "--grant",
+        "{grant}"
+      ],
+      "exit": 4,
+      "outcome": "conflict",
+      "auditLines": 1
+    },
+    {
+      "name": "rules-update-without-recovery-is-unavailable",
+      "grant": "rules:write",
+      "args": [
+        "rules",
+        "update",
+        "--operation-id",
+        "op-cli-0007",
+        "--subject",
+        "owasp-crs",
+        "--expected-revision",
+        "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "--grant",
+        "{grant}"
+      ],
+      "exit": 6,
+      "outcome": "unavailable",
+      "auditLines": 1
+    },
+    {
+      "name": "host-only-backup-refused-for-remote-scope",
+      "grant": "rules:write",
+      "args": [
+        "backup",
+        "--operation-id",
+        "op-cli-0008",
+        "--grant",
+        "{grant}"
+      ],
+      "exit": 3,
+      "outcome": "denied",
+      "auditLines": 1
+    },
+    {
+      "name": "backup-with-host-scope-without-destination-is-unavailable",
+      "grant": "host:recovery",
+      "args": [
+        "backup",
+        "--operation-id",
+        "op-cli-0009",
+        "--grant",
+        "{grant}"
+      ],
+      "exit": 6,
+      "outcome": "unavailable",
+      "auditLines": 1
+    },
+    {
+      "name": "rules-check-granted-without-connection-is-unavailable",
+      "grant": "rules:read",
+      "args": [
+        "rules",
+        "check",
+        "--operation-id",
+        "op-cli-0010",
+        "--grant",
+        "{grant}"
+      ],
+      "exit": 6,
+      "outcome": "unavailable",
+      "auditLines": 1
+    },
+    {
+      "name": "rules-check-without-grant-is-denied",
+      "grant": null,
+      "args": [
+        "rules",
+        "check",
+        "--operation-id",
+        "op-cli-0011",
+        "--grant",
+        "{grant}"
+      ],
+      "exit": 3,
+      "outcome": "denied",
+      "auditLines": 1
+    },
+    {
+      "name": "validate-granted-without-connection-is-unavailable",
+      "grant": "configure:read",
+      "args": [
+        "validate",
+        "--operation-id",
+        "op-cli-0012",
+        "--subject",
+        "site-example",
+        "--expected-revision",
+        "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "--grant",
+        "{grant}"
+      ],
+      "exit": 6,
+      "outcome": "unavailable",
+      "auditLines": 1
+    },
+    {
+      "name": "configure-with-wrong-scope-is-denied",
+      "grant": "configure:read",
+      "args": [
+        "configure",
+        "--operation-id",
+        "op-cli-0013",
+        "--subject",
+        "site-example",
+        "--expected-revision",
+        "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "--grant",
+        "{grant}"
+      ],
+      "exit": 3,
+      "outcome": "denied",
+      "auditLines": 1
+    },
+    {
+      "name": "configure-granted-without-connection-is-unavailable",
+      "grant": "configure:write",
+      "args": [
+        "configure",
+        "--operation-id",
+        "op-cli-0014",
+        "--subject",
+        "site-example",
+        "--expected-revision",
+        "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "--grant",
+        "{grant}"
+      ],
+      "exit": 6,
+      "outcome": "unavailable",
+      "auditLines": 1
+    },
+    {
+      "name": "certificates-renew-without-recovery-is-unavailable",
+      "grant": "certificates:write",
+      "args": [
+        "certificates",
+        "renew",
+        "--operation-id",
+        "op-cli-0015",
+        "--subject",
+        "site-example",
+        "--expected-revision",
+        "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "--grant",
+        "{grant}"
+      ],
+      "exit": 6,
+      "outcome": "unavailable",
+      "auditLines": 1
+    },
+    {
+      "name": "restore-without-recovery-is-unavailable",
+      "grant": "host:recovery",
+      "args": [
+        "restore",
+        "--operation-id",
+        "op-cli-0016",
+        "--expected-revision",
+        "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "--grant",
+        "{grant}"
+      ],
+      "exit": 6,
+      "outcome": "unavailable",
+      "auditLines": 1
+    },
+    {
+      "name": "diagnostics-without-scope-is-denied",
+      "grant": "status:read",
+      "args": [
+        "diagnostics",
+        "--operation-id",
+        "op-cli-0017",
+        "--grant",
+        "{grant}"
+      ],
+      "exit": 3,
+      "outcome": "denied",
+      "auditLines": 1
+    },
+    {
+      "name": "diagnostics-granted-without-connection-is-unavailable",
+      "grant": "diagnostics:read",
+      "args": [
+        "diagnostics",
+        "--operation-id",
+        "op-cli-0018",
+        "--grant",
+        "{grant}"
+      ],
+      "exit": 6,
+      "outcome": "unavailable",
+      "auditLines": 1
+    }
+  ]
+}

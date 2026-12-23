@@ -52,6 +52,9 @@ invalidates everything built on top of it.
   volume. Where that service is absent, the wizard cannot activate.
 - A site revision made by the wizard is not signed. It is bound to the operator's authorised
   operation record. Policy bundles remain signed off the appliance.
+- Rule updates fetch only from approved official release sources over a declared outbound path,
+  or from imported offline media. An upstream signature never grants release authority, and the
+  updater holds no signing key and no control over the gateway, the host or Docker.
 - Installation variants are rendered from the single service definition that 001 owns. A variant
   that omits a service needs a verified equivalent control, or the deployment is blocked. A variant
   never weakens inspection, identity or origin isolation.
@@ -99,6 +102,28 @@ invalidates everything built on top of it.
 - The synthetic marker rule proves the enforcement path only; shipped rules are measured
   separately and the marker never counts toward policy effectiveness.
 
+**Independent verification.** Where this constitution, a specification or a task requires an
+independent reviewer, verifier, expectation or verdict, it is met by a person who did not
+implement the work, or by an automated verifier that meets every condition below.
+
+1. It runs in a separate session on a different model from every model that implemented or edited
+   the work, and holds no part of the implementer's conversation.
+2. Its brief contains the requirement text, the candidate identified by commit and image digests,
+   and the paths of the inputs. It contains no handoff, no checklist verdict and no conclusion
+   written by the implementer.
+3. It writes its expected results, including the negative results and the positive controls, to a
+   file whose digest is recorded before it executes anything or reads any recorded output.
+4. It executes the checks itself against the candidate. It never rules on recorded output alone.
+5. It records its model identity, brief digest, commands, tool versions and verdict. The
+   implementer cannot edit that record; a later change to it invalidates the verdict.
+6. A disagreement with the implementer's result, a missing tool, an incomplete observation or a
+   failure of any condition above is `Inconclusive` and blocks.
+
+An automated verifier never accepts an exception, never approves an amendment, never supplies a
+site value, a legal judgement or a physical observation, and never substitutes for the assessment
+in principle IX. Where a deterministic check can decide a result, the check decides and no
+verifier's opinion is needed.
+
 ### VII. Release Integrity and Recovery First
 
 - A release is identified by immutable inputs and per-platform digests. A moving tag never
@@ -112,7 +137,9 @@ invalidates everything built on top of it.
   repaired at its source, given a regression assertion, rebuilt and rescanned. Stale data, failed
   or missing checks, changed digests and unresolved findings stop promotion.
 - The implementing agent MUST NOT approve its own exception. Only an independent authority accepts
-  a scoped, expiring exception, and the original finding stays visible.
+  a scoped, expiring exception, and the original finding stays visible. The repository owner may
+  act as that authority, provided the owner did not implement the affected change. An agent never
+  accepts an exception.
 
 ### VIII. Public, Self-Contained and Private-Safe
 
@@ -121,7 +148,8 @@ invalidates everything built on top of it.
 - `.private/`, generation inputs, credentials, raw records, site addresses and customer evidence
   MUST NOT enter tracked files, history, build context, images or release archives. Use synthetic
   examples and secret references. Check before staging.
-- CyberAus-authored material is MIT (`LICENSE`, SPDX `MIT`). Third-party licences, notices and
+- CyberAus-authored code and documentation are MIT (`LICENSE`, SPDX `MIT`). Names and marks
+  under `artwork/` are not licensed by it. Third-party licences, notices and
   distribution obligations are preserved for every shipped dependency, layer and extension;
   Grafana OSS AGPLv3 distribution is verified separately. Windows Server, IIS and the Goat test
   application stay outside the distributed appliance.
@@ -150,7 +178,8 @@ invalidates everything built on top of it.
   recovery copy works with the whole appliance offline.
 - The portal catalogue is read-only, derived from verified inventory, and shows each managed
   component exactly once. Removed routes are revoked even when regeneration fails. Configuration
-  changes are made only through the separate private setup functions.
+  changes are made only through the separate private setup and rule-update functions. Rule updates
+  are also available through approved host tools.
 - A variant without bundled management ships its guides and recovery copy with the bundle. Its
   portal cases are `NotApplicable` only with evidence that no portal is installed.
 - Incomplete documentation blocks release. TASK-PORT-01 through TASK-PORT-06 and PORT-01 through
@@ -212,6 +241,8 @@ read with it. A feature addendum may tighten these rules; it MUST NOT relax them
 | 005 Maintenance | Release integrity; effective state; recovery first; independent approval | Release selection, promotion and recovery |
 | 006 Setup wizard | Private mutation; drafts convey no authority; secret exclusion; contracts first | Setup views, setup API, saved drafts |
 | 007 Docker distribution | No weakening by variant; approved bindings; consistent release state; same evidence duties | Variant templates, bundles and distribution |
+| 008 Rule updates | Two trust decisions; ownership survives replacement; effective behaviour decides; one activation owner; recovery precedes automation | Release discovery, acquisition, staging and update orchestration |
+| 009 Consolidation | Publish before assembly; prove the entire image; share decisions across interfaces; preserve isolation; migrate by evidence | Runtime assembly, shared services and CLI, telemetry binary and consolidation migration |
 
 Verification (Trex, Goat, adjudication) is independent of the features it judges and is
 coordinated with 002. Contract and fixture changes are agreed with their consumers.
@@ -227,7 +258,10 @@ coordinated with 002. Contract and fixture changes are agreed with their consume
    authorisation is enforced at the destination (V); recovery and release identity are preserved
    (VII); nothing private or unlicensed ships (VIII); control mappings and guides are updated
    (IX, X). A "no" is recorded in Complexity Tracking and needs an independent reviewer's approval.
-3. **During implementation.** Work happens on `experimental`; `main` receives only verified work. Changes stay within the
+3. **During implementation.** Work happens on `experimental`. `main` receives only a commit for
+   which every suite in `tools/test.sh` and `tools/verify_repository.py` passed in CI on that exact
+   commit; branch protection enforces this, and an administrator bypass is recorded in NOTES.md as
+   a failed gate. Verified for `main` is not acceptance, pilot or release readiness. Changes stay within the
    assigned feature. Tests are written and seen to fail before the implementation they cover. A
    task is marked `[X]` only when its evidence exists. Stop and report rather than proceed when a
    task would break a MUST in this document.
@@ -260,4 +294,4 @@ coordinated with 002. Contract and fixture changes are agreed with their consume
   are reviewed monthly and before each baseline release. `AGENTS.md` carries day-to-day working
   instructions and MUST stay consistent with this file.
 
-**Version**: 2.0.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-23
+**Version**: 4.0.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-23

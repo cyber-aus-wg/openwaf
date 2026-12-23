@@ -9,6 +9,8 @@
 - [ ] [005 · Updates, backup and recovery](specs/005-maintenance/) — depends on: 001, 002, 003, 004
 - [ ] [006 · Setup wizard and configuration API](specs/006-wizard/) — depends on: 001, 002, 003, 004, 005
 - [ ] [007 · Docker distribution and installation variants](specs/007-docker/) — depends on: 001, 002, 003, 004, 005, 006
+- [ ] [008 · Rule updates](specs/008-rule-updates/) — depends on: 001, 002, 003, 004, 005, 006, 007
+- [ ] [009 · Consolidation](specs/009-consolidation/) — depends on: 001, 002, 003, 004, 005, 006, 007, 008
 
 `[X]` means completed and verified: every task ticked with evidence, the
 checklist recorded against evidence and no deferred work. Dependencies are the
@@ -23,13 +25,15 @@ Last updated: 2026-12-23
 
 | Feature | Tasks done | Handoff | State |
 | --- | --- | --- | --- |
-| 001 | 13 of 48 | [handoff-001](specs/001-appliance/handoff-001.md) | In progress: composition, path rules, activation and execution policy observed on a test VM; no installer. Activation request service, its published status and the 005 host jobs checked on the test VM; no setup API yet |
+| 001 | 13 of 48 | [handoff-001](specs/001-appliance/handoff-001.md) | In progress: composition, path rules, activation and execution policy observed on a test VM. Activation request service, its published status and the 005 host jobs checked on the test VM; installer and activation adapter job run on the VM with the gateway only; no setup API yet |
 | 002 | 12 of 32 | [handoff-002](specs/002-protection/handoff-002.md) | In progress: fixtures, parity and browser suite, SC-002-02 run and shipped-policy baseline on synthetic origins; independent verdict work not started |
 | 003 | 6 of 58 | [handoff-003](specs/003-administration/handoff-003.md), [website](specs/003-administration/handoff-003-website.md) | In progress: portal, identity, grant enforcement and recovery package on loopback; not integrated; control work orders mostly not started |
-| 004 | 9 of 42 | [handoff-004](specs/004-monitoring/handoff-004.md) | In progress: gateway and identity events; activation converter not wired; maintenance and host producers missing |
-| 005 | 17 of 59 | [handoff-005](specs/005-maintenance/handoff-005.md) | In progress: feed and scanner database refresh, assessment, backup job and timer units on fixtures; installed and run on the 001 test VM; no site host, real feed or inventory |
-| 006 | 6 of 62 | [handoff-006](specs/006-wizard/handoff-006.md) | US1 data contracts built (T002-T007), with explicit rebase and offered-settings limits; WIZ-01 and WIZ-02 open (no WebAssembly, HTTP or identity run); started ahead of order at the user's request |
-| 007 | 4 of 39 | [handoff-007](specs/007-docker/handoff-007.md) | In progress: Core gateway-only first run, site declarations and first proof pass on a development host (T003-T006); IPv6 blocked on the Docker daemon; independent run pending |
+| 004 | 9 of 42 | [handoff-004](specs/004-monitoring/handoff-004.md) | In progress: gateway, identity, maintenance and access-grant producers on the rig; host adapters not installed; host audit producers missing |
+| 005 | 15 of 59 | [handoff-005](specs/005-maintenance/handoff-005.md) | In progress: feed and scanner database refresh, assessment, backup job and timer units on fixtures; installed and run on the 001 test VM; no site host, real feed or inventory |
+| 006 | 40 of 62 | [handoff-006](specs/006-wizard/handoff-006.md) | US1 and US2 cards built and tested with fake clients, not connected to navigation or a real API; T040 needs an independent run; US3 and US4 wait for the activation contract and draft schemas |
+| 007 | 4 of 39 | [handoff-007](specs/007-docker/handoff-007.md) | In progress: Core proof, origin identity and one restart window pass on a development host; Monitored renders; Standard and Full need compose services for the 006 API, portal and 005 coordination; IPv6 blocked on the Docker daemon |
+| 008 | 9 of 56 | [handoff-008](specs/008-rule-updates/handoff-008.md) | In progress: fixtures, contract validator, selection and scheduler on fixtures; 1, 0, 1 baseline run on the 002 rig; T006, T008 and T010 wait for work-order reconciliation |
+| 009 | 9 of 62 | [handoff-009](specs/009-consolidation/handoff-009.md) | In progress: preflight done; baseline partly evidenced; inventory and runtime-only assembly under way; platform list and budgets not agreed |
 
 ## Current activity
 
@@ -59,7 +63,7 @@ holds on a Debian 13 test VM with a synthetic origin.
 | --- | --- | --- |
 | 001 T016, T018 | A Docker host with the appliance, and a release SBOM from 005 | Images are collected and joined |
 | 002 T022 | 004, 001 and 005 consume `observations.jsonl` and `identity.json`; 003 publishes the procedures | Output consumed and checked |
-| 004 activation events | 001 runs `deploy/monitoring/adapter/activation.py` on the host and installs the adapter files | Converter job installed |
+| 004 host adapters | 001 installs and schedules `maintenance_jobs.py` and `access_grants.py` (`activation.py` is installed) | Converter jobs installed |
 | 003 T007, T031 | 001 installs the management fragment and supervises `deploy/identity/grants.py watch` (needs python3-yaml, python3-jsonschema, `tools/contracts.py`, `schemas/`); 005 reconciles after restore before management is reachable | Installed profile exists |
 | 003 T008, T015 | A running 002 behind the same composition | Portal and gateway outage cases can run |
 | 005 T028 | 001 supplies the asset list (running versions, image digests, `changedAt`); real vendor advisories | Inventory assets are assessed |
@@ -71,7 +75,7 @@ holds on a Debian 13 test VM with a synthetic origin.
 | Wizard activation (D1): host service checked on the test VM (001 T048). T047 stays open until a setup API service exists to mount the volume and report its absence | 001, 006 | 006 T042, 007 Standard and Full |
 | Before the repository is made public: an input file removed from tracking remains in the history of `main`. Choose between publishing a fresh history, rewriting it, or accepting the disclosure | Repository owner | Publication |
 | Confirm the author email shown in commit history, and that the group is content for the MIT licence to cover the product logo file | Repository owner | Publication |
-| Legal review of `DISCLAIMER.md`; a binding indemnity would need a licence that carries one, such as Apache-2.0 | Repository owner | Publication |
+| Legal review of `DISCLAIMER.md` and of how Grafana is distributed | Repository owner | Publication |
 | Owners for the `ops/`, `build/`, `config/`, `commissioning/`, `runbooks/` and `records/` roots | Integration owner | Parallel work |
 | Site values, budgets and approvals named in each specification's dependencies section | Site and release roles | Commissioning and acceptance, not development |
 | Temporary Windows Server 2025 and IIS session for Goat | Independent verification | Reproducible Goat demonstration |
@@ -82,15 +86,34 @@ holds on a Debian 13 test VM with a synthetic origin.
 
 **Standing instruction from the owner (2026-12-23):** implement every task in all
 features, against real running services rather than stand-ins. Run background
-agents on Haiku and check their work. The checkpoint
-commit that carries this file is on `experimental` and `main`; continue from it. A task that needs a person,
-environment or site value that is not available stays unticked and is listed with
-what it needs. "Real services" means the actual components on the test VM or an
-isolated Compose project; tests still use synthetic identities and never contact
-real notification endpoints (constitution VI).
+agents on Haiku and check their work. A task that needs a person, environment or
+site value that is not available stays unticked and is listed with what it needs.
+Tests use synthetic identities and never contact real notification endpoints.
 
-Start waves of Haiku agents on unblocked tasks, one per feature with separate
-paths, after reading the handoffs. First items: the 001 installer and the
-activation converter job (004); the management fragment and grant watcher (003,
-001); rerun the 005 maintenance proof on the test VM; signed policy `limits` for
-006 (002); 007 US1 origin-identity and restart-window cases.
+**State at the end of 2026-12-23.** `main` holds checkpoint d3729a0, on which CI
+fails. Later work is on local `experimental` only: commit b776089 and a further
+checkpoint. Nothing since b776089 has had a full suite run, and nothing has run in
+real CI.
+
+**Start here, in this order:**
+
+1. Run `tools/test.sh` alone, with no agents active, and repair what fails.
+2. Known failures from a local copy of the CI runner: apk pin conflict in the
+   management and identity images; monitoring timeouts and `no such column:
+   banned`; a rule-update gzip digest that differs between zlib versions; the
+   consolidation image digest depends on the containerd image store.
+3. Integration edits: add `src/CyberAus.OpenWAF.Api` and its tests to the
+   solution and `tools/test.sh`; add `tests/appliance/evidence` to the appliance
+   suite; pin `jmespath`; check the shared .NET test project builds with warnings
+   as errors; rebuild the website; check callers of `grants.py revoke`, which now
+   needs `--approver`; add owner rows to CONTRIBUTING.
+4. Repairs: lock the 009 `FileLedger`; 261 fixable scan findings and the licence
+   gaps reported by the 005 gates.
+5. Accepted review work not yet built: CI gating of Pages publication; contract,
+   ownership and tick checks in the verifier; the automated verifier's first run
+   (on a model that did not implement), starting with 002.
+
+**Owner actions:** complete the open Q1 action; decide
+whether the two 005 documents under `docs/` are published and whether the event
+schema declares `schemaVersion`; confirm the CRS signer fingerprint; turn on
+branch protection only after CI passes; supply site values.

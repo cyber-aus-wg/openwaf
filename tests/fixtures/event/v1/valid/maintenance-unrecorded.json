@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0.0",
+  "events": [
+    {
+      "eventId": "mnt-0123456789abcdef",
+      "correlationId": "mnt-0123456789abcdef",
+      "time": "2026-12-22T00:00:00Z",
+      "source": "maintenance",
+      "kind": "release",
+      "actor": "maintenance-job",
+      "target": "feed-a",
+      "action": "feed-refresh",
+      "result": "succeeded",
+      "activeRevision": "unrecorded",
+      "reason": "completed"
+    }
+  ]
+}

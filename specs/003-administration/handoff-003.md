@@ -11,9 +11,13 @@ another feature or a site. The feature is not complete.
 
 ## Next action
 
-001 installs `deploy/management/compose.yaml` and supervises
-`deploy/identity/grants.py watch` on the host. Run `website/build.py` for the
-two changed guides. Then finish T007 on the installed profile.
+Nothing calls `grants.py use` yet: each privileged enforcement point (006, and
+the host tools of 001, 005, 008) must call it, and those call sites are owned
+outside 003 (T031, T033 open). The grant-change journal (`grant-changes.jsonl`,
+approver of each revocation and administrator change) is in place for 004 (H-16). 001 installs `deploy/management/compose.yaml` and
+supervises `deploy/identity/grants.py watch` on the host. Then finish T007 on
+the installed profile. T033 stays open until `grant-transitions.json` is saved
+and the restart-during-session case is shown on the live stack.
 
 ## Completed work
 
@@ -22,8 +26,10 @@ two changed guides. Then finish T007 on the installed profile.
 | T002, T003 | `tests/administration/fixtures/`: inventories, grants, role change, guide set, unsafe link, duplicate, missing guide, stale status; session expiry is exercised live | `us2` and browser tests |
 | T006 | `deploy/identity/`: password plus verified WebAuthn, admin group, in-memory sessions, SQLite, lost-authenticator recovery | Browser tests with a virtual authenticator |
 | T010 | `tests/administration/us2/`, plus the UI-01 cases in `CyberAus.OpenWAF.BrowserTests` | Failed before `portal/build.py` existed; now pass |
+| (H-16, 004 change request) | `grants.py revoke ID --approver NAME` is required on the command line and refused without it. Every revocation, administrator grant and withdrawal is appended to `grant-changes.jsonl` beside the revocation list, never rewritten. Withdrawals name the governing grant, its approver and the cause. Python callers without an approver (004's tests) record `unrecorded`. Test first: seven cases red against the previous tool (unknown `--approver`, no journal), 18 of 18 green after | `us1` (18 tests); `evidence/003-administration/2026-12-23/us1-approver-journal-green.log` |
 | T013 | Revocation now also applies to a build in progress and removes links to withdrawn guides | Two tests in `us2`, seen failing first |
 | (T005, T031, T033 partial) | `deploy/identity/grants.py`: grants decide the administrator group | `us1`; `GrantTests.cs` on the live stack |
+| (T031, T033 partial) | `grants.py use ID` records privileged use of a current grant (sets `lastUsedAt`, refuses non-current grants, writes nothing on refusal). Sign-in never records use. Test first: four cases red against the HEAD tool, green after | `us1` (13 tests); `evidence/003-administration/2026-12-23/us1-use-*.log` |
 | (T015, T016 partial) | `portal/recovery/package.py`, `portal/endpoint.py`, recovery guide sections | `us3`, seen failing first |
 | (T019, T021 partial) | `deploy/identity/access-paths.yaml`, `access_paths.py` | `access-coverage`, including injected defects |
 | T012 | `src/CyberAus.OpenWAF/`, `src/CyberAus.OpenWAF.Web/`, `portal/hugo/`, `docs/administration/` | xUnit (all 67 palette rows), browser and publication tests |
@@ -63,6 +69,8 @@ two changed guides. Then finish T007 on the installed profile.
 
 | Date | Decision | Reason | Affected requirement |
 | --- | --- | --- | --- |
+| 2026-12-23 | Grafana sign-in stays withheld until its revocation behaviour is shown. A destination that cannot end a session on revocation is not granted (principle V) | Accepted (review.md H-16, item 1) | — |
+| 2026-12-23 | Each privileged enforcement point calls `grants.py use` when it authorises an action: the setup API, and the host tools of 001, 005 and 008. Sign-in never does. A privileged action without a current grant is refused and writes nothing; a test is required | Accepted (review.md H-16, item 3). Grants lapse after 45 days if a path omits the call, which fails closed | — |
 | 2026-12-22 | Guides are maintained in `docs/administration/`; `portal/hugo/` holds only the site | One authoritative copy; plan names `portal/content/` | FR-003-05 |
 | 2026-12-22 | Authelia's image healthcheck is disabled and Compose checks health | It writes to the root filesystem | FR-001 hardening |
 | 2026-12-22 | No Blazor import map or fingerprinted entry script | CSP allows no inline script | FR-003-04 |
@@ -70,6 +78,7 @@ two changed guides. Then finish T007 on the installed profile.
 | 2026-12-23 | Grants are enforced by a host tool that gives or withdraws the administrator group; no new service | Uses the existing per-request group check; ends running sessions | FR-003-03 |
 | 2026-12-23 | The revocation list is separate from grant store and user file, and must exist | A restore must not return access; a lost list fails closed | FR-003-03 |
 | 2026-12-23 | A grant is refused from the instant of each limit (day 45 included); 12 months is never more than 365 days | Stricter reading of ADM-10. `tools/contracts.py` still accepts exactly day 45 | FR-003-03 |
+| 2026-12-23 | Grant changes are journalled append-only in `grant-changes.jsonl` with the approver of the governing grant; a CLI revocation needs `--approver` and is refused otherwise | 004 change request (approver of each grant change), review H-16 | FR-003-03 |
 | 2026-12-23 | Privileged use is not inferred from sign-in; the site store maintains `lastUsedAt` | ADM-10: ordinary login must not reset inactivity | FR-003-03 |
 | 2026-12-23 | Grafana stays without an OIDC client until revocation can be shown to end its own session | Plan: withhold a privilege the destination cannot enforce | FR-003-02, PORT-04 |
 | 2026-12-23 | The management proxy publishes no native route; revoking removes the link, `routes.json` entry and guides. On this basis T013 is ticked; 005 consuming the output is integration | Native consoles are separate destinations | FR-003-06 |
@@ -94,13 +103,43 @@ in `deploy/management/README.md` and `deploy/identity/README.md`. Publication:
 | 2026-12-22 | browser tests through `rig.py`, Chromium 156 | Passed (22) | uncommitted | console |
 | 2026-12-22 | `tools/test.sh repository contracts branding` | Passed | shared tree | console |
 
+| 2026-12-23 | `python3 -m unittest discover -s tests/administration/us1` after the approver journal (H-16) | Passed (18); seven new or changed cases red before the change | working tree | `evidence/003-administration/2026-12-23/us1-approver-journal-green.log` |
+| 2026-12-23 | `python3 -m unittest discover -s tests/monitoring/us1/test_access_adapter.py` (004, uses `revoke()` without an approver) | Passed (4) | working tree | console |
 | 2026-12-23 | `tests/administration/run.sh` before changes | Passed (12, 10, 11, 22) | working tree | console |
 | 2026-12-23 | `tests/administration/run.sh` after changes | Passed: xUnit 79 (includes 006's cases), us1 8, us2 12, us3 10, access 11, browser 24 | working tree | console |
 | 2026-12-23 | `access-coverage`, added after that run | Passed (6) | working tree | console |
 | 2026-12-23 | `tools/test.sh repository contracts branding website` | Website failed (1 of 12): generated guide pages stale; the others passed | shared tree | console |
 
+| 2026-12-23 | `python3 -m unittest discover -s tests/administration/us1` (new `use` tests) | Passed (13); before the change, 4 new tests failed (`invalid choice: 'use'`) | working tree | `evidence/003-administration/2026-12-23/us1-use-*.log` |
+| 2026-12-23 | us2, us3, access-coverage, access (live Compose, `openwaf-003-test`) | Passed (12, 10, 6, 11) | working tree | `evidence/003-administration/2026-12-23/unittest-us2-us3-coverage-access.log` |
+| 2026-12-23 | `dotnet test tests/administration/CyberAus.OpenWAF.Tests` | Passed (99 of 99); an earlier run failed to build on an unread parameter in `src/CyberAus.OpenWAF.Web` (006's in-progress file), which later built | working tree | `evidence/003-administration/2026-12-23/xunit-rerun.log` |
+| 2026-12-23 | Browser suite, live stack (`rig.py run`, Chromium) | 21 of 24 passed; `LayoutFollowsTheWidth(600)`, `TheMenuLoadsAndNavigates...`, `GuidesStayReadable...` failed (empty component list; `ERR_NETWORK_CHANGED`). Rerun of those cases with a name filter: 11 of 11 passed. Cause not found; treated as flaky, open | working tree | `evidence/003-administration/2026-12-23/browser-live.log`, `browser-rerun-3.log` |
+
 These are local developer runs on one machine. No retained evidence package, no
 CI run, no independent adjudication. PORT-01 to PORT-07 are not passed cases.
+
+## Mapped groups (coordinator request from 004, review H-16)
+
+`deploy/identity/groups.yml` defines `openwaf-analyst` and `openwaf-monitoring-admin`
+as labels with `grants: []` and `signIn: withheld`. No access rule names them, the
+identity service has no OIDC client, and `grants.py` manages only `openwaf-admins`.
+Test first: `tests/administration/us1/test_groups.py` (red: catalogue absent), then
+green (4 cases). `tests/monitoring/us3/test_policy.py::test_the_mapped_groups_are_defined_by_the_identity_service`
+passes. The role-mapping case in that file is skipped because `jmespath` is not installed,
+so the Viewer and Editor mapping is not evaluated here (004 to decide). Evidence:
+`evidence/003-administration/2026-12-23/groups-monitoring-policy.log`, `us1-groups-green.log`.
+
+## Call-site and change-request status (for other owners)
+
+| Owner | Request | State |
+| --- | --- | --- |
+| 003 (this feature) | Record approver of each grant change; keep `lastUsedAt` maintained through `use` | Done in `grants.py`; no privileged call site is owned by 003 in this checkout |
+| 001 | Install and supervise `grants.py watch`; call `use` from the host tools it installs | Open |
+| 005, 008 | Call `use` before each privileged host step | Open |
+| 006 | Call `use` from the setup API before each privileged change | Open |
+| 004 | Pass the revocation approver from the access adapter (`--approver`); the library default records `unrecorded` | Open; 004 tests still pass |
+| Integration owner (`tools/contracts.py`) | Refuse a grant idle for exactly 45 days, matching `grants.py` | Open, not in 003's paths |
+| H-16 item 4 | Commissioning check that fails while the only recovery copy is on the appliance | Open; not started in 003 |
 
 ## Known issues and deviations
 

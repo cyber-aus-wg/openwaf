@@ -1,0 +1,104 @@
+@namespace CyberAus.OpenWAF.Web.Components.Setup
+@using CyberAus.OpenWAF
+@using CyberAus.OpenWAF.Web.ViewModels.Setup
+
+<section class="setup-card" data-card="certificate" aria-labelledby="certificate-title">
+    <h1 id="certificate-title">How should visitors connect?</h1>
+
+    @foreach (var issue in Model.Errors)
+    {
+        <MudAlert Severity="@(issue.Code == "CERT_EXPIRES_SOON" ? Severity.Warning : Severity.Error)" role="alert"
+                  data-code="@issue.Code" Class="mb-3">@issue.Message</MudAlert>
+    }
+
+    <fieldset class="setup-methods">
+        <legend>Certificate method</legend>
+
+        <label class="setup-choice">
+            <input type="radio" name="certificate-method" checked="@(Model.ExpandedSection == CertificateMode.Acme)"
+                   @onchange="@(() => Select(CertificateMode.Acme))" />
+            Automatic · Let’s Encrypt
+        </label>
+        @if (Model.ExpandedSection == CertificateMode.Acme)
+        {
+            <div class="setup-expanded">
+                <p class="setup-summary">Recommended for public sites.</p>
+                <p class="setup-summary">HTTP challenge is not offered: port 80 stays closed in this release.</p>
+                <label class="setup-field">
+                    <span>Challenge</span>
+                    <select aria-label="Challenge" @onchange="OnChallenge">
+                        <option value="dns-01" selected="@(Model.Input.Settings.Challenge == "dns-01")">DNS challenge: add the record shown below</option>
+                        <option value="http-01" disabled>HTTP challenge: not in this release (port 80 stays closed)</option>
+                    </select>
+                </label>
+                <MudTextField T="string" Label="Contact e-mail" Variant="Variant.Outlined" Immediate="true"
+                              Value="@Model.Input.ContactEmail" ValueChanged="@(value => Model.SetContactEmail(value))" />
+            </div>
+        }
+
+        <label class="setup-choice">
+            <input type="radio" name="certificate-method" checked="@(Model.ExpandedSection == CertificateMode.Stored)"
+                   @onchange="@(() => Select(CertificateMode.Stored))" />
+            Use an existing certificate
+        </label>
+
+        <label class="setup-choice">
+            <input type="radio" name="certificate-method" checked="@(Model.ExpandedSection == CertificateMode.Import)"
+                   @onchange="@(() => Select(CertificateMode.Import))" />
+            Import a certificate
+        </label>
+
+        <label class="setup-choice">
+            <input type="radio" name="certificate-method" checked="@(Model.ExpandedSection == CertificateMode.Private)"
+                   @onchange="@(() => Select(CertificateMode.Private))" />
+            Private website
+        </label>
+    </fieldset>
+
+    @if (Model.Context.Evidence is { } evidence && Model.ExpandedSection is CertificateMode.Stored or CertificateMode.Import)
+    {
+        <p class="setup-summary">Covered names: @string.Join(", ", evidence.Names) · Expires @evidence.NotAfter.UtcDateTime.ToString("yyyy-MM-dd") UTC</p>
+    }
+
+    <div class="setup-actions">
+        @foreach (var action in Model.Actions)
+        {
+            <MudButton Variant="Variant.Outlined" Class="setup-action" Disabled="@(!action.Enabled)"
+                       OnClick="@(() => Act(action.Id))">@action.Label</MudButton>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public CertificateViewModel Model { get; set; } = null!;
+
+    [Parameter] public EventCallback<string> OnAction { get; set; }
+
+    private void Select(CertificateMode mode)
+    {
+        Model.SelectMode(mode);
+    }
+
+    private void OnChallenge(ChangeEventArgs args)
+    {
+        Model.SetChallenge(args.Value?.ToString() ?? "");
+    }
+
+    private async Task Act(string id)
+    {
+        if (id is "request" or "retry" or "checkStatus")
+        {
+            if (id == "checkStatus")
+            {
+                await Model.CheckStatusAsync();
+            }
+            else
+            {
+                await Model.RequestAsync();
+            }
+            StateHasChanged();
+            return;
+        }
+        await OnAction.InvokeAsync(id);
+    }
+}

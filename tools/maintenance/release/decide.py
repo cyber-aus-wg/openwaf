@@ -66,6 +66,13 @@ def decide(doc, now):
         if doc["platforms"].get(platform) != digest:
             product.append(f"INSTALLED_DIGEST_DIFFERS:{platform}")
 
+    # A finding the previous release carried must stay visible: shrinking scan
+    # coverage or omitting it is not a closure. Absence from `findings` blocks.
+    listed = {finding["id"]: finding for finding in doc["findings"]}
+    for prior in doc["priorFindings"]:
+        if prior not in listed:
+            product.append(f"FINDING_DROPPED:{prior}")
+
     for finding in doc["findings"]:
         if finding["state"] != "fixed":
             product.append(f"OPEN_FINDING:{finding['id']}")

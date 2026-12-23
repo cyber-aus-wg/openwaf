@@ -1,132 +1,258 @@
 # 006 · Setup wizard and configuration API · Handoff
 
-**Last updated**: 2026-12-23 · **Branch**: experimental · **Revision**: uncommitted (on bde589d)
+**Last updated**: 2026-12-23 · **Branch**: experimental · **Revision**: uncommitted (on d3729a0)
 
 ## Stopping point
 
-US1 (data contracts and draft store), T002 to T007, is built and its tests pass
-on the server runtime, as are decisions R2 (draft rebase) and R3 (offered
-settings) from `NOTES.md`. T001 is open only for its `status.md` entry. Nothing of
-US2, US3 or US4 has been started. There is no screen, API or activation path.
+US1 (T002 to T007) and US2 (T008 to T039) are built. Every view model and every isolated card has a red
+result recorded before its green, and the full suites pass on the working tree: 135 setup xUnit cases,
+57 Chromium card cases, and 168 administration xUnit cases. Nothing is connected to navigation, routes,
+the `/setup` page or any service. T040 (the independent run) is open: this agent ran the suites itself,
+and the constitution requires an independent verifier. US3 (T041 to T045) and US4 (T046 to T053) are not
+started. T001 stays open. Its `status.md` row exists (checked 2026-12-23), but the registration read and approval check it names are not recorded here.
 
-This work was done ahead of the usual feature order, at the user's request,
-while other agents worked on 001 to 005.
+This work was done at the user's request, ahead of the usual order, while other agents worked on 001 to 005
+and 007 to 009.
+
+## Session 2 (US3, server side): state at this checkpoint
+
+Done this session, each with red first and evidence in `tests/006-wizard/evidence/`:
+
+| Task | State | What exists | Evidence |
+| --- | --- | --- | --- |
+| T041 | Ticked | `SetupActivationTests` (16 cases, `src/CyberAus.OpenWAF/Setup/SetupActivation.cs` stub). 13 red on assertions; 3 guards (audit, lock, host unreachable) pass on the stub, which refuses everything | `006-t041-red.log` |
+| T042 | Open | Service green: 16 of 16 with fakes. Host adapter `FileActivationHost` (001 volume protocol) and `FileActivationOperations`, `FileDeploymentLock`, `FileActivationAudit` in `src/CyberAus.OpenWAF/Setup/FileActivationHost.cs`. `SetupActivationHostTests` (7) red then green: the real `request_service.py` runs with a stand-in gateway (`tests/006-wizard/activation/host_driver.py`). Real gateway activation is not run | `006-t042-host-red.log`, `006-t042-green-activation.log`, `006-t042-green-host-and-orchestration.log`, `006-t042-green-admin-all.log` (196 of 196) |
+| T043 | Ticked | `tests/006-wizard/api/CyberAus.OpenWAF.Api.Tests/SetupApiTests.cs` (12 over real HTTP on loopback). 11 red on 404 (no route), 1 guard (unknown draft gives 404 on a stub) | `006-t043-red.log` |
+| T044 | Open | Handlers in `src/CyberAus.OpenWAF.Api/SetupApi.cs`: 12 of 12 green. Not ticked: the principal and anti-forgery come from delegates that tests inject; 003's session that supplies them is not built, and nothing mounts `MapSetupApi` yet | `006-t044-green-http.log` |
+
+Corrections made to tests after their first run (both were test faults, not product changes):
+
+- `SetupActivationTests` first red run failed in `Build` (a certificate reference not in `secret:` form). The corrected red log overwrote the earlier one (`006-t041-red.log`); no other evidence was lost.
+- `LiveStatus` treated a null site as "use the default site", so the "none" case was wrong. Fixed in the helper.
+- The lost-reply fake did not switch the host's revision. A lost reply comes after a switch, so the fake now switches first.
+- Status and trust fixtures used `system`; the status contract only accepts `secret:trust/...` names.
+
+Design decisions made this session (record in NOTES if the owner wants):
+
+- The 001 host runs asynchronously. An activation that has been handed over and is not yet answered is `Requested` (not failed). Only an unknown hand-over is `Indeterminate`, and it is never resubmitted.
+- The candidate revision is derived from operation ID, draft ID, draft version and expected revision, so a replay yields the same revision.
+- A failed switch is restored only when the previous revision is known (`none` means isolate). The 001 request protocol has no restore request, so `FileActivationHost.Restore` returns nothing and the service isolates. This is a contract gap for 001 (below).
+- `ActivationOperation` gained `CandidateDigest` (optional, in `SetupTypes.cs`).
+
+Gaps and blockers found (for the owners named):
+
+- 001: no restore request on the volume (needed to restore a previous revision after a failed switch). Owner 001 and 006.
+- 001: `results/status.json` publishes `policies` with `limits: null` for every policy, so no policy is offered by the orchestrator until 002 signs limits. The adapter filters them out.
+- 003: the production principal (server-side session with grant expiry) and anti-forgery token issuance are not built. T044 stays open until they are.
+- 004: audit format. `FileActivationAudit` appends `activation-audit.jsonl` with `operationId`, `step` and `code`; 004 owns the event contract and has not accepted it.
+- Validation through 002: the service uses `SetupProjection` and `SetupRules.CheckSite` (the C# mirror of `tools/contracts.py`). The `POST /validate` endpoint and a validation reference on activation are not built.
+- Application profiles are passed in as `generic-https` by the caller; the status does not publish them.
+- The schema for the draft and the summary is still not in `schemas/` (owned by another agent). The service needs none of them; the orchestrator uses the C# types.
+- New projects: `src/CyberAus.OpenWAF.Api` and `tests/006-wizard/api/CyberAus.OpenWAF.Api.Tests` are not in `CyberAus.OpenWAF.slnx`, `tools/test.sh` or `CONTRIBUTING.md`. Report to the integration owner.
+
+### Later in session 2 (US4 start)
+
+| Task | State | What exists | Evidence |
+| --- | --- | --- | --- |
+| T046 | Open: green in a scratch project only | `src/CyberAus.OpenWAF.Web/ViewModels/Setup/SetupViewModel.cs` (sequencing: green per card, guards, revision invalidation, edit-return, history, reload, sign-out, one pending apply) and `SetupViewModelTests` (9). Red 8 of 9 on assertions, 1 guard. The official suite has not run since: another agent's `tests/administration/CyberAus.OpenWAF.Tests/Telemetry/TelemetryTests.cs` fails the shared build (CA1416), so the same two files were compiled in a scratch project outside the repository | `006-t046-red.log`, `006-t046-green-scratch-project.log` |
+
+Not started: T047 to T053 (Playwright sequencing, Razor wiring, responsive and theme tests, the gateway workflow, independent runs) and T054 to T062 (integration, control crosswalk, SEC-01 to SEC-06, review). T045, T040 and the independent runs stay open because they need another person or the test VM.
+
+`tests/006-wizard/run.sh` now also runs `tests/006-wizard/api/CyberAus.OpenWAF.Api.Tests`.
 
 ## Next action
 
-Have the owner of `status.md` record 006, then tick T001. The next feature task
-is T008 (WelcomeViewModelTests, red).
+1. When the shared build is clean, run `tests/006-wizard/run.sh` and the administration suite, then tick T046 with
+   that run. An independent agent or person re-runs the commands in "Tests executed" and ticks T040.
+2. T042 and T044 stay open (see Session 2). Real gateway activation (001 T048 on the test VM) and the 003 session
+   principal and anti-forgery token close them.
+3. T047 (WIZ-12, Playwright red): needs a sequenced page in the card host. Its red may be "page not built", as
+   the earlier card reds were, but the assertions must be the real sequence (interrupt, back and forward, reopen
+   during activation).
+4. Before T048 (navigation), the owner decides where the cards are mounted (003 web project) and whether
+   the setup stylesheet is linked from `index.html`.
 
 ## Completed work
 
+Each row lists the red and green evidence in `tests/006-wizard/evidence/` (gitignored, local to this
+checkout). A red result is recorded with the stated reason. Where a red run hit a different reason, the
+row says so.
+
 | Task | What exists | Evidence |
 | --- | --- | --- |
-| T002 | Draft fixtures with expected codes and projection refusals in `tests/006-wizard/fixtures/`, written before the rules; digests computed in Python | `evidence/006-t002-exclusion.log` |
-| T003 | `SetupContractTests.cs` | `006-t003-red.log`: 46 failed, 5 passed against a naive reader |
-| T004 | `SetupTypes.cs`, `SiteConfiguration.cs`, `SetupJson.cs`, `SetupRules.cs`, `SetupProjection.cs` in `src/CyberAus.OpenWAF/Setup/` | `006-t004-green.log`: 51 passed |
-| T005 | `SetupDraftStoreTests.cs` | `006-t005-red.log`: 13 failed, 2 passed against a naive store |
-| T006 | `SetupDraftStore.cs` | `006-t006-green.log`: 67 passed (all setup cases then present, plus T007) |
-| T007 | `SetupIndependentTests.cs`; the combined two-site candidate is judged by `tools/contracts.py` | `006-t007-us1.log`: 1 passed |
+| T002 | Draft fixtures and expected codes in `tests/006-wizard/fixtures/` | `006-t002-exclusion.log` |
+| T003 / T004 | `SetupContractTests.cs`; shared types, JSON, rules and projection in `src/CyberAus.OpenWAF/Setup/` | `006-t003-red.log`, `006-t004-green.log` |
+| T005 / T006 | `SetupDraftStoreTests.cs`; `SetupDraftStore.cs` | `006-t005-red.log`, `006-t006-green.log` |
+| T007 | `SetupIndependentTests.cs` | `006-t007-us1.log` |
+| T008 / T009 | `WelcomeViewModelTests` (5); `WelcomeViewModel.cs`, `CardTypes.cs` | `006-t008-red.log` (5 failed), `006-t009-green.log` (5 passed) |
+| T010 / T011 | `WelcomeStepTests` (6); `Components/Setup/WelcomeStep.razor`, `wwwroot/setup/setup.css` | `006-t010-red.log` (6 "Card not built"), `006-t011-green.log` (6 passed) |
+| T012 / T013 | `AdministratorViewModelTests` (5); `AdministratorViewModel.cs` | `006-t012-red.log` (4 failed, 1 guard passed on the stub), `006-t013-green.log` (5 passed) |
+| T014 / T015 | `AdministratorStepTests` (6); `AdministratorStep.razor` | `006-t014-red.log` (6 "Card not built"), `006-t015-green.log` (6 passed) |
+| T016 / T017 | `WebsiteViewModelTests` (8); `WebsiteViewModel.cs`, `WebsiteInputParser.cs`, `SetupClients.cs` (`IConnectionChecker`) | `006-t016-red-1.log` and `-2.log` (8 failed), `006-t017-green.log` (8 passed) |
+| T018 / T019 | `WebsiteStepTests` (6); `WebsiteStep.razor` | `006-t018-red.log` (6 "Card not built"), `006-t019-green.log` (6 passed) |
+| T020 / T021 | `CertificateViewModelTests` (9); `CertificateViewModel.cs`, `IssuanceClient.cs` (`IIssuanceClient`) | `006-t020-red.log` (9 failed), `006-t021-green.log` (9 passed) |
+| T022 / T023 | `CertificateStepTests` (8); `CertificateStep.razor` | `006-t022-red.log` (8 "Card not built"), `006-t023-green.log` (8 passed) |
+| T024 / T025 | `ProtectionViewModelTests` (5, plus one added below); `ProtectionViewModel.cs` | `006-t024-red-1.log` and `-2.log` (5 failed), `006-t025-green.log` (5 passed) |
+| T026 / T027 | `ProtectionStepTests` (6); `ProtectionStep.razor`. Added `RemoveExceptions` with its own test first (red `006-t027-red-remove-exceptions.log`, green `006-t027-green-remove-exceptions.log`) | `006-t026-red.log` (6 "Card not built"), `006-t027-green.log` (6 passed) |
+| T028 / T029 | `ReviewViewModelTests` (5); `ReviewViewModel.cs` (`IDraftClient`) | `006-t028-red.log` (4 failed, 1 guard passed on the stub), `006-t029-green.log` (5 passed) |
+| T030 / T031 | `ReviewStepTests` (8); `ReviewStep.razor` | `006-t030-red.log` (8 "Card not built"), `006-t031-green.log` (8 passed) |
+| T032 / T033 | `VerificationViewModelTests` (8, plus one added below); `VerificationViewModel.cs` (`IValidationClient`, `IActivationClient`) | `006-t032-red-1.log` and `-2.log` (8 failed), `006-t033-green.log` (8 passed) |
+| T034 / T035 | `VerificationStepTests` (7); `VerificationStep.razor` | `006-t034-red.log` (7 "Card not built"), `006-t035-green.log` (7 passed) |
+| T036 / T037 | `CompletionViewModelTests` (6); `CompletionViewModel.cs` | `006-t036-red.log` (6 failed), `006-t037-green.log` (6 passed) |
+| T038 / T039 | `CompletionViewTests` (7); `CompletionView.razor` | `006-t038-red.log` (5 "Card not built", 2 timeouts: see Known issues), `006-t039-green.log` (7 passed) |
 
-| R2 | `SetupDraftStore.Rebase`, `ActiveSnapshot`, `RebaseResponse`, `SetupProjection.Compare`; `SetupRebaseTests.cs` | `006-r2-r3-red.log`: 10 failed, 5 passed against a naive version; `006-r2-r3-green.log`: 82 setup cases passed |
-| R3 | `SetupRules.CheckOffered`, applied to every store write; same test file | Same logs |
+Added after the tasks, each with its own red first:
 
-Evidence is in `tests/006-wizard/evidence/`, which Git ignores, so it exists only
-in this checkout. The tests are in
-`tests/administration/CyberAus.OpenWAF.Tests/Setup/`. The T007 run was made by
-the implementing agent; no independent person or agent has reviewed it.
+- **Origin refusal wording on screens** (your instruction: screens must say that origins outside the
+  approved network matrix are refused). The Website, Review and Verification cards show
+  `WebsiteViewModel.MatrixText`. A refused activation (`ORIGIN_NOT_APPROVED`) is shown in plain words.
+  Red: `006-origin-refusal-verification-red.log` (1 failed), `006-origin-refusal-browser-red.log` (3 failed);
+  green: `006-origin-refusal-verification-green.log` (9 passed), `006-origin-refusal-browser-green.log` (18 passed).
+- **Remove exceptions** (T027), described above.
+
+### Rate and exception controls
+
+No screen offers a request rate, burst or exception control. `ProtectionViewModel.CanOfferRateOrExceptions`
+is `false`, the adjustable list is only `bodyBytes`, `connectSeconds` and `readSeconds`, and
+`ProtectionStepTests` assert that no "Request rate", "Burst", "Request exception" or "Exceptions" text
+appears. A draft that holds exceptions is reported (`EXCEPTION_NOT_OFFERED`), never applied.
+
+## Corrections made after a red run
+
+These were made to tests after their first red run, and the red was repeated on the corrected test.
+Both logs are kept.
+
+- T016: the approved-origin list gained the ports the cases use; the retest case starts from a wrong typed
+  name, not the derived one; one sorted expectation was wrong (`retest` sorts before `reviewName`).
+- T024: one assertion reads the effective `Settings` property instead of the raw input.
+- T032: one meaningless assertion replaced with a direct check that activation is not offered.
+- T018 (before green): expectations for the summary wording and the failed-state tab order corrected.
+- T023: a locator that matched two elements (a note and the same text in the select option) was narrowed.
+- T035: a disabled button is not in the keyboard order, so the expectation lists only the enabled run control.
+- T028: the conflict test assertion was rewritten (it had a meaningless comparison).
+
+## Guard tests that passed on the stub
+
+Three cases passed before implementation because the stub does nothing they could catch. They stay as
+guards for the green step:
+
+- `AdministratorViewModelTests.ReturningAdministratorIsNotOfferedAFreshClaim`
+- `ReviewViewModelTests.CancelRestoresExactlyThePriorDraft`
 
 ## Outstanding work
 
 | Task | State | Waiting for |
 | --- | --- | --- |
-| T001 | Open | `status.md` entry by its owner |
-| T008 to T040 | Not started | Contracts are ready; views go in 003's web project, so agree with 003 |
-| T041, T042 | Not started | 001 T046 installed; 002 validation |
-| T043, T044 | Not started | `CyberAus.OpenWAF.Api`; 003 identity; 001 T047 needs this API's user ID |
-| T046 to T062 | Not started | Earlier stories |
-
-## Note for the screens (T016 to T035)
-
-The 001 host service refuses any origin that is not already in the approved
-network matrix (`ORIGIN_NOT_APPROVED`), including an origin given as a hostname.
-The wizard cannot add one. The Website, Review and Verification screens must say
-so, state that an operator changes the matrix first, and show the refusal in
-plain words. `SetupProjection` reports the same code, matching address and port
-exactly.
+| T001 | Open | `status.md` row exists (checked 2026-12-23); the registration read and approval check are still to be recorded |
+| T040 | Open | An independent run and verifier (this agent ran the suites, which is not an independent run) |
+| T041 to T045 | Not started | 001 request contract and a draft and summary schema; the orchestration service and HTTP handlers (US3) |
+| T046 to T053 | Not started | US3; navigation and sequencing (US4); Chromium flows for resume, reload and the complete path |
+| T054 to T062 | Not started | Integration, control crosswalk, SEC-01 to SEC-06, review |
 
 ## Interfaces and dependencies
 
-| Interface | Direction | Contract version | Real or stand-in |
-| --- | --- | --- | --- |
-| Site configuration (002) | Consumes and produces | `site` 1.0.0 | C# mirror of the schema, held to the shared examples |
-| Activation request and result (001) | Will produce and consume | 1.0.0 | Read only; no C# type yet (T041) |
-| `SetupContext`: approved origins, trust, profiles, policies, active revision | Consumes from 001 and 002 | None | Test fixture only |
-| Activation status (R4, 001 building it) | Will consume | `activation-status` 1.0.0, in progress | No C# reader; see the gaps below |
-| `SetupPrincipal`: subject, grant, expiry | Consumes from 003 | None | Constructed by tests |
-| Setup draft and result projections | Provides to 006 screens and 007 import | 1.0.0 | No schema in `schemas/` |
+| Interface | Direction | Status |
+| --- | --- | --- |
+| `IConnectionChecker` (website) | Consumes | Fake only. The unprivileged helper (D4, F4) is not built |
+| `IIssuanceClient` (certificate) | Consumes | Fake only. The provisioning service (F7) is not built. The ACME contact e-mail is held by the card but has no field in the shared draft contract |
+| `IDraftClient` (review) | Consumes | Fake only. The server-side draft API (T044) is not built |
+| `IValidationClient` (verification) | Consumes | Fake only. 002's check run is not built |
+| `IActivationClient` (verification) | Consumes | Fake only. 001's host service (D1, T046) is not built |
+| `SetupContext`, `ApprovedPolicy`, `ApprovedOrigin` | Consumes | The cards take equivalent values in their context records; the activation status (R4) is not read yet |
+| `SetupDraft`, `SetupSummary`, `ValidationResult`, `ActivationOperation` | Shared | Used from `CyberAus.OpenWAF`; still no JSON schema in `schemas/` for the draft or summary |
 
 ## Decisions
 
 | Date | Decision | Reason | Affected requirement |
 | --- | --- | --- | --- |
-| 2026-12-23 | Draft card values are optional; publication requires all | Safe fields are saved as they are entered | FR-006-02 |
-| 2026-12-23 | The server derives owner, installation, ID, version, digest and last step | No client-supplied permission fields | FR-006-02 |
-| 2026-12-23 | Stored host names are canonical lower-case ASCII; screens must normalise before saving | Browser and server need not agree on a normalisation | FR-006-01 |
-| 2026-12-23 | Content digest is SHA-256 of sorted, compact JSON of site ID, expected revision and inputs | Reproducible outside C# (ASCII fixtures checked) | FR-006-02 |
-| 2026-12-23 | `http-01` is refused as `UNSUPPORTED_CHALLENGE` | Amendment D3 | FR-006-06 |
-| 2026-12-23 | Projection refuses rate, burst and exceptions rather than dropping them | No weakening | FR-006-07 |
-| 2026-12-23 | R2: a draft changes base revision only by explicit rebase, which raises the draft version and reports differences; recorded in `contract.md` | Owner-authorised recommendation | FR-006-02, FR-006-12 |
-| 2026-12-23 | R3: `site` stays 1.0.0; rate, burst and exceptions are refused on write (`NOT_OFFERED`) and in projection; certificate mode and application profile stay in the draft; recorded in `contract.md` | Owner-authorised recommendation | FR-006-07 |
-| 2026-12-23 | The file store is in the shared assembly, marked unsupported in browsers; move it to `CyberAus.OpenWAF.Api` with T044 | That project does not exist and was outside this assignment | FR-006-02 |
+| 2026-12-23 | A draft owned by another operator is treated as absent on the welcome card | Nothing about another owner's draft is revealed | FR-006-03 |
+| 2026-12-23 | "Start again" discards only the draft; the card states that it cannot reset an active site, regenerate keys or reopen enrolment | WIZ-03 | FR-006-03 |
+| 2026-12-23 | The administrator card has no token field; the token route is a separate action | Token never in the page or URL | FR-006-04 |
+| 2026-12-23 | Hostnames are read from text, normalised to lower-case ASCII, and a trailing dot is removed; non-ASCII is refused with a request for the ASCII form | Matches the stored canonical form in `SetupRules` | FR-006-05 |
+| 2026-12-23 | A connection result is kept only for the exact inputs it was run against | WIZ-05 "green belongs to current inputs" | FR-006-05 |
+| 2026-12-23 | Only the DNS challenge is offered; the HTTP challenge is shown disabled with the reason | D3 and port 80 stays closed | FR-006-06 |
+| 2026-12-23 | Protection offers only policies with signed limits; unsigned limits are `LIMITS_NOT_SIGNED` | Matches the status document (`limits: null` today) | FR-006-07 |
+| 2026-12-23 | Review's Edit changes the public hostname inline; other steps point to their card, navigation is wired later | Wireframe says Edit opens the card | FR-006-08 |
+| 2026-12-23 | A lost activation reply is reconciled by operation ID and never resubmitted | WIZ-10, WIZ-11 | FR-006-09, FR-006-10 |
+| 2026-12-23 | "Applied" and "independently verified" are different outcome texts | WIZ-09 | FR-006-09 |
+| 2026-12-23 | Completion lists only local management paths | An external HTTPS link passes the shared check but leaves the appliance | FR-006-09 |
+| 2026-12-23 | Cards use MudBlazor components and a global `wwwroot/setup/setup.css` (not scoped CSS) | Scoped CSS from a referenced assembly does not reach the test host | FR-006-13 |
+| 2026-12-23 | The card host references the built web assembly, not the project | Two Blazor WebAssembly projects produce conflicting static assets | Test tooling |
+| 2026-12-23 | Browser card tests run one class at a time | Parallel Chromium and WASM loads missed the render wait | Test tooling |
 
 ## Configuration and usage
 
-`tests/006-wizard/run.sh` runs the setup cases (.NET 10 SDK, Python with
-`jsonschema`). The `administration` suite in `tools/test.sh` also runs them,
-because they are in `CyberAus.OpenWAF.Tests`. No packages or project or solution
-entries were added. The store takes a folder, a clock and an optional
-pre-commit hook used by tests; no production folder or permissions are set.
+- `tests/006-wizard/run.sh`: the setup xUnit cases (.NET 10 SDK). Selects `FullyQualifiedName~Tests.Setup`,
+  so the view-model test classes are in namespace `CyberAus.OpenWAF.Tests.Setup`.
+- `tests/006-wizard/run-browser.sh`: publishes the isolated card host (`tests/006-wizard/host`, test only,
+  never released), serves it with `tests/006-wizard/serve.py` (single-page fallback, `127.0.0.1` only), and
+  runs `tests/006-wizard/browser` with Playwright's Chromium. It uses the Chromium already in the Playwright
+  cache (`chromium-1248`); nothing was installed. Writes a temporary folder under `TMPDIR` and removes it.
+- No solution file or `tools/test.sh` entry was changed. The card host and browser project are new projects
+  that are not in any solution.
 
 ## Tests executed
 
-All on the uncommitted working tree, in a copy of the checkout so that builds did
-not collide with other agents. SDK 10.0.116.
+All on the uncommitted working tree. SDK 10.0.116, Playwright 1.64.1.
 
-| Date | Command or case | Result | Candidate | Evidence |
-| --- | --- | --- | --- | --- |
-| 2026-12-23 | `tests/006-wizard/run.sh` (82 cases) | Passed | Uncommitted | Console; same cases in `006-all-dotnet.log` |
-| 2026-12-23 | `dotnet test` of `CyberAus.OpenWAF.Tests` (94 cases) | Passed | Uncommitted | `006-all-dotnet.log` |
-| 2026-12-23 | Release publish of the web project, warnings as errors | Passed | Uncommitted | `006-t002-exclusion.log` |
-| 2026-12-23 | `tools/verify_repository.py` and the `tests/contracts` suite | Passed | Uncommitted | Console |
-| | WIZ-01 in the WebAssembly runtime and through the 007 importer | Inconclusive (not run) | | |
-| | WIZ-02 over HTTP with a real identity, or with a killed process | Inconclusive (not run) | | |
+| Date | Command | Result | Evidence |
+| --- | --- | --- | --- |
+| 2026-12-23 | `tests/006-wizard/run.sh` | Passed: 135 of 135 | `006-final-dotnet-setup.log` |
+| 2026-12-23 | `tests/006-wizard/run-browser.sh` (all classes, one at a time) | Passed: 57 of 57, 37 s | `006-final-browser-all.log` |
+| 2026-12-23 | `dotnet test tests/administration/CyberAus.OpenWAF.Tests` | Passed: 168 of 168 | `006-final-dotnet-admin-all.log` |
+| 2026-12-23 | `python3 tools/verify_repository.py` | Passed: 0 errors, 0 pending inputs | `006-verify-repository.log` |
+| 2026-12-23 | Browser run with classes in parallel (before the change) | 12 failed at the 20-second render wait; the same tests pass when run one class at a time. The log was overwritten by the later run and is not kept | none kept; failure messages are quoted in Known issues |
+| | WIZ-01 in the WebAssembly runtime and through the 007 importer | Not run | |
+| | WIZ-02 over HTTP with a real identity, or with a killed process | Not run | |
+| | `tests/administration/run.sh` and `tools/test.sh` (Hugo, Docker, identity) | Not run in this session | |
+| | Dark and light themes for the cards (T049 scope) | Not run | |
 
 ## Known issues and deviations
 
-- The R4 status schema, as read on 2026-12-23, carries the active revision,
-  approved origins and policy name, revision, digest and mode. It does not carry
-  the **active site configuration**, which both candidate building (to keep the
-  other sites) and rebase (to show differences) require. It also lacks policy
-  limit defaults and maximums and the approved trust references. 001 and 002 need
-  to add these or name another read path.
-- `activeRevision` may be `null` there. A consumer must treat that as
-  unavailable, not as `none`.
-- `ApprovedPolicy` has no mode. When the status document is consumed, a `detect`
-  policy must not be offered for a site that requires enforcement.
-- The rebase report compares the draft with the live site; it cannot say which
-  differences someone else introduced. An unset limit is listed with no new value,
-  meaning the policy default applies, even if the default equals the live value.
-- R3 narrows the Protection wireframe and `spec.md` WIZ-07 wording about
-  exceptions: T024 to T027 must not show rate or exception controls.
-- The store's per-draft lock is advisory between cooperating .NET processes. The
-  folder itself is not flushed after the rename. Restart during save was
-  simulated with a fault hook and a leftover partial file.
-- The certificate choice has no ACME contact e-mail, which the wireframe shows.
-- `SetupSummary` and `ActivationOperation` are types with rules only; nothing
-  derives or writes them yet (T029, T042).
+- **Chromium parallelism.** The first parallel browser run failed in 12 cases because cards did not render
+  within 20 seconds. The project now disables parallel classes and waits 60 seconds. This is a test-speed
+  setting and not a product change. The two red timeouts in T038 are the same kind of failure, not a
+  "card not built" result; the other five T038 reds are "card not built".
+- **Keyboard order.** Disabled buttons are not in the tab order (correct behaviour); tests expect only
+  the enabled controls.
+- **Certificate contact.** The ACME contact e-mail is validated on the card but has no field in the shared
+  draft contract, so it is not saved. A contract decision (002 or 006) is needed before it can be stored.
+- **Protection.** Live activation status publishes `limits: null` for every bundle, so no profile is offered
+  and Protection cannot continue on a real system. This is 002's open item (signed limits), not a card defect.
+- **Website.** The application type is fixed to Generic HTTPS, and the trust source is fixed to system trust.
+  The wireframe's dropdowns, trusted proxies and connection limits are not built.
+- **Certificate.** Only the DNS challenge is offered (D3). Manual renewal guidance and the copy action for
+  the DNS record are not built. The issuance client is a fake.
+- **Verification.** The checks are driven by fakes. The check identifiers used by the card
+  (`configuration`, `connection`, `allowed-request`, `denial`, `audit`) are the ones the card expects, and
+  they are not yet agreed with 002 or 004.
+- **Completion.** "Copy redacted summary" shows the text in a panel; it does not copy to the clipboard.
+  "Open components" points to `/`, which is correct only once the management home exists.
+- **Accessibility.** Errors appear in a `role="alert"` list at the top of each card, not beside each field.
+- **Themes.** Light, dark and system themes are not tested yet (T049 and T050).
+- **Schemas.** No JSON schema in `schemas/` for the setup draft or the setup summary. The NOTES entry of
+  2026-12-23 still applies; the 007 importer needs it.
+- **Git index.** Some files of this feature already appear in the git index, staged by another agent's
+  `git add`. This agent did not stage, commit, stash, reset or checkout anything.
+
+## Changes needed outside this feature (not made here)
+
+- `status.md`: the 006 row exists and matches this handoff (38 of 62 tasks ticked, T002 to T039), checked 2026-12-23. T040 needs an independent run, US3 and US4 have not started, and T001 stays open.
+- `NOTES.md` (append only): the namespace filter (`Tests.Setup`) for `run.sh`; the parallel-run finding; the
+  decision that the card host references the built web assembly; the ACME contact field gap; the Protection
+  limits gap seen on the card.
+- `CHANGELOG.md` (append only): the 006 card work, with the test counts above.
+- `tools/test.sh`: add `tests/006-wizard/run-browser.sh` to the 006 entry, which needs the .NET SDK and
+  Chromium (both present on this machine).
+- `schemas/`: a shared setup draft schema and summary schema (owner: 006 with 002 and 007).
+- `CONTRIBUTING.md`: the card host folder `tests/006-wizard/host` and the browser folder are new and need
+  an owner line.
 
 ## Migration and rollback
 
-No installation changes. Remove `src/CyberAus.OpenWAF/Setup/`, the `Setup/` test
-folder and `tests/006-wizard/` to reverse it. No active revision is affected.
+No installation or runtime change. The new code is in `src/CyberAus.OpenWAF.Web/ViewModels/Setup/`,
+`src/CyberAus.OpenWAF.Web/Components/Setup/`, `src/CyberAus.OpenWAF.Web/wwwroot/setup/` and
+`src/CyberAus.OpenWAF/Setup/` (unchanged here). The catalogue and `Home.razor` are unchanged. To reverse this
+session's work, remove those folders, the `tests/006-wizard/host`, `tests/006-wizard/browser` and
+`tests/006-wizard/serve.py`, `run-browser.sh`, and the `Setup` test files added here. Evidence under
+`tests/006-wizard/evidence/` is local and can be kept or deleted.

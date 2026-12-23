@@ -79,5 +79,32 @@ class SiteDeclarations(unittest.TestCase):
                 self.assertFalse(out.exists(), "a refused input wrote a file")
 
 
+    def test_an_accepted_input_name_set_is_exactly_the_reviewed_one(self):
+        # review.md H-15 (accepted 2026-12-23): these are the only environment input names.
+        reviewed = {"OPENWAF_HOSTNAME", "OPENWAF_ORIGIN", "OPENWAF_ORIGIN_NAME", "OPENWAF_TRUST_REF",
+                    "OPENWAF_TLS", "OPENWAF_PROFILE", "OPENWAF_BODY_BYTES",
+                    "OPENWAF_CONNECT_SECONDS", "OPENWAF_READ_SECONDS"}
+        probe = ("import sys; sys.path.insert(0, sys.argv[1]); import openwaf_docker as d; "
+                 "print(' '.join(sorted(d.ENV_KEYS)))")
+        done = subprocess.run([sys.executable, "-I", "-c", probe, str(TOOL.parent)],
+                              capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(set(done.stdout.split()), reviewed)
+
+    def test_a_crash_exits_2_and_is_never_reported_as_a_refusal(self):
+        # An input the code does not anticipate (a YAML integer where text is required) raises an
+        # uncaught exception. Review H-15: a crash exits 2, the code for "could not run".
+        crash = self.folder / "crash.yaml"
+        crash.write_text("sites:\n  - hostname: 12345\n    origin: https://app.internal.example:8443\n"
+                         "    originName: app.internal.example\n    trustRef: secret:trust/origin-ca\n"
+                         "    certificateRef: secret:tls/site-cert\n    profile: standard\n"
+                         "    limits: {bodyBytes: 1, connectSeconds: 1, readSeconds: 1}\n")
+        done = subprocess.run([sys.executable, "-I", str(TOOL), "site", "--input", str(crash)],
+                              capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertNotIn('"refused"', done.stdout, "a crash was reported as a refusal")
+        self.assertIn("could not run", done.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

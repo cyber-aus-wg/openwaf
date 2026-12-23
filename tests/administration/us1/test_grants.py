@@ -117,7 +117,7 @@ class Grants(unittest.TestCase):
     def test_revocation_survives_a_restored_grant_store_and_user_file(self):
         self.admins(grants=[grant()])
         saved = self.users.read_text(), self.store.read_text()
-        done = self.run_tool("revoke", "grant-a")
+        done = self.run_tool("revoke", "grant-a", "--approver", "owner-a")
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(self.groups("admin-a"), ["staff"])
         self.users.write_text(saved[0])
@@ -142,6 +142,105 @@ class Grants(unittest.TestCase):
                 done = self.run_tool("reconcile")
                 self.assertEqual(done.returncode, 2, done.stdout)
                 self.assertEqual(self.groups("admin-a"), [])
+
+
+    def stored(self):
+        return json.loads(self.store.read_text())["grants"][0]
+
+    def test_recorded_use_keeps_an_active_grant_past_45_days_from_approval(self):
+        # Approved 1 December 2026, used on day 40. Without the use it ends on day 45 (15 January).
+        approved = dict(approvedAt="2026-12-01T00:00:00Z", lastUsedAt="2026-12-01T00:00:00Z")
+        done = self.run_tool("use", "grant-a", now="2027-01-10T00:00:00Z", grants=[grant(**approved)])
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(self.stored()["lastUsedAt"], "2027-01-10T00:00:00Z")
+        self.assertEqual(self.admins("2027-01-20T00:00:00Z")["admins"], ["admin-a"])
+        # The idle limit now runs 45 days from the recorded use, and the grant still expires on its own date.
+        self.assertEqual(self.admins("2027-02-23T23:59:59Z")["admins"], ["admin-a"])
+        report = self.admins("2027-02-24T00:00:00Z")
+        self.assertEqual(report["admins"], [])
+        self.assertIn("IDLE", report["refused"]["grant-a"])
+
+    def test_a_use_that_is_refused_records_nothing_and_revives_nothing(self):
+        approved = dict(approvedAt="2026-12-01T00:00:00Z", lastUsedAt="2026-12-01T00:00:00Z")
+        done = self.run_tool("use", "grant-a", now="2027-01-15T00:00:00Z", grants=[grant(**approved)])
+        self.assertEqual(done.returncode, 2, done.stdout)
+        self.assertIn("IDLE", done.stderr)
+        self.assertEqual(self.stored()["lastUsedAt"], "2026-12-01T00:00:00Z")
+        self.assertEqual(self.admins("2027-01-15T00:00:00Z")["admins"], [])
+
+    def test_a_revoked_or_unknown_grant_cannot_be_used(self):
+        self.admins(grants=[grant()])
+        self.assertEqual(self.run_tool("revoke", "grant-a", "--approver", "owner-a").returncode, 0)
+        done = self.run_tool("use", "grant-a", now="2026-12-22T00:00:00Z")
+        self.assertEqual(done.returncode, 2, done.stdout)
+        self.assertIn("REVOKED", done.stderr)
+        self.assertEqual(self.stored()["lastUsedAt"], "2026-12-20T00:00:00Z")
+        done = self.run_tool("use", "grant-zz", now="2026-12-22T00:00:00Z", grants=[grant()])
+        self.assertEqual(done.returncode, 2, done.stdout)
+        self.assertIn("UNKNOWN", done.stderr)
+
+    def test_an_earlier_use_never_moves_the_recorded_use_back(self):
+        done = self.run_tool("use", "grant-a", now="2026-12-10T00:00:00Z", grants=[grant()])
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(self.stored()["lastUsedAt"], "2026-12-20T00:00:00Z")
+
+    def test_sign_in_alone_does_not_record_use(self):
+        # Only the privileged-use action writes lastUsedAt; reconciling after a login does not.
+        self.admins("2026-12-22T00:00:00Z", grants=[grant(lastUsedAt="2026-12-01T00:00:00Z",
+                                                          approvedAt="2026-12-01T00:00:00Z")])
+        self.assertEqual(self.stored()["lastUsedAt"], "2026-12-01T00:00:00Z")
+
+    def journal(self):
+        path = self.folder / "grant-changes.jsonl"
+        if not path.exists():
+            return []
+        return [json.loads(line) for line in path.read_text().splitlines()]
+
+    def test_revoking_without_an_approver_is_refused_and_changes_nothing(self):
+        self.admins(grants=[grant()])
+        done = subprocess.run([sys.executable, str(TOOL), "revoke", "grant-a", "--grants", str(self.store),
+                               "--revocations", str(self.revocations), "--users", str(self.users)],
+                              capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 2, done.stdout)
+        self.assertEqual(json.loads(self.revocations.read_text()), [])
+        self.assertEqual(self.journal(), [])
+
+    def test_a_revocation_records_who_approved_it(self):
+        self.admins(grants=[grant()])
+        done = self.run_tool("revoke", "grant-a", "--approver", "owner-b")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(json.loads(self.revocations.read_text()), ["grant-a"])
+        revoked = [e for e in self.journal() if e["action"] == "revoked"]
+        self.assertEqual([(e["grant"], e["approver"]) for e in revoked], [("grant-a", "owner-b")])
+        self.assertEqual(sorted(revoked[0]), ["action", "approver", "at", "grant"])
+        # The withdrawal that follows names the governing grant and the cause.
+        withdrawn = [e for e in self.journal() if e["action"] == "admin-withdrawn"]
+        self.assertEqual([(e["user"], e["grant"], e["cause"]) for e in withdrawn],
+                         [("admin-a", "grant-a", "REVOKED")])
+
+    def test_granting_and_withdrawing_administration_records_the_grant_approver(self):
+        self.write_users(**{"admin-a": ["staff"], "user-a": ["staff"]})
+        self.assertEqual(self.admins(grants=[grant()])["admins"], ["admin-a"])
+        self.assertEqual(self.admins(grants=[])["admins"], [])
+        self.assertEqual([(e["action"], e["user"], e["grant"], e["approver"]) for e in self.journal()],
+                         [("admin-granted", "admin-a", "grant-a", "owner-a"),
+                          ("admin-withdrawn", "admin-a", None, "unrecorded")])
+
+    def test_an_unchanged_reconciliation_adds_no_journal_entries(self):
+        self.write_users(**{"admin-a": ["staff"], "user-a": ["staff"]})
+        self.admins(grants=[grant()])
+        self.admins(grants=[grant()], now="2026-12-23T00:00:00Z")
+        self.assertEqual([e["action"] for e in self.journal()], ["admin-granted"])
+
+    def test_the_journal_keeps_earlier_entries_when_a_later_change_is_made(self):
+        self.write_users(**{"admin-a": ["staff"], "user-a": ["staff"]})
+        self.admins(grants=[grant()])
+        before = (self.folder / "grant-changes.jsonl").read_text()
+        self.run_tool("revoke", "grant-a", "--approver", "owner-b")
+        self.run_tool("revoke", "grant-zz", "--approver", "owner-c")
+        self.assertTrue((self.folder / "grant-changes.jsonl").read_text().startswith(before))
+        self.assertEqual([e["action"] for e in self.journal()],
+                         ["admin-granted", "revoked", "admin-withdrawn", "revoked"])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>CyberAus.OpenWAF.Services</AssemblyName>
+    <RootNamespace>CyberAus.OpenWAF.Services</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../CyberAus.OpenWAF/CyberAus.OpenWAF.csproj" />
+  </ItemGroup>
+</Project>

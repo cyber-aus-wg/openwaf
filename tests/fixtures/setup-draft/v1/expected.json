@@ -1,0 +1,150 @@
+{
+  "contract": "setup-draft",
+  "cases": [
+    {
+      "file": "valid/site-a.json",
+      "expect": []
+    },
+    {
+      "file": "valid/site-b-system-trust.json",
+      "expect": []
+    },
+    {
+      "file": "valid/partial.json",
+      "expect": []
+    },
+    {
+      "file": "invalid/missing-required.json",
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "A required member is absent."
+    },
+    {
+      "file": "invalid/null-required.json",
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "Null is not a value."
+    },
+    {
+      "file": "invalid/unknown-field.json",
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "Undeclared members are rejected."
+    },
+    {
+      "file": "invalid/client-permission.json",
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "No client-supplied permission fields."
+    },
+    {
+      "file": "invalid/duplicate-key.json",
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "A repeated key is ambiguous."
+    },
+    {
+      "file": "invalid/future-version.json",
+      "expect": [
+        "UNSUPPORTED_VERSION"
+      ],
+      "why": "An unrecognised version is never read as current."
+    },
+    {
+      "file": "invalid/port-zero.json",
+      "expect": [
+        "INVALID_PORT"
+      ],
+      "why": "Ports are 1 to 65535."
+    },
+    {
+      "file": "invalid/port-high.json",
+      "expect": [
+        "INVALID_PORT"
+      ],
+      "why": "Ports are 1 to 65535."
+    },
+    {
+      "file": "invalid/port-text.json",
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "A port is a number."
+    },
+    {
+      "file": "invalid/origin-with-path.json",
+      "expect": [
+        "INVALID_HOST"
+      ],
+      "why": "A host field holds no path."
+    },
+    {
+      "file": "invalid/hostname-not-canonical.json",
+      "expect": [
+        "INVALID_HOST"
+      ],
+      "why": "Stored names are lower case ASCII without a trailing dot."
+    },
+    {
+      "file": "invalid/short-ip.json",
+      "expect": [
+        "INVALID_HOST"
+      ],
+      "why": "An abbreviated address is ambiguous."
+    },
+    {
+      "file": "invalid/url-credentials.json",
+      "expect": [
+        "SECRET_BEARING"
+      ],
+      "why": "URL credentials are a secret."
+    },
+    {
+      "file": "invalid/key-material.json",
+      "expect": [
+        "SECRET_BEARING"
+      ],
+      "why": "Key bytes never enter a draft."
+    },
+    {
+      "file": "invalid/secret-in-reason.json",
+      "expect": [
+        "SECRET_BEARING"
+      ],
+      "why": "Free text must not carry a secret."
+    },
+    {
+      "file": "invalid/unknown-mode.json",
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "Unknown discriminator."
+    },
+    {
+      "file": "invalid/http-01.json",
+      "expect": [
+        "UNSUPPORTED_CHALLENGE"
+      ],
+      "why": "D3: HTTP-01 is not in the first release."
+    },
+    {
+      "file": "invalid/oversized.json",
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "Fields are bounded."
+    },
+    {
+      "file": "invalid/tampered-content.json",
+      "expect": [
+        "DIGEST_MISMATCH"
+      ],
+      "why": "Content identity covers the inputs."
+    }
+  ]
+}

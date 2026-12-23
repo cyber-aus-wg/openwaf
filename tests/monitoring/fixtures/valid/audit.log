@@ -1,0 +1,8 @@
+type=SYSCALL msg=audit(1766448000.100:401): arch=c000003e syscall=59 success=yes exit=0 a0=5a0 a1=0 a2=0 a3=0 items=2 ppid=1200 pid=1234 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=pts0 ses=3 comm="id" exe="/usr/bin/id" key="openwaf-execution"
+type=EXECVE msg=audit(1766448000.100:401): argc=2 a0="id" a1="--password=SECRETCANARY-argv-1"
+type=PROCTITLE msg=audit(1766448000.100:401): proctitle=6964002D2D70617373776F72643D5345435245544341414E4152592D6172672D31
+type=SYSCALL msg=audit(1766448001.250:402): arch=c000003e syscall=59 success=no exit=-13 a0=7f a1=0 a2=0 a3=0 items=1 ppid=1200 pid=1240 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=pts0 ses=3 comm="payload" exe="/tmp/payload" key="openwaf-execution"
+type=EXECVE msg=audit(1766448001.250:402): argc=1 a0="/tmp/payload"
+type=SYSCALL msg=audit(1766448002.900:403): arch=c000003e syscall=59 success=yes exit=0 a0=6b0 a1=0 a2=0 a3=0 items=2 ppid=1300 pid=1310 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4294967295 comm="curl" exe="/usr/bin/curl" key="process-exec"
+type=EXECVE msg=audit(1766448002.900:403): argc=3 a0="curl" a1="-H" a2="Authorization: Bearer SECRETCANARY-argv-2"
+type=EXECVE msg=audit(1766448003.500:404): argc=1 a0="orphan"

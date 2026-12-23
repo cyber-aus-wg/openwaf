@@ -16,6 +16,9 @@ services:
         limits: {memory: 512M, cpus: "1.0"}
     volumes:
       - ${OPENWAF_STATE:-/srv/openwaf/gateway}:/etc/openwaf:ro
+      # Staged Core Rule Set (deploy/gateway/upstream/stage.py), read-only. Rule updates
+      # replace the folder as a whole under 008; the gateway can only read it.
+      - ${OPENWAF_UPSTREAM_RULES:-/srv/openwaf/upstream}:/opt/openwaf/upstream:ro
       # Restricted dispatch and audit files, read by the 004 adapter. Bounded and
       # in memory: a full or unread volume loses records, never protection.
       - gateway-logs:/var/log/openwaf

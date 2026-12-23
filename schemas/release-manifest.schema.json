@@ -19,6 +19,7 @@
     "expiresAt",
     "recoveryAssets",
     "licenceReview",
+    "priorFindings",
     "evidence"
   ],
   "properties": {
@@ -160,6 +161,18 @@
           "type": "string",
           "pattern": "^sha256:[0-9a-f]{64}$"
         }
+      }
+    },
+    "priorFindings": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 0,
+      "description": "Finding IDs the previous release carried. A listed finding that is absent from this release's findings blocks promotion (005 decide.py, FINDING_DROPPED).",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
       }
     },
     "evidence": {

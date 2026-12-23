@@ -26,9 +26,25 @@ def run(*command, check=True, **kwargs):
 
 
 def built(*names):
-    """Build the project's own images and return the fragment's image variables."""
-    lines = run(str(ROOT / "tools/build-images.sh"), *names).stdout.splitlines()
-    return dict(line.removeprefix("export ").split("=", 1) for line in lines)
+    """Return the fragment's image variables for the project's own images.
+
+    An image already present as openwaf/NAME:local is used by its digest and never
+    rebuilt or retagged here: a rebuild would move a tag other work relies on.
+    Only a missing image is built, through tools/build-images.sh.
+    """
+    values, missing = {}, []
+    for name in names:
+        inspected = run("docker", "image", "inspect", "--format", "{{index .RepoDigests 0}}",
+                        f"openwaf/{name}:local", check=False)
+        if inspected.returncode == 0 and inspected.stdout.strip():
+            # The digest is what the composition policy requires; the tag may move under us.
+            values[f"OPENWAF_{name.upper()}_IMAGE"] = inspected.stdout.strip()
+        else:
+            missing.append(name)
+    if missing:
+        lines = run(str(ROOT / "tools/build-images.sh"), *missing).stdout.splitlines()
+        values.update(dict(line.removeprefix("export ").split("=", 1) for line in lines))
+    return values
 
 
 def wait_for(condition, seconds=40, what="condition"):
@@ -101,7 +117,10 @@ class Rig:
                     "ALERT_WEBHOOK_URL": "http://sink.example.test:8080/alert", "ALERT_OWNER": "fixture-owner",
                     "SOURCE_STALE_SECONDS": "30", "VERIFICATION_STALE_SECONDS": "3600",
                     "AUTH_FAILURE_THRESHOLD": "0"}
-        self.files = ["-p", project, "-f", str(DEPLOY / "compose.yaml"), "-f", str(HERE / "peers.yaml")]
+        # Named volumes outlive an interrupted run, so each rig gets a project of its own.
+        # Records left by an earlier run would otherwise be counted as this run's.
+        self.project = f"{project}-{secrets.token_hex(3)}"
+        self.files = ["-p", self.project, "-f", str(DEPLOY / "compose.yaml"), "-f", str(HERE / "peers.yaml")]
 
     def compose(self, *args, check=True):
         return run("docker", "compose", *self.files, *args, check=check, env=self.env)

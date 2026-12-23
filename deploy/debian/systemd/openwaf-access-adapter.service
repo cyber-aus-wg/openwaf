@@ -1,0 +1,16 @@
+# Turns access grant, revocation, administrator and account changes into identity
+# events (FR-004-02, LOG-10). Reads the three identity files; the user file holds
+# password hashes, which this job never writes or forwards. No network.
+[Unit]
+Description=OpenWAF: convert access grant changes into identity events
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /srv/openwaf/monitoring/adapter/access_grants.py /srv/openwaf/identity/grants.json /srv/openwaf/identity/revocations.json /srv/openwaf/identity/users/users.yml /srv/openwaf/producer-logs
+PrivateNetwork=yes
+ProtectSystem=strict
+ReadOnlyPaths=/srv/openwaf/identity /srv/openwaf/monitoring/adapter
+ReadWritePaths=/srv/openwaf/producer-logs
+PrivateTmp=yes
+NoNewPrivileges=yes

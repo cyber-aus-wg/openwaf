@@ -1,0 +1,28 @@
+{
+  "env": {
+    "EXPECTED_SOURCES": "gateway,identity",
+    "SOURCE_STALE_SECONDS": "300",
+    "VERIFICATION_STALE_SECONDS": "86400",
+    "AUTH_FAILURE_THRESHOLD": "5",
+    "COLLECTOR_HOST": "127.0.0.1",
+    "COLLECTOR_PORT": "9",
+    "COLLECTOR_NAME": "collector.example.test"
+  },
+  "lines": [
+    "openwaf_config_source_stale_seconds 300",
+    "openwaf_config_verification_stale_seconds 86400",
+    "openwaf_config_auth_failure_threshold 5",
+    "openwaf_collector_reachable 0",
+    "openwaf_queue_messages 5",
+    "openwaf_queue_discarded_total 3",
+    "openwaf_events_total{kind=\"decision\",result=\"allowed\"} 2",
+    "openwaf_events_total{kind=\"decision\",result=\"denied\"} 1",
+    "openwaf_events_total{kind=\"delivery\",result=\"failed\"} 1",
+    "openwaf_events_total{kind=\"authentication\",result=\"allowed\"} 0",
+    "openwaf_source_last_event_timestamp_seconds{source=\"gateway\"} EPOCH_2026_12_23_10_00_05",
+    "openwaf_source_last_event_timestamp_seconds{source=\"identity\"} 0",
+    "openwaf_records_rejected_total 2",
+    "openwaf_verification_last_passed_timestamp_seconds MTIME_PASSED"
+  ],
+  "notes": "Hand-written. EPOCH_* and MTIME_* are filled in by the test: the epoch of the stated UTC time, and the modification time of verification/passed.json. The collector is a closed port with no certificates, so reachable is 0."
+}

@@ -54,6 +54,8 @@ Feature numbers are ownership boundaries, not an order of work.
 | 005 · [Updates, backup and recovery](specs/005-maintenance/spec.md) | Release selection, promotion and recovery |
 | 006 · [Setup wizard and configuration API](specs/006-wizard/spec.md) | Setup views, private configuration API (`/setup`, `/api/setup`) and saved drafts |
 | 007 · [Docker distribution and installation variants](specs/007-docker/spec.md) | Installation variant templates, bundles and Docker distribution |
+| 008 · [Rule updates](specs/008-rule-updates/spec.md) | Upstream rule discovery, verification, staging and update orchestration |
+| 009 · [Consolidation](specs/009-consolidation/spec.md) | Runtime-only assembly, shared services and CLI, and consolidation migration across features |
 
 001 alone integrates `compose.yaml`; other features supply service fragments. Trex, Goat and independent adjudication are verification responsibilities coordinated with 002. Provider access and community reporting stay deferred and unnumbered; they previously held 006 and 007.
 

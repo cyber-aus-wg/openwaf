@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0.0",
+  "note": "Synthetic collections for RULE-06. The rule IDs are real OWASP CRS identifiers chosen by hand for the scenario; the sets are not a captured release listing. Expectations are in tests/maintenance/rule_updates/test_composition.py.",
+  "previous": {"version": "4.25.2", "ruleIds": [942100, 942200, 949110]},
+  "replacement": {"version": "4.25.4", "ruleIds": [942100, 942200, 949110, 980170]},
+  "replacementWithoutSiteBRule": {"version": "4.25.4", "ruleIds": [942100, 949110, 980170]},
+  "replacementWithoutBlocking": {"version": "4.25.4", "ruleIds": [942100, 942200, 980170]}
+}

@@ -1,0 +1,245 @@
+"""T008: the installer runs the handoff order, refuses before writing and fails closed (FR-001-06, FR-001-09)."""
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "deploy/debian"))
+
+import install_appliance as installer  # noqa: E402
+
+ORDER = ["preflight", "release", "site-files", "packages", "gateway-activate", "stage", "units",
+         "environment", "start", "activate", "adapter-job"]
+
+
+class Fixture(unittest.TestCase):
+    def setUp(self):
+        holder = tempfile.TemporaryDirectory()
+        self.addCleanup(holder.cleanup)
+        self.tmp = Path(holder.name)
+        self.host = self.tmp / "host"
+        self.inputs = self.tmp / "inputs"
+        self.inputs.mkdir()
+        self.network = self.inputs / "network.json"
+        self.network.write_text(json.dumps({"approvedRevision": "site-r1", "families": {}}))
+        self.environment = self.inputs / "site.env"
+        self.environment.write_text("OPENWAF_PUBLIC_IP=192.0.2.10\n")
+        self.site = self.inputs / "site.json"
+        self.site.write_text("{}")
+        self.bundle = self.inputs / "bundle"
+        self.bundle.mkdir()
+        self.secrets = self.inputs / "secrets"
+        self.secrets.mkdir()
+        self.key = self.inputs / "sign.pub"
+        self.key.write_text("public")
+        self.calls = []
+        self.failing = None
+
+    def options(self, **changes):
+        values = dict(source=ROOT, root=self.host, network=self.network, environment=self.environment,
+                      gateway_site=self.site, gateway_bundle=[self.bundle], gateway_secrets=self.secrets,
+                      policy_key=self.key, expected="none", services=[], wizard_env=None,
+                      allow_test_rules=False, privileged=True, existing=lambda: [])
+        values.update(changes)
+        return installer.Options(**values)
+
+    def runner(self, argv, env=None):
+        self.calls.append(list(argv))
+        if self.failing and self.failing in " ".join(argv):
+            return 1
+        return 0
+
+    def apply(self, **changes):
+        return installer.Installer(self.options(**changes), runner=self.runner).apply()
+
+
+class SingleInstallation(Fixture):
+    """H-14: one OpenWAF installation per host; refused before anything is written."""
+
+    def test_refuses_when_an_appliance_bridge_already_exists(self):
+        with self.assertRaisesRegex(installer.Refused, "already exists"):
+            self.apply(existing=lambda: ["owaf-back"])
+        self.assertEqual(self.calls, [])
+        self.assertFalse((self.host / "opt/openwaf").exists())
+
+    def test_refuses_when_the_compose_project_already_exists(self):
+        with self.assertRaisesRegex(installer.Refused, "already exists"):
+            self.apply(existing=lambda: ["openwaf_back"])
+        self.assertEqual(self.calls, [])
+        self.assertFalse((self.host / "etc/openwaf").exists())
+
+    def test_a_core_installation_beside_the_appliance_is_refused(self):
+        with self.assertRaisesRegex(installer.Refused, "already exists"):
+            self.apply(existing=lambda: ["openwaf-core_default"])
+        self.assertEqual(self.calls, [])
+
+    def test_a_probe_that_cannot_run_refuses_rather_than_assuming_nothing_exists(self):
+        from unittest import mock
+        with mock.patch.object(installer.subprocess, "run", side_effect=FileNotFoundError("docker")):
+            with self.assertRaisesRegex(installer.Refused, "cannot check"):
+                installer.Installer(self.options(existing=None), runner=self.runner).apply()
+        self.assertEqual(self.calls, [])
+
+    def test_without_docker_there_are_no_compose_networks_and_the_later_check_names_docker(self):
+        from unittest import mock
+        real = installer.subprocess.run
+
+        def without_docker(argv, **kwargs):
+            if argv[0] == "docker":
+                raise FileNotFoundError("docker")
+            return real(argv, **kwargs) if argv[0] != "ip" else mock.Mock(stdout="")
+
+        with mock.patch.object(installer.subprocess, "run", side_effect=without_docker):
+            self.assertEqual(installer.existing_installation(), [])
+
+    def test_proceeds_when_nothing_exists(self):
+        report = self.apply()
+        self.assertEqual(report["completed"], ORDER)
+
+    def test_the_default_probe_reads_the_host_bridges_and_compose_networks(self):
+        from unittest import mock
+        links = "1: lo: <LOOPBACK>\n3: owaf-back: <BROADCAST>\n4: eth0@if5: <BROADCAST>\n"
+        networks = "bridge\nopenwaf_back\nother\n"
+
+        def fake(argv, **_):
+            text = links if argv[:2] == ["ip", "-o"] else networks
+            return mock.Mock(stdout=text)
+
+        with mock.patch.object(installer.subprocess, "run", side_effect=fake):
+            self.assertEqual(installer.existing_installation(), ["openwaf_back", "owaf-back"])
+
+
+class Order(Fixture):
+    def test_steps_run_in_the_handoff_order(self):
+        report = self.apply()
+        self.assertEqual(ORDER, report["completed"])
+
+    def test_gateway_is_activated_before_routes_are_staged_and_staged_before_start(self):
+        self.apply()
+        joined = [" ".join(c) for c in self.calls]
+        index = {name: next(i for i, c in enumerate(joined) if needle in c) for name, needle in (
+            ("gateway", "gateway/validation/activate.py"), ("stage", " stage "),
+            ("start", "up -d"), ("activate", " activate")) }
+        self.assertLess(index["gateway"], index["stage"])
+        self.assertLess(index["stage"], index["start"])
+        self.assertLess(index["start"], index["activate"])
+
+    def test_start_waits_for_health_and_activation_follows_it(self):
+        self.apply()
+        start = next(c for c in self.calls if "up" in c and "-d" in c)
+        self.assertIn("--wait", start)
+
+
+class Refusals(Fixture):
+    def test_refuses_without_root_and_writes_nothing(self):
+        with self.assertRaises(installer.Refused):
+            self.apply(privileged=False)
+        self.assertFalse(self.host.exists())
+        self.assertEqual([], self.calls)
+
+    def test_refuses_a_missing_input_before_writing(self):
+        self.site.unlink()
+        with self.assertRaises(installer.Refused):
+            self.apply()
+        self.assertFalse(self.host.exists())
+        self.assertEqual([], self.calls)
+
+    def test_refuses_a_network_file_without_an_approved_revision(self):
+        self.network.write_text(json.dumps({"families": {}}))
+        with self.assertRaises(installer.Refused):
+            self.apply()
+        self.assertEqual([], self.calls)
+
+    def test_refuses_an_environment_that_names_another_producer_directory(self):
+        self.environment.write_text("PRODUCER_LOGS=/var/tmp/elsewhere\n")
+        with self.assertRaises(installer.Refused):
+            self.apply()
+        self.assertEqual([], self.calls)
+
+    def test_an_unknown_expected_revision_form_is_refused(self):
+        with self.assertRaises(installer.Refused):
+            self.apply(expected="")
+
+
+class FailClosed(Fixture):
+    def test_a_failed_stage_never_activates_or_starts(self):
+        self.failing = " stage "
+        with self.assertRaises(installer.Refused) as caught:
+            self.apply()
+        self.assertIn("stage", str(caught.exception))
+        joined = [" ".join(c) for c in self.calls]
+        self.assertFalse(any(" up -d" in c for c in joined))
+        self.assertFalse(any(c.endswith(" activate") for c in joined))
+
+    def test_a_failed_start_never_activates(self):
+        self.failing = "up -d"
+        with self.assertRaises(installer.Refused):
+            self.apply()
+        self.assertFalse(any(c.endswith(" activate") for c in (" ".join(x) for x in self.calls)))
+
+
+class Release(Fixture):
+    def test_release_and_site_files_are_copied_without_caches(self):
+        self.apply()
+        self.assertTrue((self.host / "opt/openwaf/compose.yaml").is_file())
+        self.assertTrue((self.host / "opt/openwaf/deploy/appliance/activation/activate.py").is_file())
+        self.assertEqual([], list((self.host / "opt/openwaf").rglob("__pycache__")))
+
+    def test_the_adapter_is_copied_to_the_site(self):
+        self.apply()
+        self.assertTrue((self.host / "srv/openwaf/monitoring/adapter/activation.py").is_file())
+
+    def test_the_site_environment_gets_the_host_values_the_jobs_depend_on(self):
+        self.apply()
+        env = (self.host / "etc/openwaf/compose.env").read_text().splitlines()
+        self.assertIn("OPENWAF_GID=101", env)
+        self.assertIn("PRODUCER_LOGS=/srv/openwaf/producer-logs", env)
+        self.assertEqual(0o600, (self.host / "etc/openwaf/compose.env").stat().st_mode & 0o777)
+
+
+class Units(Fixture):
+    def test_isolation_admission_assessment_and_adapter_are_enabled(self):
+        self.apply()
+        enabled = [c for c in self.calls if c[:2] == ["systemctl", "enable"]]
+        flat = " ".join(" ".join(c) for c in enabled)
+        for unit in ("openwaf-isolate.service", "openwaf-admit.service", "openwaf-assess.timer",
+                     "openwaf-activation-adapter.path"):
+            self.assertIn(unit, flat)
+
+    def test_the_wizard_units_are_not_enabled_without_its_environment(self):
+        self.apply()
+        flat = " ".join(" ".join(c) for c in self.calls if c[:2] == ["systemctl", "enable"])
+        self.assertNotIn("openwaf-activation.path", flat)
+        self.assertFalse((self.host / "etc/openwaf/activation-requests.env").exists())
+
+    def test_the_wizard_volume_and_units_are_installed_when_it_may_activate(self):
+        wizard = self.inputs / "activation-requests.env"
+        wizard.write_text("OPENWAF_STATE=/var/lib/openwaf-gateway\n")
+        self.apply(wizard_env=wizard)
+        flat = " ".join(" ".join(c) for c in self.calls)
+        self.assertIn("openwaf-activation.path", flat)
+        self.assertTrue((self.host / "etc/openwaf/activation-requests.env").is_file())
+        self.assertIn("systemd-tmpfiles --create", flat)
+
+
+class AdapterJob(Fixture):
+    def test_the_adapter_reads_results_and_writes_producer_logs_without_network(self):
+        self.apply()
+        service = (self.host / "etc/systemd/system/openwaf-activation-adapter.service").read_text()
+        self.assertIn("/usr/bin/python3 -I /srv/openwaf/monitoring/adapter/activation.py "
+                      "/srv/openwaf/activation/results /srv/openwaf/producer-logs", service)
+        self.assertIn("PrivateNetwork=yes", service)
+        self.assertIn("StartLimitIntervalSec=0", service)
+        path = (self.host / "etc/systemd/system/openwaf-activation-adapter.path").read_text()
+        self.assertIn("PathChanged=/srv/openwaf/activation/results", path)
+
+    def test_the_producer_directory_exists_for_the_adapter_to_write(self):
+        self.apply()
+        self.assertTrue((self.host / "srv/openwaf/producer-logs").is_dir())
+
+
+if __name__ == "__main__":
+    unittest.main()

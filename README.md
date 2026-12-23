@@ -24,8 +24,8 @@ operator can install, verify, maintain and recover.
 
 Early development. A first implementation pass covers parts of features
 001 to 005, tested with synthetic sites on a development machine and a Debian 13
-test VM. Features 006 and 007 are accepted and not
-started. No feature is complete. [status.md](status.md) lists what is open.
+test VM. Features 006 and 007 are early, 008 is early, and
+009 is accepted and not started. No feature is complete. [status.md](status.md) lists what is open.
 
 ## Deployment profiles
 
@@ -65,6 +65,8 @@ customer audit delivery are required now.
 | 005 Updates, backup and recovery | [spec](specs/005-maintenance/spec.md) | [plan](specs/005-maintenance/plan.md) | [tasks](specs/005-maintenance/tasks.md) |
 | 006 Setup wizard and configuration API | [spec](specs/006-wizard/spec.md) | [plan](specs/006-wizard/plan.md) | [tasks](specs/006-wizard/tasks.md) |
 | 007 Docker distribution and installation variants | [spec](specs/007-docker/spec.md) | [plan](specs/007-docker/plan.md) | [tasks](specs/007-docker/tasks.md) |
+| 008 Rule updates | [spec](specs/008-rule-updates/spec.md) | [plan](specs/008-rule-updates/plan.md) | [tasks](specs/008-rule-updates/tasks.md) |
+| 009 Consolidation | [spec](specs/009-consolidation/spec.md) | [plan](specs/009-consolidation/plan.md) | [tasks](specs/009-consolidation/tasks.md) |
 
 Progress: [status](status.md), [changelog](CHANGELOG.md), [engineering notes](NOTES.md).
 
@@ -117,4 +119,5 @@ keeps its own licence. See [third-party notices](THIRD-PARTY-NOTICES.md).
 
 Copyright © 2026 CyberAus Working Group. Made by volunteers and provided as is,
 with **no warranty and no liability**. Read the
-[disclaimer and indemnity](DISCLAIMER.md) before using it.
+[disclaimer](DISCLAIMER.md) before using it. Names and logos are
+[not covered by the licence](artwork/NOTICE.md).

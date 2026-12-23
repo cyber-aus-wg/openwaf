@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0.0",
+  "note": "Expected independent results of the baseline proof: control write, denied write, control write. Each denial needs the enforcing rule, no dispatch and no origin receipt. The deliberately wrong expectation must be reported as a mismatch by the observer.",
+  "marker": {"header": "X-OpenWAF-Marker", "value": "synthetic-deny", "rule": 100001},
+  "steps": [
+    {"step": "control-write-1", "marked": false, "expect": {"status": 200, "dispatched": true, "originReceipts": 1}},
+    {"step": "denied-write", "marked": true, "expect": {"status": 403, "dispatched": false, "originReceipts": 0, "rule": 100001}},
+    {"step": "control-write-2", "marked": false, "expect": {"status": 200, "dispatched": true, "originReceipts": 1}}
+  ],
+  "deliberatelyWrong": {"step": "denied-write", "expect": {"status": 403, "dispatched": false, "originReceipts": 1, "rule": 100001}}
+}

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "provider": "owasp-crs",
+  "listedAt": "2026-12-23T00:00:00Z",
+  "branches": [
+    {"branch": "4.25", "track": "lts", "supportUntil": "2027-07-01"}
+  ],
+  "releases": [
+    {"version": "4.25.2", "state": "stable", "publishedAt": "2026-09-01T00:00:00Z", "engineMinimum": "3.0.14"},
+    {"version": "4.25.2", "state": "stable", "publishedAt": "2026-09-01T00:00:00Z", "engineMinimum": "3.0.18"}
+  ]
+}

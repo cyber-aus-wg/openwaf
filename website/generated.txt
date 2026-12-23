@@ -24,7 +24,10 @@ getting-started.html
 guides/index.html
 index.html
 llms.txt
+maintenance/developer.html
+maintenance/how-to.html
 maintenance/index.html
+maintenance/operations.html
 maintenance/recovery/index.html
 markdown/about.md
 markdown/deployment.md
@@ -50,6 +53,9 @@ markdown/guides/administration/index.md
 markdown/guides/administration/recovery.md
 markdown/guides/getting-started.md
 markdown/guides/maintenance/README.md
+markdown/guides/maintenance/developer.md
+markdown/guides/maintenance/how-to.md
+markdown/guides/maintenance/operations.md
 markdown/guides/maintenance/recovery/README.md
 markdown/guides/monitoring/README.md
 markdown/guides/monitoring/developer.md

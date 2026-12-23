@@ -74,15 +74,39 @@ does not show that the service has loaded that file. Both the database and the
 configuration must be readable by UID 8000. Add `identity` to
 `EXPECTED_SOURCES`.
 
-Changes to accounts and group membership are **not** recorded.
-
 ## Setup activations
 
 `adapter/activation.py RESULTS_DIR OUTPUT_DIR` turns the activation service's
 results into `configuration` events from source `management`. It runs on the
 host, because no container other than the setup API may mount the activation
-volume. **The installer does not run it yet.** A result does not name the
+volume. The appliance installer runs it as `openwaf-activation-adapter`. A result does not name the
 operator, so the actor is `setup-api`.
+
+## Access grants, accounts and group membership
+
+`adapter/access_grants.py GRANTS REVOCATIONS USERS OUTPUT_DIR` turns 003's access
+grant store, revocation list and user file into `privilege` events from source
+`identity`, written to `OUTPUT_DIR/access.log`. It runs on the host with
+`python3-yaml`, once per period, and reads the three files only. Each change is
+recorded once: a grant approved (actor is the approver), a grant used (its
+`lastUsedAt` moved), a grant revoked, an administrator added to or removed from
+`openwaf-admins`, and an account added or removed. The records name no operator
+for a revocation, membership or account change, so the actor is `unrecorded`.
+Their time is the observation time. On the first pass every existing record is
+reported with reason `first-observed`, because its change time is not known.
+A grant store, revocation list or user file that cannot be read is reported and
+changes nothing. Until 003 maintains `lastUsedAt`, no use is recorded.
+
+## Maintenance jobs
+
+`adapter/maintenance_jobs.py STATE_DIR OUTPUT_DIR` turns the state of the 005
+host jobs (`*.job.json` and `feeds/*.json`) into `release` events from source
+`maintenance`, written to `OUTPUT_DIR/maintenance.log`. One event is written for
+each last attempt not yet recorded: its job or feed, outcome and a reason code
+(`completed`, or the recorded error code in lower case). The state keeps only the
+last attempt, so runs between two passes are not visible here; the job state
+counts them as skipped runs. The feed location is never read. The state names no
+revision, so `activeRevision` is `unrecorded`.
 
 ## Outbound connections
 
@@ -95,6 +119,7 @@ keys from grafana.com is switched off.
 
 - Rotation of `accepted.jsonl`, `rejected.log` and `stats.json`. They grow without
   bound; watch the volume.
-- Adapters for maintenance and host records. `logging` reads records already
-  in the event format from `*.log` files in the `producer-logs` volume.
-- Host process auditing (LOG-11).
+- Host process auditing (LOG-11). `adapter/process_events.py` converts auditd
+  records, but auditd is not installed on the development host (no sudo) and no
+  installer runs it yet. The maintenance and access adapters above also run on the
+  host; no installer runs them yet.

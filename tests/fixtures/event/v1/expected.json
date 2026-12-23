@@ -91,6 +91,42 @@
         "SCHEMA"
       ],
       "why": "A denial names the rule or states a reason."
+    },
+    {
+      "file": "valid/maintenance-unrecorded.json",
+      "context": {},
+      "expect": [],
+      "why": "The 005 job state names no revision, so unrecorded is accepted for the maintenance source."
+    },
+    {
+      "file": "valid/identity-privilege-unrecorded.json",
+      "context": {},
+      "expect": [],
+      "why": "003 access files name no revision, so unrecorded is accepted for their privilege records only."
+    },
+    {
+      "file": "invalid/gateway-unrecorded.json",
+      "context": {},
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "A gateway record always names its revision."
+    },
+    {
+      "file": "invalid/management-unrecorded.json",
+      "context": {},
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "A management record always names its revision."
+    },
+    {
+      "file": "invalid/identity-signin-unrecorded.json",
+      "context": {},
+      "expect": [
+        "SCHEMA"
+      ],
+      "why": "A sign-in is not a 003 file record, so it names its revision."
     }
   ]
 }

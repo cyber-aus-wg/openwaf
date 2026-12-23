@@ -34,9 +34,28 @@ someone else, not revoked, and before the first of: its expiry, 45 days after th
 later of approval and last use, and 12 months after revalidation. Unusable
 records withdraw every administrator.
 
-`reconcile` applies the records once, `revoke ID` records a revocation and
-applies it, and `watch` applies them every 300 seconds and at the next limit.
-Run `reconcile` after a restore before management is reachable. Nothing yet
-records privileged use: the site grant store must maintain `lastUsedAt`, and
-without that a grant ends 45 days after approval. Installing and supervising
-`watch` on the host is not done.
+`reconcile` applies the records once, `revoke ID --approver NAME` records a
+revocation and applies it, and `watch` applies them every 300 seconds and at the
+next limit. Run `reconcile` after a restore before management is reachable.
+
+Every change is appended to `grant-changes.jsonl`, beside the revocation list,
+and never rewritten: `admin-granted` and `admin-withdrawn` name the user, the
+governing grant, that grant's approver and the cause (`GRANTED`, a refusal code
+or `REVOKED`); `revoked` names the grant and the approver who named on the command
+line. A revocation without an approver is refused. Where no grant governs a
+withdrawal the approver is `unrecorded`, and the record says so.
+
+`use ID` records privileged use. Each enforcement point calls it as it
+authorises a privileged action, and only then:
+
+| Caller | Owner | Call |
+| --- | --- | --- |
+| Setup API | 006 | before each privileged change it applies |
+| Host tools (activation, maintenance, rule updates) | 001, 005, 008 | before the privileged step runs |
+
+It refuses a grant that is not current (exit 2, nothing written), otherwise sets
+`lastUsedAt` to the later of the stored value and now, and reapplies the
+records. A caller that is refused must not perform the action. Without these
+calls a grant ends 45 days after approval. Ordinary sign-in never records use.
+No call site exists in this checkout yet: those callers are owned outside 003,
+and installing and supervising `watch` on the host is 001's task.

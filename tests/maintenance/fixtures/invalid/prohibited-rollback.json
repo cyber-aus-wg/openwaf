@@ -40,6 +40,7 @@
       "reviewer": "fixture-reviewer",
       "digest": "sha256:7466684625aa64c2bc4f957a9968830843f8b1482e171b9f0771e101e7dfa072"
     },
+    "priorFindings": [],
     "evidence": [
       {
         "name": "tests",
@@ -90,6 +91,7 @@
       "reviewer": "fixture-reviewer",
       "digest": "sha256:7466684625aa64c2bc4f957a9968830843f8b1482e171b9f0771e101e7dfa072"
     },
+    "priorFindings": [],
     "evidence": [
       {
         "name": "tests",

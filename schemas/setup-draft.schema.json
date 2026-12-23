@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cyberaus:openwaf:setup-draft:1.0.0",
+  "title": "Setup draft (006 producer, 007 importer)",
+  "description": "A saved, unpublished setup draft. It conveys no authority to publish. Rules the schema cannot state (host and port form, secrets, step and digest) are in tools/contracts.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "draftId",
+    "installationId",
+    "siteId",
+    "ownerScope",
+    "expectedActiveRevision",
+    "draftVersion",
+    "lastValidStep",
+    "inputs",
+    "contentDigest"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "draftId": {
+      "type": "string",
+      "pattern": "^draft-[0-9a-f]{32}$"
+    },
+    "installationId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "maxLength": 64
+    },
+    "siteId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "maxLength": 64
+    },
+    "ownerScope": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "maxLength": 64
+    },
+    "expectedActiveRevision": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "maxLength": 64
+    },
+    "draftVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "lastValidStep": {
+      "enum": [
+        "welcome",
+        "secure",
+        "website",
+        "certificates",
+        "protection",
+        "review",
+        "activate"
+      ]
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "website": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "publicHostname": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "originAddress": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "originPort": {
+              "type": "integer"
+            },
+            "expectedName": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "trustReference": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "applicationProfile": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            },
+            "trustedProxies": {
+              "type": "array",
+              "maxItems": 32,
+              "items": {
+                "type": "string",
+                "maxLength": 64
+              }
+            }
+          }
+        },
+        "certificate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "mode": {
+              "enum": [
+                "acme",
+                "stored",
+                "import",
+                "private"
+              ]
+            },
+            "reference": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "challenge": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "renewal": {
+              "enum": [
+                "automatic",
+                "manual"
+              ]
+            },
+            "privateIssuer": {
+              "enum": [
+                "internal-ca",
+                "self-signed"
+              ]
+            }
+          }
+        },
+        "protection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "policyId": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            },
+            "policyVersion": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+              "maxLength": 64
+            },
+            "bodyBytes": {
+              "type": "integer"
+            },
+            "connectSeconds": {
+              "type": "integer"
+            },
+            "readSeconds": {
+              "type": "integer"
+            },
+            "requestsPerSecond": {
+              "type": "integer"
+            },
+            "burst": {
+              "type": "integer"
+            },
+            "exceptions": {
+              "type": "array",
+              "maxItems": 32,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "owner",
+                  "reason",
+                  "route",
+                  "ruleId",
+                  "expiresAt"
+                ],
+                "properties": {
+                  "owner": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                    "maxLength": 64
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512
+                  },
+                  "route": {
+                    "type": "string",
+                    "maxLength": 512
+                  },
+                  "ruleId": {
+                    "type": "integer"
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "contentDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

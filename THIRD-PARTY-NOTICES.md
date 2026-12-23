@@ -77,3 +77,5 @@ Tools downloaded by developers (`tools/install-dev-tools.sh`, the test VM image)
 and Python packages installed for tests are not redistributed by this
 repository. Windows Server, IIS and the Goat test application stay outside the
 distributed appliance.
+
+CyberAus and OpenWAF names and the images under `artwork/` are not MIT licensed; see [the notice](artwork/NOTICE.md).

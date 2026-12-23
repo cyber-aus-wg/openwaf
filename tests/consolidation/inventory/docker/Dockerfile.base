@@ -1,0 +1,3 @@
+# Synthetic inert base for the 009 inventory tests. No network, no packages.
+FROM scratch
+COPY base.txt /synthetic/base.txt

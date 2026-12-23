@@ -1,18 +1,49 @@
 # 004 · Monitoring and incident response · Handoff
 
-**Last updated**: 2026-12-23 · **Branch**: experimental · **Revision**: uncommitted
+**Last updated**: 2026-12-23 (session 3) · **Branch**: experimental · **Revision**: uncommitted
 
 ## Stopping point
 
 The component rig works against a synthetic collector and notification sink.
-Events now come from the real gateway and the real identity service, and from the
-real activation request service (stand-in activator). Maintenance and host
-records are still stand-ins. Nothing has run on the appliance.
+Events come from the real gateway and the real identity service (read-only, offline
+reader, R5 guards now in `tests/monitoring/us1/test_identity_guards.py`), from the
+real activation request service (stand-in activator), and from two host adapters:
+005 job state (`maintenance_jobs.py`) and 003 grant, revocation, administrator and
+account changes (`access_grants.py`). Session 3 added the host process converter
+`adapter/process_events.py` (auditd raw records, tested on synthetic records). No
+auditd is installed on the development host, so no real process record exists yet.
+
+Session 3 also found and fixed the us2 queue-bound failure (see Known issues). The
+rig now gives each run its own Compose project and uses existing `openwaf/*:local`
+images by digest, without rebuilding them.
+
+Nothing has run on the appliance.
 
 ## Next action
 
-001 runs `adapter/activation.py` on the host; 005 and the host supply records;
-then the case observations (T008, T012) on an appliance.
+1. 001 installs and schedules `adapter/activation.py`, `adapter/maintenance_jobs.py`,
+   `adapter/access_grants.py` and `adapter/process_events.py` on the host (paths and
+   inputs in [operations](../../docs/monitoring/operations.md); the audit rules file
+   is an input to the process converter).
+2. 003 confirms the Grafana role groups (`openwaf-analyst`, `openwaf-monitoring-admin`)
+   and the Authelia OIDC client for Grafana. Until it does, the group-definition test
+   in `tests/monitoring/us3/test_policy.py` stays red and T015 stays open.
+3. Host audit (T024, T026) needs a Debian host with auditd: a sudo-capable operator.
+4. Case observations (T008, T012, T017, T020, T023, T026, T029, T032) follow on an
+   appliance; T006 and the event-schema changes below belong to the schemas owner.
+
+## Change requests for other owners
+
+| Owner | Change | Why |
+| --- | --- | --- |
+| Shared schemas | Accept `activeRevision` "unrecorded" for these sources, or make the field optional for them. The adapters emit it because the 005 job state and the 003 files name no revision | T006 |
+| `tools/test.sh` (integration owner) | `monitoring` already runs `us1`, which includes the new adapter tests. A `delivery` entry for `tests/monitoring/delivery` is still needed for T004 | T004 |
+| 005 | Record the revision each job ran against in its job state, so events can carry it | Event correlation |
+| 003 | Maintain `lastUsedAt`, record the approver of each grant change, and confirm the grant store and revocation list locations on the appliance | T021, LOG-10 |
+| 003 | Define the Grafana role groups `openwaf-analyst` and `openwaf-monitoring-admin` in the identity service (none defines them today), and the OIDC client `grafana` in Authelia | T015 (red test in `us3/test_policy.py`) |
+| Shared schemas (`schemas/event.schema.json`) | A field for command-line context on `process` and `execution` events (LOG-11). The converter omits arguments because the schema has none. Argument values are never to be emitted in any case | T026, LOG-11 |
+| Shared schemas | The `activeRevision` allowance for `unrecorded` covers only maintenance and identity privilege. Host records now carry a digest of the audit rules file and need no exception; identity authentication events still carry `unrecorded` as before | T006 |
+| 001 | Mount the audit records and rules file for `process_events.py`; the rsyslog allow-list already accepts `process` and `execution` kinds | LOG-11 |
 
 ## Completed work
 
@@ -25,6 +56,12 @@ then the case observations (T008, T012) on an appliance.
 | T016 | `docs/monitoring/` | Review; contacts and times are site values |
 | T011 | `tests/monitoring/delivery/`: ledgers across saturation and restart, queue depth, missing IDs, per-service destination capture with a positive control | delivery (3), record in `evidence/monitoring/delivery/delivery.json` |
 | T030 | `runbooks/incident-response.md`, `tests/incident-tabletop/template.md` | Not exercised |
+| Maintenance job adapter (part of T006 and T021's maintenance records) | `deploy/monitoring/adapter/maintenance_jobs.py` reads `*.job.json` and `feeds/*.json` and writes `maintenance.log` (kind `release`, source `maintenance`) | `us1/test_maintenance_adapter.py` (4), `us1/test_host_records_reach_collector.py` |
+| Access adapter (part of T021) | `deploy/monitoring/adapter/access_grants.py` reads the grant store, revocation list and user file and writes `access.log` (kind `privilege`, source `identity`): grant approved, used, revoked, administrator and account added or removed | `us1/test_access_adapter.py` (4), `us1/test_host_records_reach_collector.py` |
+| R5 guards (review H-18, Q12) | `us1/test_identity_guards.py`: the reader cannot write the sign-in database (SQL probes on the adapter's own connection); selects only the seven named columns; emits only event-contract fields when the database holds other tables and columns with canaries; the rendered fragment mounts the store read-only, with `network_mode: none` and no networks; the running container has `NetworkMode none`, a read-only mount, and cannot write or connect out | `us1/test_identity_guards.py` (5), mutation runs in `evidence/monitoring/guards-2026-12-23-mutations/` |
+| Process converter (part of T024, T005, LOG-11) | `deploy/monitoring/adapter/process_events.py` reads auditd raw records and writes `process.log` (kinds `process` and `execution`, source `host`). It writes no argument values, and its revision is a digest of the rules file | `us1/test_process_adapter.py` (6), red run before the module existed in `evidence/monitoring/process-2026-12-23-red.log` |
+| us2 queue-bound investigation (T011 support, SC-004-02) | Cause: a run interrupted by a timeout left named volumes; the next run with the same project name counted their records. Fixed in the rig, not in the assertion. `Isolation` test is the red | `us2/test_delivery.py` `Isolation` and `Saturation`; `evidence/monitoring/us2-2026-12-23-*.log` |
+| Grafana role and alert static checks (T015 and T027 parts) | `us3/test_policy.py`: sign-in settings; role mapping evaluated with JMESPath (Viewer, Editor, refused); each IR-10 family has a rule; every alert metric is exported; contact points named | `us3/test_policy.py` (7 tests, one red, one skipped without jmespath) |
 
 ## Outstanding work
 
@@ -33,14 +70,16 @@ then the case observations (T008, T012) on an appliance.
 | T001 | open | Independent review of the contract |
 | T004 | open | `delivery` added to `tools/test.sh`; one CI run observed. `monitoring` itself is already listed there and in CI |
 | T005, T009, T013 | assertions exist, not ticked | They were written after the implementation, so no expected-failure-first record exists |
-| T006 | partial | Fixtures for gateway, identity and activation results. Maintenance and host produce no records yet; source-specific required fields in the shared schema not reviewed |
+| T005 | partial | The replay set (`fixtures/valid/producer.jsonl`) holds allow, deny, origin, authentication, privilege, process, execution, release and configuration records, with a canary in each prohibited field. `test_projection` checks them. Host process records now also come from the converter (synthetic). Not ticked: no failing-first record for these assertions, and no real auditd record |
+| T006 | partial | Fixtures for gateway, identity and activation results. Maintenance and access records are built in their tests by the real 005 and 003 writers, not stored as fixture files. Source-specific required fields in the shared schema not reviewed; the schema is not this feature's to edit |
 | T008, T012, T017 | open | All case observations, real gateway traffic, site targets |
-| T015 | partial | Role mapping against Authelia (003); Grafana sign-in untested |
+| T015 | partial, red | Role mapping evaluated with JMESPath and alert rules provisioned. Not met: the mapped groups `openwaf-analyst` and `openwaf-monitoring-admin` are defined by no 003 file (red test); no Authelia OIDC client for Grafana; Grafana sign-in untested; recipient receipt untested |
 | T019, T022, T025, T028, T031 | site duties | Customer custodian and coordinator |
 | T020 | open | Collector-side tamper protection; `collector-reconciliation.json` |
-| T021, T023 | partial | Sign-in success, failure and ban are collected. Account, group and grant changes have no producer (003); `identity-event-receipts.json` needs the integrated path |
-| T024, T026 | not started | Host audit mechanism and a test machine |
-| T027, T029, T032 | partial or open | Automatic escalation, case routing, an exercise |
+| T021 | partial | Grant approval, use, revocation, administrator and account changes are emitted by `access_grants.py`. Still open: policy version (events carry `activeRevision: "unrecorded"`), operator actor for revocations and membership changes (the records name none), use depends on 003 maintaining `lastUsedAt`, and the `tests/monitoring/audit/` path is not created. Not ticked |
+| T023 | partial | Sign-in success, failure and ban are collected; a privilege change reaches the synthetic collector (`test_host_records_reach_collector.py`). `identity-event-receipts.json` needs the integrated Test IdP run, the failure before redirect, and a saved receipt file |
+| T024, T026 | partial (converter only) | auditd is not installed on the development host and there is no sudo. `process_events.py` is tested on synthetic records; no channel, policy or receipt exists |
+| T027, T029, T032 | partial or open | T027: rules exist for absent sources, privilege changes, repeated failed authentication and denied execution, each with owner and severity labels. Not met: case creation with asset, evidence IDs, first-seen time and owner; timers from receipt; escalation. T029 and T032 need an exercise |
 | T033 to T042 | open | 003, 005 and the final candidate |
 
 ## Interfaces and dependencies
@@ -48,7 +87,7 @@ then the case observations (T008, T012) on an appliance.
 | Interface | Direction | Contract version | Real or stand-in |
 | --- | --- | --- | --- |
 | Gateway dispatch and audit files, `gateway-logs` volume | consumes 002 | 1.0.0 draft events | real producer, component test |
-| `authentication_logs` table, `identity-state` volume, and `identity/configuration.yml` | consumes 003, read-only | Authelia 4.39 schema, unversioned | real producer, component test. **003 has not agreed this** |
+| `authentication_logs` table, `identity-state` volume, and `identity/configuration.yml` | consumes 003, read-only | Authelia 4.39 schema, unversioned | real producer, component test. **Owner confirmed R5 on 2026-12-23; 003 confirmation not recorded in any file** |
 | Activation results folder | consumes 001 | activation-result 1.0.0 | real request service, stand-in activator. Not wired |
 | Event records in `producer-logs` volume | consumes 005, host | 1.0.0 draft | stand-in fixtures |
 | Observer results in `monitoring/verification/` | consumes | `verdict` field only | stand-in |
@@ -72,13 +111,18 @@ output in the `producer-logs` volume. An Authelia upgrade must rerun `us1`.
 | 2026-12-22 | `ruleId` is no longer required on every decision; a denial needs `ruleId` or `reason` | No rule decides an allowed request or an NGINX limit refusal | FR-004-01 |
 | 2026-12-22 | Gateway files go to bounded in-memory volumes, converted by a network-less adapter | Protection must not depend on monitoring or on unbounded disk | FR-004-02, FR-004-04 |
 | 2026-12-22 | Thresholds are exported as metrics | Grafana did not expand variables in rule queries | FR-004-06 |
-| 2026-12-23 | Identity events come from the `authentication_logs` table, read-only, not from the log | At the shipped log level no successful sign-in is logged; the log file is 0600 and would need a 003 change. The reader can see the whole database (secrets are encrypted with a key it does not have); it has no network. 003 to confirm | FR-004-02, LOG-10 |
+| 2026-12-23 | Identity events come from the `authentication_logs` table, read-only, not from the log | At the shipped log level no successful sign-in is logged; the log file is 0600 and would need a 003 change. The reader can see the whole database (secrets are encrypted with a key it does not have); it has no network. Owner confirmed R5 on 2026-12-23 (review.md Q12); no 003 confirmation is recorded in any file. The guard tests of review.md H-18 are not yet written | FR-004-02, LOG-10 |
 | 2026-12-23 | Identity `activeRevision` is a digest of the configuration file | No revision is published; no value is invented. It does not prove the file is loaded | FR-004-01 |
 | 2026-12-23 | Usernames that are not plain lower-case names are exported as digests; unknown users as the client address | People type passwords into the username field | FR-004-02, 004.2 |
 | 2026-12-23 | Activation results are converted by a host command, not a container | The 001 composition policy keeps other containers off the activation volume; not weakening it | FR-004-02, constitution III |
 | 2026-12-23 | Keep the disk-assisted queue although a restart while saturated loses uncounted records | Every gap is identified against the local ledger and replayed; a pure disk queue is untested and would change `QUEUE_MESSAGES`. Revisit if the loss counter must be complete | FR-004-04, SC-004-02 |
 | 2026-12-23 | The delivery test bounds loss by discards + memory queue + in-flight | The first bound (discards + 10) failed at 928 missing against 837 discards; the memory queue cannot be saved when the disk is full | FR-004-04 |
 | 2026-12-23 | `dns_search: "."` on `logging`, `exporter`, `grafana`; collector and recipient named in full | A failed lookup was retried under the host's search domain, the cause of the earlier escaped request | FR-004-05, MON-03 |
+| 2026-12-23 | Each rig is a Compose project with a random suffix; existing `openwaf/NAME:local` images are used by digest and not rebuilt | An interrupted run left named volumes whose records the next run counted (the us2 queue-bound failure). Image rebuilds by the rig moved tags that other work relies on | FR-004-04, SC-004-02 |
+| 2026-12-23 | Process events carry no argument values and no command line | The shared event schema has no field for command-line context and secrets must not reach events; matching by command needs a schema change (change request) | FR-004-02, LOG-11 |
+| 2026-12-23 | Process `activeRevision` is a digest of the audit rules file, like the identity digest | The audit daemon names no revision. A digest does not prove the daemon loaded the rules | FR-004-01 |
+| 2026-12-23 | Process records are held back until a later record block begins, and skipped if they have no system call | auditd writes one event's records together; a block still being written must not be split | FR-004-02 |
+| 2026-12-23 | R5 guards: mutation checks against scratch copies show each guard fails when its protection is removed | The reader's protections were already in place; the guards are regression tests, so a red run is a deliberate defect, not a missing feature | FR-004-02, LOG-10, H-18 |
 | 2026-12-23 | `public_key_retrieval_disabled` in Grafana | It fetched keys from grafana.com at start-up | FR-004-05, MON-03 |
 
 ## Configuration and usage
@@ -99,14 +143,61 @@ See [developer notes](../../docs/monitoring/developer.md) and
 | 2026-12-23 | `delivery`, first runs | Failed: grafana.com and search-domain lookups; replay overflow; saturation bound | uncommitted | `evidence/monitoring/delivery/red-*` |
 | 2026-12-23 | real identity case with `logging` created after the adapter, before `nocopy` | Failed: root-owned `identity-events`, adapter could not write | uncommitted | `evidence/monitoring/identity-red-ownership.log` |
 | 2026-12-23 | `tools/test.sh monitoring` (27 + 6 + 5) | Passed (two earlier runs failed: the ownership defect, and a concurrent 001 interface change) | uncommitted | `evidence/monitoring/monitoring-suite*.log` |
+| 2026-12-23 | `us1/test_maintenance_adapter.py` before `maintenance_jobs.py` existed | Failed: module absent (import error). The module was first named `maintenance.py`, which clashed with the `tools/maintenance` package; renamed before the red run | uncommitted | console |
+| 2026-12-23 | `us1/test_maintenance_adapter.py` (4), real `job.run` state | Passed | uncommitted | `evidence/monitoring/us1-us3-delivery-2026-12-23-access.log` |
+| 2026-12-23 | `us1/test_access_adapter.py` before `access_grants.py` existed | Failed: module absent (import error) | uncommitted | console |
+| 2026-12-23 | `us1/test_access_adapter.py` (4), real `grants.py` revoke and reconcile | Passed | uncommitted | `evidence/monitoring/us1-us3-delivery-2026-12-23-access.log` |
+| 2026-12-23 | `us1/test_host_records_reach_collector.py` (1): 11 host records reach the synthetic collector once each, no canary | Passed on first run; not seen failing first (the adapters' unit tests were the red step) | uncommitted | `evidence/monitoring/us1-us3-delivery-2026-12-23-access.log` |
+| 2026-12-23 | `discover -s tests/monitoring/us1` (36), `us3` (5), `delivery` (3) | Passed | uncommitted | `evidence/monitoring/us1-us3-delivery-2026-12-23-access.log` |
+| 2026-12-23 | `discover -s tests/monitoring/us2` (6), first attempt | Killed by a 120 s tool timeout (exit 124); no result | uncommitted | none |
+| 2026-12-23 | `discover -s tests/monitoring/us2` (6), run 2 | Failed 1 of 6: `test_queue_stays_bounded_and_loss_is_counted` timed out waiting for 1000 local records. Not changed by this session; treated as a timing flake until explained | uncommitted | `evidence/monitoring/us2-2026-12-23-access-run2-failed.log` |
+| 2026-12-23 | `discover -s tests/monitoring/us2` (6), run 3 | Passed 6 of 6 (restart lost in flight 4; saturation missing 844 = discarded 844) | uncommitted | `evidence/monitoring/us2-2026-12-23-access-run3.log` |
 | 2026-12-23 | `discover -s tests/monitoring/delivery` (3): 1000 of 1000 reconciled after replay; no undeclared destination | Passed | uncommitted | `evidence/monitoring/delivery/` |
 | 2026-12-23 | 001 composition (4), contracts, repository suite and `verify_repository.py` | Passed | uncommitted | console |
 | 2026-12-23 | LOG-01, LOG-02, MON-01, MON-02, MON-03 | Inconclusive | uncommitted | component evidence only |
+| 2026-12-23 | us2 `Isolation` (new) before the rig fix | Failed for the stated reason: an earlier run's record was read (`earlier-0`) | uncommitted | `evidence/monitoring/us2-2026-12-23-isolation-red.log` |
+| 2026-12-23 | us2 `Isolation` after the rig fix | Passed | uncommitted | `evidence/monitoring/us2-2026-12-23-isolation-green.log` |
+| 2026-12-23 | us2 `Saturation` over an earlier interrupted run's volume (reproduction) | Failed at the same wait as the earlier failure: `== 1000` local records, which is 2000 | uncommitted | `evidence/monitoring/us2-2026-12-23-stale-state-reproduction.log` |
+| 2026-12-23 | `discover -s us2` after the rig fix (7) | Passed; saturation missing 840 = discarded 840 | uncommitted | `evidence/monitoring/us2-2026-12-23-after-rig-fix.log` |
+| 2026-12-23 | `us1/test_identity_guards.py` (4 static and in-process) against current code | Passed (guards) | uncommitted | `evidence/monitoring/guards-2026-12-23-green.log` |
+| 2026-12-23 | Guard mutations on scratch copies: write allowed (M1), `SELECT *` (M2), network default (M4, static and running), mount writable (M5) | Each failed: M1 by a write that succeeded, M2 by an unpacking error (the column test did not reach its assertion), M4 `None != 'none'`, M5 `False is not true`, M4 running network `default` instead of `none` | scratch | `evidence/monitoring/guards-2026-12-23-mutations/` |
+| 2026-12-23 | `us1/test_identity_guards.Running` against the real identity service and reader container | Passed | uncommitted | `evidence/monitoring/guards-2026-12-23-running-green.log` |
+| 2026-12-23 | `us1/test_process_adapter.py` before `process_events.py` existed | Failed: module absent (import error) | uncommitted | `evidence/monitoring/process-2026-12-23-red.log` |
+| 2026-12-23 | `us1/test_process_adapter.py` (6) | Passed | uncommitted | `evidence/monitoring/process-2026-12-23-green.log` |
+| 2026-12-23 | `us3/test_policy.py` without jmespath | 1 failed (groups undefined by 003), 1 skipped (jmespath absent) | uncommitted | `evidence/monitoring/policy-2026-12-23-without-jmespath.log` |
+| 2026-12-23 | `us3/test_policy.py` with jmespath 1.1.0 from a downloaded wheel (not installed on the host) | 1 failed (groups), 6 passed, roles Viewer/Editor/refused | uncommitted | `evidence/monitoring/policy-2026-12-23-with-jmespath.log` |
+| 2026-12-23 | us1 real identity case, run before the digest fix | Error: the rig referenced an exporter digest that was not local; the rig now uses the local digest | uncommitted | `evidence/monitoring/monitoring-suite-2026-12-23-run1-before-digest-fix.log` |
+| 2026-12-23 | `tools/test.sh monitoring`, run 1 (before the digest fix) | us1 47 OK, us2 7 OK, us3 2 failed (composition policy: MUTABLE_IMAGE on tags; Grafana `database is locked (SQLITE_BUSY)` in a rule evaluation), delivery 3 OK | uncommitted | `evidence/monitoring/monitoring-suite-2026-12-23-run1-before-digest-fix.log` |
+| 2026-12-23 | `us3/test_alerts.py` after the digest fix | Passed 5 of 5 | uncommitted | `evidence/monitoring/us3-alerts-2026-12-23-run2.log` |
+| 2026-12-23 | `tools/test.sh monitoring`, run 2 | us1 47 OK, us2 7 OK, us3 12 with 1 failed (`test_the_mapped_groups_are_defined_by_the_identity_service`, a real gap) and 1 skipped (jmespath absent from the host), delivery 3 OK | uncommitted | `evidence/monitoring/monitoring-suite-2026-12-23-run2.log` |
 
 The us2 and us3 runs preceded a rename of the synthetic canary string, which only
 us1 asserts on.
 
 ## Known issues and deviations
+
+- us2 queue bound (the earlier unexplained timeout): cause established. A run killed by a
+  120 s tool timeout left named volumes in project `openwaf-004-full`. The next run
+  counted those 1000 records too, so it never saw exactly 1000. Reproduced on purpose
+  (`evidence/monitoring/us2-2026-12-23-stale-state-reproduction.log`). Fixed by unique
+  project names in the rig; the assertion is unchanged. The earlier run-2 failure has
+  the same signature, but its volume state was not inspected before the fix.
+- Grafana logged `Failed to evaluate rule ... database is locked (SQLITE_BUSY)` once
+  during a run (`owaf-delivery`, attempt 1 of 3, retried). `test_1_alerts` treats any
+  such line as a failure and failed once; it passed on rerun. Cause not established;
+  likely load from other agents' containers. Grafana's own SQLite under load is a
+  possible product issue for the alert path.
+- An earlier run in this session invoked `tools/build-images.sh` through the rig, which
+  runs `docker build --tag openwaf/*:local`. The image IDs and creation times of those
+  images were unchanged afterwards. The rig no longer does this for present images.
+- The local `openwaf/exporter:local` digest changed during the session while its
+  creation time stayed the same. Another agent or the build helper is the likely cause;
+  not confirmed. The rig now reads the digest at each call.
+- jmespath is not installed on the host. `test_the_mapped_roles_follow_the_groups` is
+  skipped until it is installed; the run with a downloaded wheel is recorded above. The
+  wheel is not pinned or vendored.
+- Process events cannot be produced on the host yet (no auditd, no sudo). The converter
+  takes synthetic audit output only.
 
 - Loss of in-flight records when `logging` restarts during an outage. Recoverable
   by replay from the local ledger.
@@ -123,7 +214,17 @@ us1 asserts on.
   delivery, not a signed-in analyst viewing dashboards.
 - The identity adapter takes a shared lock on the identity database for each
   read. No failed write was seen; it has not been tested under sign-in load.
-- Account and group changes produce no events.
+- Account, group and grant changes are read from 003's files by a host job. A
+  change made and undone between two passes is not seen. Revocations and
+  membership changes name no operator, so their actor is `unrecorded`; their time
+  is the observation time. The first pass reports existing records as
+  `first-observed`.
+- `us2` `test_queue_stays_bounded_and_loss_is_counted` failed once in three runs on a 40 s wait for 1000 local records, then passed. The cause is not yet established; the loss counts differ between runs, so this is timing, not a changed result.
+- Maintenance state keeps only the last attempt; runs between two passes are not
+  visible. The state names no revision, so `activeRevision` is `unrecorded`.
+- `website/build.py --check` reports `docs/monitoring/operations.md` as stale, and
+  also `protection/` pages from another feature. Not regenerated here: the owner
+  of `website/` runs the build.
 - Guide Markdown changed; the `.html` pages need regenerating by `website/build.py`.
 
 ## Migration and rollback

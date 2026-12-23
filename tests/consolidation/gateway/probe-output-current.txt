@@ -1,0 +1,25 @@
+@@os-release
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.8
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+@@arch
+x86_64
+@@nginx
+nginx version: nginx/1.30.9
+@@crs
+crs_setup_version=4252
+@@libc
+ldd (Debian GLIBC 2.41-12+deb13u6) 2.41
+Copyright (C) 2024 Free Software Foundation, Inc.
+@@modules
+004ace08efd77d73efab6b9d097550b8b8fab306e2daa94a588c3fc42c64a4d9  /usr/lib/nginx/modules/ngx_http_modsecurity_module.so
+@@libmodsecurity
+/usr/local/modsecurity/lib/libmodsecurity.so.3.0.18
+93be8229f2b650716ae5d281b2dba9c4357460b8a0848230c29f960afa9d8d08  /usr/local/modsecurity/lib/libmodsecurity.so.3.0.18

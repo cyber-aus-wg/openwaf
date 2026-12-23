@@ -30,7 +30,11 @@
 python3 -m unittest discover -s tests/monitoring/us2 -p 'test_*.py'
 python3 -m unittest discover -s tests/monitoring/us3 -p 'test_*.py'
 python3 -m unittest discover -s tests/monitoring/delivery -p 'test_*.py'
+python3 -m unittest discover -s tests/monitoring/us1 -p 'test_identity_guards.py'   # R5 guards alone
 </code></pre>
+<p>Every rig names its own project <code>openwaf-004-NAME-xxxxxx</code>, with a random suffix,
+so volumes left by an interrupted run are never read as this run&rsquo;s records. The
+rig uses existing <code>openwaf/NAME:local</code> images by tag and builds only a missing one.</p>
 <p>Needs Docker with Compose and OpenSSL. Each case starts a disposable
 <code>openwaf-004-*</code> project with a synthetic collector and notification sink on
 internal networks, and removes it. The <code>delivery</code> suite also needs <code>NET_RAW</code> and
@@ -40,6 +44,16 @@ its record to <code>evidence/monitoring/delivery/</code>.</p>
 settings, so the capture holders copy <code>dns_search</code> from the fragment. A volume
 that is still empty takes the ownership of the last container to mount it: mount
 shared event volumes <code>nocopy</code> on the reading side.</p>
+<p>The identity reader is read-only, offline and allow-listed (review H-18, owner
+decision Q12). <code>test_identity_guards.py</code> fails if it could write the sign-in
+database, select a column it does not name, emit a field outside the event
+contract, or run with a network or a writable mount.</p>
+<p>The process converter (<code>adapter/process_events.py</code>) reads auditd&rsquo;s raw records and
+never writes argument values. Its events carry no command line, because the event
+schema has no field for one; matching a command to a case needs a schema change
+from the owner of <code>schemas/</code>. Its <code>activeRevision</code> is a digest of the audit rules
+file, not proof that the daemon loaded them. Shared-schema limit: the schema allows
+<code>unrecorded</code> only for maintenance and identity privilege records.</p>
 <p>Adding an exported field means changing the event schema, the allow list in
 <code>rsyslog.conf</code> and a canary fixture together. rsyslog quirks that cost time:
 regular expressions must be single-quoted constants, and the disk-assisted queue

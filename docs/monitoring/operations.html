@@ -120,13 +120,34 @@ field. <code>activeRevision</code> is a digest of <code>identity/configuration.y
 does not show that the service has loaded that file. Both the database and the
 configuration must be readable by UID 8000. Add <code>identity</code> to
 <code>EXPECTED_SOURCES</code>.</p>
-<p>Changes to accounts and group membership are <strong>not</strong> recorded.</p>
 <h2 id="setup-activations">Setup activations</h2>
 <p><code>adapter/activation.py RESULTS_DIR OUTPUT_DIR</code> turns the activation service&rsquo;s
 results into <code>configuration</code> events from source <code>management</code>. It runs on the
 host, because no container other than the setup API may mount the activation
-volume. <strong>The installer does not run it yet.</strong> A result does not name the
+volume. The appliance installer runs it as <code>openwaf-activation-adapter</code>. A result does not name the
 operator, so the actor is <code>setup-api</code>.</p>
+<h2 id="access-grants-accounts-and-group-membership">Access grants, accounts and group membership</h2>
+<p><code>adapter/access_grants.py GRANTS REVOCATIONS USERS OUTPUT_DIR</code> turns 003&rsquo;s access
+grant store, revocation list and user file into <code>privilege</code> events from source
+<code>identity</code>, written to <code>OUTPUT_DIR/access.log</code>. It runs on the host with
+<code>python3-yaml</code>, once per period, and reads the three files only. Each change is
+recorded once: a grant approved (actor is the approver), a grant used (its
+<code>lastUsedAt</code> moved), a grant revoked, an administrator added to or removed from
+<code>openwaf-admins</code>, and an account added or removed. The records name no operator
+for a revocation, membership or account change, so the actor is <code>unrecorded</code>.
+Their time is the observation time. On the first pass every existing record is
+reported with reason <code>first-observed</code>, because its change time is not known.
+A grant store, revocation list or user file that cannot be read is reported and
+changes nothing. Until 003 maintains <code>lastUsedAt</code>, no use is recorded.</p>
+<h2 id="maintenance-jobs">Maintenance jobs</h2>
+<p><code>adapter/maintenance_jobs.py STATE_DIR OUTPUT_DIR</code> turns the state of the 005
+host jobs (<code>*.job.json</code> and <code>feeds/*.json</code>) into <code>release</code> events from source
+<code>maintenance</code>, written to <code>OUTPUT_DIR/maintenance.log</code>. One event is written for
+each last attempt not yet recorded: its job or feed, outcome and a reason code
+(<code>completed</code>, or the recorded error code in lower case). The state keeps only the
+last attempt, so runs between two passes are not visible here; the job state
+counts them as skipped runs. The feed location is never read. The state names no
+revision, so <code>activeRevision</code> is <code>unrecorded</code>.</p>
 <h2 id="outbound-connections">Outbound connections</h2>
 <p><code>logging</code> and the exporter&rsquo;s check connect only to the collector, Prometheus only
 to the exporter, and Grafana only to Prometheus and the alert recipient (and the
@@ -136,9 +157,10 @@ keys from grafana.com is switched off.</p>
 <ul>
 <li>Rotation of <code>accepted.jsonl</code>, <code>rejected.log</code> and <code>stats.json</code>. They grow without
 bound; watch the volume.</li>
-<li>Adapters for maintenance and host records. <code>logging</code> reads records already
-in the event format from <code>*.log</code> files in the <code>producer-logs</code> volume.</li>
-<li>Host process auditing (LOG-11).</li>
+<li>Host process auditing (LOG-11). <code>adapter/process_events.py</code> converts auditd
+records, but auditd is not installed on the development host (no sudo) and no
+installer runs it yet. The maintenance and access adapters above also run on the
+host; no installer runs them yet.</li>
 </ul>
 
 <p class="markdown"><a href="../markdown/guides/monitoring/operations.md">View Markdown</a></p>

@@ -17,11 +17,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
-for folder in ("deploy/gateway/validation", "deploy/gateway/sites", "deploy/gateway/tls", "tools"):
+for folder in ("deploy/gateway/validation", "deploy/gateway/sites", "deploy/gateway/tls", "deploy/gateway/upstream",
+               "tools"):
     sys.path.insert(0, str(ROOT / folder))
 
 import activate  # noqa: E402
 import bundle  # noqa: E402
+import stage  # noqa: E402
 
 HOSTS = {"site-a": "a.example.test", "site-b": "b.example.test"}
 MARKER = {"X-OpenWAF-Marker": "synthetic-deny"}
@@ -40,6 +42,11 @@ class Material:
     def __init__(self):
         self.dir = Path(tempfile.mkdtemp(prefix="openwaf-002-"))
         self.dir.chmod(0o755)
+        # The approved Core Rule Set, staged from the pinned image for this run only.
+        self.upstream = self.dir / "upstream"
+        stage.stage(self.upstream)
+        self.previous_upstream = os.environ.get("OPENWAF_UPSTREAM_RULES")
+        os.environ["OPENWAF_UPSTREAM_RULES"] = str(self.upstream)
         self.secrets = self.dir / "secrets"
         for folder in ("tls", "trust"):
             (self.secrets / folder).mkdir(parents=True)
@@ -90,6 +97,13 @@ class Material:
                 "trustedProxies": list(proxies), "limits": limits, "policyRef": policy}
 
     def close(self):
+        # Later materials replace the variable; restore the one that was current, so no test
+        # reads a folder another test has already removed.
+        if os.environ.get("OPENWAF_UPSTREAM_RULES") == str(self.upstream):
+            if self.previous_upstream is None:
+                os.environ.pop("OPENWAF_UPSTREAM_RULES", None)
+            else:
+                os.environ["OPENWAF_UPSTREAM_RULES"] = self.previous_upstream
         shutil.rmtree(self.dir, ignore_errors=True)
 
 

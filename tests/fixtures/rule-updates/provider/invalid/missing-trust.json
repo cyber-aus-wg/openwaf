@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1.0.0",
+  "provider": "owasp-crs",
+  "collection": "crs",
+  "source": {
+    "kind": "github-releases",
+    "repository": "coreruleset/coreruleset"
+  }
+}

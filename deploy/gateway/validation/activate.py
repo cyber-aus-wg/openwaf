@@ -29,18 +29,42 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-for folder in ("deploy/gateway/sites", "deploy/gateway/tls", "deploy/gateway/validation", "tools"):
+for folder in ("deploy/gateway/sites", "deploy/gateway/tls", "deploy/gateway/upstream", "deploy/gateway/validation",
+               "tools"):
     sys.path.insert(0, str(ROOT / folder))
 
 import bundle  # noqa: E402
 import contracts  # noqa: E402
 import material  # noqa: E402
 import render  # noqa: E402
+import stage  # noqa: E402
 
-IMAGE = ("ghcr.io/coreruleset/modsecurity-crs@sha256:"
-         "f53985c6fe56a4fc93abd6cb3c4f0753b5c8c9c469445b72dbf50c7f26195ad1")
-CRS_VERSION = "4.25.2"                  # the Core Rule Set inside IMAGE
+IMAGE, CRS_VERSION = stage.IMAGE, stage.CRS_VERSION   # one source: deploy/gateway/upstream/stage.py
+UPSTREAM_IN_GATEWAY = render.UPSTREAM
 NONE = "sha256:" + "0" * 64
+
+
+def upstream_path():
+    """The host folder of the staged Core Rule Set, mounted read-only at UPSTREAM_IN_GATEWAY."""
+    return Path(os.environ.get("OPENWAF_UPSTREAM_RULES", "/srv/openwaf/upstream")).resolve()
+
+
+def upstream_check(path):
+    """Refuse a staged rule set that is missing, of another release or changed since staging."""
+    path = Path(path)
+    try:
+        manifest = json.loads((path / stage.MANIFEST).read_text())
+    except (OSError, ValueError):
+        return ["UPSTREAM_MISSING:no staged manifest"]
+    if manifest.get("crsVersion") != CRS_VERSION or manifest.get("image") != IMAGE:
+        return [f"UPSTREAM_VERSION:staged {manifest.get('crsVersion')}, expected {CRS_VERSION}"]
+    if not (path / "crs-setup.conf").is_file() or not any((path / "rules").glob("*.conf")):
+        return ["UPSTREAM_MISSING:crs-setup.conf or rules are absent"]
+    found = {p.relative_to(path).as_posix() for p in path.rglob("*") if p.is_file() and p.name != stage.MANIFEST}
+    changed = [name for name in sorted(found | set(manifest["files"]))
+               if name not in found or name not in manifest["files"]
+               or "sha256:" + hashlib.sha256((path / name).read_bytes()).hexdigest() != manifest["files"][name]]
+    return [f"UPSTREAM_CHANGED:{name}" for name in changed]
 
 
 def active(state):
@@ -141,8 +165,9 @@ def container(folder, gid):
     """A network-less copy of the gateway serving only the staged candidate."""
     name = f"openwaf-candidate-{uuid.uuid4().hex[:12]}"
     started = docker("run", "-d", "--rm", "--name", name, "--network", "none", "--read-only",
-                     "--tmpfs", "/tmp", "--tmpfs", render.LOGS, "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
-                     "--user", f"101:{gid}", "-v", f"{folder}:{render.MOUNT}:ro", "--entrypoint", "sleep",
+                     "--tmpfs", "/tmp", "--tmpfs", f"{render.LOGS}:uid=101,gid={gid},mode=0750", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
+                     "--user", f"101:{gid}", "-v", f"{folder}:{render.MOUNT}:ro",
+                     "-v", f"{upstream_path()}:{UPSTREAM_IN_GATEWAY}:ro", "--entrypoint", "sleep",
                      IMAGE, "120")
     if started.returncode:
         raise RuntimeError(started.stderr)
@@ -234,6 +259,10 @@ def check_inputs(state, document, bundles, secrets, public_key, options):
         raise bundle.Refused("UNKNOWN_POLICY")
     policies = {name: loaded for name, loaded in policies.items() if name in used}
     reasons = list(render.unsafe_values(document, policies))
+    for site in document["sites"]:
+        maximums = (policies[site["policyRef"]].get("limits") or {}).get("maximums") or {}
+        reasons += [f"LIMIT_ABOVE_MAXIMUM:{site['id']} {key}" for key in bundle.LIMIT_KEYS
+                    if key in maximums and site["limits"][key] > maximums[key]]
     if reasons:
         raise bundle.Refused(*reasons)
     for site in document["sites"]:
@@ -279,10 +308,13 @@ def activate(state, document, bundles, secrets, public_key, compose=None, resolv
         digest, reasons, policies = None, [], {}
         staging = Path(tempfile.mkdtemp(prefix=".staging-", dir=state))
         try:
+            reasons = upstream_check(upstream_path())
+            if reasons:
+                raise bundle.Refused(*reasons)
             options = {"allow_test_rules": allow_test_rules, "allow_detection": allow_detection}
             policies = check_inputs(state, document, bundles, secrets, public_key, options)
-            summary = json.dumps([document, {n: [p["policy"], p["rate"], p["probes"]] for n, p in policies.items()}],
-                                 sort_keys=True).encode()
+            signed = {n: [p["policy"], p["rate"], p["limits"], p["probes"]] for n, p in policies.items()}
+            summary = json.dumps([document, signed], sort_keys=True).encode()
             for site in document["sites"]:
                 for ref, kind in ((site["certificateRef"], "tls"), (site["origin"]["trustRef"], "trust")):
                     for path in material.resolve(ref, kind, secrets):

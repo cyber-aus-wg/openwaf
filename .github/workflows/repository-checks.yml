@@ -1,5 +1,11 @@
 name: repository-checks
 
+# The required status check is the job `repository-checks`. It runs every suite
+# in tools/test.sh, tools/verify_repository.py and website/build.py --check on the
+# exact commit. Tool versions are pinned: action SHAs, tools/install-dev-tools.sh
+# (SHA-256 per download), tests/requirements.txt and the .NET SDK below.
+# Nothing here is skipped silently: a missing tool or a skipped check fails the job.
+
 on:
   push:
   pull_request:
@@ -8,9 +14,9 @@ permissions:
   contents: read
 
 jobs:
-  verify:
+  repository-checks:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -23,14 +29,41 @@ jobs:
           current="$(sudo cat /etc/docker/daemon.json 2>/dev/null || echo '{}')"
           echo "$current" | jq '.features["containerd-snapshotter"] = true' | sudo tee /etc/docker/daemon.json
           sudo systemctl restart docker
-      - name: Install pinned test packages
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.405'
+      - name: Install pinned Python packages
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check -r tests/requirements.txt
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
-      - name: Install restic
-        run: sudo apt-get update && sudo apt-get install -y restic
-      # The administration suite (.NET 10, Hugo, Playwright) and the host tests
-      # (test VM) are not run here yet; their results are local only.
-      - name: Run the test suites
-        run: tools/test.sh repository contracts appliance branding gateway protection monitoring maintenance
+      # Installs Hugo, restic, Trivy and the other pinned binaries into
+      # $RUNNER_TEMP/bin, each checked against its SHA-256. The script also
+      # reports host tools; pytest and dotnet are on PATH from the steps above.
+      - name: Install pinned tools
+        env:
+          PREFIX: ${{ runner.temp }}/bin
+        run: |
+          mkdir -p "$PREFIX"
+          tools/install-dev-tools.sh
+          echo "$PREFIX" >> "$GITHUB_PATH"
+      # Host tools the suites call directly. A missing one fails here, before any suite.
+      - name: Check host tools
+        run: |
+          for tool in systemd-analyze docker jq openssl curl dig ss restic hugo pwsh; do
+            command -v "$tool" >/dev/null || { echo "missing host tool: $tool" >&2; exit 1; }
+          done
+          docker compose version >/dev/null
+      # The administration and wizard browser tests need Chromium for Playwright
+      # 1.64.1, installed by the documented command (PowerShell is on the runner image).
+      - name: Install Chromium for browser tests
+        run: |
+          dotnet build tests/administration/CyberAus.OpenWAF.BrowserTests
+          pwsh tests/administration/CyberAus.OpenWAF.BrowserTests/bin/Debug/net10.0/playwright.ps1 install --with-deps chromium
+      - name: Run every test suite
+        run: tools/test.sh
+      - name: Verify repository
+        run: python3 tools/verify_repository.py
+      - name: Check generated website
+        run: website/build.py --check

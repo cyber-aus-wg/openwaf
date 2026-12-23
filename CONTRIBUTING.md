@@ -50,6 +50,8 @@ An implementer:
 | `tests/maintenance/`, `tests/release/`, `docs/maintenance/` | 005 |
 | `src/CyberAus.OpenWAF.Api/`, `src/CyberAus.OpenWAF/Setup/`, `tests/006-wizard/` | 006 |
 | `deploy/docker/`, `tests/007-docker/` | 007 |
+| `src/CyberAus.OpenWAF/RuleUpdates/`, `tools/maintenance/rule_updates/`, `tests/maintenance/rule_updates/`, `tests/fixtures/rule-updates/` | 008 |
+| `tools/consolidation/`, `tests/consolidation/`, `src/CyberAus.OpenWAF.Services/`, `src/CyberAus.OpenWAF.Cli/`, `src/CyberAus.OpenWAF.Telemetry/` | 009; changes to another feature's paths are agreed with its owner |
 
 Shared files change only through the integration owner: `AGENTS.md`, `README.md`, the constitution, `schemas/`,
 `tests/fixtures/`, the shared assembly `src/CyberAus.OpenWAF/`, solution files,
@@ -87,7 +89,7 @@ Features are built concurrently and integrated in this order: protection
 (001, 002, 004), independent verification (Goat and Trex) alongside
 administration (003), maintainability (005, with unattended changes enabled
 only after recovery is proven), then the setup wizard (006) and Docker
-distribution (007), then release readiness with SEC-01 through SEC-06.
+distribution (007), then rule updates (008), then consolidation (009), then release readiness with SEC-01 through SEC-06.
 
 ## Contract changes
 

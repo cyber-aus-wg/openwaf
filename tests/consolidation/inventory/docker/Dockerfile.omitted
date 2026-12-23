@@ -1,0 +1,3 @@
+# Synthetic image that omits the base layer: only the second layer is present.
+FROM scratch
+COPY policy.txt /synthetic/policy.txt

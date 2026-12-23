@@ -86,6 +86,21 @@ class Outage(unittest.TestCase):
         self.assertEqual(reconcile.reconcile(sent, r.received())["unexplained"], [])
 
 
+class Isolation(unittest.TestCase):
+    def test_a_rig_started_under_a_name_in_use_starts_with_no_earlier_records(self):
+        """An interrupted run leaves its named volumes behind; a later run must not count them."""
+        first = rig.Rig("openwaf-004-stale")
+        self.addCleanup(first.stop)
+        first.start("logging")
+        first.emit(lines(records("earlier", 3)))
+        rig.wait_for(lambda: len(first.record_file("accepted.jsonl").splitlines()) == 3, what="earlier records")
+        second = rig.Rig("openwaf-004-stale")  # the first is not stopped, as after an interrupted run
+        self.addCleanup(second.stop)
+        second.start("logging")
+        time.sleep(5)
+        self.assertEqual(second.record_file("accepted.jsonl"), "")
+
+
 class Saturation(unittest.TestCase):
     def test_queue_stays_bounded_and_loss_is_counted(self):
         r = rig.Rig("openwaf-004-full", queue_messages=100, queue_bytes="128k")

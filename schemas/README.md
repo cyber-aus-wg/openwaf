@@ -1,6 +1,6 @@
 # Schemas
 
-Shared contracts exchanged between features. All fourteen are **drafted** at
+Shared contracts exchanged between features. All sixteen are **drafted** at
 version 1.0.0, with a shared validator (`tools/contracts.py`), examples and a
 passing example test. None is **defined** in the sense below: no producer or
 consumer exists yet, so items 6 and 7 are open. See [shared acceptance](../specs/acceptance.md) for the rules each
@@ -26,6 +26,7 @@ for the matching examples.
 | Site activation status | 001 | 006 | [`activation-status.schema.json`](activation-status.schema.json) | Drafted on the owner's acceptance of recommendation R4, 2026-12-23 |
 | Site activation result | 001 | 004, 006 | [`activation-result.schema.json`](activation-result.schema.json) | Drafted; accepted by the owner for 004 and 006 on 2026-12-23 |
 | Verification result | Independent verification | All | [`verification-result.schema.json`](verification-result.schema.json) | Drafted |
+| Setup draft | 006 | 007 | [`setup-draft.schema.json`](setup-draft.schema.json) | Drafted; producer 006 (examples match its copy), 007 importer not built |
 
 The specifications name `config/grants.schema.json` and `portal/schema/` for two
 of these. The drafts live here so that all consumers share one place; 003 may

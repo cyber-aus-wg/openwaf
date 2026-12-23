@@ -20,6 +20,7 @@ the same examples. Base deployment name: `fixture-a`.
 | Valid and invalid policy | 002 | 001, 003, 004, 005 | Valid bundle is accepted with its digest | Invalid bundle is rejected and the active policy is unchanged |
 | Activation request and result | 001 | 004, 006 | One typed request, one consistent outcome | Stale, malformed or contradictory document |
 | Recovery set | 005 | All | Complete, aligned set restores with current revocations | Incomplete member or stale revocation list |
+| Setup draft | 006 | 007 | Typed draft with a matching content digest and last step is accepted | Secret, invalid host or port, unsupported challenge, repeated key, tampered content |
 
 ## Coverage of the planned fixture set
 

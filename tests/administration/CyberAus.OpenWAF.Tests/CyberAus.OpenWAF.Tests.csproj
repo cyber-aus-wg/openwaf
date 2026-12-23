@@ -15,5 +15,8 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
     <ProjectReference Include="../../../src/CyberAus.OpenWAF/CyberAus.OpenWAF.csproj" />
     <ProjectReference Include="../../../src/CyberAus.OpenWAF.Web/CyberAus.OpenWAF.Web.csproj" />
+    <ProjectReference Include="../../../src/CyberAus.OpenWAF.Services/CyberAus.OpenWAF.Services.csproj" />
+    <ProjectReference Include="../../../src/CyberAus.OpenWAF.Cli/CyberAus.OpenWAF.Cli.csproj" />
+    <ProjectReference Include="../../../src/CyberAus.OpenWAF.Telemetry/CyberAus.OpenWAF.Telemetry.csproj" />
   </ItemGroup>
 </Project>

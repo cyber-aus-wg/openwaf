@@ -3,7 +3,7 @@
 | Folder | Covers | Needs |
 | --- | --- | --- |
 | `us1/` | Two sites: identity, unknown hosts, forwarding headers, sessions, uploads, replay, outage, certificate replacement | Docker, OpenSSL |
-| `us2/` | Candidate refusals, eight-step marker case, shipped-rule denials, stale edits, exceptions, limits, rate, restart, composition policy | Docker, OpenSSL |
+| `us2/` | Candidate refusals, eight-step marker case, shipped-rule denials, stale edits, exceptions, limits, rate, restart, composition policy; `test_upstream.py` (staged Core Rule Set, read-only mount, gateway cannot write it), `test_limits_template.py` (limits template refused until filled) | Docker, OpenSSL |
 | `application/` | API and browser parity, direct origin against gateway; loaded by `us1/test_application.py` | Docker, OpenSSL |
 | `fixtures/` | Positive and negative static fixtures; `expected.json` states each outcome, checked by `us2/test_fixtures.py` | |
 | `regression/` | Legitimate corpus, go-ftw and k6 baseline (`run.py`, run by hand) | Docker, OpenSSL, go-ftw, k6, PyYAML |

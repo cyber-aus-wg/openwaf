@@ -1,0 +1,58 @@
+@namespace CyberAus.OpenWAF.Web.Components.Setup
+@using CyberAus.OpenWAF.Web.ViewModels.Setup
+
+<section class="setup-card" data-card="welcome" aria-labelledby="welcome-title">
+    <h1 id="welcome-title">Welcome to OpenWAF</h1>
+    <p class="setup-lead">Protect your first website.</p>
+    <p>Have the public name and internal server address ready.</p>
+
+    @foreach (var issue in Model.Errors)
+    {
+        <MudAlert Severity="Severity.Error" role="alert" data-code="@issue.Code" Class="mb-3">@issue.Message</MudAlert>
+    }
+
+    @if (Model.Mode == WelcomeMode.Resume)
+    {
+        <p class="setup-summary">@Model.ResumeSummary</p>
+    }
+
+    <div class="setup-actions">
+        @if (Model.IsEnabled("start"))
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="setup-action" OnClick="@(() => Act("start"))">Get started →</MudButton>
+        }
+        @if (Model.IsEnabled("resume"))
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="setup-action" OnClick="@(() => Act("resume"))">Resume setup</MudButton>
+        }
+        @if (Model.IsEnabled("startAgain"))
+        {
+            <MudButton Variant="Variant.Outlined" Class="setup-action" OnClick="@(() => confirming = true)">Start again…</MudButton>
+        }
+        @if (Model.IsEnabled("guide"))
+        {
+            <MudButton Variant="Variant.Text" Class="setup-action" Href="docs/getting-started/" Target="_self">Setup guide</MudButton>
+        }
+    </div>
+
+    @if (confirming && Model.StartAgainConfirmationRequired)
+    {
+        <div class="setup-confirm" role="group" aria-label="Confirm start again">
+            <p>Starting again discards only the unsaved draft. It cannot reset an active site, regenerate keys or reopen enrolment.</p>
+            <div class="setup-actions">
+                <MudButton Variant="Variant.Filled" Color="Color.Error" Class="setup-action" OnClick="@(() => Act("startAgain"))">Discard draft and start again</MudButton>
+                <MudButton Variant="Variant.Outlined" Class="setup-action" OnClick="@(() => confirming = false)">Keep draft</MudButton>
+            </div>
+        </div>
+    }
+</section>
+
+@code {
+    private bool confirming;
+
+    [Parameter, EditorRequired] public WelcomeViewModel Model { get; set; } = null!;
+
+    [Parameter] public EventCallback<string> OnAction { get; set; }
+
+    private Task Act(string id) => OnAction.InvokeAsync(id);
+}

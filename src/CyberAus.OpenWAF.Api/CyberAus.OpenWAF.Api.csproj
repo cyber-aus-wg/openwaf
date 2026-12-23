@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Feature 006: the private configuration API (/api/setup). Hosted by the management service, never by the browser. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../CyberAus.OpenWAF/CyberAus.OpenWAF.csproj" />
+  </ItemGroup>
+</Project>
