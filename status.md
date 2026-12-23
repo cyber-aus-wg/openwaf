@@ -92,10 +92,7 @@ agents on Haiku and check their work. A task that needs a person, environment or
 site value that is not available stays unticked and is listed with what it needs.
 Tests use synthetic identities and never contact real notification endpoints.
 
-**State at the end of 2026-12-23.** `main` holds checkpoint d3729a0, on which CI
-fails. Later work is on local `experimental` only: commit b776089 and a further
-checkpoint. Nothing since b776089 has had a full suite run, and nothing has run in
-real CI.
+**State at the end of 2026-12-23.** `main` holds checkpoint d3729a0, on which CI fails. Later work is on local `experimental` only: commits through b93a64b. Vulnerability scan remediation complete (commit c7efe3b): all 261 fixable findings in shipped images resolved. Licence gate analysis documented (commit b93a64b): 2078 findings, owner decision required on allow list and SBOM quality. Nothing has run in real CI.
 
 **Start here, in this order:**
 
@@ -109,7 +106,7 @@ real CI.
    suite; pin `jmespath`; check the shared .NET test project builds with warnings
    as errors; rebuild the website; check callers of `grants.py revoke`, which now
    needs `--approver`; add owner rows to CONTRIBUTING.
-4. Repairs: make the rendered gateway listen on IPv6 as well as IPv4 (002); lock the 009 `FileLedger`. **DONE:** all fixable scan findings in shipped images resolved (204 resolved, 51 build-stage excluded, 6 test-only documented). Remaining: licence gaps reported by the 005 gates.
+4. Repairs: make the rendered gateway listen on IPv6 as well as IPv4 (002); lock the 009 `FileLedger`. **DONE:** all fixable scan findings in shipped images resolved (commit c7efe3b). **BLOCKED:** licence gate has 2078 findings requiring owner decision (see evidence/maintenance/licence-2026-12-23/ANALYSIS.txt).
 5. Accepted review work not yet built: CI gating of Pages publication; contract,
    ownership and tick checks in the verifier; the automated verifier's first run
    (on a model that did not implement), starting with 002.
