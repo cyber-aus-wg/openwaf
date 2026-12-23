@@ -33,3 +33,4 @@ or `repo`, what changed, and where the evidence is.
 - 005 · Added patch deadlines, signed release selection, recoverable activation, restic recovery and promotion gates on fixtures; release manifest gained ordering, expiry, recovery, licence and evidence fields.
 - repo · `AGENTS.md` now requires every fixable vulnerability to be fixed. `tools/test.sh` runs all new suites.
 - 2026-12-23 · repo: repaired all fixable vulnerability findings in shipped images (rebuilt Authelia, Prometheus and the Grafana data source; upgraded nginx packages; Grafana 13.4.1; pip removed from the exporter); added tools/build-images.sh and OPENWAF_*_IMAGE variables; rescan shows 0 fixable in shipped images. CI enables the containerd image store. Committed to main at the owner's request before independent verification.
+- 2026-12-23 · repo: enabled GitHub private vulnerability reporting, added SECURITY.md and linked it from the website's About page.

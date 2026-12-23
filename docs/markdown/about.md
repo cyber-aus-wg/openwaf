@@ -28,4 +28,4 @@ Start with the [OpenWAF repository](https://github.com/cyber-aus-wg/openwaf), th
 
 OpenWAF is under the [MIT licence](https://github.com/cyber-aus-wg/openwaf/blob/main/LICENSE). It is made by volunteers and provided as is, with no warranty and no support commitment; read the [disclaimer](https://github.com/cyber-aus-wg/openwaf/blob/main/DISCLAIMER.md).
 
-**Reporting a security problem.** No private reporting channel is published yet. Do not put sensitive details in a public issue or in the LinkedIn group.
+**Reporting a security problem.** [Report it privately on GitHub](https://github.com/cyber-aus-wg/openwaf/security/advisories/new) (you need a GitHub account). Do not put sensitive details in a public issue or in the LinkedIn group.
