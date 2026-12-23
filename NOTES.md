@@ -182,3 +182,10 @@ is now available for those tasks to use.
 - Blocked tasks in every feature are unchanged: stale 004 container, owner decisions on the rollback gate and the ?state= contract, independent reviewers, Windows hosts, site owners.
 - `.specify/feature.json` was left pointing at different features by several agents; it has been reset to `specs/001-appliance`.
 - The 005 recovery suite was run directly, not through `tools/test.sh`, because its `each()` helper masks failures (handoff 005). Registering it is a shared-file change for the coordinator.
+
+## 2026-12-23 · owner decisions recorded (user answers)
+
+- **tools/test.sh**: approved. Consolidation runs all eleven folders and reports failure at the end; monitoring runs with the repository `.venv` on its path. The consolidation suite is red until 007 renders Standard and Full and 005 and 008 install the 15-minute and 6-hour timers (009 variants and schedule).
+- **Stale container openwaf-004-us3-53eac6-logging-1**: per-container reporting. The images source stays marked failed, and other images are still recorded. The stale container is not removed.
+- **001 T021 rollback gate**: use the inventory snapshot saved at admission of the predecessor release. Revert refuses if it is missing or blocked.
+- **006 T048 ?state=**: a test-host seam only; the production build ignores it.

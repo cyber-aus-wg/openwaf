@@ -31,14 +31,14 @@ suite() {
         branding)   python3 -m unittest discover -s tests/administration -p 'test_*contrast.py' ;;
         gateway)    python3 -m unittest discover -s tests/protection/packaged -p 'test_*.py' ;;
         protection) each tests/protection/{us1,us2} ;;
-        monitoring) each tests/monitoring/{us1,us2,us3,delivery} ;;
+        monitoring) if [ -d .venv/bin ]; then PATH="$PWD/.venv/bin:$PATH" each tests/monitoring/{us1,us2,us3,delivery}; else each tests/monitoring/{us1,us2,us3,delivery}; fi ;;
         maintenance) each tests/maintenance/{us1,us2,us3,activation} tests/release ;;
         administration) bash tests/administration/run.sh ;;
         website)    each tests/administration/website ;;
         wizard)     tests/006-wizard/run.sh || return 1
                     tests/006-wizard/run-browser.sh ;;
         rules)      python3 -m unittest discover -s tests/maintenance/rule_updates -p 'test_*.py' ;;
-        consolidation) for d in baseline fixtures inventory publish context layers gateway; do python3 -m unittest discover -s "tests/consolidation/$d" -p 'test_*.py' || return 1; done ;;
+        consolidation) local crc=0; for d in baseline fixtures inventory publish context layers gateway hardening equivalence variants schedule assurance; do python3 -m unittest discover -s "tests/consolidation/$d" -p 'test_*.py' || crc=1; done; return $crc ;;
         docker)     python3 -m unittest discover -s tests/007-docker -p 'test_*.py' ;;
         verification) python3 -m unittest discover -s tests/verification -p 'test_*.py' ;;
         *)          echo "unknown suite: $1" >&2; return 2 ;;
