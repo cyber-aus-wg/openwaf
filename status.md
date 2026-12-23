@@ -109,8 +109,7 @@ real CI.
    suite; pin `jmespath`; check the shared .NET test project builds with warnings
    as errors; rebuild the website; check callers of `grants.py revoke`, which now
    needs `--approver`; add owner rows to CONTRIBUTING.
-4. Repairs: make the rendered gateway listen on IPv6 as well as IPv4 (002); lock the 009 `FileLedger`; 261 fixable scan findings and the licence
-   gaps reported by the 005 gates.
+4. Repairs: make the rendered gateway listen on IPv6 as well as IPv4 (002); lock the 009 `FileLedger`. **DONE:** all fixable scan findings in shipped images resolved (204 resolved, 51 build-stage excluded, 6 test-only documented). Remaining: licence gaps reported by the 005 gates.
 5. Accepted review work not yet built: CI gating of Pages publication; contract,
    ownership and tick checks in the verifier; the automated verifier's first run
    (on a model that did not implement), starting with 002.
