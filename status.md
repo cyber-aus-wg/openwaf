@@ -33,7 +33,7 @@ Last updated: 2026-12-23
 | 006 | 40 of 62 | [handoff-006](specs/006-wizard/handoff-006.md) | US1 and US2 cards built and tested with fake clients, not connected to navigation or a real API; T040 needs an independent run; US3 and US4 wait for the activation contract and draft schemas |
 | 007 | 4 of 39 | [handoff-007](specs/007-docker/handoff-007.md) | In progress: Core proof, origin identity and one restart window pass on a development host; Monitored renders; Standard and Full need compose services for the 006 API, portal and 005 coordination; IPv6 blocked on the Docker daemon |
 | 008 | 9 of 56 | [handoff-008](specs/008-rule-updates/handoff-008.md) | In progress: fixtures, contract validator, selection and scheduler on fixtures; 1, 0, 1 baseline run on the 002 rig; T006, T008 and T010 wait for work-order reconciliation |
-| 009 | 10 of 62 | [handoff-009](specs/009-consolidation/handoff-009.md) | In progress: preflight done; baseline partly evidenced; inventory and runtime-only assembly under way; Alpine gateway candidate built and qualified (T016 GREEN); platform list and budgets not agreed |
+| 009 | 14 of 62 | [handoff-009](specs/009-consolidation/handoff-009.md) | In progress: preflight done; baseline partly evidenced; inventory and runtime-only assembly under way; Alpine gateway candidate built and qualified (T016 GREEN); hardening validation complete (T017-T018); equivalence testing infrastructure complete (T019-T020); platform list and budgets not agreed |
 
 ## Current activity
 
