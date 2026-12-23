@@ -2,8 +2,8 @@
   "generatedBy": "tools/release/inventory.py",
   "targets": [
     {
-      "name": "alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf",
-      "ref": "alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf"
+      "name": "alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e",
+      "ref": "alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e"
     },
     {
       "name": "debian:13-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979",
@@ -86,7 +86,7 @@
     "${OPENWAF_MANAGEMENT_IMAGE:?release image reference}",
     "${OPENWAF_PROMETHEUS_IMAGE:?release image reference}",
     "${OPENWAF_RSYSLOG_IMAGE:?release image reference}",
-    "alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf",
+    "alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e",
     "debian:13-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979",
     "ghcr.io/coreruleset/modsecurity-crs@sha256:f53985c6fe56a4fc93abd6cb3c4f0753b5c8c9c469445b72dbf50c7f26195ad1",
     "golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa",
@@ -132,7 +132,7 @@
     "${OPENWAF_RSYSLOG_IMAGE:?release image reference}": [
       "deploy/monitoring/compose.yaml:9"
     ],
-    "alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf": [
+    "alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e": [
       "deploy/management/images/authelia/Dockerfile:41"
     ],
     "debian:13-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979": [
