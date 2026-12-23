@@ -142,3 +142,16 @@ a production-ready solution that would take significant effort to replicate from
 
 **Next steps**: T017-T021 (hardening, equivalence testing) remain open. The Alpine candidate
 is now available for those tasks to use.
+
+## 2026-12-23 · 001 · Inventory collector on the development host
+
+`tools/inventory/collect.py` ran for real on the development host (not the test VM): dpkg and kernel sources succeed. The images source fails on every run because a running container from the 004 test stack (`openwaf-004-us3-53eac6-logging-1`) refers to an image ID the daemon no longer holds, so `docker image inspect` fails. Fail-closed behaviour is correct, but one stale container removes the whole image source. Decision for the 001 owner: report per-container failures instead, or require a clean stack before inventory runs. Evidence: `evidence/fixture-a/001-t016/run-notes.txt`.
+
+## 2026-12-23 · implement pass findings
+
+- **006 browser card suite is intermittent**: `run-browser.sh` failed 2 of 57, then 1 of 57 in a rerun, each time with "Card did not render within 60 seconds" (`tests/006-wizard/evidence/006-t046-official-*.log`). T046 stays open until one full run passes; fix the cause, do not raise the timeout.
+- **004 monitoring suite needs jmespath**: without it us3 skips one check and `tools/test.sh monitoring` exits 1. With `jmespath==1.0.1` from `tests/requirements.txt` on PATH it exits 0 (`evidence/monitoring/monitoring-suite-2026-12-23-run4-pinned-jmespath*`).
+- **007 IPv6 conflict**: the docker suite (27 tests, 812 s) passed including the `::1` restart-window classes, which contradicts the recorded "IPv6 blocked on the Docker daemon". Resolve which is true before claiming either.
+- **009 new test folders are not registered**: `tools/test.sh consolidation` does not list `tests/consolidation/variants`, `schedule` or `assurance`, so they run only by direct invocation. Registering them touches a shared file; the parent must decide.
+- **Lock file drift**: a local .NET build added `Microsoft.DotNet.HotReload.WebAssembly.Browser` to `src/CyberAus.OpenWAF.Web/packages.lock.json`. Reverted; it will return on the next build that restores this lock file. Pin or exclude it.
+- **Stale 004 container** (from the T016 run): still present and still breaks the 001 images collector; owner decision still open.

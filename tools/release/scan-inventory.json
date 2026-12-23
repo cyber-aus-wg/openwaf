@@ -10,6 +10,10 @@
       "ref": "debian:13-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979"
     },
     {
+      "name": "ghcr.io/coreruleset/modsecurity-crs:4.25-nginx-alpine-lts@sha256:a382a12313fd81319d83d15450288828a21ef62bfd5247d44a9f9d622a7f1c44",
+      "ref": "ghcr.io/coreruleset/modsecurity-crs:4.25-nginx-alpine-lts@sha256:a382a12313fd81319d83d15450288828a21ef62bfd5247d44a9f9d622a7f1c44"
+    },
+    {
       "name": "ghcr.io/coreruleset/modsecurity-crs@sha256:f53985c6fe56a4fc93abd6cb3c4f0753b5c8c9c469445b72dbf50c7f26195ad1",
       "ref": "ghcr.io/coreruleset/modsecurity-crs@sha256:f53985c6fe56a4fc93abd6cb3c4f0753b5c8c9c469445b72dbf50c7f26195ad1"
     },
@@ -88,6 +92,7 @@
     "${OPENWAF_RSYSLOG_IMAGE:?release image reference}",
     "alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e",
     "debian:13-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979",
+    "ghcr.io/coreruleset/modsecurity-crs:4.25-nginx-alpine-lts@sha256:a382a12313fd81319d83d15450288828a21ef62bfd5247d44a9f9d622a7f1c44",
     "ghcr.io/coreruleset/modsecurity-crs@sha256:f53985c6fe56a4fc93abd6cb3c4f0753b5c8c9c469445b72dbf50c7f26195ad1",
     "golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa",
     "grafana/grafana:13.4.1-distroless-slim@sha256:abde81c094a37378d47156f47adf24136474622a7797bf5a18bf4aaf9d1b40c2",
@@ -137,6 +142,9 @@
     ],
     "debian:13-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979": [
       "deploy/monitoring/rsyslog/Dockerfile:2"
+    ],
+    "ghcr.io/coreruleset/modsecurity-crs:4.25-nginx-alpine-lts@sha256:a382a12313fd81319d83d15450288828a21ef62bfd5247d44a9f9d622a7f1c44": [
+      "deploy/gateway/images/alpine/Dockerfile:5"
     ],
     "ghcr.io/coreruleset/modsecurity-crs@sha256:f53985c6fe56a4fc93abd6cb3c4f0753b5c8c9c469445b72dbf50c7f26195ad1": [
       "deploy/gateway/compose.yaml:5",

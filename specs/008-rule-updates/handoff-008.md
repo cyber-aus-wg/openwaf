@@ -1,8 +1,10 @@
 # 008 · Rule updates · Handoff
 
-**Last updated**: 2026-12-23 (session 2) · **Branch**: experimental · **Revision**: uncommitted (on d3729a0 and later checkpoints)
+**Last updated**: 2026-12-23 (session 3) · **Branch**: experimental · **Revision**: uncommitted (on d3729a0 and later checkpoints)
 
 ## Stopping point
+
+Session 3 (2026-12-23, delegated brief) continued from T020. Ticked T020 (RED recorded). Added the replica gate `tools/maintenance/rule_updates/replica.py` and `tests/maintenance/rule_updates/test_replica.py`; the gate tests pass GREEN, but T021 stays unticked because no real replica run has happened (see Session 3 tests). Nothing was committed; the coordinator commits.
 
 Session 2 (2026-12-23, brief from the coordinating session) continued from T011. Ticked this session: T012 (RED), T014 (RED), T016 (RED). Worked to GREEN but left unticked, because the work-order reconciliation is incomplete: T013, T015, T017. Reconciliation done and left unticked: T006, T008, T010 (details under "Control reconciliation"). T011 was run and its observed result recorded, but it is not ticked because it needs an independent verifier. T018 to T019 are blocked (see Blockers). Nothing outbound is enabled; the production signer fingerprint is not recorded anywhere; tests generate OpenPGP keys in a temporary home at run time.
 
@@ -11,7 +13,7 @@ Session 1 (earlier, same date): T001 to T010 worked; T003, T004, T005, T007, T00
 ## Next action
 
 1. Blocked on people or other features, in this order: (a) the production signer fingerprint and rollover record, a person's check from two channels (review.md H-13 input 2); (b) the 005 approval delivery path and its candidate-approval schema, which are not in 008's paths (H-13 input 4; `schemas/` and `tools/contracts.py` are shared); (c) a read-only policy mount for upstream rules through 001 and 002 with a negative write test (H-13 input 10; the gateway still reads rules from `/opt/owasp-crs` in the image, and 002 now has `/opt/openwaf/upstream`, not yet used by 008); (d) the notification destination (H-21, none by default).
-2. Unblocked but not started: T020 and T021 (replica and go-ftw, needs the 002 rig and a disposable Compose project named `openwaf-008-*`; the T004 harness is reusable). T022 needs an independent verifier.
+2. T021 is next and is open. The gate logic exists (T020 GREEN, session 3), but the real run is not done: start the 002 full configuration checks, a pinned go-ftw run (`~/.local/bin/go-ftw`, reuse `tests/protection/regression/run.py` read only) and independent application tests on a disposable Compose project named `openwaf-008-*` (the T004 harness is reusable), then feed the observed records to `replica.evaluate`. The independent application tests have no owner yet. T022 needs an independent verifier.
 3. Each GREEN left open needs the reconciliation named below before it can be ticked: T013 and T015 need EXE-10, ADM-11 and EXE-11 evidence from a host (001 and 003); T017 needs the pinned engine and the 002 order composed for real.
 4. Independent verification (T011, T022, T029, T042, T045) must be run by a verifier other than the implementing agent. Record the exact command and result in this handoff.
 
@@ -53,7 +55,8 @@ Full 008 runs at the end of this session: `python3 -m unittest discover -s tests
 | T015 | GREEN passed. Not ticked: ADM-11 and EXE-11 need host evidence (named test locations, approved and unapproved fixtures across profile and temporary folders), which needs 001 and 003 on a host | 001 and 003 host runs |
 | T017 | GREEN passed against the composition function. Not ticked: the pinned engine and the 002 order are not composed in the real renderer; ADM-12 is a credential-rotation case and does not apply | 002 renderer integration and the read-only upstream mount |
 | T018, T019 | Blocked. The approval path (005) and its candidate-approval schema are not in 008's paths, and `schemas/` is shared | 005 approval delivery path and schema (H-13 input 4), integration owner (Q10) |
-| T020, T021 | Not started. Needs a disposable replica through the 002 rig and go-ftw, and a Compose project named `openwaf-008-*` | Next after T019 |
+| T020 | RED ticked (session 3). Gate logic GREEN in `replica.py` | Real evidence for T021 |
+| T021 | Open. Gate logic exists; no real replica run yet | 002 full checks, pinned go-ftw, application tests on `openwaf-008-*` |
 | T022 | Not started. Independent verification of SC-008-02 | T020, T021, independent verifier |
 | T023 to T056 | Not started | Later in order; see Blockers for the inputs they need |
 
@@ -105,6 +108,17 @@ Checked against `specs/control-matrix.json` (work orders as written):
 | Full `rules` suite: `python3 -m unittest discover -s tests/maintenance/rule_updates -p 'test_*.py'` (includes the live Docker proof, project `openwaf-002-008-t004`, removed afterwards) | 79 OK, 14.7 s | `T-session2-rules-suite.txt` |
 
 Not re-run in session 2: the .NET `RuleUpdates` filter (session 1: 21 passed). No change was made to the .NET side in session 2.
+
+## Session 3 tests executed
+
+| Command or case | Result | Evidence |
+| --- | --- | --- |
+| `python3 -m unittest -v tests/maintenance/rule_updates/test_replica.py` before the gate (stub returns NOT_IMPLEMENTED) | 6 failed, 1 error. The positive control also failed, so the failures are not vacuous | `evidence/008-rule-updates/T020-red.txt` |
+| same, after the gate | 7 OK | `evidence/008-rule-updates/T020-green.txt` |
+| `python3 -m unittest discover -s tests/maintenance/rule_updates -p 'test_*.py'` | 86 OK, 13.9 s | `evidence/008-rule-updates/T-session3-rules-suite.txt` |
+| `python3 tools/verify_repository.py` | Passed, 0 errors, 0 pending inputs | `evidence/008-rule-updates/T-session3-verify.txt` |
+
+Session 3 decisions: an unsupported go-ftw case is disclosed under `unsupported` and does not refuse publication on its own (the test's positive control keeps it). This is a reading of "Disclose unsupported cases" and is not yet approved by the owner. A replica record that is missing or incomplete gives `EVIDENCE_MISSING`.
 
 ## Session 2 decisions
 

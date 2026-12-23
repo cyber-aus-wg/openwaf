@@ -1,6 +1,6 @@
 # 004 · Monitoring and incident response · Handoff
 
-**Last updated**: 2026-12-23 (session 3) · **Branch**: experimental · **Revision**: uncommitted
+**Last updated**: 2026-12-23 (session 4) · **Branch**: experimental · **Revision**: uncommitted
 
 ## Stopping point
 
@@ -19,16 +19,31 @@ images by digest, without rebuilding them.
 
 Nothing has run on the appliance.
 
+Session 4 (2026-12-23) re-ran the whole monitoring suite and found it green when the
+pinned test dependency `jmespath==1.0.1` (from `tests/requirements.txt`) is on the
+interpreter. The development host does not have it, and its Python is externally
+managed (PEP 668), so the suite fails at the us3 skip, as designed. No code or tests
+changed this session. No task was ticked: every open task still lacks evidence that
+its own check could produce (see Outstanding work).
+
+Session 4 also corrected two statements above: `sudo -n true` now succeeds on the
+development host (passwordless), and `delivery` is already listed in `tools/test.sh`
+(line 34). CI runs `tools/test.sh` with no arguments, so `monitoring` runs in CI, but
+no CI run has been observed for this feature.
+
 ## Next action
 
 1. 001 installs and schedules `adapter/activation.py`, `adapter/maintenance_jobs.py`,
    `adapter/access_grants.py` and `adapter/process_events.py` on the host (paths and
    inputs in [operations](../../docs/monitoring/operations.md); the audit rules file
    is an input to the process converter).
-2. 003 confirms the Grafana role groups (`openwaf-analyst`, `openwaf-monitoring-admin`)
-   and the Authelia OIDC client for Grafana. Until it does, the group-definition test
-   in `tests/monitoring/us3/test_policy.py` stays red and T015 stays open.
-3. Host audit (T024, T026) needs a Debian host with auditd: a sudo-capable operator.
+2. The Grafana role groups (`openwaf-analyst`, `openwaf-monitoring-admin`) are now defined
+   in `deploy/identity/groups.yml` (session 4: `test_the_mapped_groups_are_defined_by_the_identity_service`
+   passes). The Authelia OIDC client `grafana` is still absent from `deploy/identity/configuration.yml`;
+   003 must add it. Until then Grafana sign-in is untested and T015 stays open.
+3. Host audit (T024, T026) needs a Debian host with auditd. Run it on the disposable test VM
+   ([test VM](../../docs/test-vm.md), passwordless sudo inside the VM), not on the development
+   host, which has no auditd. Installing auditd there is a host change for the operator.
 4. Case observations (T008, T012, T017, T020, T023, T026, T029, T032) follow on an
    appliance; T006 and the event-schema changes below belong to the schemas owner.
 
@@ -73,7 +88,7 @@ Nothing has run on the appliance.
 | T005 | partial | The replay set (`fixtures/valid/producer.jsonl`) holds allow, deny, origin, authentication, privilege, process, execution, release and configuration records, with a canary in each prohibited field. `test_projection` checks them. Host process records now also come from the converter (synthetic). Not ticked: no failing-first record for these assertions, and no real auditd record |
 | T006 | partial | Fixtures for gateway, identity and activation results. Maintenance and access records are built in their tests by the real 005 and 003 writers, not stored as fixture files. Source-specific required fields in the shared schema not reviewed; the schema is not this feature's to edit |
 | T008, T012, T017 | open | All case observations, real gateway traffic, site targets |
-| T015 | partial, red | Role mapping evaluated with JMESPath and alert rules provisioned. Not met: the mapped groups `openwaf-analyst` and `openwaf-monitoring-admin` are defined by no 003 file (red test); no Authelia OIDC client for Grafana; Grafana sign-in untested; recipient receipt untested |
+| T015 | partial (no longer red since session 4) | Role mapping evaluated with JMESPath and alert rules provisioned. Session 4: the mapped groups are now in `deploy/identity/groups.yml` and the test passes. Not met: no Authelia OIDC client `grafana` in `deploy/identity/configuration.yml`; Grafana sign-in untested; recipient receipt untested |
 | T019, T022, T025, T028, T031 | site duties | Customer custodian and coordinator |
 | T020 | open | Collector-side tamper protection; `collector-reconciliation.json` |
 | T021 | partial | Grant approval, use, revocation, administrator and account changes are emitted by `access_grants.py`. Still open: policy version (events carry `activeRevision: "unrecorded"`), operator actor for revocations and membership changes (the records name none), use depends on 003 maintaining `lastUsedAt`, and the `tests/monitoring/audit/` path is not created. Not ticked |
@@ -170,6 +185,8 @@ See [developer notes](../../docs/monitoring/developer.md) and
 | 2026-12-23 | `tools/test.sh monitoring`, run 1 (before the digest fix) | us1 47 OK, us2 7 OK, us3 2 failed (composition policy: MUTABLE_IMAGE on tags; Grafana `database is locked (SQLITE_BUSY)` in a rule evaluation), delivery 3 OK | uncommitted | `evidence/monitoring/monitoring-suite-2026-12-23-run1-before-digest-fix.log` |
 | 2026-12-23 | `us3/test_alerts.py` after the digest fix | Passed 5 of 5 | uncommitted | `evidence/monitoring/us3-alerts-2026-12-23-run2.log` |
 | 2026-12-23 | `tools/test.sh monitoring`, run 2 | us1 47 OK, us2 7 OK, us3 12 with 1 failed (`test_the_mapped_groups_are_defined_by_the_identity_service`, a real gap) and 1 skipped (jmespath absent from the host), delivery 3 OK | uncommitted | `evidence/monitoring/monitoring-suite-2026-12-23-run2.log` |
+| 2026-12-23 (session 4) | `tools/test.sh monitoring`, run 3, host Python (no jmespath) | us1 47 OK, us2 7 OK, us3 12 OK with 1 skipped (jmespath), delivery 3 OK; the script exits 1 because skipped checks are failures | uncommitted | `evidence/monitoring/monitoring-suite-2026-12-23-run3.log` |
+| 2026-12-23 (session 4) | `tools/test.sh monitoring`, run 4, `PATH` prefixed by a scratch venv with `tests/requirements.txt` installed (`jmespath` 1.0.1) | us1 47 OK, us2 7 OK (saturation missing 848 = discarded 848 in run 3's us2 output), us3 12 OK with no skip, delivery 3 OK; exit 0 | uncommitted | `evidence/monitoring/monitoring-suite-2026-12-23-run4-pinned-jmespath.log` |
 
 The us2 and us3 runs preceded a rename of the synthetic canary string, which only
 us1 asserts on.
@@ -194,8 +211,11 @@ us1 asserts on.
   creation time stayed the same. Another agent or the build helper is the likely cause;
   not confirmed. The rig now reads the digest at each call.
 - jmespath is not installed on the host. `test_the_mapped_roles_follow_the_groups` is
-  skipped until it is installed; the run with a downloaded wheel is recorded above. The
-  wheel is not pinned or vendored.
+  skipped until it is installed, and the suite exits 1 on a skip. Session 4 ran the suite
+  green with `jmespath==1.0.1` from `tests/requirements.txt` in a scratch venv (run 4).
+  The host install is not done: its Python is externally managed, and installing a
+  package on the development host is outside this feature's remit. The environment that
+  runs `tools/test.sh monitoring` must install `tests/requirements.txt`.
 - Process events cannot be produced on the host yet (no auditd, no sudo). The converter
   takes synthetic audit output only.
 

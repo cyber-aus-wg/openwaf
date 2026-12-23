@@ -116,3 +116,7 @@ Evidence: `evidence/009-consolidation/gateway/t016-build-and-test.txt`
 - `deploy/gateway/images/alpine/Dockerfile`: Thin wrapper around upstream image pinned by digest
 - `specs/009-consolidation/tasks.md`: Ticked T016
 - `specs/009-consolidation/handoff-009.md`: Updated T016 status and Alpine selection
+
+**2026-12-23 · 001 · T016 partial evidence**: real collector run on the development host; dpkg and kernel ok, images source failed on a stale 004 test container. Evidence in `evidence/fixture-a/001-t016/`. T016 and T018 unticked.
+
+**2026-12-23 · implement pass (nine feature agents, coordinator-checked)**: 008 T020 ticked (RED: replica gate tests fail against stub; GREEN after gate). 009 T031, T044 and T049 ticked (RED tests, expected failures recorded); T045 and T050 partial (GREEN open). 005 committed scan inventory regenerated for the new modsecurity-crs reference (`tools/release/inventory.py --check` exit 0; `tests/release` 76 OK). 001 T024 partial: manifest diff implemented with 12 tests (`tests/appliance/us3/test_manifest.py`). 001 T018 was ticked by an agent and reverted by the coordinator: its text requires Syft and scheduling, neither present. Status rows corrected: 007 6 of 39 (was 4), 008 10 of 56, 009 17 of 62.

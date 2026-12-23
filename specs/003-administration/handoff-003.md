@@ -178,3 +178,23 @@ the `identity-state` volume, which holds enrolments.
 The first `grants.py reconcile` removes the administrator group from anyone
 without a current grant: record the grants first. To stop using it, stop `watch`
 and set groups in the user file by hand.
+
+## Delegated run, 2026-12-23 (no task ticked)
+
+Re-ran the non-live suites on the current tree. Nothing new was built and no
+task was ticked, because every open task still needs output from another
+feature (001 installed profile, 002 running origin, 005 release, 006 call
+sites), a site owner, an independent operator or an external provider.
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `python3 -m unittest discover -s tests/administration/{us1,us2,us3,access-coverage}` | Passed (22, 12, 10, 6) | `evidence/003-administration/2026-12-23/session-unittest.log` |
+| `dotnet test tests/administration/CyberAus.OpenWAF.Tests` | Passed (254 of 254) | console |
+
+Not run in this run: the live `access` suite (`rig.py`, Docker Compose) and the
+browser suite (Chromium on the live stack). Their earlier results stand as
+recorded above and are not re-verified here.
+
+Stopping point: unchanged from the section above. Next action: the 001 host
+service installs `deploy/management/compose.yaml` and supervises `grants.py
+watch`; then T007 and T008 can run on the installed profile.

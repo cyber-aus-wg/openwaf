@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0.0",
+  "note": "Synthetic durable state. A scheduled rule refresh and a manual action overlap on one operation identifier, the job is terminated and the host restarts. Identifiers are test-only.",
+  "operations": [
+    {"operationId": "op-rules-0001", "kind": "rules-update", "origin": "schedule", "state": "running", "effectiveUpdates": 0},
+    {"operationId": "op-rules-0001", "kind": "rules-update", "origin": "manual", "state": "requested", "effectiveUpdates": 0}
+  ],
+  "terminatedAt": "2026-12-23T10:02:00Z",
+  "hostRestartAt": "2026-12-23T10:03:00Z",
+  "expected": {"effectiveUpdates": 1, "retryAfterReconcile": true, "cadence": {"policyAvailabilityMinutes": 15, "catalogueRefreshHours": 6}}
+}

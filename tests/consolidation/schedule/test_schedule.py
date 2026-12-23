@@ -1,0 +1,91 @@
+"""Scheduled maintenance tests (FR-009-11, CON-11; T031 RED, T032 GREEN).
+
+Expected result: durable state is reconciled before retry, one effective update
+is made, the 005 policy availability (15 minutes) and 008 catalogue refresh
+(6 hours) cadence is preserved, and no extra resident scheduler, host socket or
+public port is added.
+
+The host timers are read from deploy/debian/systemd; compose fragments are read
+from deploy/. Nothing is edited.
+"""
+import configparser
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / "tools" / "consolidation"))
+import schedule  # noqa: E402
+
+SYSTEMD = ROOT / "deploy" / "debian" / "systemd"
+OVERLAP = json.loads((HERE / "fixtures" / "overlap.json").read_text())
+
+
+def timers():
+    result = {}
+    for path in sorted(SYSTEMD.glob("*.timer")):
+        parser = configparser.ConfigParser(strict=False)
+        parser.optionxform = str
+        parser.read(path)
+        result[path.name] = dict(parser["Timer"]) if parser.has_section("Timer") else {}
+    return result
+
+
+def service_exec(name):
+    parser = configparser.ConfigParser(strict=False)
+    parser.optionxform = str
+    parser.read(SYSTEMD / name)
+    return parser["Service"].get("ExecStart", "") if parser.has_section("Service") else ""
+
+
+class CadenceTests(unittest.TestCase):
+    """Cadence from the 009 plan: policy availability every 15 minutes and the 008
+    catalogue refresh every six hours."""
+
+    def test_policy_availability_runs_every_fifteen_minutes(self):
+        intervals = [t.get("OnUnitActiveSec") for t in timers().values()]
+        self.assertIn("15min", intervals,
+                      "no host timer keeps 005 policy availability at a 15-minute cadence")
+
+    def test_catalogue_refresh_runs_every_six_hours(self):
+        refresh = [name for name, t in timers().items()
+                   if t.get("OnUnitActiveSec") in ("6h", "6hour", "6hours")
+                   or "rule" in service_exec(name.replace(".timer", ".service")).lower()]
+        self.assertTrue(refresh, "no host timer runs the 008 catalogue refresh every six hours")
+
+    def test_every_responsibility_has_one_scheduler(self):
+        execs = [service_exec(name.replace(".timer", ".service")) for name in timers()]
+        targets = [re.sub(r"\s+\S+$", "", e) for e in execs if e]
+        self.assertEqual(len(targets), len(set(targets)), "two timers drive the same job")
+
+
+class NoExtraAuthorityTests(unittest.TestCase):
+    """No resident scheduler container, host socket or extra public port in the 001 and 007 fragments."""
+
+    def test_no_host_socket_mount_in_service_fragments(self):
+        for path in sorted((ROOT / "deploy").glob("**/compose*.yaml")):
+            self.assertNotIn("docker.sock", path.read_text(), path.name)
+
+    def test_no_scheduler_service_in_service_fragments(self):
+        for path in sorted((ROOT / "deploy").glob("**/compose*.yaml")):
+            self.assertNotRegex(path.read_text(), r"(?m)^\s{2}(cron|scheduler|timer)\w*:", path.name)
+
+
+class OverlapReconciliationTests(unittest.TestCase):
+    """Overlap, termination and restart must yield one effective update and a safe retry."""
+
+    def test_overlap_yields_one_effective_update(self):
+        result = schedule.reconcile(OVERLAP["operations"], OVERLAP["terminatedAt"], OVERLAP["hostRestartAt"])
+        self.assertEqual(OVERLAP["expected"]["effectiveUpdates"], result["effectiveUpdates"])
+
+    def test_retry_waits_for_reconciliation(self):
+        result = schedule.reconcile(OVERLAP["operations"], OVERLAP["terminatedAt"], OVERLAP["hostRestartAt"])
+        self.assertEqual(OVERLAP["expected"]["retryAfterReconcile"], result["retryAllowed"])
+
+
+if __name__ == "__main__":
+    unittest.main()

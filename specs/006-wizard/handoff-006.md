@@ -60,6 +60,23 @@ Not started: T047 to T053 (Playwright sequencing, Razor wiring, responsive and t
 
 `tests/006-wizard/run.sh` now also runs `tests/006-wizard/api/CyberAus.OpenWAF.Api.Tests`.
 
+## Session 3 (2026-12-23, Haiku delegated run): checkpoint
+
+Shared build is now clean (CA1416 fixed in the 2026-12-23 pass), so the official suites run without the scratch project.
+
+| Task | State | Evidence and reason |
+| --- | --- | --- |
+| T046 | Open | Official runs: `tests/006-wizard/run.sh` 167 of 167 admin setup cases and 12 of 12 API cases passed (`evidence/006-t046-official-run.log`); `SetupViewModelTests` 9 of 9 passed. Browser card suite is NOT consistently green: run 1 failed 2 cases and run 2 failed 1 case, all `Card did not render within 60 seconds` (`verification/refused`, `verification/pending`, `welcome/new` at 390 px). Runs 1 to 3 today are in `evidence/006-t046-official-browser*.log`. T046 requires green results for all eight cards, so it stays open until a clean browser run is recorded. Cause not diagnosed: cards render in a fresh context each time; the 60 s timeout is hit, not a slow pass. Do not raise the timeout to pass |
+| T047 | Open (RED recorded) | `browser/SetupSequenceTests.cs` added: timeline of eight cards in order at `/setup`, and browser Back from Administrator to Welcome. Both fail on the missing page (`evidence/006-t047-red.log`: "element(s) not found" and a 30 s timeout). Only two of the four cases in WIZ-12 are written (no hostname change after verification, no reopen during activation, no add-website case yet), so the task is not ticked |
+
+Not changed this session: T001 (no recorded owner approval of the registration was found in this checkout), T040, T042, T044 and T045 (need an independent run, 001 restore and real activation, and the 003 session), T048 to T053 (wait for T047 and T046), T054 to T062 (integration and release).
+
+## Next action (session 3)
+
+1. Diagnose the card render timeouts in the browser suite (capture console errors and page errors from the failing context, then fix the cause). Rerun `tests/006-wizard/run-browser.sh` until one full run is green, then tick T046.
+2. Complete the WIZ-12 red cases in `SetupSequenceTests.cs` (hostname change after verification, reopen during activation, add another website) and record the red log.
+3. An independent agent re-runs the commands in "Tests executed" to tick T040.
+
 ## Next action
 
 1. When the shared build is clean, run `tests/006-wizard/run.sh` and the administration suite, then tick T046 with

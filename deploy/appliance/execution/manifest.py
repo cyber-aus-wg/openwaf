@@ -4,6 +4,7 @@
     manifest.py build RELEASE PATH...           manifest on stdout
     manifest.py sign MANIFEST PRIVATE_KEY       signature (hex) on stdout
     manifest.py trust MANIFEST SIGNATURE KEY    fapolicyd trust lines on stdout
+    manifest.py diff BEFORE AFTER               added, removed and changed paths (JSON)
 
 Trust lines are produced only from a manifest whose Ed25519 signature verifies
 and whose files still have the signed size and SHA-256.
@@ -77,6 +78,15 @@ def trust_lines(document, signature, public_key):
     return lines
 
 
+def diff(before, after):
+    """Compare two signed file manifests by path: files added, removed or with a new size or digest."""
+    old = {item["path"]: item for item in before["files"]}
+    new = {item["path"]: item for item in after["files"]}
+    return {"added": sorted(set(new) - set(old)),
+            "removed": sorted(set(old) - set(new)),
+            "changed": sorted(p for p in set(old) & set(new) if old[p] != new[p])}
+
+
 def review(locations, observations, now):
     """Verdict per location: verified, failed, unreceived, overdue or unverified."""
     moment = datetime.strptime(now, STAMP)
@@ -104,6 +114,9 @@ def main(argv):
             print(json.dumps(build(argv[1], argv[2:], stamp), indent=2))
         elif argv[0] == "sign":
             print(sign(json.loads(Path(argv[1]).read_text()), argv[2]))
+        elif argv[0] == "diff":
+            before, after = (json.loads(Path(path).read_text()) for path in argv[1:3])
+            print(json.dumps(diff(before, after), indent=2))
         elif argv[0] == "trust":
             document = json.loads(Path(argv[1]).read_text())
             print("\n".join(trust_lines(document, Path(argv[2]).read_text(), argv[3])))

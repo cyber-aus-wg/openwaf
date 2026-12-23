@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "1.0.0",
+  "note": "Synthetic decisions and evidence. Owners, identifiers and digests are test-only and do not describe a real site. Baseline: D-STALE-03 carries stale scan data and D-PATCH-04 is unpatched; the other decisions are valid until a test injects a fault.",
+  "now": "2026-12-23T12:00:00Z",
+  "release": {
+    "gatewayDigest": "sha256:aaaa000000000000000000000000000000000000000000000000000000000001",
+    "ruleDigest": "sha256:bbbb000000000000000000000000000000000000000000000000000000000002"
+  },
+  "decisions": [
+    {
+      "id": "D-ENDPOINT-01",
+      "owner": "test-owner-endpoint",
+      "originalDeadline": "2027-01-31T00:00:00Z",
+      "finding": "EP-PATCH-7",
+      "component": "host-kernel",
+      "evidence": {
+        "endpointReport": "present",
+        "scanDigest": "sha256:cccc000000000000000000000000000000000000000000000000000000000003",
+        "scanAt": "2026-12-23T09:00:00Z",
+        "releaseDigest": "sha256:aaaa000000000000000000000000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "D-DIGEST-02",
+      "owner": "test-owner-release",
+      "originalDeadline": "2027-02-28T00:00:00Z",
+      "finding": "IMG-VULN-3",
+      "component": "gateway",
+      "evidence": {
+        "endpointReport": "not-applicable",
+        "scanDigest": "sha256:cccc000000000000000000000000000000000000000000000000000000000003",
+        "scanAt": "2026-12-23T08:00:00Z",
+        "releaseDigest": "sha256:aaaa000000000000000000000000000000000000000000000000000000000001",
+        "scannedDigest": "sha256:aaaa000000000000000000000000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "D-STALE-03",
+      "owner": "test-owner-release",
+      "originalDeadline": "2027-03-31T00:00:00Z",
+      "finding": "IMG-VULN-4",
+      "component": "gateway",
+      "evidence": {
+        "endpointReport": "not-applicable",
+        "scanDigest": "sha256:cccc000000000000000000000000000000000000000000000000000000000004",
+        "scanAt": "2026-11-01T08:00:00Z",
+        "releaseDigest": "sha256:aaaa000000000000000000000000000000000000000000000000000000000001",
+        "scannedDigest": "sha256:aaaa000000000000000000000000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "id": "D-PATCH-04",
+      "owner": "test-owner-app",
+      "originalDeadline": "2027-01-15T00:00:00Z",
+      "finding": "APP-PATCH-22",
+      "component": "application-library",
+      "evidence": {
+        "endpointReport": "not-applicable",
+        "scanDigest": "sha256:cccc000000000000000000000000000000000000000000000000000000000003",
+        "scanAt": "2026-12-23T08:00:00Z",
+        "releaseDigest": "sha256:aaaa000000000000000000000000000000000000000000000000000000000001",
+        "scannedDigest": "sha256:aaaa000000000000000000000000000000000000000000000000000000000001",
+        "closedBy": "alpine-image-change"
+      }
+    }
+  ],
+  "expectedBlocked": [
+    "D-STALE-03",
+    "D-PATCH-04"
+  ]
+}

@@ -237,3 +237,40 @@ T030 is unticked again. The overdue check on the stopped timer was run by hand f
 Nothing is deployed. The new files are self-contained under `tools/release/`, `tests/release/`,
 `tests/maintenance/host/` and `docs/maintenance/`. Reverting them removes the checks; the bindings in
 `scan-inventory.json` are local image IDs and are not release identities.
+
+## Session 4 record, 2026-12-23
+
+Read AGENTS.md, status.md, tasks.md, this handoff and the 005 spec set. Re-ran every maintenance
+suite directly (not through `tools/test.sh`, whose `each` helper masks failures). No task was ticked:
+every open task still waits on a named person, a real producer output, a host or a frozen candidate.
+
+| Step | Result | Evidence |
+| --- | --- | --- |
+| `unittest` us1 (69), us2 (9), us3 (4), activation (9) | OK | `evidence/maintenance/session4-2026-12-23/suite-run.txt` |
+| `unittest` tests/release (76) before regeneration | 1 failure: `test_the_committed_inventory_matches_the_tracked_files`, "scan inventory is out of date". Cause: another feature added `ghcr.io/coreruleset/modsecurity-crs:4.25-nginx-alpine-lts@sha256:a382…` from `deploy/gateway/images/alpine/Dockerfile:5` | `suite-run.txt`, `scan-inventory-before.json` |
+| `python3 tools/release/inventory.py` (regenerate derived file; `--check` now exits 0; 20 targets, 21 references) | Applied | `inventory-regen.log`, `tools/release/scan-inventory.json` (+8 lines) |
+| `unittest` tests/release (76) after regeneration | OK | `release-after-inventory.txt` |
+
+Open consequence: the new `modsecurity-crs` reference has no scan result in `scan-run2.json`. The
+scan gate will report it as uncovered until `tools/release/collect_scan.py` is run again. A full
+scan was not run in session 4 (the gate is a release check, and the candidate is not frozen).
+
+Still open, with the reason each task cannot be ticked:
+
+| Task | Reason |
+| --- | --- |
+| T001, T004, T051, T052 | Supplying teams, independent reproduction, CI run, owner reviews |
+| T008, T022, T023, T028, T030 | Real feed (T023) and 001 inventory; independent monitor for T030 |
+| T009, T012, T013, T017, T021 | Independent worker, disposable site with observed traffic, approved recovery targets |
+| T018 | Frozen candidate, SBOM per platform, owner exception register |
+| T025, T026 to T027 | Scoped worker identity on a host; backup custodian sets RPO, RTO, retention, schedule |
+| T031 to T033, T037 to T039 | Separate backup target and roles (outside this feature's paths in part); approved RPO/RTO; custodian-scheduled exercise |
+| T035, T041, T044, T047 | Named site owners and on-call destination |
+| T040, T042 | `deploy/debian/apt/` is 001's path; signed origins and window values not approved |
+| T043, T045, T046, T048 | Build signing authority; OS-10 and APP-10 installers; release candidate |
+| T049, T050 | 003 publication and PORT checks; versioned producer output |
+| T053 to T059 | SEC gates, excluded from this assignment (run after the last change) |
+
+Next action: the owner regenerates scan results for the new `modsecurity-crs` target and the other
+items in the Next action above. Shared-file entries (status.md, NOTES.md, CHANGELOG.md, the
+`tools/test.sh` `each` fix and `tools/verify_repository.py` inventory rule) go to the coordinator.

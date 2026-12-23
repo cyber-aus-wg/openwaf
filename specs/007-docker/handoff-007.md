@@ -2,7 +2,40 @@
 
 **Last updated**: 2026-12-23 · **Branch**: experimental · **Revision**: uncommitted (on bde589d)
 
-## Stopping point (session 2, latest)
+## Stopping point (session 3, latest)
+
+Delegated run on the owner's instruction: run the docker suite only, work open tasks in order,
+stop when none can proceed. No task was ticked in tasks.md this session.
+
+- Docker suite run (`tools/test.sh docker`, log `evidence/007-docker/session3-docker-suite.log`):
+  27 tests, OK, exit 0, 812.6 s. The run included the IPv6 classes (`::1` restart windows: three
+  windows, 9/8/8 peer probes, log use within the 64 MiB bound). This contradicts the recorded
+  "IPv6 blocked on the Docker daemon" state. Not resolved here: the owner instruction is to record
+  IPv6 as blocked, so the IPv6 halves of T007/T008 stay as recorded in session 2. The daemon
+  setting should be checked (`docker info` shows no IPv6 flag) before the IPv6 blocker is closed.
+- Open tasks classified this session (no code written, no tests added):
+  - T009, T020, T025, T030: need an independent run by a person or agent other than the implementer.
+    Blocked on that reviewer. Implementer runs do not satisfy these.
+  - T010, T011 (Standard and Full): blocked on 006 setup API service, 003 static portal and 005
+    coordination service, none in the 001 definition (see Known issues). Monitored already renders.
+  - T012, T013 (Standard identity, catalogue, management certificate): blocked on the same services
+    and on 003 identity. No compose service exists to test.
+  - T014, T015 (Monitored delivery, metrics, alerts, separate auth for dashboards): deferred.
+    Monitored has no identity adapter by decision, so "start without and with external identity"
+    needs the 004 identity path and real endpoints (synthetic only). Not started.
+  - T016, T017 (Full capability and socket inspection): blocked on Full services (as T010).
+  - T018, T019 (business corpus replay across variants): blocked on Standard and Full rendering;
+    a Core and Monitored-only replay is possible but not written.
+  - T021 to T024 (variant switching, migration, revision and trust failures): deferred; needs
+    persisted state for Standard/Full and 005 reconciliation.
+  - T026 to T029 (signed bundle, per-platform artefacts, offline install, revocation and assurance
+    separation): blocked on 005 release SBOM and signing and on 001 images from the release
+    pipeline. Tests must not contact a live registry.
+  - T031 to T039 (integration, control crosswalk, SEC-01 to SEC-06, review): blocked on 003 portal
+    pages, 006 and 005 outputs, a clean release candidate, an independent reviewer, and the
+    open licence gate (status.md). Not started.
+
+## Stopping point (session 2)
 
 Stopped for the day on the owner's instruction. Replica `c007` is stopped (disk kept); two
 stale `openwaf-007-*` containers remain inside it from an interrupted run. Nothing is ticked

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": "specs/009-consolidation/plan.md, Consolidated deployment targets (hand-written, independent of the renderer)",
+  "variants": {
+    "core": {"services": ["gateway"], "optional": [], "count": 1, "countWithOptional": null},
+    "standard": {"services": ["gateway", "management", "identity"], "optional": [], "count": 3, "countWithOptional": null},
+    "monitored": {"services": ["gateway", "logging", "adapter", "exporter", "prometheus"], "optional": ["grafana"], "count": 5, "countWithOptional": 6},
+    "full": {"services": ["gateway", "management", "identity", "logging", "adapter", "exporter", "prometheus"], "optional": ["grafana"], "count": 7, "countWithOptional": 8}
+  },
+  "notes": "Adapter and exporter use one image and two containers. Identity is the separate Authelia service. Counts are running services without optional Grafana."
+}

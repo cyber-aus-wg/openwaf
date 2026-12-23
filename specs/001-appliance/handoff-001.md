@@ -105,6 +105,27 @@ Shared files that need the integration owner (not edited here):
   it per root: older evidence was not written by the writer and would fail.
 - `CONTRIBUTING.md`: the root-owner table for `ops/` and `runbooks/` (review H-14 item 3).
 
+## Update 2026-12-23 (T018 left open; T024 partial)
+
+- **T018 (TEST-INV-10), NOT ticked (coordinator reverted the agent's tick).** The task text requires Syft and a daily or on-change schedule, neither of which exists; the synthetic fixtures below cover only the diff logic. Synthetic fixtures give the three differences: an unexpected
+  package and a removed runtime image (`invalid/unapproved-binary.json` with images emptied), and an
+  unregistered host (`synthetic-host`). Existing us1 tests cover them; the suite passed (21 and 128
+  tests in us1). Saved `evidence/001-appliance/t018-inventory-diff-001/inventory-diff.json`, produced
+  by `/tmp/claude-1000/s/738520390040/scratchpad/t018_diff.py` (scratch, not tracked). The
+  collector run on real inputs is still open (see T016).
+- **T024 (TEST-EXE-10), partial, not ticked.** Added `diff()` and a `diff` command to
+  `deploy/appliance/execution/manifest.py`, with four `ManifestDiff` tests in
+  `tests/appliance/us3/test_manifest.py`. RED first: 4 errors (`no attribute 'diff'`), kept in
+  `evidence/001-appliance/t024-manifest-diff-001/red-before-implementation.log`. GREEN: us3 12 of 12.
+  Saved `evidence/001-appliance/t024-manifest-diff-002/execution-manifest-diff.json` (added benign
+  file, replaced approved file, identical rebuild gives the same list). The Syft leg is NOT met:
+  Syft found no package catalogue in the synthetic directory (empty artifacts), so it adds no
+  evidence. A disposable Debian package with dpkg records is needed before ticking.
+- Not done in this pass: T016 (stale 004 container, owner decision open, not removed as instructed),
+  T019/T021 (no retirement procedure, no recovery inventory removal, no `support-status.json`), T014 and
+  T015 (need real 004 output and a central collector), T034 (`docs/appliance/` is outside 001's owned
+  paths), T036 (owners not available), T037 to T043 (release candidate, needs the other features).
+
 ## Next action
 
 Next, in this order: (1) the site's identity secrets and user file (site values, not
@@ -150,9 +171,9 @@ Also added, without completing a task: `tools/inventory/support.py` and
 | T008 | Blocked | Installer and an independent installation report |
 | T012 | Partial: VM observations, including a restart with no internet route | Independent peers; observation during restart; `dig` and Goss records |
 | T014, T015 | Not done | Execution events into 004; a central collector |
-| T016, T018 | Partial | Image collection on the appliance; release SBOM join |
+| T016 | Partial | Image collection on the appliance (stale 004 container, owner decision); release SBOM join |
 | T019, T021 | Partial: Debian 13 date and clock checks only | Dates for images and recovery media; retirement procedure; removal from recovery inventory |
-| T022, T024, T028, T030 | Partial: hand-listed files, not release artefacts | Manifest from release inputs across images; package-update repeat; saved decision report |
+| T022, T024, T028, T030 | Partial: hand-listed files, not release artefacts; T024 diff proven without the Syft leg | Manifest from release inputs across images; Syft on a disposable package; package-update repeat; saved decision report |
 | T017, T020, T023, T025 to T027, T029, T031 to T033 | Blocked or not started | Site roles, Windows endpoints |
 | T034 to T043 | Not done | Guides, independent review, frozen candidate |
 
@@ -229,3 +250,11 @@ Run 1 was stopped before any case: the script generated the wrong policy bundle.
 ## Migration and rollback
 
 No installation exists. Removing the uncommitted files reverses the work.
+
+## Update 2026-12-23 (T016 real collector run, implement pass)
+
+Ran `tools/inventory/collect.py` on the development host (ubuntu-desktop-1, not the test VM): 4 runs. dpkg (2542 items) and kernel (1 item) succeed; images fail on every run because a running container from the 004 test stack (`openwaf-004-us3-53eac6-logging-1`) refers to a missing image ID. The collector fails the whole images source by design. Evidence: `evidence/fixture-a/001-t016/run-notes.txt` (observation.json beside it, git-ignored). Test suite `tools/test.sh appliance` passed before this change (128, 8, 4, 4 and 14 tests OK).
+
+Still open: the Syft join and register for T016, an inventory-diff.json for T018 with the three differences on real inputs, and the owner decision on whether one stale container should fail the whole images source. T016 and T018 are unticked.
+
+Next action: remove the stale 004 container (004 owner, or by stopping that stack) and rerun collect; or decide per-container reporting; then build the register from Syft output and save `inventory-diff.json`.

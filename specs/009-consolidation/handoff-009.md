@@ -176,3 +176,60 @@ The semaphore-based locking added earlier in this session did not close the race
 - `tests/administration/CyberAus.OpenWAF.Tests/Services/FileLedgerConcurrencyTests.cs`: new test file proving the race is closed.
 
 Not ticked: T006 remains open because the original failure's cause was not established in this pass; the concurrency fix addresses a different race discovered during review.
+
+## Session 4 (2026-12-23, delegated pass: open tasks within owned paths)
+
+Scope for this pass: owned paths only (`tools/consolidation`, `tests/consolidation`, `deploy/gateway/images/alpine`). Deferred CON-12 and CON-14 (T034 to T037, T041 to T042) not touched. No git write operations were run; the coordinator commits.
+
+Note on the handoff above: evidence exists under `evidence/009-consolidation/` for T022, T024, T027, T028, T038 to T040 (C# tests in `tests/administration/`, `src/CyberAus.OpenWAF.*`). Those tasks remain unticked in tasks.md because their GREEN tasks are in `src/` paths outside this brief, and the parent must reconcile which evidence is current before ticking. Not re-run in this pass.
+
+### Completed in this pass
+
+| Task | Result | Evidence |
+| --- | --- | --- |
+| T044 · FR-009-15 · CON-15 RED | Ticked. Real failures from the 007 renderer (`deploy/docker/openwaf_docker.py`, read only): only `core` and `monitored` exist, `standard` and `full` absent, Grafana required in Monitored. Stub errors for the extra-authority checks. | `evidence/009-consolidation/T044/t044-red.txt` (RED, against stub). Test: `tests/consolidation/variants/test_variants.py`. Expectations: `tests/consolidation/variants/expected/variants.json` (from plan table). Fixture: `tests/consolidation/variants/fixtures/runtime-extra-authority.json` |
+| T045 · FR-009-15 · CON-15 GREEN | NOT ticked. Comparison functions implemented in `tools/consolidation/variants.py`: extra-authority tests pass (3). Renderer-set tests still fail (2 failures, 1 error) because the 007 renderer and 001 fragments are outside 009 paths. | `evidence/009-consolidation/T045/t045-partial-run.txt` |
+| T031 · FR-009-11 · CON-11 RED | Ticked. Real cadence gaps: host timers are 5 min (access and maintenance adapters) and daily (assess). No 15-minute policy availability timer and no 6-hour 008 catalogue refresh. Scheduler-duplicate, host-socket and scheduler-service checks pass. Overlap reconcile is a stub. | `evidence/009-consolidation/T031/t031-red.txt` (RED). After variant work: `t031-after-variants-run.txt` (2 failures, 2 errors). Test: `tests/consolidation/schedule/test_schedule.py`. Stub: `tools/consolidation/schedule.py` |
+| T032 · FR-009-11 · CON-11 GREEN | NOT ticked. Not started. Cadence needs timer changes in `deploy/debian/systemd` (005/001 paths). Overlap semantics for `reconcile` are not decided. | none |
+| T049 · FR-009-17 · CON-17 RED | Ticked. Six tests, all fail with `NotImplementedError` against the stub (intended cause). Synthetic decisions, test-only identities. | `evidence/009-consolidation/T049/t049-red.txt`. Test: `tests/consolidation/assurance/test_assurance.py`. Fixture: `tests/consolidation/assurance/fixtures/decisions.json`. Stub-to-gate: `tools/consolidation/assurance.py` |
+| T050 · FR-009-17 · CON-17 GREEN | NOT ticked. `evaluate()` implemented on the synthetic fixture only: 6 of 6 assurance tests pass. Real reconciliation with 005 evidence, release inventory and deployed identities is not done (outside 009 paths). | `evidence/009-consolidation/T050/t050-fixture-run.txt` |
+
+### Tests run in this pass (actual results)
+
+- `python3 -I -B -m unittest discover -s tests/consolidation/<dir> -p 'test_*.py'` for: baseline OK, fixtures OK, inventory OK, publish OK, context OK, layers OK (exit 0), gateway OK, hardening OK, equivalence OK.
+- variants (after T045 comparison code): 8 tests, 2 failures and 1 error, all from the 007 renderer gap (`test_renderer_offers_every_planned_variant`, `test_monitored_grafana_is_optional_not_required`, `test_standard_services_match_plan`). The three extra-authority tests pass.
+- schedule: 7 tests, 2 failures (cadence) and 2 errors (stub). 3 pass (no duplicate scheduler, no host socket, no scheduler service).
+- assurance (after T050 code): 6 of 6 OK.
+
+Not run: `tools/test.sh consolidation` (it does not list the new folders `variants`, `schedule`, `assurance`, `hardening`, `equivalence`, `contracts`; registering them is a shared-file change to `tools/test.sh` and was not made). `tools/test.sh` with no arguments was not run.
+
+### Tasks reviewed and left open with reason (this pass)
+
+- T003, T004: need running stack and disposable images (blocked, as before).
+- T013, T014, T021, T033, T043, T051, T052, T053 to T054, T055 to T062: need clean isolated worker, running stacks, independent reviewer or operator, release build, scans or owner decisions (blocked). T053 is a reconciliation tool task that was not started in this pass.
+- T006, T008, T010, T012: open with reasons in the table above (unchanged).
+- T022, T023, T025, T026, T027, T028, T029, T030, T040: C# or `src/` paths outside this brief. Existing evidence under `evidence/009-consolidation/` must be reconciled first.
+- T047 (recovery RED): not started. `tools/recovery/recovery.py` `restore()` exists (005) and takes an injected repository; a RED would be a 005 test and would likely pass already, so it needs a decision on where it belongs.
+- T046, T045 final part: need 001 fragments and 007 renderer changes (outside 009 paths).
+- T032: GREEN, needs 005 and 001 timer changes and an overlap semantics decision.
+- T034 to T037, T041 to T042: deferred (Q8a), not touched.
+
+### Owned-path conflict to report
+
+Several open tasks name `src/CyberAus.OpenWAF.*` as their target (T023, T025, T028, T030, T040). The feature table assigns those projects to 009, but this brief limits edits to `tools/consolidation`, `tests/consolidation` and `deploy/gateway/images/alpine`. Nothing under `src/` was edited. Owner or coordinator should decide whether 009 may edit `src/` or whether those tasks transfer.
+
+### Shared-file entries for the parent (not edited here)
+
+- `status.md` row 009: ticked this pass T031, T044, T049 (RED). T045, T050 partial (GREEN open). Next action below.
+- `CHANGELOG.md` (append): 2026-12-23 · 009 · RED tests for variant inventory (T044), scheduling cadence and overlap (T031) and assurance gate (T049); comparison and assurance functions implemented on fixtures (T045 partial, T050 partial).
+- `NOTES.md` (append): (a) 007 renderer offers only Core and Monitored; Standard and Full are missing and Grafana is required in Monitored (plan requires it optional). Owner: 007 and 001. (b) Host timers have no 15-minute policy availability timer and no 6-hour 008 catalogue refresh. Owner: 005 and 008. (c) `tools/test.sh consolidation` omits the hardening, equivalence, contracts, schedule, variants and assurance folders.
+
+### Stopping point and next action
+
+Next, in order:
+
+1. Parent or owner: decide whether 009 may edit `src/` (see conflict above) and how to reconcile the existing T022 to T040 evidence with the unticked tasks.
+2. Owner of 007 renderer and 001 fragments: add Standard and Full, make Grafana optional in Monitored, and then T045 can be finished (its renderer tests then pass).
+3. Owner of 005 and 008 timers: add the 15-minute and 6-hour cadence (T032 needs this and an overlap semantics decision).
+4. T050 needs real 005 evidence reconciliation before GREEN can be ticked.
+5. Register `tests/consolidation/{variants,schedule,assurance,hardening,equivalence}` in the consolidation suite (shared file `tools/test.sh`).

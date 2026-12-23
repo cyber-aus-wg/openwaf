@@ -22,6 +22,8 @@ schema are in `docs/protection/README.md`. No task is ticked by this work.
 
 2026-12-23 (IPv6 listeners): gateway render.py now listens on both IPv4 and IPv6; the test VM had shown the appliance refusing IPv6 clients before this fix. Not independently verified.
 
+2026-12-23 review pass (delegated, protection suite only): re-ran `tools/test.sh protection`, which passed (us1 20, us2 57). No further task could be ticked: T001, T004, T009, T015-T017, T019-T025, T026-T032 each need an independent verifier, Windows Server and IIS, Goat, a site or application owner, 001 host network controls, 003 portal checks, real producer output, or the frozen candidate from 005. Their state is recorded under Outstanding work and must not be ticked from synthetic runs.
+
 ## Next action
 
 Owner decision needed before 006 can offer a policy: approve the limit values,
@@ -138,6 +140,7 @@ See `docs/protection/README.md` and `tests/protection/README.md`.
 | 2026-12-23 | `test_log_volume` (2) after the fix (`--tmpfs` with uid 101, gid, mode 0750) | Passed | uncommitted | `T-logvolume-green.txt` |
 | 2026-12-23 | Full US2 (57), no other `openwaf-002` rig up | Passed (57) | uncommitted | `T-us2-after-logvolume-fix.log` |
 | 2026-12-23 | US1 (20) after the log-volume fix | Passed | uncommitted | `T-us1-after-logvolume-fix.log` |
+| 2026-12-23 | `tools/test.sh protection` (us1 20, us2 57, rc 0) on a fresh pass with no other 002 rig checked | Passed | uncommitted | `evidence/002-protection/T-suite-protection-2026-12-23.log` |
 | 2026-12-23 | `tools/verify_repository.py` | 4 errors, all links to `review.md`, which is absent from the working tree (git shows it deleted). Not from 002 files | uncommitted | `T-verify-repository.txt` |
 
 ## Known issues and deviations

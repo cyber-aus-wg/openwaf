@@ -86,5 +86,40 @@ class Review(unittest.TestCase):
         self.assertEqual(self.judge(history)["debian-host"], "unverified")
 
 
+class ManifestDiff(unittest.TestCase):
+    """TEST-EXE-10: an unknown file and a replaced approved file are both flagged."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        self.approved = self.folder / "approved-tool"
+        self.approved.write_text("#!/bin/sh\necho approved\n")
+        self.before = manifest.build("release-a", [str(self.approved)], NOW)
+
+    def test_rebuilding_the_identical_release_gives_the_same_list(self):
+        again = manifest.build("release-a", [str(self.approved)], NOW)
+        self.assertEqual(manifest.canonical(again), manifest.canonical(self.before))
+        self.assertEqual(manifest.diff(self.before, again), {"added": [], "removed": [], "changed": []})
+
+    def test_unknown_benign_file_is_flagged_as_added(self):
+        benign = self.folder / "benign-note"
+        benign.write_text("harmless\n")
+        after = manifest.build("release-a", [str(self.approved), str(benign)], NOW)
+        self.assertEqual(manifest.diff(self.before, after)["added"], [str(benign)])
+
+    def test_replaced_approved_file_at_the_same_path_is_flagged_as_changed(self):
+        self.approved.write_text("#!/bin/sh\necho replaced\n")
+        after = manifest.build("release-a", [str(self.approved)], NOW)
+        result = manifest.diff(self.before, after)
+        self.assertEqual(result["changed"], [str(self.approved)])
+        self.assertEqual(result["added"], [])
+        self.assertEqual(result["removed"], [])
+
+    def test_removed_file_is_flagged(self):
+        after = manifest.build("release-a", [], NOW)
+        self.assertEqual(manifest.diff(self.before, after)["removed"], [str(self.approved)])
+
+
 if __name__ == "__main__":
     unittest.main()

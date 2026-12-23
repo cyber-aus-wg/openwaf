@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "1.0.0",
+  "note": "Synthetic runtime inventory for a Monitored installation. Three extra-authority faults are injected: an orphan container, a stale route and an unexpected published port. Names are test-only.",
+  "variant": "monitored",
+  "services": [
+    {
+      "name": "gateway",
+      "kind": "steady",
+      "publishedPorts": [
+        "443/tcp"
+      ]
+    },
+    {
+      "name": "logging",
+      "kind": "steady",
+      "publishedPorts": []
+    },
+    {
+      "name": "adapter",
+      "kind": "steady",
+      "publishedPorts": []
+    },
+    {
+      "name": "exporter",
+      "kind": "steady",
+      "publishedPorts": []
+    },
+    {
+      "name": "prometheus",
+      "kind": "steady",
+      "publishedPorts": [
+        "9090/tcp"
+      ]
+    },
+    {
+      "name": "grafana",
+      "kind": "optional",
+      "publishedPorts": []
+    },
+    {
+      "name": "orphan-test-container",
+      "kind": "unlisted",
+      "publishedPorts": []
+    }
+  ],
+  "routes": [
+    {
+      "path": "/api/",
+      "target": "management",
+      "present": true
+    },
+    {
+      "path": "/legacy-admin/",
+      "target": "management",
+      "present": true
+    }
+  ],
+  "approvedRoutes": [
+    {
+      "path": "/api/",
+      "target": "management"
+    }
+  ],
+  "approvedPublishedPorts": {
+    "gateway": [
+      "443/tcp"
+    ]
+  },
+  "transientJobs": [
+    {
+      "name": "maintenance-once",
+      "state": "running",
+      "publishedPorts": []
+    }
+  ]
+}
