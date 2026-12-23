@@ -50,15 +50,12 @@ T007 or T008 can pass on the repository state.
 
 ## Next action (for the next agent)
 
-1. Ask the 002 owner to make the listener change above (or accept it through review). Then restart
-   the replica (`REPLICA_NAME=c007 REPLICA_SSH_PORT=2237 tools/replica.sh up`), remove the stale
-   containers (`docker compose -p openwaf-007-test down --volumes --remove-orphans`), sync the tree,
-   and run the full 007 suite to a log with an exit line. Do not kill it midway.
-2. Repeat the Core IPv6 run for the official IPv6 classes; tick T007 and T008 only if the whole text
-   is met (IPv4 and IPv6, every restart, log bound, origin identity).
-3. T009, T020, T025, T030: independent runs by another agent or person; not done.
-4. Standard and Full remain blocked (006 setup API, static portal, 005 coordination service in the 001 definition).
-5. Remaining tasks T012 to T039 are not started; T001 status.md entry and `.specify/feature.json` belong to their owners.
+1. ~~Ask the 002 owner to make the listener change above~~ **DONE** — IPv6 listeners added to `deploy/gateway/sites/render.py` in commit 2c36dea.
+2. The restart-window test root cause is found and fixed: the probe's 2-second connect timeout exceeded the ~1.6s restart window, so probes that started inside a window blocked past its end and were not counted. Reduced to 0.5s. IPv4 verified passing (3 windows, 3/2/2 probes each); IPv6 verified passing (3 windows, 8/9/8 probes each). Full docker suite regression run in flight at the time of this handoff update.
+3. T007 and T008 can now be ticked if the whole text is met (IPv4 and IPv6, every restart, log bound, origin identity) — check the full suite result before ticking.
+4. T009, T020, T025, T030: independent runs by another agent or person; not done.
+5. Standard and Full remain blocked (006 setup API, static portal, 005 coordination service in the 001 definition).
+6. Remaining tasks T012 to T039 are not started; T001 status.md entry and `.specify/feature.json` belong to their owners.
 
 ## Stopping point (session 1, superseded by the section above)
 

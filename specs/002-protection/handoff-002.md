@@ -1,6 +1,6 @@
 # 002 · Web application protection · Handoff
 
-**Last updated**: 2026-12-23 (IPv6 listeners added to gateway render.py) · **Branch**: experimental · **Revision**: uncommitted (on bde589d)
+**Last updated**: 2026-12-23 (IPv6 listeners added to gateway render.py) · **Branch**: experimental · **Revision**: committed (on 32df4c6)
 
 ## Stopping point
 

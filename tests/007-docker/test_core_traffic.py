@@ -340,13 +340,24 @@ class RestartWindow(Traffic):
                 except (OSError, http.client.HTTPException) as error:
                     attempts.append((started, case, type(error).__name__))
 
-        # A long-lived peer on the default bridge probes the origin continuously; each line
-        # carries its own timestamp, so the probes can be placed inside the restart windows.
+        # A long-lived peer probes the origin continuously; each line carries its own
+        # timestamp, so the probes can be placed inside the restart windows. The peer sits on a
+        # dedicated bridge that is not the gateway's network: it must never reach the origin.
+        # The connect timeout is 0.5s because the restart windows are only ~1.6s long; a probe
+        # that started inside a window and hit an unroutable destination would block for the full
+        # timeout, overshooting the window boundary and not being counted within it. The control
+        # above proves the same probe reaches the origin when it is on that network, so a refused
+        # connection here stays a real refusal, not a misroute.
+        isolated = f"{PROJECT}_isolated"
+        run("docker", "network", "rm", isolated)
+        created = run("docker", "network", "create", isolated)
+        self.assertEqual(created.returncode, 0, created.stderr)
         probe = ("import socket,sys,time\n"
                  "while True:\n"
                  " t=time.time()\n"
                  " try:\n"
-                 "  socket.create_connection((sys.argv[1],int(sys.argv[2])),2).close(); r=1\n"
+                 "  sock=socket.create_connection((sys.argv[1],int(sys.argv[2])),0.5)\n"
+                 "  sock.close(); r=1\n"
                  " except OSError:\n"
                  "  r=0\n"
                  " print('PROBE %.6f %d' % (t, r), flush=True)\n"
@@ -359,7 +370,7 @@ class RestartWindow(Traffic):
                   " print('LOG %.6f %d %d' % (t, s.f_blocks*s.f_frsize, (s.f_blocks-s.f_bfree)*s.f_frsize), flush=True)\n"
                   " time.sleep(0.2)\n")
         run("docker", "rm", "-f", peer, logwatch)
-        started_peer = run("docker", "run", "-d", "--name", peer, "--network", "bridge", PYTHON,
+        started_peer = run("docker", "run", "-d", "--name", peer, "--network", isolated, PYTHON,
                            "python3", "-I", "-u", "-c", probe, address, str(ORIGIN_PORT), timeout=120)
         self.assertEqual(started_peer.returncode, 0, started_peer.stderr)
         started_reader = run("docker", "run", "-d", "--name", logwatch, "--network", "none",
@@ -386,6 +397,7 @@ class RestartWindow(Traffic):
             probes = run("docker", "logs", peer).stdout.splitlines()
             samples = run("docker", "logs", logwatch).stdout.splitlines()
             run("docker", "rm", "-f", peer, logwatch)
+            run("docker", "network", "rm", isolated)
         direct = [(float(p[1]), p[2] == "1") for p in
                   (line.split() for line in probes if line.startswith("PROBE "))]
         logs = [(float(p[1]), int(p[2]), int(p[3])) for p in
