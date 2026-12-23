@@ -149,6 +149,14 @@ public class ConsolidatedOperationTests
                 : new LedgerEntry(LedgerState.Completed, stored.Outcome));
         }
 
+        public Task RecordAsync(string operationId, string requestDigest, CancellationToken ct)
+        {
+            Calls.Add("ledger.record");
+            // Mark as unresolved before dispatch completes
+            ledger[operationId] = (OperationOutcome.Interrupted, true);
+            return Task.CompletedTask;
+        }
+
         public Task CompleteAsync(string operationId, OperationOutcome outcome, CancellationToken ct)
         {
             Calls.Add("ledger.complete");

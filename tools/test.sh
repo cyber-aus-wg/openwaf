@@ -27,7 +27,7 @@ suite() {
         repository) python3 tools/verify_repository.py || return 1
                     python3 -m unittest discover -s tests/repository -p 'test_*.py' ;;
         contracts)  python3 -m unittest discover -s tests/contracts -p 'test_*.py' ;;
-        appliance)  each tests/appliance/{us1,us2,us3,support,composition} ;;
+        appliance)  each tests/appliance/{us1,us2,us3,support,composition,evidence} ;;
         branding)   python3 -m unittest discover -s tests/administration -p 'test_*contrast.py' ;;
         gateway)    python3 -m unittest discover -s tests/protection/packaged -p 'test_*.py' ;;
         protection) each tests/protection/{us1,us2} ;;

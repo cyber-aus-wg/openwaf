@@ -32,6 +32,8 @@ public interface IOperationLedger
 {
     Task<LedgerEntry> BeginAsync(string operationId, string requestDigest, CancellationToken ct);
 
+    Task RecordAsync(string operationId, string requestDigest, CancellationToken ct);
+
     Task CompleteAsync(string operationId, OperationOutcome outcome, CancellationToken ct);
 }
 

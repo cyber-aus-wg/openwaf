@@ -102,9 +102,15 @@ public class TelemetryTests
         var output = Path.Combine(run, "output");
         CopyFolder(Path.Combine(Fixtures, "adapter", "input"), input);
         Directory.CreateDirectory(output);
-        File.SetUnixFileMode(output, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
-            | UnixFileMode.GroupRead | UnixFileMode.GroupWrite | UnixFileMode.GroupExecute
-            | UnixFileMode.OtherRead | UnixFileMode.OtherWrite | UnixFileMode.OtherExecute);
+
+        // SetUnixFileMode is Unix-only; guard it to avoid CA1416 on Windows
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(output, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
+                | UnixFileMode.GroupRead | UnixFileMode.GroupWrite | UnixFileMode.GroupExecute
+                | UnixFileMode.OtherRead | UnixFileMode.OtherWrite | UnixFileMode.OtherExecute);
+        }
+
         var container = "openwaf-009-adapter-" + Path.GetFileName(run);
         var folder = Path.GetDirectoryName(Binary)!;
 

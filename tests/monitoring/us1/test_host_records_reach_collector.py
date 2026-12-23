@@ -70,7 +70,7 @@ class HostRecords(unittest.TestCase):
         job.run(str(state / "assessment.job.json"), lambda: None, "2026-12-23T12:00:00Z", 12, 0)
         maintenance_jobs.step(state, producers)
 
-        identity_grants.revoke("grant-0001", revocations)
+        identity_grants.revoke("grant-0001", revocations, approver="test-admin")
         identity_grants.reconcile(grants, revocations, users, identity_grants.moment(NOW))
         self.assertTrue(access_grants.step(grants, revocations, users, producers))
 

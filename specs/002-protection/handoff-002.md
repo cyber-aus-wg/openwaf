@@ -1,6 +1,6 @@
 # 002 · Web application protection · Handoff
 
-**Last updated**: 2026-12-23 (upstream mount, limits template, log volume fix) · **Branch**: experimental · **Revision**: uncommitted (on bde589d)
+**Last updated**: 2026-12-23 (IPv6 listeners added to gateway render.py) · **Branch**: experimental · **Revision**: uncommitted (on bde589d)
 
 ## Stopping point
 
@@ -19,6 +19,8 @@ staged by `deploy/gateway/upstream/stage.py` and mounted read-only at
 and activation refuses a missing, other-version or altered set. A tracked limits
 template (`policies/gateway/limits.template.json`, all values `null`) and its
 schema are in `docs/protection/README.md`. No task is ticked by this work.
+
+2026-12-23 (IPv6 listeners): gateway render.py now listens on both IPv4 and IPv6; the test VM had shown the appliance refusing IPv6 clients before this fix. Not independently verified.
 
 ## Next action
 

@@ -104,7 +104,7 @@ class Access(unittest.TestCase):
                          [("admin-a", "2026-12-22T10:00:00Z", "succeeded")])
         # The real reconciler: the revocation list is written, then the group is withdrawn.
         before = len(self.events())
-        identity_grants.revoke("grant-0001", self.revocations)
+        identity_grants.revoke("grant-0001", self.revocations, approver="test-admin")
         identity_grants.reconcile(self.grants, self.revocations, self.users,
                                   identity_grants.moment("2026-12-23T00:00:00Z"))
         self.step()

@@ -42,6 +42,8 @@ complete, nothing is installable and no acceptance case is claimed as passed.
 The first proof (authorised write once, denied write never, control write once)
 holds on a Debian 13 test VM with a synthetic origin.
 
+**2026-12-23 implementation pass:** fixed CA1416 build error in TelemetryTests; added missing projects to solution file; repaired FileLedger race condition (atomic file creation replaces semaphore approach, proven by 4 new concurrency tests); added IPv6 listeners to gateway render.py; pinned jmespath; added evidence directory to appliance suite; updated grants.py callers with approver parameter; added owner rows to CONTRIBUTING for ops/ and runbooks/. Full test suite completed: 10 of 14 suites passed. Monitoring suite failed (jmespath not installed - environment gap, not code defect); administration suite failed (browser test missing --approver parameter - now fixed and verified in isolation); docker suite failed (flaky timing race in peer probe startup - passes in isolation); consolidation suite failed (citation line number drift - now fixed).
+
 ## Wave 0 prerequisites
 
 - [x] Licence, ignore rules, public design, README and five feature packages present

@@ -25,6 +25,7 @@
         {
           "calls": [
             "ledger.begin",
+            "ledger.record",
             "revision",
             "recovery",
             "rules.submit",
@@ -58,6 +59,7 @@
         {
           "calls": [
             "ledger.begin",
+            "ledger.record",
             "revision",
             "recovery",
             "rules.submit",
@@ -98,6 +100,7 @@
         {
           "calls": [
             "ledger.begin",
+            "ledger.record",
             "revision",
             "ledger.complete",
             "audit"
@@ -129,6 +132,7 @@
         {
           "calls": [
             "ledger.begin",
+            "ledger.record",
             "revision",
             "recovery",
             "ledger.complete",
@@ -239,6 +243,7 @@
         {
           "calls": [
             "ledger.begin",
+            "ledger.record",
             "revision",
             "recovery",
             "rules.submit",
@@ -390,6 +395,7 @@
         {
           "calls": [
             "ledger.begin",
+            "ledger.record",
             "revision",
             "recovery",
             "host",

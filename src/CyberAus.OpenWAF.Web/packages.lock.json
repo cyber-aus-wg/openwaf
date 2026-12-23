@@ -21,12 +21,6 @@
           "Microsoft.JSInterop.WebAssembly": "10.0.16"
         }
       },
-      "Microsoft.DotNet.HotReload.WebAssembly.Browser": {
-        "type": "Direct",
-        "requested": "[10.0.116, )",
-        "resolved": "10.0.116",
-        "contentHash": "TtmdVsOkSnEKdjxy7/tJ835A0v4bDOcMCDZhWVtbhQl/XojkwotjB/8zi9Pvd0uoouM1nUejduieYp2H3f/qnw=="
-      },
       "Microsoft.NET.ILLink.Tasks": {
         "type": "Direct",
         "requested": "[10.0.16, )",

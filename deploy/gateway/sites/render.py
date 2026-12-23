@@ -115,6 +115,7 @@ def server(site, loaded, base, probe):
                         for port in (f":{origin['port']}", ""))
     return f"""server {{
     listen 8443 ssl;
+    listen [::]:8443 ssl;
     server_name {host};
     ssl_certificate {base}/tls/{sid}.crt;
     ssl_certificate_key {base}/tls/{sid}.key;
@@ -198,6 +199,7 @@ http {{
 {kept}{zones}  map "" $openwaf_none {{ default ""; }}
   server {{
     listen 8443 ssl default_server;
+    listen [::]:8443 ssl default_server;
     server_name _;
     ssl_reject_handshake on;
     set $openwaf_site "";

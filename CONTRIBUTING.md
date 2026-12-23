@@ -52,6 +52,7 @@ An implementer:
 | `deploy/docker/`, `tests/007-docker/` | 007 |
 | `src/CyberAus.OpenWAF/RuleUpdates/`, `tools/maintenance/rule_updates/`, `tests/maintenance/rule_updates/`, `tests/fixtures/rule-updates/` | 008 |
 | `tools/consolidation/`, `tests/consolidation/`, `src/CyberAus.OpenWAF.Services/`, `src/CyberAus.OpenWAF.Cli/`, `src/CyberAus.OpenWAF.Telemetry/` | 009; changes to another feature's paths are agreed with its owner |
+| `ops/`, `runbooks/` | Integration owner (owners pending assignment per status.md) |
 
 Shared files change only through the integration owner: `AGENTS.md`, `README.md`, the constitution, `schemas/`,
 `tests/fixtures/`, the shared assembly `src/CyberAus.OpenWAF/`, solution files,

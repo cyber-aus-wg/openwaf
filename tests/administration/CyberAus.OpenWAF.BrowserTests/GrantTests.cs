@@ -20,7 +20,7 @@ public sealed partial class PortalTests
         Assert.Equal(200, (await visit.Page.GotoAsync(portal.Url + "/data/portal.json"))!.Status);
         var restored = File.ReadAllText(portal.SiteFile("identity/users/users.yml"));
 
-        grants.Run("revoke", "grant-a");
+        grants.Run("revoke", "--approver", "test-approver", "grant-a");
         await AssertRefused(visit.Page);
 
         // A restored user file, then the reconciliation that follows any restore.

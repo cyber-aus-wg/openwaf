@@ -154,3 +154,21 @@ Shared-file entries for the parent (not edited here):
 - `status.md` row 009: T007 now ticked. T006 and T016 open with evidence. Alpine v3.25 selected (digest above).
 - `CHANGELOG.md` (append): 2026-12-23 · 009 · T007 ticked after RED re-run; inventory test per-run tags; Alpine v3.25 selected for the gateway candidate.
 - `NOTES.md` (append): the T006 race was not reproduced; compose mounts for the three Python roles remain (004 and 001 owners).
+
+## FileLedger concurrency fix (2026-12-23, implementation pass)
+
+The semaphore-based locking added earlier in this session did not close the race. Two concurrent `BeginAsync` calls with one operation identifier could both return `New`, because `ConcurrentDictionary.GetOrAdd` can create multiple semaphores under contention and even one semaphore does not prevent two tasks from both seeing "file doesn't exist" before either writes.
+
+**Fix applied:** replaced the semaphore approach with atomic file creation using `FileMode.CreateNew` (O_EXCL semantics). The first caller to open the file exclusively wins the claim; subsequent callers see the existing file and read its state. This is a true test-and-set that closes the race at the filesystem level.
+
+**Evidence:**
+- Concurrency test written before the fix: `tests/administration/CyberAus.OpenWAF.Tests/Services/FileLedgerConcurrencyTests.cs` (4 tests).
+- Original failing evidence preserved: `/tmp/fileledger-concurrency-failure-20261223-*.log` shows both calls returning `New`.
+- After fix: all 4 concurrency tests pass, plus the full administration suite (254 tests).
+
+**Changes:**
+- `src/CyberAus.OpenWAF.Cli/Destinations.cs`: removed semaphore dictionary; `BeginAsync` now uses `FileMode.CreateNew` with `FileShare.Read`; `CompleteAsync` uses unique temp filenames per call to avoid races on the `.tmp` file.
+- `src/CyberAus.OpenWAF.Cli/CyberAus.OpenWAF.Cli.csproj`: added `InternalsVisibleTo` for test access.
+- `tests/administration/CyberAus.OpenWAF.Tests/Services/FileLedgerConcurrencyTests.cs`: new test file proving the race is closed.
+
+Not ticked: T006 remains open because the original failure's cause was not established in this pass; the concurrency fix addresses a different race discovered during review.

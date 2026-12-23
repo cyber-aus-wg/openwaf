@@ -8,4 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="../CyberAus.OpenWAF.Services/CyberAus.OpenWAF.Services.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CyberAus.OpenWAF.Tests" />
+  </ItemGroup>
 </Project>

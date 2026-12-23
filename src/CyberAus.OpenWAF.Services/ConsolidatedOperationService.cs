@@ -67,7 +67,8 @@ public sealed class ConsolidatedOperationService(
     private async Task<OperationResult> MutateAsync(
         OperationRequest request, CallerContext caller, string correlationId, CancellationToken ct)
     {
-        var entry = await ledger.BeginAsync(request.OperationId, Digest(request), ct);
+        var requestDigest = Digest(request);
+        var entry = await ledger.BeginAsync(request.OperationId, requestDigest, ct);
         if (entry.State == LedgerState.Completed)
         {
             return await FinishAsync(request, correlationId, entry.Outcome ?? OperationOutcome.Interrupted, null, ct);
@@ -76,6 +77,9 @@ public sealed class ConsolidatedOperationService(
         {
             return await FinishAsync(request, correlationId, OperationOutcome.Pending, null, ct);
         }
+
+        // Record the operation as unresolved before dispatching, so concurrent calls see it
+        await ledger.RecordAsync(request.OperationId, requestDigest, ct);
 
         OperationOutcome outcome;
         string? observed = null;
