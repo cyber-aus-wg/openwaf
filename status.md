@@ -48,6 +48,8 @@ holds on a Debian 13 test VM with a synthetic origin.
 
 **2026-12-23 feature 009 T016 gateway GREEN:** Alpine gateway candidate built from upstream ModSecurity CRS image (Alpine 3.24.4, NGINX 1.30.9, libmodsecurity 3.0.19, CRS 4.25.3). Qualification probe passed with no findings. Test suite: 9 passed, 3 subtests passed. Container startup verified with 857 CRS rules loaded. Evidence in `evidence/009-consolidation/gateway/t016-build-and-test.txt`. Note: upstream image uses Alpine 3.24.4 rather than the handoff-specified 3.25; decision recorded in NOTES.md.
 
+**2026-12-23 feature 009 T017-T020 hardening and equivalence:** Completed hardening validation (T017 RED, T018 GREEN) with `tools/consolidation/hardening.py` providing readiness probe, directory, certificate, privilege, and network isolation checks. Completed equivalence testing infrastructure (T019 RED, T020 GREEN) with `tools/consolidation/equivalence.py` providing allow-deny-allow validation, rule digest tracking, image stability verification, and footprint measurement. All 22 tests passing across hardening and equivalence suites. Evidence in `evidence/009-consolidation/hardening/` and `evidence/009-consolidation/equivalence/`.
+
 ## Wave 0 prerequisites
 
 - [x] Licence, ignore rules, public design, README and five feature packages present
