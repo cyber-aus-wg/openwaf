@@ -4,7 +4,7 @@
 The service is the real deploy/appliance/activation/request_service.py. Only the gateway is a stand-in:
 it keeps its state in a JSON file and records each activation. It is test tooling and never installed.
 
-    host_driver.py VOLUME STATE_DIR STANDIN_FILE [--fail-switch]
+    host_driver.py VOLUME STATE_DIR STANDIN_FILE [--fail-switch] [--restored]
 
 Prints the outcomes as JSON. Exit 0 when the service ran, 2 when it could not.
 """
@@ -23,9 +23,9 @@ import request_service  # noqa: E402
 class StandIn:
     """A gateway that serves what the file says and records every switch."""
 
-    def __init__(self, path, fail_switch):
+    def __init__(self, path, fail_switch, restored=False):
         self.path = Path(path)
-        self.fail_switch = fail_switch
+        self.fail_switch, self.restored = fail_switch, restored
         self.data = json.loads(self.path.read_text())
 
     def save(self):
@@ -51,6 +51,9 @@ class StandIn:
 
     def activate(self, document):
         self.data["calls"].append(document["revision"])
+        if self.restored:  # as the real activator: the previous revision is serving again
+            self.save()
+            return "refused", ["POST_SWITCH_FAILED", "RESTORED"]
         if not self.fail_switch:
             self.data["revision"], self.data["site"] = document["revision"], document
         self.save()
@@ -64,7 +67,7 @@ def main(argv):
     volume, state, standin = argv[1], argv[2], argv[3]
     fail_switch = "--fail-switch" in argv[4:]
     try:
-        outcomes = request_service.Service(volume, state, StandIn(standin, fail_switch)).run_once()
+        outcomes = request_service.Service(volume, state, StandIn(standin, fail_switch, "--restored" in argv[4:])).run_once()
     except (OSError, ValueError, KeyError) as error:
         print(f"could not run: {type(error).__name__}: {error}", file=sys.stderr)
         return 2

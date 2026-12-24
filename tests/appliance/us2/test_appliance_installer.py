@@ -189,6 +189,18 @@ class Release(Fixture):
         self.assertTrue((self.host / "opt/openwaf/deploy/appliance/activation/activate.py").is_file())
         self.assertEqual([], list((self.host / "opt/openwaf").rglob("__pycache__")))
 
+    def test_the_setup_api_folders_exist_and_are_its_own_before_the_start(self):
+        # Without the wizard step the composition still mounts them; Docker must not create them as root.
+        self.apply()
+        for name in ("requests", "candidates"):
+            folder = self.host / "srv/openwaf/activation" / name
+            self.assertTrue(folder.is_dir(), name)
+            self.assertEqual(0o700, folder.stat().st_mode & 0o777)
+        commands = [" ".join(argv) for argv in self.calls]
+        owned = next(i for i, line in enumerate(commands)
+                     if line.startswith("chown 8060:8060 /srv/openwaf/activation/requests"))
+        self.assertLess(owned, next(i for i, line in enumerate(commands) if " up -d " in line))
+
     def test_the_adapter_is_copied_to_the_site(self):
         self.apply()
         self.assertTrue((self.host / "srv/openwaf/monitoring/adapter/activation.py").is_file())
@@ -303,6 +315,24 @@ class AdapterJob(Fixture):
     def test_the_producer_directory_exists_for_the_adapter_to_write(self):
         self.apply()
         self.assertTrue((self.host / "srv/openwaf/producer-logs").is_dir())
+
+
+class HostFolders(Fixture):
+    """The shipped units read and write folders the installer must place. A folder that is absent
+    makes its unit fail on every run (openwaf-support.service cannot save its status; the
+    maintenance adapter has no state directory to read)."""
+
+    def test_the_evidence_folder_exists_for_the_support_status_to_be_saved(self):
+        self.apply()
+        self.assertTrue((self.host / "srv/openwaf/evidence").is_dir())
+
+    def test_the_inventory_folder_exists_for_the_live_and_recovery_inventories(self):
+        self.apply()
+        self.assertTrue((self.host / "srv/openwaf/inventory").is_dir())
+
+    def test_the_maintenance_state_folder_exists_for_the_maintenance_adapter_to_read(self):
+        self.apply()
+        self.assertTrue((self.host / "var/lib/openwaf/maintenance").is_dir())
 
 
 if __name__ == "__main__":

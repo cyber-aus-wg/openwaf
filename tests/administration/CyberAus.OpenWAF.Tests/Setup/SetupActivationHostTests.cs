@@ -52,7 +52,7 @@ public sealed class SetupActivationHostTests : IDisposable
     }
 
     /// <summary>Runs the real host service once. The stand-in records its own switches in its file.</summary>
-    private void RunHost(bool failSwitch = false)
+    private void RunHost(bool failSwitch = false, bool restored = false)
     {
         var start = new ProcessStartInfo("python3") { RedirectStandardOutput = true, RedirectStandardError = true };
         start.ArgumentList.Add("-I");
@@ -63,6 +63,10 @@ public sealed class SetupActivationHostTests : IDisposable
         if (failSwitch)
         {
             start.ArgumentList.Add("--fail-switch");
+        }
+        if (restored)
+        {
+            start.ArgumentList.Add("--restored");
         }
         using var process = Process.Start(start) ?? throw new InvalidOperationException("python3 did not start");
         var stderr = process.StandardError.ReadToEnd();
@@ -135,6 +139,22 @@ public sealed class SetupActivationHostTests : IDisposable
         var reconciled = service.Reconcile(SetupActivationTests.Owner, "op-host-0002");
         Assert.Equal((ActivationPhase.Isolated, RecoveryOutcome.Isolated), (reconciled.Operation!.Phase, reconciled.Operation.Recovery));
         Assert.Equal("POST_SWITCH_FAILED", reconciled.Operation.ErrorCode);
+    }
+
+    [Fact]
+    public void ARestoreTheHostMadeItselfIsReportedAsRestored()
+    {
+        Prepare();
+        RunHost();
+        var (drafts, draftId) = DraftWithSite();
+        var service = Service(drafts);
+        service.Activate(SetupActivationTests.Owner, Request(draftId, "op-host-0007"));
+
+        RunHost(restored: true);
+        var operation = service.Reconcile(SetupActivationTests.Owner, "op-host-0007").Operation!;
+
+        Assert.Equal((ActivationPhase.Refused, RecoveryOutcome.Restored), (operation.Phase, operation.Recovery));
+        Assert.Equal(("POST_SWITCH_FAILED", "revision-a"), (operation.ErrorCode, operation.ObservedRevision));
     }
 
     [Fact]

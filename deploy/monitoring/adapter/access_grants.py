@@ -33,7 +33,14 @@ LOG = "access.log"
 
 
 class Unreadable(Exception):
-    pass
+    """A record that is present but cannot be read: a real failure, the unit must fail."""
+
+
+class Absent(Unreadable):
+    """A site file that does not exist yet. The user file in particular is a site value the
+    installer never creates, so until it arrives every pass reports this and changes nothing;
+    the unit stays successful, because a permanently failed unit hides real failures behind
+    one that is expected."""
 
 
 def digest(*parts):
@@ -53,6 +60,8 @@ def read_grants(grants_path, revocations_path, users_path):
         grants = json.loads(grants_path.read_text(encoding="utf-8"))["grants"]
         revoked = json.loads(revocations_path.read_text(encoding="utf-8"))
         document = yaml.safe_load(users_path.read_text(encoding="utf-8"))["users"]
+    except FileNotFoundError as error:
+        raise Absent(f"{type(error).__name__}: {error}") from None
     except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as error:
         raise Unreadable(f"{type(error).__name__}: {error}") from None
     if not isinstance(revoked, list) or not isinstance(document, dict):
@@ -107,7 +116,8 @@ def changes(previous, current, now, first):
 
 
 def step(grants_path, revocations_path, users_path, output_dir):
-    """Append the changes since the last pass. False if the 003 records cannot be read."""
+    """Append the changes since the last pass. None if a 003 site file is absent (nothing to do),
+    False if a record that exists cannot be read, True otherwise."""
     output = Path(output_dir)
     try:
         previous = json.loads((output / STATE).read_text())
@@ -116,6 +126,9 @@ def step(grants_path, revocations_path, users_path, output_dir):
         previous, first = {}, True
     try:
         current = read_grants(Path(grants_path), Path(revocations_path), Path(users_path))
+    except Absent as error:
+        print(f"openwaf-access-adapter: cannot read records: {error}", file=sys.stderr, flush=True)
+        return None
     except Unreadable as error:
         print(f"openwaf-access-adapter: cannot read records: {error}", file=sys.stderr, flush=True)
         return False
@@ -133,7 +146,10 @@ def step(grants_path, revocations_path, users_path, output_dir):
 def main(argv):
     os.umask(0o022)  # the forwarder reads the events as a different user
     grants, revocations, users, output = argv
-    return 0 if step(grants, revocations, users, output) else 2
+    result = step(grants, revocations, users, output)
+    # An absent site file (None) is reported and changes nothing; the unit stays successful.
+    # A record that exists but cannot be read (False) fails the unit so the failure is visible.
+    return 0 if result is not False else 2
 
 
 if __name__ == "__main__":

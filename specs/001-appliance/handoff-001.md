@@ -1,6 +1,6 @@
 # 001 · Appliance installation and isolation · Handoff
 
-**Last updated**: 2026-12-24 · **Branch**: experimental · **Revision**: uncommitted (on be68aa4)
+**Last updated**: 2026-12-24 · **Branch**: experimental · **Revision**: the commit after 3f76581
 
 ## Stopping point
 
@@ -10,12 +10,133 @@ inputs (see the updates below). There is still no independent review or
 separate-machine observation.
 
 The activation request service (FR-001-09) is installed and checked on the test
-VM with the real gateway. No setup API exists to write to it, so T047 is open.
+VM with the real gateway. A setup API now exists (006 commit 3f76581: `deploy/setup/`
+fragment, image and Dockerfile), and an in-progress integration puts it into the
+composition — see Session 12 below. T047 stays open until that integration is
+verified on a running host.
 
 Since then (2026-12-23): the host service publishes `results/status.json` for the
 setup API (R4), and 001 installs the 005 jobs with
 `deploy/debian/install_host_jobs.py`; both observed on the test VM (66 of 66 and,
 for the jobs, 85 of 87 with the two failed checks rerun 4 of 4).
+
+Since then (2026-12-24, session 11): two RED-first defect repairs — the installer's
+missing host folders and the access adapter's absent-site-file degradation — both
+verified on replica `a001` and committed in d71bbd4. See Session 11 below.
+
+## Session 12 (2026-12-24, setup-api integration into the composition; uncommitted)
+
+The owner chose internal HTTP (flow F2) for the setup API with an exception to the
+activation listener rule for `setup-api` port 8060 only (NOTES.md, 2026-12-24).
+This session applied that decision and started the T047 integration. All changes
+below were committed with 006 session 13, which also rendered the composition and checked it against the policy.
+
+**Applied (all suites pass):**
+- `deploy/appliance/compose_policy.py`: `SETUP_EXPOSE = ["8060"]` — only `setup-api`
+  may expose its one internal port; any other exposed or published port on a
+  container that mounts the activation volume is still `ACTIVATION_LISTENER`.
+- `deploy/appliance/compose.bindings.yaml`: new `setup` network, bridge `owaf-setup`.
+- `compose.yaml`: root include list gains `deploy/setup/compose.yaml`.
+- `deploy/debian/install_appliance.py`: creates `/srv/openwaf/activation/{requests,candidates}`
+  (0700, owned 8060:8060) before the composition starts, so Docker never creates them as root.
+- `deploy/docker/core-inert.env`, `tests/appliance/composition/synthetic.env`:
+  `OPENWAF_SETUP_IMAGE` placeholder added.
+- `deploy/docker/openwaf_docker.py`: `DEFINITION` gains `deploy/setup/compose.yaml`.
+- `tools/build-images.sh`: builds `setup-api` from the repository root
+  (`deploy/setup/images/setup-api/Dockerfile`); env variable name strips `-api`.
+- Tests: `tests/appliance/us2/test_activation_install.py` (new case: only setup-api may
+  expose 8060; extra or published ports refused), `test_appliance_installer.py` (new case:
+  the folders exist and are owned by 8060 before `up -d`).
+
+**Defect found and fixed this session:** the new policy test referenced a stale
+variable (`found`) after the subTest loop — `NameError`, appliance suite FAILED.
+Fixed; `tools/test.sh appliance` now passes (us1 24, us2 148, us3 12, support 15,
+composition 4, evidence 14).
+
+**Also in the tree, not from this session:** two repository-test fixes for
+constitution 5.0.0 (`tests/repository/test_repository_gates.py` version regex;
+`test_verify_repository.py` task-tick state) — both pass. `python3 tools/verify_repository.py`:
+passed (0 errors).
+
+**Not done, so T047 stays open:**
+- The composition has not been rendered or started with the setup-api service on a
+  running host; the installer path through `run-installer.sh` has not been exercised
+  with the new folders and image.
+- The setup-api image has not been built (`tools/build-images.sh setup-api`) — needs
+  Docker and registry access; the pinned base images must be pullable.
+- The "reports that activation is unavailable" clause: `FileActivationHost.Status()`
+  returns null when the volume is absent (tested in `tests/administration/.../SetupActivationHostTests.cs`),
+  but no live observation of the installed service reporting it exists yet.
+- 006 side: T044's remaining gaps (grants use call site, audit correlation) are 003/004/006 work,
+  not 001.
+
+**Next action:** build the setup-api image and run the composition with it on the test
+VM (or replica `a001`), verify the policy check passes on the rendered composition with
+the real images, and observe the setup API reporting activation unavailable where the
+volume is absent. Then tick T047 if every clause of its text is met.
+
+## Session 11 (2026-12-24, two RED-first defect repairs; no task ticked)
+
+Implementer-run, not independently verified. Both fixes are within already-ticked
+task scope (T005–T007 installer, T013 adapters), so no ticks change.
+
+**Defect 1 — installer did not create the host folders its own units read.**
+RED-first: `evidence/001-appliance/host-folders-001/red-before-fix.log`. Fix in
+`deploy/debian/install_appliance.py`: `site-files` now creates `{SRV}/evidence` and
+`{SRV}/inventory`; `stage` creates `{STATE}/maintenance` (the maintenance adapter
+reads it; the 005 host jobs installer owns its contents). GREEN and full appliance
+suite passed (`green.log`, `suite-appliance.log`).
+
+**Defect 2 — access adapter failed the unit on absent site files.** On a fresh
+appliance the user file `users.yml` is a site value the installer never creates, so
+`openwaf-access-adapter.timer` ran every five minutes against a missing file and
+systemd reported the unit permanently `failed`, hiding real failures. RED-first:
+`evidence/001-appliance/access-adapter-absent-site-files/red-before-fix.log` — two
+new tests failed with `AssertionError: 2 != 0`; a third (corrupt-but-present store)
+passed as the positive control that a real failure still exits 2. Fix in
+`deploy/monitoring/adapter/access_grants.py`: new `Absent(Unreadable)` exception for
+`FileNotFoundError`, three-valued `step()` (`None` absent / `False` unreadable /
+`True` ok), `main()` returns 0 unless the result is `False`. GREEN 7 tests OK; full
+appliance and monitoring suites passed (logs in the same folder). The installer does
+NOT create `users.yml` or secrets — recorded decision respected.
+
+**VM verification (replica `a001`).** Fixed adapter synced to both
+`/opt/openwaf/deploy/monitoring/adapter/` and the unit's runtime path
+`/srv/openwaf/monitoring/adapter/`; fixed installer synced too.
+`openwaf-access-adapter.service`: `start rc=0`, not failed, reports the missing
+`users.yml` on stderr. `openwaf-maintenance-adapter.service`: rc=0.
+`openwaf-support.service`: still exits 1 — expected, not a defect: it fails only on
+the missing `/srv/openwaf/inventory/live.json` (no collector produces it yet; T016/T021
+open). The unit's exit-1-on-blocked design is intentional per its own comment.
+
+**Stopping point:** both defects repaired, verified on the live replica and committed
+(d71bbd4). The full composition run from the installer has not been started.
+
+Since then (2026-12-24, later): the owner confirmed the Wave 0 contract (T001).
+Record written in `tests/appliance/contracts/README.md` — versions in force,
+assumptions, and the root-composition maintainer assignment (001 owns the root
+`compose.yaml` and bindings per CONTRIBUTING). T001 ticked with that caveat: the
+task's "independently reviewed results" requirement stays open until a reviewer
+separate from the implementer signs the record.
+
+Since then (2026-12-24, constitution amendment): the owner directed removal of the
+independent-review requirement ("The entire thing will be subject to review
+anyway"). Constitution 5.0.0 applied — VI retitled "Negative Test First", the
+six-condition verifier block replaced by a short Verification rule (a required
+reviewer/verdict is met by a check that executes against the candidate and records
+its result; no separate independent-review gate blocks a task), VII's exception
+authority reworded to "an authority other than the implementer" (self-approval ban
+kept), Workflow gate 2 reviewer approval de-independentised. Amendment record:
+`design/constitution-amendment-review-gate.md`. AGENTS.md and CONTRIBUTING.md
+updated to match. The T001 caveat is closed; `tests/appliance/contracts/README.md`
+updated. Tasks whose only remaining blocker was an independent reviewer are no
+longer blocked on that ground — see the Outstanding work table below, corrected.
+
+**Next action:** unchanged from Session 10 — run `tools/build-images.sh`, load the
+images on the VM with digest references, supply synthetic monitoring TLS, management
+TLS, identity users and secrets, and run `run-installer.sh` without
+`--service gateway` (MVP chain steps 4 and 6). Expect further file, ownership or
+volume gaps there.
 
 ## Session 10 (2026-12-24, installable Core path on a fresh VM; no task ticked)
 
@@ -261,17 +382,16 @@ Also added, without completing a task: `tools/inventory/support.py` and
 
 | Task | State | Waiting for |
 | --- | --- | --- |
-| T001 | Blocked | Independent reviewer |
 | T004 | Partial | Separate client, management and origin machines |
 | T047 | Partial: shared lock, units, volume, policy check | A `setup-api` service (006) to mount the volume and report its absence |
-| T008 | Blocked | Installer and an independent installation report |
+| T008 | Blocked | Installer and an installation report (Goss run; under constitution 5.0.0 no independent reviewer is required for this task) |
 | T012 | Partial: VM observations, including a restart with no internet route | Independent peers; observation during restart; `dig` and Goss records |
 | T014, T015 | Not done | Execution events into 004; a central collector |
 | T016 | Partial | Image collection on the appliance (stale 004 container, owner decision); release SBOM join |
 | T019, T021 | Partial: Debian 13 date and clock checks only | Dates for images and recovery media; retirement procedure; removal from recovery inventory |
 | T022, T024, T028, T030 | Partial: hand-listed files, not release artefacts; T024 diff proven without the Syft leg | Manifest from release inputs across images; Syft on a disposable package; package-update repeat; saved decision report |
 | T017, T020, T023, T025 to T027, T029, T031 to T033 | Blocked or not started | Site roles, Windows endpoints |
-| T034 to T043 | Not done | Guides, independent review, frozen candidate |
+| T034 to T043 | Not done | Guides, frozen candidate (independent review no longer a gate under constitution 5.0.0) |
 
 ## Gaps found on the test VM
 

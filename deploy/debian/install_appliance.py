@@ -31,6 +31,8 @@ PRODUCER_DIR = f"{SRV}/producer-logs"
 UPSTREAM_DIR = f"{SRV}/upstream"
 RESULTS_DIR = f"{SRV}/activation/results"
 GATEWAY_GID = "101"
+# The reserved setup API identity (deploy/appliance/compose_policy.py).
+SETUP_ID = "8060"
 # Release folders the monitoring fragment mounts from the site folder (004).
 MONITORING_FILES = ("adapter", "exporter", "prometheus", "grafana")
 READINESS = "/usr/bin/python3 -I /opt/openwaf/deploy/appliance/activation/readiness.py"
@@ -177,11 +179,18 @@ class Installer:
             shutil.rmtree(target, ignore_errors=True)
             shutil.copytree(self.o.source / "deploy/monitoring" / name, target,
                             ignore=shutil.ignore_patterns("__pycache__"))
-        for folder in (f"{SRV}/gateway", f"{SRV}/producer-logs", f"{SRV}/activation/results"):
+        for folder in (f"{SRV}/gateway", f"{SRV}/producer-logs", f"{SRV}/activation/results",
+                       f"{SRV}/evidence", f"{SRV}/inventory"):
             self.at(folder).mkdir(parents=True, exist_ok=True)
         self.at(f"{SRV}/producer-logs").chmod(0o755)
         self.at(f"{SRV}/activation/results").chmod(0o755)
         self.command(["chgrp", GATEWAY_GID, f"{SRV}/gateway"])
+        # The composition mounts these whether or not the wizard may activate; tmpfiles.d states the same.
+        written = [f"{SRV}/activation/requests", f"{SRV}/activation/candidates"]
+        for folder in written:
+            self.at(folder).mkdir(parents=True, exist_ok=True)
+            self.at(folder).chmod(0o700)
+        self.command(["chown", f"{SETUP_ID}:{SETUP_ID}", *written])
         self.identity_files()
 
     def identity_files(self):
@@ -227,6 +236,8 @@ class Installer:
     def stage(self):
         self.at(STATE).mkdir(parents=True, exist_ok=True)
         self.at(STATE).chmod(0o700)
+        # The maintenance adapter reads this folder; the 005 host jobs installer owns its contents.
+        self.at(f"{STATE}/maintenance").mkdir(parents=True, exist_ok=True)
         target = self.at(NETWORK_COPY)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(self.o.network, target)

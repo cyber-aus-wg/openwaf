@@ -5,8 +5,11 @@ and verification key the host was configured with. Nothing in a request can
 choose them.
 """
 import json
+import os
 import subprocess
 import sys
+import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -18,6 +21,7 @@ import contracts  # noqa: E402
 sys.path.append(str(VALIDATOR.parents[1] / "tls"))
 import material  # noqa: E402
 
+MOUNT = "/etc/openwaf"  # as deploy/gateway/sites/render.py, whose name 001's own render shadows here
 LIMITS = ("bodyBytes", "connectSeconds", "readSeconds")
 
 
@@ -117,6 +121,7 @@ class ApplianceActivator:
         self.work.mkdir(parents=True, exist_ok=True)
         site = self.work / "site.json"
         site.write_text(json.dumps(document))
+        served = self._release()
         command = [sys.executable, "-I", str(VALIDATOR), "--state", str(self.gateway), "--site", str(site),
                    "--secrets", str(self.secrets), "--public-key", str(self.public_key)]
         for folder in self.bundles:
@@ -130,7 +135,46 @@ class ApplianceActivator:
             raise RuntimeError(f"validator could not run: {output[:500]}")
         self.control.stage({**state["activeConfig"], "approvedRevision": document["revision"]}, state["active"])
         admitted = self.control.activate()["state"] == "admitted"
-        return ("applied", []) if admitted else ("isolated", ["NOT_ADMITTED"])
+        return ("applied", []) if admitted else self._restore(state["active"], served)
+
+    def _release(self):
+        """The release folder `current` names, or None."""
+        try:
+            return os.readlink(self.gateway / "current")
+        except OSError:
+            return None
+
+    def _restore(self, previous, release):
+        """After a refused admission: serve the previous release again and readmit it through
+        the 001 rollback gate. Anything short of that leaves the appliance isolated."""
+        failed = "isolated", ["NOT_ADMITTED"]
+        if previous is None or release is None:
+            return failed
+        try:
+            temporary = self.gateway / f".current-{uuid.uuid4().hex}"
+            temporary.symlink_to(release)
+            os.replace(temporary, self.gateway / "current")
+            if not self._reload():
+                return failed
+            restored = self.control.revert([previous])["state"] == "admitted" and self.active() == previous
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+            print(f"restore failed: {type(error).__name__}: {error}", file=sys.stderr)
+            return failed
+        return ("refused", ["POST_SWITCH_FAILED", "RESTORED"]) if restored else failed
+
+    def _reload(self):
+        """True once the running gateway serves what `current` names; without one, nothing to load."""
+        if not self.compose:
+            return True
+        wanted = json.loads((self.gateway / "current/release.json").read_text())["release"]
+        gateway = ["docker", "compose", *self.compose, "exec", "-T", "gateway"]
+        self.run([*gateway, "nginx", "-c", f"{MOUNT}/current/nginx.conf", "-e", "/dev/stderr", "-s", "reload"])
+        for _ in range(40):
+            code, output = self.run([*gateway, "curl", "-sf", "http://127.0.0.1:8081/ready"])
+            if code == 0 and json.loads(output).get("release") == wanted:
+                return True
+            time.sleep(0.25)
+        return False
 
     def reconcile(self, expected, candidate):
         state, current = self._state(), self.active()

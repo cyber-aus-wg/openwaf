@@ -10,6 +10,15 @@ paths:
     assurance: two_factor
     enforcement: management proxy auth_request and identity access rules
     routes: ["/", "/docs/", "/recovery/", "/data/", "/_framework/", "/_content/", "= /routes.json"]
+  - id: setup-api
+    kind: api
+    userClass: administrator
+    dataSensitivity: sensitive
+    provider: local
+    mfa: password+webauthn-user-verification
+    assurance: two_factor
+    enforcement: management proxy auth_request, then the setup API's own check with the identity service
+    routes: ["/api/setup/", "@api_refused", "@api_unavailable"]
   - id: sign-in
     kind: api
     userClass: anyone on the private path

@@ -17,6 +17,9 @@ public sealed record SetupApiOptions(
 {
     /// <summary>The 001 status the draft routes read. Without it, drafts cannot be created.</summary>
     public IActivationHost? Host { get; init; }
+
+    /// <summary>The value this session must return on writes, given to it with its capabilities.</summary>
+    public Func<HttpContext, string?>? AntiForgeryToken { get; init; }
 }
 
 /// <summary>
@@ -81,10 +84,12 @@ public static class SetupApi
             return Refuse(403, "AUTHORITY_DENIED", correlation);
         }
         var status = options.Host?.Status();
+        context.Response.Headers.CacheControl = "no-store";
         return Results.Json(new
         {
             correlationId = correlation,
             grantExpiresAt = principal.GrantExpiresAt,
+            antiForgery = options.AntiForgeryToken?.Invoke(context),
             activeRevision = status?.ActiveRevision,
             origins = status?.Origins.Select(origin => new { address = origin.Address, port = origin.Port }),
             policies = status?.Policies.Select(policy => new
@@ -301,7 +306,10 @@ public static class SetupApi
             return Fields(422, [new("expectedActiveRevision", "SCHEMA")], correlation);
         }
 
-        var response = options.Activation.Activate(principal, new ActivationRequest(key, draftId, version.Value, expected));
+        var response = options.Activation.Activate(principal, new ActivationRequest(key, draftId, version.Value, expected)
+        {
+            CorrelationId = correlation,
+        });
         return Respond(response, correlation, key);
     }
 

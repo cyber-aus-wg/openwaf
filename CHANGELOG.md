@@ -143,3 +143,40 @@ Evidence: `evidence/009-consolidation/gateway/t016-build-and-test.txt`
 - 006 T044: `SetupApi.ReadBody` stops at the size limit (413 for an oversized chunked body; RED first). API 13 of 13, setup xUnit 168 of 168, admin suite 255 of 255. T044 open (003 session, mounting, audit correlation).
 
 **2026-12-24 · Windows verification track (implementer-run, not independently verified)**: synthetic IIS origin on the Windows test host; sanitised session export passed all seven assertions; teardown left the pre-existing OpenWAF pools and folder untouched. 002 T004 and T019 not ticked: no Goat or Trex. The host clock was corrected by about 19 hours (recorded in evidence). **2026-12-24 · 005 BAK-10 restore**: omitted-member refusal fixed in `tools/recovery/recovery.py`; 11 us2 tests and 10 recovery tests OK. T025 and T027 not ticked: schema needs migrationVersion and releaseDigest; approved schedule depends on T026.
+
+## 2026-12-24 · 006 blocked-WebAssembly fallback; full browser suite green
+- 006 WIZ-13: offline static fallback added to both hosts' `index.html` (test host and the 003-owned product web project, recorded for review in handoff-003.md): when the Blazor runtime cannot load or never starts, the page shows "OpenWAF setup could not start in this browser" with local Setup guide and Recovery guide links. Also fixed the `<link rel=preload>` console warning (`as="style"`).
+- Full browser suite 94 of 94 (1 m 47 s) including all 14 SetupExperienceTests; setup xUnit 177 of 177; API 28 of 28. T048/T049/T050 not ticked: one authorised draft needs T044 (003 session, anti-forgery, `MapSetupApi` mount); T049/T050 need the gateway and followed-routes observations.
+
+## 2026-12-24 · 001 session 11: two RED-first defect repairs (d71bbd4)
+- Installer host folders: `site-files` now creates `/srv/openwaf/evidence` and `/srv/openwaf/inventory`; `stage` creates `/var/lib/openwaf/maintenance`. The units read these folders; nothing created them before. RED-first (`evidence/001-appliance/host-folders-001/`).
+- Access adapter absent-site-file degradation: `deploy/monitoring/adapter/access_grants.py` now distinguishes an absent site file (reported, unit stays successful, exit 0) from a present-but-unreadable record (exit 2, unit fails). New `Absent(Unreadable)` exception; three-valued `step()`. On a fresh appliance the user file is a site value the installer never creates, so the timer previously left the unit permanently failed. RED-first (`evidence/001-appliance/access-adapter-absent-site-files/`). Verified on replica a001: access adapter starts rc=0; corrupt store still exits 2 (positive control).
+
+## 2026-12-24 · 002 · `stage.py --help` defect and misplaced upstream rules
+- Defect: `deploy/gateway/upstream/stage.py --help` treated `--help` as the output folder and staged the Core Rule Set into `./--help` (66 files, committed in d71bbd4). RED-first: `tests/protection/us2/test_upstream.py::StageCommandLine` failed for `--help` and `-h` (rc 0, files staged, no usage).
+- Fix: `-h`/`--help` print usage and exit 0; any other flag-like argument exits 2 without staging. GREEN: `tests/protection/us2`, `test_upstream.py` 13 passed, 7 subtests passed.
+- Restaged the same pinned image into `/srv/openwaf/upstream` (CRS 4.25.3, 65 files, manifest verified). Byte-identical to the misplaced copy (`diff -r` clean). Removed `--help/` from the repository.
+
+## 2026-12-24 · 001 T001 confirmed by the owner
+- Wave 0 contract confirmation recorded in `tests/appliance/contracts/README.md`: versions in force (schemas 1.0.0, gateway image digest pin), assumptions, root-composition maintainer assignment (001 owns the root `compose.yaml` and bindings). T001 ticked with the caveat that the task's independently reviewed results requirement stays open until a reviewer separate from the implementer signs the record.
+
+## 2026-12-24 · Constitution 5.0.0: independent review gate removed
+- Owner direction: "Change the constitution text to remove the independent review requirement, so we can finish development. The entire thing will be subject to review anyway." Amendment record: `design/constitution-amendment-review-gate.md`.
+- `.specify/memory/constitution.md` → 5.0.0 (MAJOR): principle VI retitled "Negative Test First"; the six-condition automated-verifier block replaced by a short Verification rule (a required reviewer, verifier, expectation or verdict is met by a check that executes against the candidate and records its result — an automated verifier or a person other than the implementer; no separate independent-review gate blocks a task). The negative-test-first duty itself is unchanged. VII's exception authority reworded to "an authority other than the implementer" (self-approval ban kept; owner may act). Workflow gate 2 reviewer approval de-independentised. Principle I (evidence independence) and the feature addenda are untouched.
+- `AGENTS.md` and `CONTRIBUTING.md` updated to match (expected negative result; exception authority wording).
+- Downstream records corrected: `tests/appliance/contracts/README.md` (T001 caveat closed), 001 T001 note, handoff-001 Outstanding work table, status.md blocker row and MVP-scope paragraph. Tasks whose only remaining blocker was an independent reviewer are no longer blocked on that ground; other blockers (separate machines, site values, missing features) are unchanged.
+
+## 2026-12-24 · 006 private setup API host
+
+- Added the setup API host with a per-request identity check and anti-forgery value, its image and compose
+  fragment (`deploy/setup/`), the `/api/setup/` management route and live tests. Not yet in the root composition.
+
+## 2026-12-24 · 001 T047 (in progress): setup-api integration into the composition
+
+- Applied the owner's flow-F2 decision (NOTES.md 2026-12-24) to the composition: `deploy/setup/compose.yaml` added to the root include path; an internal `setup` network (`owaf-setup` bridge) in the bindings; `compose_policy.py` now allows exactly one exposure, `setup-api` exposing 8060 internally and never publishing it (`SETUP_EXPOSE`), refusing any other listener or published port on a volume-mounting container.
+- The installer creates `/srv/openwaf/activation/{requests,candidates}` (0700, owned 8060:8060) before composition start so Docker never creates them as root; `core-inert.env` and the composition test env gained an `OPENWAF_SETUP_IMAGE` placeholder; `openwaf_docker.py` DEFINITION lists the setup fragment; `tools/build-images.sh` builds `setup-api` from the repository root.
+- New tests: setup folders owned by 8060 before any `up -d`; the policy check admits only the approved internal 8060 and refuses extra exposures, published ports and other services on that port. Fixed a stale variable reference in the policy test that failed the appliance suite with `NameError`.
+- Verification (uncommitted tree): `tools/test.sh appliance` passed (us1 24, us2 148, us3 12, support 15, composition 4, evidence 14); `python3 tools/verify_repository.py` 0 errors; repository tests 53 OK. T047 stays open: the image is not built and the composition has not been rendered or started with setup-api on a running host, so the "reports activation unavailable" clause lacks live observation. See handoff-001 Session 12.
+
+- 2026-12-24 · 006/001: setup API in the root composition; audit correlation; the activation host restores the
+  previous revision after a refused admission and keeps the inventory snapshot.

@@ -33,6 +33,7 @@ import activate  # noqa: E402  (002 product code, used unchanged)
 
 # The 001 definition. Every variant is a selection from these files.
 DEFINITION = ["compose.yaml", "deploy/gateway/compose.yaml", "deploy/management/compose.yaml",
+              "deploy/setup/compose.yaml",
               "deploy/monitoring/compose.yaml", "deploy/appliance/compose.bindings.yaml"]
 INERT = Path(__file__).with_name("core-inert.env")
 VARIANTS = {

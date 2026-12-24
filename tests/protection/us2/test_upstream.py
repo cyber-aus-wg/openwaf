@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -59,6 +60,23 @@ class Staging(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             stage.stage(busy)
         self.assertEqual((busy / "keep.txt").read_text(), "not ours")
+
+
+class StageCommandLine(unittest.TestCase):
+    """`stage.py --help` prints usage and writes nothing (defect: it staged into a folder named --help)."""
+
+    def test_help_prints_usage_and_stages_nothing(self):
+        work = Path(tempfile.mkdtemp(prefix="openwaf-002-help-"))
+        self.addCleanup(shutil.rmtree, work, True)
+        for flag in ("--help", "-h"):
+            with self.subTest(flag=flag):
+                result = subprocess.run(
+                    [sys.executable, str(ROOT / "deploy/gateway/upstream/stage.py"), flag],
+                    cwd=work, capture_output=True, text=True, timeout=120)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("stage.py OUT_DIR", result.stdout + result.stderr)
+                self.assertEqual(sorted(p.name for p in work.iterdir()), [],
+                                 "nothing may be created in the working folder")
 
 
 class Refusals(unittest.TestCase):

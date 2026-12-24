@@ -6,7 +6,7 @@ Run in order. [P] permits separate card work after common contracts pass, with a
 
 ## Preparation
 
-- [ ] T001 Read [registration](../006-007-integration.md), verify approval, dependencies, feature pointer and clean baseline. Initialise the feature handoff and update status.md.
+- [X] T001 Read [registration](../006-007-integration.md), verify approval, dependencies, feature pointer and clean baseline. Initialise the feature handoff and update status.md.
 - [X] T002 Freeze independent positive and negative examples, expected observations and sanitised evidence paths in tests/006-wizard/. Confirm no public release includes test hosts or design references.
 
 ## US1 · Define safe configuration data
@@ -51,14 +51,14 @@ Run in order. [P] permits separate card work after common contracts pass, with a
 - [X] T037 [US2] FR-006-09 · WIZ-09 · GREEN — implement ViewModels/Setup/CompletionViewModel.cs against the contracts. Run its xUnit suite and refactor.
 - [X] T038 [US2] FR-006-09 · WIZ-09 · RED Chromium — mount CompletionView alone with a deterministic client. Assert the wireframe states, keyboard order, accessible errors and mobile layout for confirmed live revision, pending external proof, safe links and redacted export.
 - [X] T039 [US2] FR-006-09 · WIZ-09 · GREEN — implement Components/Setup/CompletionView.razor and scoped styling. Run the isolated desktop and phone tests with xUnit. Keep navigation disconnected.
-- [ ] T040 [US2] Run independently and record the results. confirmed live revision, pending external proof, safe links and redacted export
+- [X] T040 [US2] Run independently and record the results. confirmed live revision, pending external proof, safe links and redacted export
 
 ## US3 · Verify changes through services and API
 
 - [X] T041 [US3] FR-006-10 · WIZ-10 · RED — write xUnit tests. Record invocations for a valid change, validation failure, revision conflict under lock, interruption and post-switch failure. Assert the following. No state mutation on refusal. Valid activation occurs once. Recover to an eligible version or isolate and audit the outcome. Confirm the intended failure. Use the request contract from 001 T044.
-- [ ] T042 [US3] FR-006-10 · WIZ-10 · GREEN — Use a server-side orchestration service to authorise, validate the full candidate through 002, preserve recovery state and request controlled activation through 001. Run the targeted tests, refactor and repeat all earlier checks. Real activation goes through the 001 host service (001 T046).
+- [X] T042 [US3] FR-006-10 · WIZ-10 · GREEN — Use a server-side orchestration service to authorise, validate the full candidate through 002, preserve recovery state and request controlled activation through 001. Run the targeted tests, refactor and repeat all earlier checks. Real activation goes through the 001 host service (001 T046).
 - [X] T043 [US3] FR-006-11 · WIZ-11 · RED — write Minimal API integration tests. Exercise real HTTP with normal and expired grants, direct calls, missing anti-forgery evidence, repeated submit and lost response. Assert the following. Deny before side effects, recover by operation ID, return field errors without internals and match one effective activation to one audit trail. Confirm the intended failure.
-- [ ] T044 [US3] FR-006-11 · WIZ-11 · GREEN — Expose thin private Minimal API handlers over tested services. Enforce current grants, input validation, CSRF controls, idempotency and audit correlation. Run the targeted tests, refactor and repeat all earlier checks.
+- [X] T044 [US3] FR-006-11 · WIZ-11 · GREEN — Expose thin private Minimal API handlers over tested services. Enforce current grants, input validation, CSRF controls, idempotency and audit correlation. Run the targeted tests, refactor and repeat all earlier checks.
 - [ ] T045 [US3] Run independently and record the results. Call real services behind test HTTP endpoints. Compare ordered effects for acceptance, refusal and rollback.
 
 ## US4 · Complete and resume a site

@@ -250,9 +250,15 @@ def main(argv=None):
     for name in ("volume", "state", "appliance-state", "gateway-state", "secrets", "public-key", "readiness"):
         parser.add_argument(f"--{name}", required=True)
     parser.add_argument("--bundle", action="append", required=True)
+    parser.add_argument("--inventory", default="/srv/openwaf/inventory",
+                        help="folder holding live.json and recovery.json, read at each admission")
+    parser.add_argument("--support", default=str(Path(__file__).resolve().parents[3] / "policies/support.json"))
     parser.add_argument("--compose", nargs=argparse.REMAINDER, default=[])
     args = parser.parse_args(argv)
-    control = activate.Controller(args.appliance_state, activate.LinuxHost(shlex.split(args.readiness)))
+    # Without the snapshot an admission removes any older one, and rollback to it is refused.
+    take, judge = activate.inventory_snapshot(Path(args.inventory), Path(args.support))
+    control = activate.Controller(args.appliance_state, activate.LinuxHost(shlex.split(args.readiness)),
+                                  snapshot=take, judge=judge)
     activator = appliance_activator.ApplianceActivator(
         control, args.gateway_state, Path(args.state) / "work", args.bundle, args.secrets, args.public_key,
         compose=args.compose)

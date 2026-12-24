@@ -1,6 +1,222 @@
 # 006 · Setup wizard and configuration API · Handoff
 
-**Last updated**: 2026-12-23 · **Branch**: experimental · **Revision**: uncommitted (on d3729a0)
+**Last updated**: 2026-12-24 · **Branch**: experimental · **Revision**: the session 12 commit (on c0c66a1)
+
+## Session 13 (2026-12-24): setup API in the composition; T001, T040, T044 ticked
+
+- **001 integration done** (owner approved): `compose.yaml` includes `deploy/setup/compose.yaml`; bridge
+  `owaf-setup`; the policy lets only `setup-api` expose 8060; the installer creates the activation folders
+  owned 8060; `build-images.sh setup-api` sets `OPENWAF_SETUP_IMAGE`; 007 render inputs updated. RED:
+  `evidence/006-s13-t044-001-red.log`. This supersedes the request list below.
+- **Audit correlation:** the accepted request's correlation ID is written to the activation audit trail
+  (`006-s13-correlation-{red,green}.log`).
+- **Results:** 177 unit, 46 API, 94 browser, appliance suite, live 3 of 3 (`006-s13-*.log`). Rendered
+  composition accepted by the policy for `setup-api` and `management`.
+- **007 Docker suite:** 29 of 34 passed (`006-s13-t044-suite-docker.log`). Rerun of the core gateway tests: 4 of 5
+  (`006-s13-007-core-rerun.log`); the failure is a stale `PINNED_GATEWAY` against the gateway pin in
+  `deploy/gateway/compose.yaml`, neither changed by this work (007 to fix). Three monitored runtime tests could not
+  create `owaf-*` bridges while the `openwaf` stack was running on this host; they remain unverified.
+- **T001:** registration approval confirmed by the owner; dependencies in `status.md`; handoff exists;
+  baseline was clean at the 2026-12-23 check. `.specify/feature.json` left as found (another session shares it).
+- **T040:** `006-s13-t040-completion.log` 7 of 7, `006-s13-t040-viewmodel.log` 6 of 6.
+- **T044:** ticked. Open and outside its text: `grants.py use` has no setup API caller (003 rule).
+- **T042 ticked.** Owner decision: the 001 host restores by itself; the API gets no restore request. A refused
+  admission now points the gateway back, reloads it and readmits through `Controller.revert`; the result is
+  `refused` with `POST_SWITCH_FAILED`, `RESTORED`, shown as restored. No predecessor, no snapshot or a failed
+  reload leaves the appliance isolated. `request_service.py` now keeps the inventory snapshot (it had been
+  deleting it). Logs: `006-s13-t042-*.log` (178 unit, 46 API, 94 browser, 265 admin, appliance suite, live).
+- **Not run:** the restore path on a real gateway (001 HOST-04 on the test VM).
+- **Open:** if the host reports `applied` but status later names another revision, the API still says
+  "isolated" although nothing was isolated (`FileActivationHost.Restore` returns null).
+- **Next:** T045.
+
+## Live test command (2026-12-24)
+
+`tests/006-wizard/live/run.sh` starts a disposable stack, calls `dotnet test` directly and removes the stack.
+It replaces `rig.py` (removed: the owner does not want .NET tests run through Python) and `/tmp/up006.sh`;
+references to either below are history. Result: 3 of 3 passed (`evidence/006-s12-live-run-sh.log`).
+
+## Session 12, second half (2026-12-24): stopped-setup-api defect RED→GREEN; live suite 3 of 3; workflow corrected to compose-up + plain dotnet test
+
+The owner rejected running the live suite through `python3 tests/006-wizard/live/rig.py run dotnet test ...`
+("there is zero need to run dotnet test via python3") and chose: start the disposable stack directly with
+docker compose, run `dotnet test` on the live project as a plain command, tear down; evidence logs come from
+plain commands. The rig wrapper is abandoned for this purpose. `/tmp/up006.sh` was fixed so a fresh stack-up
+publishes the portal into `$SITE/portal` directly (its old call passed `wwwroot` as the publish folder and
+left the compose-mounted directory empty).
+
+### The stopped-setup-api defect: RED, fix, GREEN
+
+- **RED** (`evidence/006-s12-live-run4.log`, plus live reproduction): with setup-api stopped, Docker embedded
+  DNS returns SERVFAIL for its name, nginx `proxy_pass` fails and the browser saw nginx's raw
+  "500 Internal Server Error" page instead of the SPA rendering "Setup is unavailable".
+- **Fix** (committed in 3f76581): `deploy/management/nginx.conf.template` — in the `/api/setup/` location add
+  `proxy_intercept_errors on;` and `error_page 502 503 504 = @api_unavailable;`, plus a named location
+  `location @api_unavailable { default_type application/json; return 503 '{"error":"SETUP_UNAVAILABLE"}'; }`.
+  `deploy/identity/access-paths.yaml` — declare the new named location: setup-api routes are now
+  `["/api/setup/", "@api_refused", "@api_unavailable"]` (access_paths.py reports UNDECLARED_ROUTE for any
+  template location not in the register). Both files are 003-owned; recorded for the 003 owner to review.
+- **GREEN** (`evidence/006-s12-live-run7.log`): `Passed! - Failed: 0, Passed: 3, Skipped: 0, Total: 3,
+  Duration: 12 s`. The nginx access log during test 3 shows `GET /api/setup/capabilities HTTP/1.1" 503 29`,
+  so the clean-503 path was exercised through the proxy. HttpSetupServer's Classify maps non-401/403 to
+  Unavailable, so the status alone drives the UI state; no other test pins error_page/proxy_intercept behaviour.
+
+### Regression after the fix (all from the repo root)
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `tests/administration/access-coverage` (register vs template agreement) | 6 passed | session record above |
+| `tests/repository/test_repository_gates.py` + `test_verify_repository.py` | 45 passed | session record above |
+
+### Operational findings from this session (for the next agent running the live suite)
+
+1. **Authelia rate limiting**: repeated elevation attempts in one session yield 429; restarting the identity
+   container clears rate-limit state. Re-registering the same display name yields 409, so stale webauthn
+   credentials must be deleted between runs: `docker exec <identity> authelia storage user webauthn delete
+   <user> --all`.
+2. **Leftover drafts change the wizard start state**: a draft file in the setup-state volume (ownerScope
+   admin-a) made the wizard resume at the website step, so test 1 timed out on "Get started →"
+   (`evidence/006-s12-live-run6.log`). Delete draft files from the state volume before a run that expects
+   the Welcome step.
+3. **Management container rootfs is read-only**: `docker cp` fails. To update the rendered config in a
+   running container, pipe the repo template through envsubst via stdin and reload:
+   `docker exec -i <management> sh -c 'envsubst "\$OPENWAF_PORTAL_HOST" > /etc/nginx/conf.d/default.conf && nginx -s reload' < deploy/management/nginx.conf.template`.
+   The `$OPENWAF_ENVSUBST` variable is not set in this container, so pass the explicit variable list. A
+   re-render with the old template or an unset variable produced a literal `${OPENWAF_PORTAL_HOST}`
+   server_name and ERR_SSL_UNRECOGNIZED_NAME_ALERT (`evidence/006-s12-live-run5.log`).
+4. **Teardown needs the full compose env**: `docker compose down` fails with missing image variables unless
+   OPENWAF_IDENTITY_IMAGE/MANAGEMENT_IMAGE/SETUP_IMAGE etc. are exported (local refs:
+   `openwaf/authelia:local`, `openwaf/management:local`, `openwaf/setup-api:local`). The stack was torn
+   down completely at the end of this session: containers, volumes incl. the state volume, networks all
+   removed; NO_CONTAINERS/NO_VOLUMES/NO_NETWORKS confirmed.
+
+### T044 tick decision: stays unticked
+
+The live suite is green and the API host, session check and anti-forgery issuance are built, but the task
+text also requires "current grants" enforcement and audit correlation, which remain open or owned elsewhere:
+`grants.py use` still has no setup API call site (the container cannot write the grant store); audit delivery
+from the `setup-audit` volume is 004's; the root compose.yaml include of `deploy/setup/compose.yaml` is the
+recorded request to 001. T048 also stays unticked until one authorised draft exists end to end through the
+production path.
+
+**Next action:** continue with the next open task in tasks.md (T045 or T042 per the US3 order); T044's
+remaining gaps are recorded above and in status.md.
+
+## Session 12, first half (2026-12-24): T044 part built, live sign-in verified on a disposable stack
+
+**Owner decisions (2026-12-24, this session):** the 006 and 007 registration is approved as recorded in
+`design/constitution-amendment-006-007.md` (T001 not yet ticked); T044 uses internal HTTP (flow F2), with a
+tested exception letting only `setup-api` expose port 8060.
+
+**Built:** `ManagementSession.cs`, `SetupHost.cs`, `Program.cs` (session check with the identity
+service, anti-forgery value, API host); `deploy/setup/` (fragment, image; scan 0 findings after pinning busybox,
+`evidence/006-s12-scan-{before,after}.log`); `/api/setup/` route in the 003 management template and its entry
+in `access-paths.yaml` (003 owner to review); `tests/006-wizard/live/` (rig and three browser tests).
+
+**Results:** baseline 177 unit, 28 API, 94 browser passed. Host tests red 15 of 15, then API suite 43 passed.
+Cookie re-encoding defect (found live): red 2 of 2, then API suite 45 passed. Access coverage 6 passed.
+
+**Live tests:** run 1: 1 passed, 2 failed (the cookie defect). Run 2: rig could not find the image it had just
+built. Run 3: stopped; identity failed on a state volume with another encryption key. The rig now names each
+run's project and volume after its process. Runs 4 to 7 belong to the second half below: run 4 is the RED
+evidence for the stopped-setup-api defect (2 failed, 1 passed — `evidence/006-s12-live-run4.log`), run 5 the
+template re-render failure, run 6 the leftover-draft timeout, and run 7 the first full green (3 of 3).
+Another session on this machine brought up its own stack (`/tmp/up006.sh`, project `openwaf-006-manual`); it
+rebuilds the shared `openwaf/management:local` tag (the likely cause of run 2), and its NGINX could not read
+`portal.key` because the script omits the rig's chmod.
+
+**After all changes:** 177 unit, 45 API, 94 browser (`006-s12-browser-after.log`), 003 us1 to us3 and access
+coverage, and `verify_repository.py` passed. Not run: the 003 live suites and the full `tools/test.sh`.
+
+**Not edited, request to 001** (another agent was reported to be working on 001; not confirmed):
+1. `compose.yaml`: add `deploy/setup/compose.yaml` to the include path list (and 007 `DEFINITION`, inert values).
+2. `compose.bindings.yaml`: bridge `owaf-setup` for network `setup`.
+3. `compose_policy.py` and test: allow `expose: ["8060"]` for `setup-api` only; published ports stay refused.
+4. `install_appliance.py`: create activation `requests/` and `candidates/` owned 8060; supply `OPENWAF_SETUP_IMAGE`.
+Also: `tools/build-images.sh` has no `setup-api` entry.
+
+**Open:** `grants.py use` has no setup API call site (the container cannot write the grant store); audit
+delivery from the `setup-audit` volume is 004's. No task was ticked; T044 and T048 stay open.
+
+**Next action (superseded by the second half below):** live verification of T044. The owner rejected the
+rig wrapper mid-session; the workflow is now compose-up (`/tmp/up006.sh`) then plain `dotnet test` with the
+sourced `test.env`. See the session-12 second-half record above for what that produced.
+
+## Session 11 (2026-12-24, speckit-implement run): blocked-WebAssembly fallback implemented and verified; full browser suite green 94 of 94; T048/T049/T050 tick decisions recorded
+
+Read first. This session verified the undocumented commit-7ad165d work (the production `/setup`
+mount, `SetupWizard`, `HttpSetupServer`, `SeamServer`, `SetupFlowTests`, `SetupProductMountTests`),
+closed its one confirmed gap (the blocked-WebAssembly static fallback), and ran every 006 check.
+
+### What commit 7ad165d actually contains (verified this session)
+
+- `src/CyberAus.OpenWAF.Web/Components/Setup/SetupPage.razor` mounts `/setup` and `/setup/{Step}`
+  in the product web project, with only `operation` read from the query (no `?state=` seam; the
+  owner decision that `?state=` is a test-host-only seam holds: nothing in the Web project reads it).
+- `SetupWizard.razor` + `SetupWizardViewModel.cs`: the eight-card sequence with deep links,
+  back/forward through browser history, save-exit, review edits and subsequent websites.
+- `HttpSetupServer.cs`: the product server client. It refuses every write until the 003
+  management session issues an anti-forgery value (T044 blocked), so no draft is authorised yet.
+- `MapSetupApi` is still not mounted by any host (`grep MapSetupApi src/` finds only its
+  definition and the API tests). T044 stays open for that reason plus the 003 session.
+
+### The one gap closed: blocked-WebAssembly static fallback (WIZ-13, FR-006-13)
+
+RED was already recorded in `evidence/006-s10-browser-run1.log` and `run2.log`: with `**/*.wasm`
+aborted the page stayed on "Loading" and the expected text "OpenWAF setup could not start in this
+browser" existed nowhere in the codebase. GREEN implemented this session:
+
+- `tests/006-wizard/host/wwwroot/index.html` (006-owned): appended an offline-fallback IIFE after
+  the Blazor script tags — a `showFallback()` that replaces `#app` with a `role="alert"` card
+  ("OpenWAF setup could not start in this browser", "Protection continues with the active
+  configuration.", local Setup guide `/docs/` and Recovery guide `/docs/recovery/` links), wired
+  to the blazor script tag's `error` event plus a 30-second timer, guarded by a `shown` flag.
+  Also added `as="style"` to the MudBlazor preload link, fixing the console warning
+  `<link rel=preload> must have a valid as value` seen in every s10 flow log.
+- `src/CyberAus.OpenWAF.Web/wwwroot/index.html` (003-owned): the same fallback (links without a
+  target attribute). Recorded for 003 owner review in `specs/003-administration/handoff-003.md`.
+  Blazor replaces `#app` once it runs, so the fallback disappears on a healthy load.
+
+### Test results this session (all commands from the repo root)
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `tests/006-wizard/run-browser.sh` (full unfiltered suite, 94 tests) | **Passed 94 of 94**, 1 m 47 s, EXIT=0 | `evidence/006-s11-browser-full.log` |
+| `tests/006-wizard/run.sh` (setup xUnit + API) | Setup xUnit **177 of 177**; API **28 of 28** | `evidence/006-s11-run-xunit.log` |
+
+The full-suite run includes the previously failing
+`BlockedWebAssemblyLeavesAStaticPageWithTheLocalGuideAndRecovery` (GREEN) and all 14
+SetupExperienceTests, all 5 SetupFlowTests and all 3 SetupProductMountTests. The intermittent
+full-suite failures of s10 (run1: ADeepLink stuck on "Loading"; run2: SaveAndExit waiting for
+"Get started →") did not reproduce in this clean full run; they remain recorded as an unexplained
+contention flake, not fixed.
+
+### Tick decisions (recorded, tasks.md unchanged)
+
+- **T048 stays unticked.** The sequence is built and green (15 WIZ-12 seam cases + 5 product flow
+  cases), but the task text requires "one authorised draft": `HttpSetupServer` refuses every write
+  until the 003 session issues an anti-forgery value, so no draft is authorised in production yet.
+  Blocked on T044 (003 session + `MapSetupApi` mount).
+- **T049 stays unticked.** Its RED was written and red (14 of 14, `evidence/006-t049-red-run1.log`)
+  but two observations the task text names are still missing: the guide and recovery routes
+  followed on the 003 management service, and an allowed request through the gateway while the
+  setup API is stopped (needs a running gateway; WIZ-14/007 Core proof). The `?state=` seam cases
+  now have the owner decision (test-host only), so they are no longer undecided.
+- **T050 stays unticked.** Its GREEN work is done and green (responsive accessible timeline, one
+  active card, offline contextual help incl. the new fallback; component catalogue and guides kept
+  independent), but "repeat all earlier checks" cannot include the gateway observation T049 names,
+  and the followed-routes observation needs the 003 management service. The remaining gap is
+  observation, not implementation.
+
+Not run this session: `tools/test.sh wizard` (the wizard suite entry point; the two commands above
+cover the same ground), the administration browser suite (no admin files changed).
+
+### Stopping point and next action
+
+Stopping point: full browser suite green 94 of 94, xUnit 177 + API 28 green, fallback implemented
+and verified. Next action: T044 (003 production session principal, anti-forgery issuance, and
+mounting `MapSetupApi`) — then T048 can be ticked when one authorised draft exists end to end.
+T049/T050 need the gateway observation (WIZ-14 rig) before their ticks.
 
 ## Session 9 (2026-12-24, Tier 1 brief item 1, T048 WIZ-12 three cases): all 15 WIZ-12 cases green, T048 stays unticked
 

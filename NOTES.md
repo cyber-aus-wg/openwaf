@@ -228,3 +228,45 @@ is now available for those tasks to use.
 - **Origin reachability**: the synthetic origin listens on 127.0.0.1 only, with no firewall rule for the port, so the workstation cannot reach it.
 - **Schema request for 005 T025**: `schemas/recovery-set.json` and `tools/contracts.py` need required `migrationVersion` and `releaseDigest` fields (sha256 pattern). Not edited by the agent; needs the coordinator.
 - **Untracked `tools/test-server/`**: a deployment record containing the Windows host address and firewall rules. Not committed; keep it out of tracked files.
+
+## 2026-12-24 · 006 blocked-WebAssembly fallback and full browser suite green
+
+- The one confirmed gap in commit 7ad165d's session-10 work was the blocked-WebAssembly static fallback (WIZ-13): with `**/*.wasm` aborted the page stayed on "Loading" and the expected text existed nowhere. Implemented in both hosts' `index.html` (test host and product web project, the latter 003-owned and recorded for review in handoff-003.md): a script-error handler plus a 30-second timer replaces `#app` with a static alert card carrying the local guide and recovery links.
+- Full browser suite passed 94 of 94 (1 m 47 s) after the fix, including all 14 SetupExperienceTests; setup xUnit 177 of 177 and API 28 of 28 re-run green. Evidence: `tests/006-wizard/evidence/006-s11-browser-full.log`, `006-s11-run-xunit.log`.
+- The s10 intermittent full-suite failures (ADeepLink / SaveAndExit stuck on "Loading") did not reproduce in the clean run. They remain an unexplained contention flake, not fixed; the ERR_NETWORK_CHANGED retry rule already covers the network-abort variant.
+- T048 stays unticked: the sequence is green but "one authorised draft" needs T044 (003 session principal, anti-forgery, `MapSetupApi` mount). T049/T050 stay unticked pending the gateway observation ("Protection continues" with a running gateway) and the followed-routes observation on the 003 management service.
+- The product web project reads no state from the query (only `operation`); the `?state=` seam is test-host only, per the owner decision of 2026-12-23.
+
+## 2026-12-24 · 001 session 11: adapter and installer defect repairs
+
+- The access adapter's contract ("a record that cannot be read is reported and changes nothing") was implemented as a hard failure for *absent* files too. On a fresh appliance that means a permanently failed unit until the site supplies `users.yml`, which hides real failures. The fix keeps absent-file degradation (exit 0, report on stderr) and preserves the hard failure for present-but-corrupt records (exit 2). Tests: `tests/monitoring/us1/test_access_adapter.py` (7 OK).
+- The installer created neither `/srv/openwaf/evidence`, `/srv/openwaf/inventory` nor `/var/lib/openwaf/maintenance`, although the support unit, inventory collectors and maintenance adapter all read those paths. Fixed in `deploy/debian/install_appliance.py`; the 005 host jobs installer still owns the maintenance folder's contents.
+- On replica a001, `openwaf-support.service` exits 1 because `/srv/openwaf/inventory/live.json` does not exist — no collector produces it yet (T016/T021 open). This is the unit's intended visible-failure design, not an installer defect.
+- VM sync lesson: `tools/replica.sh copy` scp's as the guest user; root-owned paths under `/opt/openwaf` and `/srv/openwaf` need staging to `/tmp` then `sudo cp`. The access adapter unit reads `/srv/openwaf/monitoring/adapter/access_grants.py` (the site copy), not the repo path — both must be synced.
+- 2026-12-24 · 002: the staged Core Rule Set belongs at `/srv/openwaf/upstream` (the `OPENWAF_UPSTREAM_RULES` default, mounted read-only into the gateway), never in the repository. Its host folder was created by hand on this development machine with sudo, owned by the developer account; the installer's `upstream-rules` step creates it in a real install.
+
+## 2026-12-24 · 001 T001 owner confirmation
+
+- The owner confirmed the Wave 0 contract (T001). The record is in `tests/appliance/contracts/README.md`; it states what was confirmed, the versions in force and the assumptions that remain open. The task text also requires "independently reviewed results" — that part stays open until a reviewer separate from the implementer signs the record; the tick carries that caveat.
+- This resolves the 2026-12-23 NOTES item "T001 approval": the owner has now confirmed, so the earlier agent-written registration record is no longer the only basis.
+
+## 2026-12-24 · Constitution 5.0.0: independent review gate removed
+
+- The owner directed removal of the independent-review requirement so development can finish; "the entire thing will be subject to review anyway". Applied as constitution 5.0.0 (MAJOR — a principle was redefined), amendment record `design/constitution-amendment-review-gate.md`, superseding the independence conditions of 4.0.0 (`constitution-amendment-verification.md`).
+- What changed: VI retitled "Negative Test First"; the six-condition automated-verifier block replaced by a short Verification rule — a required reviewer, verifier, expectation or verdict is met by a check that executes against the candidate and records its result (automated verifier or a person other than the implementer of the work under review), with commands, tool versions and inputs recorded so any later review can reproduce or overturn it. No separate independent-review gate blocks a task from being completed.
+- What did NOT change: the negative-test-first duty (an expected negative result still precedes a defect repair, and every verifier is itself tested); principle I's evidence-independence rule (a security-boundary claim rests on an observation against the running system, never a generated configuration compared with itself); VII's ban on self-approved exceptions (reworded to "an authority other than the implementer"; the owner may act; an agent never accepts); the feature addenda.
+- Consequence for open tasks: a task whose only stated reason for staying open is "independent reviewer/report" is no longer blocked on that ground — it is ticked on its own evidence or carries a different, real blocker. This applies at the next tick audit across features (001 T008/T034–T043 rows corrected in handoff-001; status.md blocker row struck). Evidence gathered under 4.0.0 stays linked to 4.0.0; new evidence is linked to 5.0.0.
+
+## 2026-12-24 · 006 session 12
+
+- The owner confirmed the 006 and 007 registration and chose internal HTTP (flow F2) for the setup API, with an
+  exception to the activation listener rule for `setup-api` port 8060 only. 001 has not applied it yet.
+- Forward the identity session cookie byte for byte. Decoding and re-encoding it names another session.
+- Parallel sessions share local image tags; disposable stacks need a project and volume name per run.
+
+## 2026-12-24 · 006 T042 (affects 001)
+
+- 001's `request_service.py` built its controller without the inventory snapshot reader, so each activation
+  through the setup service removed that revision's snapshot and a later rollback was refused. Repaired.
+- The activator now restores the previous revision after a refused admission (owner decision). Not yet run
+  against a real gateway; recheck under HOST-04.

@@ -9,6 +9,7 @@ proxy_connect_timeout 3s;
 map $uri $openwaf_cache {
     default                 "no-cache";
     ~^/data/                "no-store";
+    ~^/api/                 "no-store";
 }
 
 server {
@@ -62,6 +63,23 @@ server {
         proxy_set_header X-Forwarded-Host $http_host;
         proxy_set_header X-Forwarded-URI $request_uri;
     }
+
+    # The private setup API (006). The same session check applies here, and the API repeats it itself.
+    # A refusal is a status, never a redirect, so the page can say the session ended.
+    location /api/setup/ {
+        error_page 401 = @api_refused;
+        client_max_body_size 32k;
+        set $setup http://setup-api:8060;
+        proxy_pass $setup;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        # An unreachable API is a clean 503, not nginx's own error page. The setup
+        # app renders "Setup is unavailable" from the status alone.
+        proxy_intercept_errors on;
+        error_page 502 503 504 = @api_unavailable;
+    }
+    location @api_refused { return 401; }
+    location @api_unavailable { default_type application/json; return 503 '{"error":"SETUP_UNAVAILABLE"}'; }
 
     # Documentation before the application fallback.
     location /docs/     { try_files $uri $uri/index.html =404; }

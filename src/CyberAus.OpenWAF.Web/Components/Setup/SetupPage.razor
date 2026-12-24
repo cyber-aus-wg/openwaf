@@ -22,6 +22,6 @@
     [SupplyParameterFromQuery(Name = "operation")]
     public string? Operation { get; set; }
 
-    // The anti-forgery value is issued by the management session (003). Until it is, the server refuses writes.
+    // The server client keeps the anti-forgery value the setup API issues to this session, in memory only.
     protected override void OnInitialized() => server = new HttpSetupServer(Http, () => DateTimeOffset.UtcNow);
 }

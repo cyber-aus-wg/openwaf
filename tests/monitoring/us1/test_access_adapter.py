@@ -141,6 +141,36 @@ class Access(unittest.TestCase):
         self.assertTrue(self.step())
         self.assertEqual(len([e for e in self.events() if e["action"] == "grant-used"]), 1)
 
+    def run_main(self):
+        """The unit's own entry point, with stderr captured the way systemd captures it."""
+        argv = [str(self.grants), str(self.revocations), str(self.users), str(self.out)]
+        with contextlib.redirect_stderr(self.stderr):
+            return access_grants.main(argv)
+
+    def test_an_absent_user_file_is_reported_and_the_unit_does_not_fail(self):
+        # The user file is a site value the installer never creates (handoff-001), so on a fresh
+        # appliance openwaf-access-adapter.timer runs this unit every five minutes with no user
+        # file. It must report the absence and stay successful; a permanently failed unit hides
+        # real failures behind one that is expected until the site supplies the file.
+        self.users.unlink()
+        self.assertEqual(self.run_main(), 0)
+        self.assertIn("cannot read records", self.stderr.getvalue())
+        self.assertEqual(self.events(), [])
+
+    def test_an_absent_grant_store_is_reported_and_the_unit_does_not_fail(self):
+        # The installer creates the grant store only where absent; a restored or moved identity
+        # folder can leave it missing. Same contract as the absent user file.
+        self.grants.unlink()
+        self.assertEqual(self.run_main(), 0)
+        self.assertIn("cannot read records", self.stderr.getvalue())
+
+    def test_a_corrupt_grant_store_still_fails_the_unit(self):
+        # The positive control: a present but unreadable store is a real failure, not an absent
+        # site value. It must keep exiting 2 so systemd reports the unit as failed.
+        self.grants.write_text("{not json")
+        self.assertEqual(self.run_main(), 2)
+        self.assertIn("cannot read records", self.stderr.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

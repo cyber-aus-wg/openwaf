@@ -218,7 +218,7 @@ public sealed class VerificationViewModel
     {
         ActivationPhase.Verified => $"Applied and independently verified: revision {operation.ObservedRevision ?? operation.CandidateRevision}.",
         ActivationPhase.Applied => "Applied, not yet independently verified.",
-        ActivationPhase.Isolated when operation.Recovery == RecoveryOutcome.Restored =>
+        ActivationPhase.Isolated or ActivationPhase.Refused when operation.Recovery == RecoveryOutcome.Restored =>
             $"Restored the previous revision {operation.ObservedRevision}. The new revision was not kept.",
         ActivationPhase.Isolated => "The route was isolated. Follow the recovery instructions shown here.",
         ActivationPhase.Refused => "Refused: the active revision is unchanged.",

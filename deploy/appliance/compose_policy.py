@@ -17,6 +17,8 @@ SITE_ROOT = "/srv/openwaf/"
 # The activation volume of FR-001-09: only the setup API, as its reserved user.
 ACTIVATION = "/srv/openwaf/activation"
 SETUP_API, SETUP_UID = "setup-api", "8060"
+# Flow F2: the one internal port the management proxy calls. It is exposed on an internal network, never published.
+SETUP_EXPOSE = ["8060"]
 ACTIVATION_MOUNTS = {f"{ACTIVATION}/requests": False, f"{ACTIVATION}/candidates": False,
                      f"{ACTIVATION}/results": True}  # folder: must be read-only
 SECRET_NAME = re.compile("PASSWORD|SECRET|TOKEN|PRIVATE_KEY", re.IGNORECASE)
@@ -76,8 +78,10 @@ def service_findings(name, service, approved):
         yield "NO_LIMITS", "memory and cpu limits are required"
     if not re.search(r"@sha256:[0-9a-f]{64}$", service.get("image", "")):
         yield "MUTABLE_IMAGE", service.get("image", "no image")
-    if reaches_activation(service) and (service.get("ports") or service.get("expose")):
-        yield "ACTIVATION_LISTENER", "a container with the activation volume publishes or exposes no port"
+    exposed = [str(port) for port in service.get("expose") or []]
+    allowed = SETUP_EXPOSE if name == SETUP_API else []
+    if reaches_activation(service) and (service.get("ports") or exposed not in ([], allowed)):
+        yield "ACTIVATION_LISTENER", "only the setup API may expose its internal port; nothing is published"
     for port in service.get("ports", []):
         binding = (port.get("host_ip", "0.0.0.0"), str(port.get("published", "")), port.get("protocol", "tcp"))
         if binding not in approved:

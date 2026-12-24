@@ -9,18 +9,22 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-(( $# )) || set -- management identity exporter prometheus grafana rsyslog
+(( $# )) || set -- management identity setup-api exporter prometheus grafana rsyslog
 for name in "$@"; do
+    context=""
     case "$name" in
         management) dir=deploy/management/images/nginx ;;
         identity)   dir=deploy/management/images/authelia ;;
+        # Built from the repository root: it publishes the product sources.
+        setup-api)  dir=deploy/setup/images/setup-api; context=. ;;
         exporter)   dir=deploy/monitoring/images/exporter ;;
         prometheus) dir=deploy/monitoring/images/prometheus ;;
         grafana)    dir=deploy/monitoring/images/grafana ;;
         rsyslog)    dir=deploy/monitoring/rsyslog ;;
         *)          echo "unknown image: $name" >&2; exit 2 ;;
     esac
-    docker build --quiet --tag "openwaf/$name:local" "$dir" >&2
+    docker build --quiet --tag "openwaf/$name:local" --file "$dir/Dockerfile" "${context:-$dir}" >&2
     reference="$(docker image inspect --format '{{index .RepoDigests 0}}' "openwaf/$name:local")"
-    echo "export OPENWAF_${name^^}_IMAGE=$reference"
+    variable=${name%-api}
+    echo "export OPENWAF_${variable^^}_IMAGE=$reference"
 done
