@@ -197,3 +197,11 @@ is now available for those tasks to use.
 - 006 T048: the three remaining WIZ-12 cases need markup in the 003 web project (`CompletionView.razor` link role, `VerificationStep.razor` Edit website action, activation-in-progress state). Owner or 003 owner decides; the 006 agent did not edit 003 files.
 - 007 variants: Standard and Full are still missing, and Grafana optional in Monitored needs CON-14 approval, which is owner-deferred.
 - The untracked `agent-brief-tier1.md` at the repository root is a pasted brief, not project content. It is not committed.
+
+## 2026-12-23 · MVP scope and owner decisions (second set)
+
+- The owner defined the MVP scope: Core appliance + first proof + minimal operation. Full definition in `design/mvp-scope.md`; `status.md` current activity points to it.
+- Licence gate (2078 findings, `tools/release/licence-allow.json`) deferred past MVP; decision recorded as deferred to pilot.
+- Synthetic policy limit values approved for the MVP demonstration only, marked not production-approved; real values come with site commissioning.
+- Independent verification: separate agent per session, synthetic records first. Implementer-run evidence is marked not independently verified until the verifier track covers it.
+- Tasks outside the MVP slice stay unticked with reason "outside MVP scope" rather than a technical blocker; progress percentages are read against `design/mvp-scope.md`.
