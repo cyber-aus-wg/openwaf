@@ -17,7 +17,8 @@ public interface IActivationClient
     Task<ActivationOperation> OperationAsync(string operationId, CancellationToken cancellation);
 }
 
-public sealed record VerificationContext(string DraftId, int DraftVersion);
+/// <summary>The activation operation already known for this draft, read from the activation status when the card opens.</summary>
+public sealed record VerificationContext(string DraftId, int DraftVersion, ActivationOperation? Operation = null);
 
 /// <summary>
 /// WIZ-09 (FR-006-09). Activation needs every check passed on the current result. Validation runs once per
@@ -54,6 +55,7 @@ public sealed class VerificationViewModel
         this.validation = validation;
         this.activation = activation;
         this.newOperationId = newOperationId;
+        operation = context.Operation;
         Recompute();
     }
 
@@ -181,14 +183,21 @@ public sealed class VerificationViewModel
         }
         Errors = issues;
 
-        Outcome = operation is null ? null : OutcomeText(operation);
+        // An activation that is already requested or recorded is shown once. Activate is not offered for it at all.
+        var requested = operation is { Phase: ActivationPhase.Recorded or ActivationPhase.Requested };
+        Outcome = requested
+            ? "Activation already requested. Its result will appear here; it is not sent again."
+            : operation is null ? null : OutcomeText(operation);
 
         List<CardAction> actions = [new("runChecks", last is null ? "Run checks" : "Retry failed check", !validating)];
         if (activationUnknown)
         {
             actions.Add(new("reconcile", "Check operation status", true));
         }
-        actions.Add(new("activate", "Activate protection", CanActivate));
+        if (!requested)
+        {
+            actions.Add(new("activate", "Activate protection", CanActivate));
+        }
         Actions = actions;
     }
 

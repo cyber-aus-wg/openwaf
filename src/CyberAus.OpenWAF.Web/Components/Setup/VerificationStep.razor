@@ -35,6 +35,7 @@
                        Color="@(action.Id == "activate" ? Color.Primary : Color.Default)"
                        Class="setup-action" Disabled="@(!action.Enabled)" OnClick="@(() => Act(action.Id))">@action.Label</MudButton>
         }
+        <MudButton Variant="Variant.Text" Class="setup-action" OnClick="@(() => OnAction.InvokeAsync("edit-website"))">Edit website</MudButton>
     </div>
 </section>
 

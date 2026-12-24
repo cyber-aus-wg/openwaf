@@ -63,7 +63,7 @@
         ("protection", "protection", "defaults"),
         ("review", "review", "review"),
         ("verification", "verification", "pending"),
-        ("activating", "verification", "passed"),
+        ("activating", "verification", "activating"),
         ("completion", "completion", "verified"),
         ("completed", "completion", "verified"),
     ];
@@ -137,6 +137,12 @@
         if (ActiveCard == "welcome" && id == "start")
         {
             Navigation.NavigateTo("setup?state=administrator");
+        }
+        // Edit website returns to the website card; the draft is not reset (WIZ-12 hostname change).
+        // Add another website opens the website card for a second site (WIZ-12 add another).
+        if ((ActiveCard == "verification" && id == "edit-website") || (ActiveCard == "completion" && id == "another"))
+        {
+            Navigation.NavigateTo("setup?state=website");
         }
     }
 

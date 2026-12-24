@@ -201,7 +201,7 @@ public static class CardScenarios
             Task.FromResult(lookup ?? throw new InvalidOperationException("no operation scenario"));
     }
 
-    private static ActivationOperation Operation(ActivationPhase phase, RecoveryOutcome recovery, string observed, string? error) =>
+    private static ActivationOperation Operation(ActivationPhase phase, RecoveryOutcome recovery, string? observed, string? error) =>
         new("1.0.0", "op-0123456789abcdef", VerificationDraft, VerificationDigest, "admin-a", "revision-a", "revision-b", phase, recovery)
         {
             ObservedRevision = observed,
@@ -224,9 +224,14 @@ public static class CardScenarios
                 Operation(ActivationPhase.Refused, RecoveryOutcome.None, "revision-a", "ORIGIN_NOT_APPROVED"), false, null)),
             "rollback" => Scenario(new FakeVerification(VerificationResult("passed"),
                 Operation(ActivationPhase.Isolated, RecoveryOutcome.Restored, "revision-a", "HEALTH_FAILED"), false, null)),
+            // Checks passed and an activation was already requested before the card opened (activation status read on load).
+            "activating" => new(new VerificationContext(VerificationDraft, 2,
+                    Operation(ActivationPhase.Requested, RecoveryOutcome.None, null, null)),
+                new FakeVerification(VerificationResult("passed"), null, false, null),
+                new FakeVerification(VerificationResult("passed"), null, false, null), newId),
             _ => throw new ArgumentOutOfRangeException(nameof(scenario), scenario, "No verification scenario with this name"),
         };
-        if (scenario is "failed" or "passed" or "lost" or "refused" or "rollback")
+        if (scenario is "failed" or "passed" or "lost" or "refused" or "rollback" or "activating")
         {
             await model.RunValidationAsync();
         }

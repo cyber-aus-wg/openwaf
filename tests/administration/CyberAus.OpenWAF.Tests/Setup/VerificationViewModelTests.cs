@@ -149,7 +149,24 @@ public sealed class VerificationViewModelTests
         Assert.Equal("Applied and independently verified: revision revision-b.", model.Outcome);
     }
 
-    private static ActivationOperation Operation(ActivationPhase phase, RecoveryOutcome recovery, string observed, string? error) =>
+    [Fact]
+    public async Task AnActivationAlreadyRequestedIsShownOnceAndNotOfferedAgain()
+    {
+        var activation = new FakeActivation(Operation(ActivationPhase.Requested, RecoveryOutcome.None, null, null));
+        var model = Model(activation: activation);
+        await model.RunValidationAsync();
+
+        await model.ActivateAsync();
+
+        Assert.Equal(1, activation.Calls);
+        Assert.Equal("Activation already requested. Its result will appear here; it is not sent again.", model.Outcome);
+        Assert.DoesNotContain(model.Actions, action => action.Id == "activate");
+
+        await model.ActivateAsync();
+        Assert.Equal(1, activation.Calls);
+    }
+
+    private static ActivationOperation Operation(ActivationPhase phase, RecoveryOutcome recovery, string? observed, string? error) =>
         new("1.0.0", "op-0123456789abcdef", DraftId, Digest, "admin-a", "revision-a", "revision-b", phase, recovery)
         {
             ObservedRevision = observed,
