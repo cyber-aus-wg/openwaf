@@ -1,0 +1,47 @@
+# The private setup API (feature 006). Layered over deploy/management/compose.yaml:
+# 001 integrates it by adding this file to the include path list of the root compose.yaml.
+# No port is published: the management proxy is its only caller (flow F2), and it asks the
+# identity service about every request itself (flow F3).
+name: openwaf-management
+
+services:
+  management:
+    networks: [setup]
+
+  setup-api:
+    image: ${OPENWAF_SETUP_IMAGE:?release image reference}
+    user: "8060:8060"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    depends_on: [identity]
+    environment:
+      OPENWAF_PORTAL_HOST: ${OPENWAF_PORTAL_HOST:?}
+      OPENWAF_PORTAL_URL: ${OPENWAF_PORTAL_URL:?}
+      DOTNET_EnableDiagnostics: "0"
+    volumes:
+      # The 001 activation volume (FR-001-09): requests and candidates written, results only read.
+      - ${OPENWAF_ROOT:-/srv/openwaf}/activation/requests:/var/lib/openwaf/activation/requests
+      - ${OPENWAF_ROOT:-/srv/openwaf}/activation/candidates:/var/lib/openwaf/activation/candidates
+      - ${OPENWAF_ROOT:-/srv/openwaf}/activation/results:/var/lib/openwaf/activation/results:ro
+      # Drafts and operation records; audit lines for 004.
+      - setup-state:/var/lib/openwaf/setup
+      - setup-audit:/var/lib/openwaf/audit
+    tmpfs:
+      - /tmp:uid=8060,gid=8060,mode=0700
+    networks: [setup, identity]
+    expose: ["8060"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8060/healthz"]
+      interval: 10s
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 256M, pids: 128}
+
+networks:
+  setup: {internal: true}
+
+volumes:
+  setup-state: {}
+  setup-audit: {}

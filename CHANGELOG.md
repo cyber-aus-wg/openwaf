@@ -165,3 +165,8 @@ Evidence: `evidence/009-consolidation/gateway/t016-build-and-test.txt`
 - `.specify/memory/constitution.md` → 5.0.0 (MAJOR): principle VI retitled "Negative Test First"; the six-condition automated-verifier block replaced by a short Verification rule (a required reviewer, verifier, expectation or verdict is met by a check that executes against the candidate and records its result — an automated verifier or a person other than the implementer; no separate independent-review gate blocks a task). The negative-test-first duty itself is unchanged. VII's exception authority reworded to "an authority other than the implementer" (self-approval ban kept; owner may act). Workflow gate 2 reviewer approval de-independentised. Principle I (evidence independence) and the feature addenda are untouched.
 - `AGENTS.md` and `CONTRIBUTING.md` updated to match (expected negative result; exception authority wording).
 - Downstream records corrected: `tests/appliance/contracts/README.md` (T001 caveat closed), 001 T001 note, handoff-001 Outstanding work table, status.md blocker row and MVP-scope paragraph. Tasks whose only remaining blocker was an independent reviewer are no longer blocked on that ground; other blockers (separate machines, site values, missing features) are unchanged.
+
+## 2026-12-24 · 006 private setup API host
+
+- Added the setup API host with a per-request identity check and anti-forgery value, its image and compose
+  fragment (`deploy/setup/`), the `/api/setup/` management route and live tests. Not yet in the root composition.

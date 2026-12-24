@@ -10,13 +10,14 @@ namespace CyberAus.OpenWAF.Web.ViewModels.Setup;
 
 /// <summary>
 /// The private configuration API (/api/setup) seen from the browser. The session cookie travels with each request;
-/// nothing is kept in web storage. The anti-forgery value comes from the management session (003); without one the
-/// server refuses every write. Connection, certificate and check runs have no route yet and are never sent.
+/// nothing is kept in web storage. The anti-forgery value arrives with the capabilities and is held in memory;
+/// without one the server refuses every write. Connection, certificate and check runs have no route yet and are never sent.
 /// </summary>
 public sealed class HttpSetupServer(HttpClient http, Func<DateTimeOffset> clock, Func<string?>? antiForgery = null)
     : ISetupServer
 {
     private int draftVersion;
+    private string? issued;
 
     public event Action<SetupAvailability>? Lost;
 
@@ -29,6 +30,7 @@ public sealed class HttpSetupServer(HttpClient http, Func<DateTimeOffset> clock,
             {
                 return SetupSnapshot.Lost(state == SetupAvailability.Ready ? SetupAvailability.Unavailable : state);
             }
+            issued = capabilities["antiForgery"]?.GetValue<string>();
             var now = clock();
             var expires = capabilities["grantExpiresAt"]!.GetValue<DateTimeOffset>();
             var environment = new SetupEnvironment(
@@ -198,7 +200,7 @@ public sealed class HttpSetupServer(HttpClient http, Func<DateTimeOffset> clock,
         {
             request.Content = new StringContent(json, Encoding.UTF8, "application/json");
         }
-        if (method != HttpMethod.Get && antiForgery?.Invoke() is { } token)
+        if (method != HttpMethod.Get && (antiForgery?.Invoke() ?? issued) is { } token)
         {
             request.Headers.Add("X-Anti-Forgery", token);
         }

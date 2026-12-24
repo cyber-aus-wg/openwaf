@@ -256,3 +256,10 @@ is now available for those tasks to use.
 - What changed: VI retitled "Negative Test First"; the six-condition automated-verifier block replaced by a short Verification rule — a required reviewer, verifier, expectation or verdict is met by a check that executes against the candidate and records its result (automated verifier or a person other than the implementer of the work under review), with commands, tool versions and inputs recorded so any later review can reproduce or overturn it. No separate independent-review gate blocks a task from being completed.
 - What did NOT change: the negative-test-first duty (an expected negative result still precedes a defect repair, and every verifier is itself tested); principle I's evidence-independence rule (a security-boundary claim rests on an observation against the running system, never a generated configuration compared with itself); VII's ban on self-approved exceptions (reworded to "an authority other than the implementer"; the owner may act; an agent never accepts); the feature addenda.
 - Consequence for open tasks: a task whose only stated reason for staying open is "independent reviewer/report" is no longer blocked on that ground — it is ticked on its own evidence or carries a different, real blocker. This applies at the next tick audit across features (001 T008/T034–T043 rows corrected in handoff-001; status.md blocker row struck). Evidence gathered under 4.0.0 stays linked to 4.0.0; new evidence is linked to 5.0.0.
+
+## 2026-12-24 · 006 session 12
+
+- The owner confirmed the 006 and 007 registration and chose internal HTTP (flow F2) for the setup API, with an
+  exception to the activation listener rule for `setup-api` port 8060 only. 001 has not applied it yet.
+- Forward the identity session cookie byte for byte. Decoding and re-encoding it names another session.
+- Parallel sessions share local image tags; disposable stacks need a project and volume name per run.
