@@ -14,6 +14,14 @@ Files in this 003-owned project that changed, with the reason. The 003 owner rev
 Evidence: `tests/006-wizard/evidence/006-t048-s9-*.log`. Details in `specs/006-wizard/handoff-006.md`, Session 9.
 The production `/setup` page is still not mounted in this project.
 
+## Change record, 2026-12-24 (feature 006 WIZ-13 fallback, made by a 006 agent)
+
+Files in this 003-owned project that changed, with the reason. The 003 owner reviews them; no 003 task is ticked by them.
+
+- `src/CyberAus.OpenWAF.Web/wwwroot/index.html`: appended an offline-fallback script (WIZ-13, FR-006-13). When the Blazor runtime cannot load (`blazor.webassembly.js` script error) or never starts (30-second timer), the static page replaces `#app` with a `role="alert"` card: "OpenWAF setup could not start in this browser", "Protection continues with the active configuration.", and local Setup guide (`docs/`) and Recovery guide (`docs/recovery/`) links. Blazor replaces `#app` once it runs, so the fallback disappears on a healthy load. The expected text was required by the red test `BlockedWebAssemblyLeavesAStaticPageWithTheLocalGuideAndRecovery` (`tests/006-wizard/browser/SetupExperienceTests.cs`) and existed nowhere before this change.
+
+Evidence: `tests/006-wizard/evidence/006-s11-browser-full.log` (full browser suite 94 of 94, including the previously red blocked-WebAssembly case) and `006-s10-browser-run1.log`/`run2.log` (the red). Details in `specs/006-wizard/handoff-006.md`, Session 11. The production `/setup` page is mounted by commit 7ad165d (`Components/Setup/SetupPage.razor`); this change adds only the static fallback.
+
 ## Stopping point
 
 The portable slice, grant enforcement at the management service, the separate

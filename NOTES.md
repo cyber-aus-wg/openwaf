@@ -228,3 +228,11 @@ is now available for those tasks to use.
 - **Origin reachability**: the synthetic origin listens on 127.0.0.1 only, with no firewall rule for the port, so the workstation cannot reach it.
 - **Schema request for 005 T025**: `schemas/recovery-set.json` and `tools/contracts.py` need required `migrationVersion` and `releaseDigest` fields (sha256 pattern). Not edited by the agent; needs the coordinator.
 - **Untracked `tools/test-server/`**: a deployment record containing the Windows host address and firewall rules. Not committed; keep it out of tracked files.
+
+## 2026-12-24 · 006 blocked-WebAssembly fallback and full browser suite green
+
+- The one confirmed gap in commit 7ad165d's session-10 work was the blocked-WebAssembly static fallback (WIZ-13): with `**/*.wasm` aborted the page stayed on "Loading" and the expected text existed nowhere. Implemented in both hosts' `index.html` (test host and product web project, the latter 003-owned and recorded for review in handoff-003.md): a script-error handler plus a 30-second timer replaces `#app` with a static alert card carrying the local guide and recovery links.
+- Full browser suite passed 94 of 94 (1 m 47 s) after the fix, including all 14 SetupExperienceTests; setup xUnit 177 of 177 and API 28 of 28 re-run green. Evidence: `tests/006-wizard/evidence/006-s11-browser-full.log`, `006-s11-run-xunit.log`.
+- The s10 intermittent full-suite failures (ADeepLink / SaveAndExit stuck on "Loading") did not reproduce in the clean run. They remain an unexplained contention flake, not fixed; the ERR_NETWORK_CHANGED retry rule already covers the network-abort variant.
+- T048 stays unticked: the sequence is green but "one authorised draft" needs T044 (003 session principal, anti-forgery, `MapSetupApi` mount). T049/T050 stay unticked pending the gateway observation ("Protection continues" with a running gateway) and the followed-routes observation on the 003 management service.
+- The product web project reads no state from the query (only `operation`); the `?state=` seam is test-host only, per the owner decision of 2026-12-23.

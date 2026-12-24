@@ -305,5 +305,23 @@ class AdapterJob(Fixture):
         self.assertTrue((self.host / "srv/openwaf/producer-logs").is_dir())
 
 
+class HostFolders(Fixture):
+    """The shipped units read and write folders the installer must place. A folder that is absent
+    makes its unit fail on every run (openwaf-support.service cannot save its status; the
+    maintenance adapter has no state directory to read)."""
+
+    def test_the_evidence_folder_exists_for_the_support_status_to_be_saved(self):
+        self.apply()
+        self.assertTrue((self.host / "srv/openwaf/evidence").is_dir())
+
+    def test_the_inventory_folder_exists_for_the_live_and_recovery_inventories(self):
+        self.apply()
+        self.assertTrue((self.host / "srv/openwaf/inventory").is_dir())
+
+    def test_the_maintenance_state_folder_exists_for_the_maintenance_adapter_to_read(self):
+        self.apply()
+        self.assertTrue((self.host / "var/lib/openwaf/maintenance").is_dir())
+
+
 if __name__ == "__main__":
     unittest.main()

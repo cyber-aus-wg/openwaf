@@ -1,6 +1,82 @@
 # 006 · Setup wizard and configuration API · Handoff
 
-**Last updated**: 2026-12-23 · **Branch**: experimental · **Revision**: uncommitted (on d3729a0)
+**Last updated**: 2026-12-24 · **Branch**: experimental · **Revision**: uncommitted (on 7ad165d)
+
+## Session 11 (2026-12-24, speckit-implement run): blocked-WebAssembly fallback implemented and verified; full browser suite green 94 of 94; T048/T049/T050 tick decisions recorded
+
+Read first. This session verified the undocumented commit-7ad165d work (the production `/setup`
+mount, `SetupWizard`, `HttpSetupServer`, `SeamServer`, `SetupFlowTests`, `SetupProductMountTests`),
+closed its one confirmed gap (the blocked-WebAssembly static fallback), and ran every 006 check.
+
+### What commit 7ad165d actually contains (verified this session)
+
+- `src/CyberAus.OpenWAF.Web/Components/Setup/SetupPage.razor` mounts `/setup` and `/setup/{Step}`
+  in the product web project, with only `operation` read from the query (no `?state=` seam; the
+  owner decision that `?state=` is a test-host-only seam holds: nothing in the Web project reads it).
+- `SetupWizard.razor` + `SetupWizardViewModel.cs`: the eight-card sequence with deep links,
+  back/forward through browser history, save-exit, review edits and subsequent websites.
+- `HttpSetupServer.cs`: the product server client. It refuses every write until the 003
+  management session issues an anti-forgery value (T044 blocked), so no draft is authorised yet.
+- `MapSetupApi` is still not mounted by any host (`grep MapSetupApi src/` finds only its
+  definition and the API tests). T044 stays open for that reason plus the 003 session.
+
+### The one gap closed: blocked-WebAssembly static fallback (WIZ-13, FR-006-13)
+
+RED was already recorded in `evidence/006-s10-browser-run1.log` and `run2.log`: with `**/*.wasm`
+aborted the page stayed on "Loading" and the expected text "OpenWAF setup could not start in this
+browser" existed nowhere in the codebase. GREEN implemented this session:
+
+- `tests/006-wizard/host/wwwroot/index.html` (006-owned): appended an offline-fallback IIFE after
+  the Blazor script tags — a `showFallback()` that replaces `#app` with a `role="alert"` card
+  ("OpenWAF setup could not start in this browser", "Protection continues with the active
+  configuration.", local Setup guide `/docs/` and Recovery guide `/docs/recovery/` links), wired
+  to the blazor script tag's `error` event plus a 30-second timer, guarded by a `shown` flag.
+  Also added `as="style"` to the MudBlazor preload link, fixing the console warning
+  `<link rel=preload> must have a valid as value` seen in every s10 flow log.
+- `src/CyberAus.OpenWAF.Web/wwwroot/index.html` (003-owned): the same fallback (links without a
+  target attribute). Recorded for 003 owner review in `specs/003-administration/handoff-003.md`.
+  Blazor replaces `#app` once it runs, so the fallback disappears on a healthy load.
+
+### Test results this session (all commands from the repo root)
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `tests/006-wizard/run-browser.sh` (full unfiltered suite, 94 tests) | **Passed 94 of 94**, 1 m 47 s, EXIT=0 | `evidence/006-s11-browser-full.log` |
+| `tests/006-wizard/run.sh` (setup xUnit + API) | Setup xUnit **177 of 177**; API **28 of 28** | `evidence/006-s11-run-xunit.log` |
+
+The full-suite run includes the previously failing
+`BlockedWebAssemblyLeavesAStaticPageWithTheLocalGuideAndRecovery` (GREEN) and all 14
+SetupExperienceTests, all 5 SetupFlowTests and all 3 SetupProductMountTests. The intermittent
+full-suite failures of s10 (run1: ADeepLink stuck on "Loading"; run2: SaveAndExit waiting for
+"Get started →") did not reproduce in this clean full run; they remain recorded as an unexplained
+contention flake, not fixed.
+
+### Tick decisions (recorded, tasks.md unchanged)
+
+- **T048 stays unticked.** The sequence is built and green (15 WIZ-12 seam cases + 5 product flow
+  cases), but the task text requires "one authorised draft": `HttpSetupServer` refuses every write
+  until the 003 session issues an anti-forgery value, so no draft is authorised in production yet.
+  Blocked on T044 (003 session + `MapSetupApi` mount).
+- **T049 stays unticked.** Its RED was written and red (14 of 14, `evidence/006-t049-red-run1.log`)
+  but two observations the task text names are still missing: the guide and recovery routes
+  followed on the 003 management service, and an allowed request through the gateway while the
+  setup API is stopped (needs a running gateway; WIZ-14/007 Core proof). The `?state=` seam cases
+  now have the owner decision (test-host only), so they are no longer undecided.
+- **T050 stays unticked.** Its GREEN work is done and green (responsive accessible timeline, one
+  active card, offline contextual help incl. the new fallback; component catalogue and guides kept
+  independent), but "repeat all earlier checks" cannot include the gateway observation T049 names,
+  and the followed-routes observation needs the 003 management service. The remaining gap is
+  observation, not implementation.
+
+Not run this session: `tools/test.sh wizard` (the wizard suite entry point; the two commands above
+cover the same ground), the administration browser suite (no admin files changed).
+
+### Stopping point and next action
+
+Stopping point: full browser suite green 94 of 94, xUnit 177 + API 28 green, fallback implemented
+and verified. Next action: T044 (003 production session principal, anti-forgery issuance, and
+mounting `MapSetupApi`) — then T048 can be ticked when one authorised draft exists end to end.
+T049/T050 need the gateway observation (WIZ-14 rig) before their ticks.
 
 ## Session 9 (2026-12-24, Tier 1 brief item 1, T048 WIZ-12 three cases): all 15 WIZ-12 cases green, T048 stays unticked
 

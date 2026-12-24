@@ -8,12 +8,35 @@
     <link rel="stylesheet" href="_content/MudBlazor/MudBlazor.min.css" />
     <link rel="stylesheet" href="setup/setup.css" />
     <link rel="stylesheet" href="app.css" />
-    <link rel="preload" href="_content/MudBlazor/MudBlazor.min.css" />
+    <link rel="preload" href="_content/MudBlazor/MudBlazor.min.css" as="style" />
 </head>
 <body>
     <div id="app">Loading</div>
     <div id="blazor-error-ui" hidden>An unhandled error has occurred.</div>
     <script src="_framework/blazor.webassembly.js"></script>
     <script src="_content/MudBlazor/MudBlazor.min.js"></script>
+    @* Offline fallback (WIZ-13): when the runtime cannot load, the static page says so and keeps the local
+       guides. The script tag's error handler fires for a blocked or failed script load; the timer covers a
+       runtime that loads but never starts. Blazor replaces #app once it runs, so the fallback disappears. *@
+    <script>
+        (function () {
+            var shown = false;
+            function showFallback() {
+                if (shown || document.getElementById('setup-fallback')) { return; }
+                shown = true;
+                var app = document.getElementById('app');
+                if (!app) { return; }
+                app.innerHTML = '<div class="setup-card" role="alert">'
+                    + '<h1>OpenWAF setup could not start in this browser</h1>'
+                    + '<p>Protection continues with the active configuration.</p>'
+                    + '<p class="wizard-links">'
+                    + '<a class="wizard-link" href="docs/" target="_self">Setup guide</a>'
+                    + '<a class="wizard-link" href="docs/recovery/" target="_self">Recovery guide</a>'
+                    + '</p></div>';
+            }
+            document.querySelector('script[src*="blazor.webassembly.js"]').addEventListener('error', showFallback);
+            setTimeout(showFallback, 30000);
+        })();
+    </script>
 </body>
 </html>
