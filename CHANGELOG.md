@@ -151,3 +151,8 @@ Evidence: `evidence/009-consolidation/gateway/t016-build-and-test.txt`
 ## 2026-12-24 · 001 session 11: two RED-first defect repairs (d71bbd4)
 - Installer host folders: `site-files` now creates `/srv/openwaf/evidence` and `/srv/openwaf/inventory`; `stage` creates `/var/lib/openwaf/maintenance`. The units read these folders; nothing created them before. RED-first (`evidence/001-appliance/host-folders-001/`).
 - Access adapter absent-site-file degradation: `deploy/monitoring/adapter/access_grants.py` now distinguishes an absent site file (reported, unit stays successful, exit 0) from a present-but-unreadable record (exit 2, unit fails). New `Absent(Unreadable)` exception; three-valued `step()`. On a fresh appliance the user file is a site value the installer never creates, so the timer previously left the unit permanently failed. RED-first (`evidence/001-appliance/access-adapter-absent-site-files/`). Verified on replica a001: access adapter starts rc=0; corrupt store still exits 2 (positive control).
+
+## 2026-12-24 · 002 · `stage.py --help` defect and misplaced upstream rules
+- Defect: `deploy/gateway/upstream/stage.py --help` treated `--help` as the output folder and staged the Core Rule Set into `./--help` (66 files, committed in d71bbd4). RED-first: `tests/protection/us2/test_upstream.py::StageCommandLine` failed for `--help` and `-h` (rc 0, files staged, no usage).
+- Fix: `-h`/`--help` print usage and exit 0; any other flag-like argument exits 2 without staging. GREEN: `tests/protection/us2`, `test_upstream.py` 13 passed, 7 subtests passed.
+- Restaged the same pinned image into `/srv/openwaf/upstream` (CRS 4.25.3, 65 files, manifest verified). Byte-identical to the misplaced copy (`diff -r` clean). Removed `--help/` from the repository.
