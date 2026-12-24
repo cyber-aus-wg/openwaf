@@ -4,6 +4,7 @@ The activator is a stand-in that records every call. Each refusal must make none
 """
 import contextlib
 import hashlib
+import io
 import json
 import os
 import sys
@@ -11,6 +12,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -387,6 +389,18 @@ class Interrupted(Base):
         self.run_once()
         self.assertEqual(("refused", ["ACTIVATION_FAILED"]), (self.result()["state"], self.result()["codes"]))
         self.assertEqual(1, len(self.activator.reconciled))
+
+
+class Launched(unittest.TestCase):
+    def test_an_activation_from_the_volume_keeps_the_inventory_snapshot_rollback_needs(self):
+        with mock.patch("activate.Controller") as controller, \
+                mock.patch.object(request_service.Service, "run_once", return_value=[]), \
+                contextlib.redirect_stdout(io.StringIO()):
+            arguments = [part for name in ("volume", "state", "appliance-state", "gateway-state", "secrets",
+                                           "public-key", "readiness") for part in (f"--{name}", "x")]
+            self.assertEqual(0, request_service.main([*arguments, "--bundle", "x"]))
+        self.assertTrue(callable(controller.call_args.kwargs.get("snapshot")))
+        self.assertTrue(callable(controller.call_args.kwargs.get("judge")))
 
 
 if __name__ == "__main__":

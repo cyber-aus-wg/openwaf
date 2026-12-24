@@ -58,7 +58,7 @@ public sealed class SetupHostTests : IAsyncLifetime
     }
 
     private async Task<(HttpStatusCode Status, JsonNode? Body)> Send(HttpMethod method, string path,
-        string? session = "session-a", string? token = null, string? origin = Portal,
+        string? session = "session-a", string? token = null, string? origin = Portal, string? body = null,
         params (string, string)[] headers)
     {
         using var request = new HttpRequestMessage(method, path);
@@ -68,7 +68,7 @@ public sealed class SetupHostTests : IAsyncLifetime
         }
         if (method != HttpMethod.Get)
         {
-            request.Content = new StringContent(Inputs, Encoding.UTF8, "application/json");
+            request.Content = new StringContent(body ?? Inputs, Encoding.UTF8, "application/json");
             if (origin is not null)
             {
                 request.Headers.Add("Origin", origin);
@@ -235,6 +235,42 @@ public sealed class SetupHostTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable,
             (await Send(HttpMethod.Post, "api/setup/drafts", token: token)).Status);
+    }
+
+    [Fact]
+    public async Task AnAcceptedActivationWritesOneRequestAndItsAuditCarriesTheCorrelationId()
+    {
+        File.WriteAllText(Path.Combine(root, "activation/results/status.json"), """
+            {"activeRevision":"none","activeSite":null,"origins":[{"address":"origin-a.example.test","port":8443}],
+            "trustReferences":["secret:trust/origin-a"],"policies":[{"name":"policy-a","revision":"1",
+            "limits":{"defaults":{"bodyBytes":1,"connectSeconds":1,"readSeconds":1},
+            "maximums":{"bodyBytes":2,"connectSeconds":2,"readSeconds":2}}}]}
+            """);
+        var token = await Token();
+        const string complete = """
+            {"inputs":{"website":{"publicHostname":"a.example.test","originAddress":"origin-a.example.test",
+            "originPort":8443,"expectedName":"origin-a.example.test","trustReference":"secret:trust/origin-a",
+            "applicationProfile":"generic-https"},"certificate":{"mode":"import","reference":"secret:tls/a"},
+            "protection":{"policyId":"policy-a","policyVersion":"1"}}}
+            """;
+        var (created, draft) = await Send(HttpMethod.Post, "api/setup/drafts", token: token, body: complete);
+        Assert.Equal(HttpStatusCode.Created, created);
+
+        var activate = $"api/setup/drafts/{draft!["draftId"]!.GetValue<string>()}/activate";
+        const string request = """{"expectedActiveRevision":"none","draftVersion":1}""";
+        var (status, accepted) = await Send(HttpMethod.Post, activate, token: token, body: request,
+            headers: [("Idempotency-Key", "op-host-0001")]);
+        var (again, _) = await Send(HttpMethod.Post, activate, token: token, body: request,
+            headers: [("Idempotency-Key", "op-host-0001")]);
+
+        Assert.Equal(HttpStatusCode.Accepted, status);
+        Assert.Equal(HttpStatusCode.OK, again);
+        Assert.Single(Directory.GetFiles(Path.Combine(root, "activation/requests")));
+        var trail = File.ReadAllLines(Path.Combine(root, "audit/activation-audit.jsonl"))
+            .Select(line => JsonNode.Parse(line)!).ToList();
+        var linked = Assert.Single(trail, line => line["correlationId"] is not null);
+        Assert.Equal(accepted!["correlationId"]!.GetValue<string>(), linked["correlationId"]!.GetValue<string>());
+        Assert.Equal("op-host-0001", linked["operationId"]!.GetValue<string>());
     }
 
     [Fact]

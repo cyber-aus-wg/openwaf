@@ -111,8 +111,9 @@ class VerifyRepositoryTests(unittest.TestCase):
         self.assert_rejected("specs/001-appliance/tasks.md", "T001", "duplicate task")
 
     def test_same_task_number_in_two_features(self):
+        # Either state is valid: a task is ticked once its evidence exists, and the number may repeat across features.
         for feature in ("001-appliance", "002-protection"):
-            self.assertIn("- [ ] T001 ", self.text(f"specs/{feature}/tasks.md"))
+            self.assertRegex(self.text(f"specs/{feature}/tasks.md"), r"(?m)^- \[[ X]\] T001 ")
         self.assertEqual([], self.errors())
 
     def test_missing_security_gate(self):

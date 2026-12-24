@@ -306,7 +306,10 @@ public static class SetupApi
             return Fields(422, [new("expectedActiveRevision", "SCHEMA")], correlation);
         }
 
-        var response = options.Activation.Activate(principal, new ActivationRequest(key, draftId, version.Value, expected));
+        var response = options.Activation.Activate(principal, new ActivationRequest(key, draftId, version.Value, expected)
+        {
+            CorrelationId = correlation,
+        });
         return Respond(response, correlation, key);
     }
 

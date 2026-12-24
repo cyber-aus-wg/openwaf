@@ -2,6 +2,7 @@
 
 Each mutation happens in a temporary copy of the checkout. Nothing in the real tree changes.
 """
+import re
 import shutil
 import sys
 import tempfile
@@ -43,9 +44,9 @@ class RepositoryGateTests(unittest.TestCase):
 
     def set_version(self, version):
         text = (self.copy / CONSTITUTION).read_text(encoding="utf-8")
-        current = "**Version**: 4.0.0"
-        self.assertIn(current, text)
-        self.write(CONSTITUTION, text.replace(current, f"**Version**: {version}", 1))
+        match = re.search(r"\*\*Version\*\*: \d+\.\d+\.\d+", text)
+        self.assertIsNotNone(match, "the constitution declares a version")
+        self.write(CONSTITUTION, text.replace(match.group(0), f"**Version**: {version}", 1))
 
     def errors(self):
         return verify_repository.verify(self.copy).errors

@@ -189,6 +189,18 @@ class Release(Fixture):
         self.assertTrue((self.host / "opt/openwaf/deploy/appliance/activation/activate.py").is_file())
         self.assertEqual([], list((self.host / "opt/openwaf").rglob("__pycache__")))
 
+    def test_the_setup_api_folders_exist_and_are_its_own_before_the_start(self):
+        # Without the wizard step the composition still mounts them; Docker must not create them as root.
+        self.apply()
+        for name in ("requests", "candidates"):
+            folder = self.host / "srv/openwaf/activation" / name
+            self.assertTrue(folder.is_dir(), name)
+            self.assertEqual(0o700, folder.stat().st_mode & 0o777)
+        commands = [" ".join(argv) for argv in self.calls]
+        owned = next(i for i, line in enumerate(commands)
+                     if line.startswith("chown 8060:8060 /srv/openwaf/activation/requests"))
+        self.assertLess(owned, next(i for i, line in enumerate(commands) if " up -d " in line))
+
     def test_the_adapter_is_copied_to_the_site(self):
         self.apply()
         self.assertTrue((self.host / "srv/openwaf/monitoring/adapter/activation.py").is_file())

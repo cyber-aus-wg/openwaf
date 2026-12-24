@@ -32,7 +32,8 @@ class Activator(unittest.TestCase):
         self.gateway, self.work = tmp / "gateway", tmp / "work"
         self.release("revision-a")
         self.host = FakeHost()
-        self.control = activate.Controller(tmp / "appliance", self.host)
+        self.control = activate.Controller(tmp / "appliance", self.host,
+                                           snapshot=lambda revision: {"revision": revision, "blocked": []})
         self.control.stage({**CONFIG, "approvedRevision": "revision-a"}, None)
         self.control.activate()
         self.verdict, self.commands = (0, []), []
@@ -41,11 +42,18 @@ class Activator(unittest.TestCase):
             compose=["-p", "openwaf"], run=self.run_validator)
 
     def release(self, revision):
-        (self.gateway / "current").mkdir(parents=True, exist_ok=True)
-        (self.gateway / "current/release.json").write_text(json.dumps({"revision": revision, "digest": "d"}))
+        folder = self.gateway / "releases" / f"{revision}-r"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "release.json").write_text(
+            json.dumps({"revision": revision, "digest": "d", "release": folder.name}))
+        current = self.gateway / "current"
+        current.unlink(missing_ok=True)
+        current.symlink_to(f"releases/{folder.name}")
 
     def run_validator(self, command):
         self.commands.append(command)
+        if command[0] == "docker":  # the running gateway: it serves what `current` names
+            return 0, (self.gateway / "current/release.json").read_text()
         site = json.loads(Path(command[command.index("--site") + 1]).read_text())
         code, reasons = self.verdict
         if code == 0:
@@ -172,6 +180,25 @@ class Activator(unittest.TestCase):
         self.host.ready = False
         self.assertEqual("isolated", self.target.activate(self.document())[0])
         self.assertFalse(self.host.gate)
+
+    def test_a_failed_admission_restores_the_previous_revision(self):
+        self.host.readiness = lambda revision: revision == "revision-a"
+        state, reasons = self.target.activate(self.document())
+        self.assertEqual(("refused", ["POST_SWITCH_FAILED", "RESTORED"]), (state, reasons))
+        self.assertEqual("revision-a", self.target.active())
+        self.assertTrue(self.host.gate)
+        self.assertTrue(any(c[0] == "docker" and "reload" in c for c in self.commands), "the gateway reloads")
+
+    def test_a_predecessor_without_a_snapshot_is_not_restored(self):
+        for path in self.control.snapshots.glob("*.json"):
+            path.unlink()
+        self.host.readiness = lambda revision: revision == "revision-a"
+        self.assertEqual("isolated", self.target.activate(self.document())[0])
+        self.assertFalse(self.host.gate)
+
+    def test_the_gateway_mount_is_the_one_the_releases_are_rendered_for(self):
+        rendered = (ROOT / "deploy/gateway/sites/render.py").read_text()
+        self.assertIn(f'MOUNT = "{appliance_activator.MOUNT}"', rendered)
 
     def test_nothing_admitted_means_no_change(self):
         self.control.isolate()

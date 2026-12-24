@@ -6,7 +6,11 @@ namespace CyberAus.OpenWAF;
 public enum ActivationOutcome { Accepted, Existing, Denied, NotFound, Conflict, Invalid, Unavailable }
 
 /// <summary>What the caller sends. OperationId is the idempotency key; ExpectedActiveRevision is the revision the caller saw.</summary>
-public sealed record ActivationRequest(string OperationId, string DraftId, int DraftVersion, string ExpectedActiveRevision);
+public sealed record ActivationRequest(string OperationId, string DraftId, int DraftVersion, string ExpectedActiveRevision)
+{
+    /// <summary>The caller's reference for this request, joined to the operation's audit trail.</summary>
+    public string? CorrelationId { get; init; }
+}
 
 public sealed record ActivationResponse(ActivationOutcome Outcome, ActivationOperation? Operation, IReadOnlyList<FieldIssue> Issues);
 
@@ -58,6 +62,11 @@ public interface IActivationAudit
     bool Available { get; }
 
     void Record(string operationId, string step, string code);
+
+    /// <summary>Joins the reference given to a caller to the operation it started.</summary>
+    void Correlate(string operationId, string correlationId)
+    {
+    }
 }
 
 public sealed class SetupActivationService(
@@ -156,6 +165,10 @@ public sealed class SetupActivationService(
         // Intent is durable before anything irreversible happens.
         operations.Save(operation);
         audit.Record(operation.OperationId, "intent", "RECORDED");
+        if (request.CorrelationId is { } correlation)
+        {
+            audit.Correlate(operation.OperationId, correlation);
+        }
 
         var submission = new ActivationSubmission(operation.OperationId, live.ActiveRevision, candidateRevision,
             candidateDigest, bytes);
@@ -227,6 +240,8 @@ public sealed class SetupActivationService(
             "refused" => Save(operation with
             {
                 Phase = ActivationPhase.Refused, ErrorCode = FirstCode(result), ObservedRevision = result.ActiveRevision,
+                // The host switched, failed admission and put the previous revision back itself.
+                Recovery = result.Codes.Contains("RESTORED") ? RecoveryOutcome.Restored : operation.Recovery,
             }, "refused", FirstCode(result)),
             "isolated" => Save(operation with
             {

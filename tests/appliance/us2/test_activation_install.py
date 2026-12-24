@@ -70,6 +70,20 @@ class Volume(unittest.TestCase):
         self.assertIn("ACTIVATION_LISTENER", found)
         self.assertNotIn("UNAPPROVED_PORT", found)
 
+    def test_only_the_setup_api_may_expose_its_one_internal_port(self):
+        # Flow F2: the management proxy calls it on an internal network. Nothing is published.
+        def listening(name, user, mounts, **extra):
+            candidate = {"services": {name: dict(service(user, *mounts), **extra)}}
+            return {f.split(":")[1] for f in compose_policy.check(candidate, {("127.0.0.1", "8060", "tcp")})}
+
+        own = ((f"{BASE}/requests", False), (f"{BASE}/candidates", False), (f"{BASE}/results", True))
+        self.assertEqual(set(), listening("setup-api", "8060:8060", own, expose=["8060"]))
+        for extra in ({"expose": ["8060", "22"]}, {"expose": ["9000"]},
+                      {"expose": ["8060"], "ports": [{"host_ip": "127.0.0.1", "published": "8060"}]}):
+            with self.subTest(extra=extra):
+                self.assertIn("ACTIVATION_LISTENER", listening("setup-api", "8060:8060", own, **extra))
+        self.assertIn("ACTIVATION_LISTENER", listening("management", "101:101", own, expose=["8060"]))
+
 
 class HostFiles(unittest.TestCase):
     def read(self, name):

@@ -5,6 +5,7 @@ include:
   - path:
       - deploy/gateway/compose.yaml
       - deploy/management/compose.yaml
+      - deploy/setup/compose.yaml
       - deploy/monitoring/compose.yaml
       - deploy/appliance/compose.bindings.yaml
     project_directory: .

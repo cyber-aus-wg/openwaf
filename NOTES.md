@@ -263,3 +263,10 @@ is now available for those tasks to use.
   exception to the activation listener rule for `setup-api` port 8060 only. 001 has not applied it yet.
 - Forward the identity session cookie byte for byte. Decoding and re-encoding it names another session.
 - Parallel sessions share local image tags; disposable stacks need a project and volume name per run.
+
+## 2026-12-24 · 006 T042 (affects 001)
+
+- 001's `request_service.py` built its controller without the inventory snapshot reader, so each activation
+  through the setup service removed that revision's snapshot and a later rollback was refused. Repaired.
+- The activator now restores the previous revision after a refused admission (owner decision). Not yet run
+  against a real gateway; recheck under HOST-04.

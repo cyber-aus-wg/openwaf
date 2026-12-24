@@ -170,3 +170,13 @@ Evidence: `evidence/009-consolidation/gateway/t016-build-and-test.txt`
 
 - Added the setup API host with a per-request identity check and anti-forgery value, its image and compose
   fragment (`deploy/setup/`), the `/api/setup/` management route and live tests. Not yet in the root composition.
+
+## 2026-12-24 · 001 T047 (in progress): setup-api integration into the composition
+
+- Applied the owner's flow-F2 decision (NOTES.md 2026-12-24) to the composition: `deploy/setup/compose.yaml` added to the root include path; an internal `setup` network (`owaf-setup` bridge) in the bindings; `compose_policy.py` now allows exactly one exposure, `setup-api` exposing 8060 internally and never publishing it (`SETUP_EXPOSE`), refusing any other listener or published port on a volume-mounting container.
+- The installer creates `/srv/openwaf/activation/{requests,candidates}` (0700, owned 8060:8060) before composition start so Docker never creates them as root; `core-inert.env` and the composition test env gained an `OPENWAF_SETUP_IMAGE` placeholder; `openwaf_docker.py` DEFINITION lists the setup fragment; `tools/build-images.sh` builds `setup-api` from the repository root.
+- New tests: setup folders owned by 8060 before any `up -d`; the policy check admits only the approved internal 8060 and refuses extra exposures, published ports and other services on that port. Fixed a stale variable reference in the policy test that failed the appliance suite with `NameError`.
+- Verification (uncommitted tree): `tools/test.sh appliance` passed (us1 24, us2 148, us3 12, support 15, composition 4, evidence 14); `python3 tools/verify_repository.py` 0 errors; repository tests 53 OK. T047 stays open: the image is not built and the composition has not been rendered or started with setup-api on a running host, so the "reports activation unavailable" clause lacks live observation. See handoff-001 Session 12.
+
+- 2026-12-24 · 006/001: setup API in the root composition; audit correlation; the activation host restores the
+  previous revision after a refused admission and keeps the inventory snapshot.

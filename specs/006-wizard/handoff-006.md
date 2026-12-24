@@ -2,6 +2,40 @@
 
 **Last updated**: 2026-12-24 · **Branch**: experimental · **Revision**: the session 12 commit (on c0c66a1)
 
+## Session 13 (2026-12-24): setup API in the composition; T001, T040, T044 ticked
+
+- **001 integration done** (owner approved): `compose.yaml` includes `deploy/setup/compose.yaml`; bridge
+  `owaf-setup`; the policy lets only `setup-api` expose 8060; the installer creates the activation folders
+  owned 8060; `build-images.sh setup-api` sets `OPENWAF_SETUP_IMAGE`; 007 render inputs updated. RED:
+  `evidence/006-s13-t044-001-red.log`. This supersedes the request list below.
+- **Audit correlation:** the accepted request's correlation ID is written to the activation audit trail
+  (`006-s13-correlation-{red,green}.log`).
+- **Results:** 177 unit, 46 API, 94 browser, appliance suite, live 3 of 3 (`006-s13-*.log`). Rendered
+  composition accepted by the policy for `setup-api` and `management`.
+- **007 Docker suite:** 29 of 34 passed (`006-s13-t044-suite-docker.log`). Rerun of the core gateway tests: 4 of 5
+  (`006-s13-007-core-rerun.log`); the failure is a stale `PINNED_GATEWAY` against the gateway pin in
+  `deploy/gateway/compose.yaml`, neither changed by this work (007 to fix). Three monitored runtime tests could not
+  create `owaf-*` bridges while the `openwaf` stack was running on this host; they remain unverified.
+- **T001:** registration approval confirmed by the owner; dependencies in `status.md`; handoff exists;
+  baseline was clean at the 2026-12-23 check. `.specify/feature.json` left as found (another session shares it).
+- **T040:** `006-s13-t040-completion.log` 7 of 7, `006-s13-t040-viewmodel.log` 6 of 6.
+- **T044:** ticked. Open and outside its text: `grants.py use` has no setup API caller (003 rule).
+- **T042 ticked.** Owner decision: the 001 host restores by itself; the API gets no restore request. A refused
+  admission now points the gateway back, reloads it and readmits through `Controller.revert`; the result is
+  `refused` with `POST_SWITCH_FAILED`, `RESTORED`, shown as restored. No predecessor, no snapshot or a failed
+  reload leaves the appliance isolated. `request_service.py` now keeps the inventory snapshot (it had been
+  deleting it). Logs: `006-s13-t042-*.log` (178 unit, 46 API, 94 browser, 265 admin, appliance suite, live).
+- **Not run:** the restore path on a real gateway (001 HOST-04 on the test VM).
+- **Open:** if the host reports `applied` but status later names another revision, the API still says
+  "isolated" although nothing was isolated (`FileActivationHost.Restore` returns null).
+- **Next:** T045.
+
+## Live test command (2026-12-24)
+
+`tests/006-wizard/live/run.sh` starts a disposable stack, calls `dotnet test` directly and removes the stack.
+It replaces `rig.py` (removed: the owner does not want .NET tests run through Python) and `/tmp/up006.sh`;
+references to either below are history. Result: 3 of 3 passed (`evidence/006-s12-live-run-sh.log`).
+
 ## Session 12, second half (2026-12-24): stopped-setup-api defect RED→GREEN; live suite 3 of 3; workflow corrected to compose-up + plain dotnet test
 
 The owner rejected running the live suite through `python3 tests/006-wizard/live/rig.py run dotnet test ...`
@@ -16,7 +50,7 @@ left the compose-mounted directory empty).
 - **RED** (`evidence/006-s12-live-run4.log`, plus live reproduction): with setup-api stopped, Docker embedded
   DNS returns SERVFAIL for its name, nginx `proxy_pass` fails and the browser saw nginx's raw
   "500 Internal Server Error" page instead of the SPA rendering "Setup is unavailable".
-- **Fix** (uncommitted): `deploy/management/nginx.conf.template` — in the `/api/setup/` location add
+- **Fix** (committed in 3f76581): `deploy/management/nginx.conf.template` — in the `/api/setup/` location add
   `proxy_intercept_errors on;` and `error_page 502 503 504 = @api_unavailable;`, plus a named location
   `location @api_unavailable { default_type application/json; return 503 '{"error":"SETUP_UNAVAILABLE"}'; }`.
   `deploy/identity/access-paths.yaml` — declare the new named location: setup-api routes are now
@@ -84,7 +118,9 @@ Cookie re-encoding defect (found live): red 2 of 2, then API suite 45 passed. Ac
 
 **Live tests:** run 1: 1 passed, 2 failed (the cookie defect). Run 2: rig could not find the image it had just
 built. Run 3: stopped; identity failed on a state volume with another encryption key. The rig now names each
-run's project and volume after its process. Run 4: **3 of 3 passed** (`evidence/006-s12-live-run4.log`).
+run's project and volume after its process. Runs 4 to 7 belong to the second half below: run 4 is the RED
+evidence for the stopped-setup-api defect (2 failed, 1 passed — `evidence/006-s12-live-run4.log`), run 5 the
+template re-render failure, run 6 the leftover-draft timeout, and run 7 the first full green (3 of 3).
 Another session on this machine brought up its own stack (`/tmp/up006.sh`, project `openwaf-006-manual`); it
 rebuilds the shared `openwaf/management:local` tag (the likely cause of run 2), and its NGINX could not read
 `portal.key` because the script omits the rig's chmod.

@@ -206,15 +206,24 @@ public sealed class FileActivationAudit(string folder) : IActivationAudit
 
     public bool Available => Directory.Exists(Folder);
 
-    public void Record(string operationId, string step, string code)
+    public void Record(string operationId, string step, string code) => Append(operationId, step, code, null);
+
+    public void Correlate(string operationId, string correlationId) =>
+        Append(operationId, "request", "ACCEPTED", correlationId);
+
+    private void Append(string operationId, string step, string code, string? correlationId)
     {
-        var line = JsonSerializer.Serialize(new
+        var line = new JsonObject
         {
-            recordedAt = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture),
-            operationId,
-            step,
-            code,
-        });
-        File.AppendAllText(Path.Combine(Folder, "activation-audit.jsonl"), line + "\n");
+            ["recordedAt"] = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture),
+            ["operationId"] = operationId,
+            ["step"] = step,
+            ["code"] = code,
+        };
+        if (correlationId is not null)
+        {
+            line["correlationId"] = correlationId;
+        }
+        File.AppendAllText(Path.Combine(Folder, "activation-audit.jsonl"), line.ToJsonString() + "\n");
     }
 }

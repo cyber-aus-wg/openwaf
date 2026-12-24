@@ -1,6 +1,6 @@
 # 001 · Appliance installation and isolation · Handoff
 
-**Last updated**: 2026-12-24 · **Branch**: experimental · **Revision**: d71bbd4 (001-appliance)
+**Last updated**: 2026-12-24 · **Branch**: experimental · **Revision**: the commit after 3f76581
 
 ## Stopping point
 
@@ -10,7 +10,10 @@ inputs (see the updates below). There is still no independent review or
 separate-machine observation.
 
 The activation request service (FR-001-09) is installed and checked on the test
-VM with the real gateway. No setup API exists to write to it, so T047 is open.
+VM with the real gateway. A setup API now exists (006 commit 3f76581: `deploy/setup/`
+fragment, image and Dockerfile), and an in-progress integration puts it into the
+composition — see Session 12 below. T047 stays open until that integration is
+verified on a running host.
 
 Since then (2026-12-23): the host service publishes `results/status.json` for the
 setup API (R4), and 001 installs the 005 jobs with
@@ -20,6 +23,57 @@ for the jobs, 85 of 87 with the two failed checks rerun 4 of 4).
 Since then (2026-12-24, session 11): two RED-first defect repairs — the installer's
 missing host folders and the access adapter's absent-site-file degradation — both
 verified on replica `a001` and committed in d71bbd4. See Session 11 below.
+
+## Session 12 (2026-12-24, setup-api integration into the composition; uncommitted)
+
+The owner chose internal HTTP (flow F2) for the setup API with an exception to the
+activation listener rule for `setup-api` port 8060 only (NOTES.md, 2026-12-24).
+This session applied that decision and started the T047 integration. All changes
+below were committed with 006 session 13, which also rendered the composition and checked it against the policy.
+
+**Applied (all suites pass):**
+- `deploy/appliance/compose_policy.py`: `SETUP_EXPOSE = ["8060"]` — only `setup-api`
+  may expose its one internal port; any other exposed or published port on a
+  container that mounts the activation volume is still `ACTIVATION_LISTENER`.
+- `deploy/appliance/compose.bindings.yaml`: new `setup` network, bridge `owaf-setup`.
+- `compose.yaml`: root include list gains `deploy/setup/compose.yaml`.
+- `deploy/debian/install_appliance.py`: creates `/srv/openwaf/activation/{requests,candidates}`
+  (0700, owned 8060:8060) before the composition starts, so Docker never creates them as root.
+- `deploy/docker/core-inert.env`, `tests/appliance/composition/synthetic.env`:
+  `OPENWAF_SETUP_IMAGE` placeholder added.
+- `deploy/docker/openwaf_docker.py`: `DEFINITION` gains `deploy/setup/compose.yaml`.
+- `tools/build-images.sh`: builds `setup-api` from the repository root
+  (`deploy/setup/images/setup-api/Dockerfile`); env variable name strips `-api`.
+- Tests: `tests/appliance/us2/test_activation_install.py` (new case: only setup-api may
+  expose 8060; extra or published ports refused), `test_appliance_installer.py` (new case:
+  the folders exist and are owned by 8060 before `up -d`).
+
+**Defect found and fixed this session:** the new policy test referenced a stale
+variable (`found`) after the subTest loop — `NameError`, appliance suite FAILED.
+Fixed; `tools/test.sh appliance` now passes (us1 24, us2 148, us3 12, support 15,
+composition 4, evidence 14).
+
+**Also in the tree, not from this session:** two repository-test fixes for
+constitution 5.0.0 (`tests/repository/test_repository_gates.py` version regex;
+`test_verify_repository.py` task-tick state) — both pass. `python3 tools/verify_repository.py`:
+passed (0 errors).
+
+**Not done, so T047 stays open:**
+- The composition has not been rendered or started with the setup-api service on a
+  running host; the installer path through `run-installer.sh` has not been exercised
+  with the new folders and image.
+- The setup-api image has not been built (`tools/build-images.sh setup-api`) — needs
+  Docker and registry access; the pinned base images must be pullable.
+- The "reports that activation is unavailable" clause: `FileActivationHost.Status()`
+  returns null when the volume is absent (tested in `tests/administration/.../SetupActivationHostTests.cs`),
+  but no live observation of the installed service reporting it exists yet.
+- 006 side: T044's remaining gaps (grants use call site, audit correlation) are 003/004/006 work,
+  not 001.
+
+**Next action:** build the setup-api image and run the composition with it on the test
+VM (or replica `a001`), verify the policy check passes on the rendered composition with
+the real images, and observe the setup API reporting activation unavailable where the
+volume is absent. Then tick T047 if every clause of its text is met.
 
 ## Session 11 (2026-12-24, two RED-first defect repairs; no task ticked)
 

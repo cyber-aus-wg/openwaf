@@ -14,6 +14,8 @@ networks:
     driver_opts: {com.docker.network.bridge.name: owaf-id}
   identity-egress:
     driver_opts: {com.docker.network.bridge.name: owaf-idout}
+  setup:
+    driver_opts: {com.docker.network.bridge.name: owaf-setup}
   monitoring:
     driver_opts: {com.docker.network.bridge.name: owaf-mon}
   collector-egress:
