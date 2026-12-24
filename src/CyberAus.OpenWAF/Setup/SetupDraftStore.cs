@@ -62,6 +62,54 @@ public sealed class SetupDraftStore(string folder, Func<DateTimeOffset> clock, A
             : Refused(DraftOutcome.Denied);
     }
 
+    /// <summary>The caller's most recently written draft, or none. Another owner's draft is never returned.</summary>
+    public DraftResponse FindLatest(SetupPrincipal principal)
+    {
+        if (!HasAuthority(principal))
+        {
+            return Refused(DraftOutcome.Denied);
+        }
+        if (!Directory.Exists(folder))
+        {
+            return Refused(DraftOutcome.NotFound);
+        }
+        foreach (var file in new DirectoryInfo(folder).GetFiles("draft-*.json").OrderByDescending(item => item.LastWriteTimeUtc))
+        {
+            var found = Read(principal, Path.GetFileNameWithoutExtension(file.Name));
+            if (found.Outcome == DraftOutcome.Ok)
+            {
+                return found;
+            }
+        }
+        return Refused(DraftOutcome.NotFound);
+    }
+
+    /// <summary>Removes the draft, and nothing else, only at the version the caller last saw.</summary>
+    public DraftResponse Discard(SetupPrincipal principal, string draftId, int expectedVersion)
+    {
+        var current = Read(principal, draftId);
+        if (current.Outcome != DraftOutcome.Ok)
+        {
+            return current;
+        }
+        using var held = Lock(draftId);
+        if (held is null)
+        {
+            return Refused(DraftOutcome.Unavailable);
+        }
+        current = Read(principal, draftId);
+        if (current.Draft is not { } draft)
+        {
+            return current;
+        }
+        if (draft.DraftVersion != expectedVersion)
+        {
+            return current with { Outcome = DraftOutcome.Conflict };
+        }
+        File.Delete(PathOf(draftId));
+        return new(DraftOutcome.Ok, null, []);
+    }
+
     /// <summary>Saves only over the version the editor last saw; otherwise returns the newer draft.</summary>
     public DraftResponse Save(SetupPrincipal principal, string draftId, int expectedVersion, SetupInputs inputs)
     {

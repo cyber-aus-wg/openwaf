@@ -1,0 +1,24 @@
+# 005 BAK-10: take one recovery set as a worker identity that exists only for this run.
+# The plaintext export and the job state sit in a 0700 state directory of that identity; the
+# repository password reaches it as a credential. /etc/openwaf/backup.json names
+# /run/credentials/openwaf-backup.service/repository-password as passwordFile and
+# /var/lib/openwaf-backup as state. Not installed by the installer yet (001 owns the list).
+[Unit]
+Description=OpenWAF: back up one recovery set (005)
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+SupplementaryGroups=openwaf-export
+LoadCredential=repository-password:/etc/openwaf/backup.password
+StateDirectory=openwaf-backup
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/python3 -I /opt/openwaf/tools/recovery/backup_job.py /etc/openwaf/backup.json
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+TimeoutStartSec=1h

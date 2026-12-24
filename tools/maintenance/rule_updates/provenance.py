@@ -137,6 +137,12 @@ def https_get(url, cafile=None, timeout=60):
             declared = int(response.headers.get("Content-Length", len(body)))
     except RedirectRefused:
         return {"ok": False, "reason": "REDIRECT_REFUSED", "body": b""}
+    except urllib.error.HTTPError as error:
+        wait = error.headers.get("Retry-After", "")
+        if error.code == 429 or (error.code == 403 and (wait or error.headers.get("X-RateLimit-Remaining") == "0")):
+            return {"ok": False, "reason": "RATE_LIMITED", "body": b"",
+                    "retryAfterSeconds": int(wait) if wait.isdigit() else 3600}
+        return {"ok": False, "reason": "TRANSFER_FAILED", "body": b""}
     except urllib.error.URLError as error:
         if isinstance(error.reason, ssl.SSLError):
             return {"ok": False, "reason": "TLS_FAILED", "body": b""}

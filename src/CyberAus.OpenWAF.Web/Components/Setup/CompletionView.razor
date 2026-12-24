@@ -24,7 +24,7 @@
     }
 
     <div class="setup-actions">
-        <a class="mud-button-root setup-action setup-link" href="#" @onclick="AddAnother" @onclick:preventDefault="true">Add another website</a>
+        <a class="mud-button-root setup-action setup-link" href="setup/website" @onclick="AddAnother" @onclick:preventDefault="true">Add another website</a>
         @if (Model.Links.Count > 0)
         {
             <a class="mud-button-root setup-action setup-link" href="@Model.Links[0]">Open components</a>

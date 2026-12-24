@@ -13,11 +13,15 @@ for one rule candidate. The wrapper adds what 005 does not check for rule candid
   * an unattended request (timer) needs an explicit unattended grant and a passed restore proof
     for the current release; a manual request never implies unattended authority.
 
+Trusted time (eligibility is a matter of expiry dates) means the host clock is synchronised. It is asked
+with the other checks, again under the lock before any change, and again before a resume.
+
 A refusal made before any host operation removes the 005 journal, so nothing is left to resume.
 Operations are recorded in operations.json next to the 005 state.
 """
 import importlib.util
 import json
+import subprocess
 from pathlib import Path
 
 _SPEC = importlib.util.spec_from_file_location(
@@ -53,7 +57,19 @@ def _proof_valid(proof, current):
     return bool(proof) and proof.get("result") == "Passed" and proof.get("release") == current["release"]
 
 
-def request_activation(folder, host, request, eligible, revocations, *, fault=lambda point: None):
+def host_time_synchronised():
+    """True only when systemd reports the host clock synchronised."""
+    try:
+        done = subprocess.run(["timedatectl", "show", "--property=NTPSynchronized", "--value"],
+                              capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return done.returncode == 0 and done.stdout.strip() == "yes"
+
+
+def request_activation(folder, host, request, eligible, revocations, *, fault=lambda point: None,
+                       trusted_time=None):
+    trusted_time = trusted_time or host_time_synchronised
     operation = request["operation"]
     done = _operations(folder)
     if operation in done:
@@ -65,6 +81,8 @@ def request_activation(folder, host, request, eligible, revocations, *, fault=la
         return {"result": "refused", "reasons": ["UNATTENDED_NOT_GRANTED"]}
 
     def pre_check():
+        if not trusted_time():
+            return ["TIME_UNTRUSTED"]
         current = _005.active(folder)
         reasons = []
         if current is None or request.get("baseRevision") != current.get("revision"):
@@ -104,6 +122,10 @@ def request_activation(folder, host, request, eligible, revocations, *, fault=la
 
 
 
-def resume_activation(folder, host, eligible, revocations, *, fault=lambda point: None):
-    """Start-up resume of an interrupted rule activation (T026). Eligibility is asked again."""
+def resume_activation(folder, host, eligible, revocations, *, fault=lambda point: None, trusted_time=None):
+    """Start-up resume of an interrupted rule activation (T026). Eligibility is asked again.
+
+    Without trusted time nothing is changed: the journal stays and the routes stay as they are."""
+    if not (trusted_time or host_time_synchronised)():
+        return {"result": "refused", "reasons": ["TIME_UNTRUSTED"]}
     return _005.resume(folder, host, eligible, revocations, fault=fault)

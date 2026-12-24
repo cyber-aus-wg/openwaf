@@ -96,12 +96,13 @@ class Recovery(unittest.TestCase):
                    "candidate": self.candidate, "unattended": False, "restoreProof": None}
         try:
             return rule_activation.request_activation(self.folder, self.host, request, self.eligible, [],
-                                                      fault=fault)
+                                                      fault=fault, trusted_time=lambda: True)
         except Crash as crash:
             return {"result": "crashed", "point": str(crash)}
 
     def resume(self):
-        return rule_activation.resume_activation(self.folder, self.host, self.eligible, [])
+        return rule_activation.resume_activation(self.folder, self.host, self.eligible, [],
+                                                 trusted_time=lambda: True)
 
     def test_crash_after_switch_resumes_to_one_effective_switch(self):
         crashed = self.request(fault=self.crash_at("apply:after"))

@@ -15,5 +15,6 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
     <ProjectReference Include="../../../../src/CyberAus.OpenWAF/CyberAus.OpenWAF.csproj" />
     <ProjectReference Include="../../../../src/CyberAus.OpenWAF.Api/CyberAus.OpenWAF.Api.csproj" />
+    <ProjectReference Include="../../../../src/CyberAus.OpenWAF.Web/CyberAus.OpenWAF.Web.csproj" />
   </ItemGroup>
 </Project>

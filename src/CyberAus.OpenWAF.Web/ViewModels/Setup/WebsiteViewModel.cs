@@ -209,6 +209,8 @@ public sealed class WebsiteViewModel
     {
         "CERT_NAME_MISMATCH" => new("website.expectedName", code,
             "The server answered, but its certificate does not match. Check the server certificate name."),
+        "CHECK_UNAVAILABLE" => new("website.originAddress", code,
+            "The connection check is not available on this appliance yet. Nothing was sent to your server."),
         _ => new("website.originAddress", code ?? "UNREACHABLE",
             "The server did not answer on this address and port. Check them, then test again."),
     };

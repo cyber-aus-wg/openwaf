@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import secrets
+import socket
 import ssl
 import sys
 import threading
@@ -113,6 +114,8 @@ class Origin(BaseHTTPRequestHandler):
                 STATE.update(state="Eaten", revision=STATE["revision"] + 1,
                              invocations=STATE["invocations"] + 1)
             self.reply(200, STATE)
+        elif path == "/disclose":               # the test chooses one response header
+            self.reply(200, {}, [(self.headers["X-Reply-Name"], self.headers["X-Reply-Value"])])
         elif path == "/reset":
             STATE.update(state="Alive", revision=STATE["revision"] + 1)
             self.reply(200, STATE)
@@ -148,7 +151,9 @@ class Origin(BaseHTTPRequestHandler):
 
 
 ThreadingHTTPServer.request_queue_size = 128      # the default backlog of 5 drops bursts
-server = ThreadingHTTPServer(("0.0.0.0", 8443), Origin)
+if os.environ.get("ORIGIN_BIND") == "::":          # both families on one socket
+    ThreadingHTTPServer.address_family = socket.AF_INET6
+server = ThreadingHTTPServer((os.environ.get("ORIGIN_BIND", "0.0.0.0"), 8443), Origin)
 context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
 context.load_cert_chain("/tls/origin.crt", "/tls/origin.key")
 server.socket = context.wrap_socket(server.socket, server_side=True)

@@ -1,0 +1,14 @@
+# 005 BAK-10: PROPOSED DEFAULT schedule (critical tier of tools/recovery/proposed-objectives.json),
+# pending the backup custodian's sign-off. Not enabled by the installer (001 owns the list).
+# Also start openwaf-backup.service by hand before any migration, upgrade or policy change.
+[Unit]
+Description=OpenWAF: recovery set every 2 hours, caught up after downtime (proposed default)
+
+[Timer]
+OnCalendar=*-*-* 00/2:00:00
+Persistent=true
+RandomizedDelaySec=5min
+Unit=openwaf-backup.service
+
+[Install]
+WantedBy=timers.target

@@ -40,6 +40,7 @@
             else
             {
                 <p>Change this step in its card. Cancel restores the saved draft.</p>
+                <MudButton Variant="Variant.Outlined" Class="setup-action" OnClick="@(() => OpenStep(StepField(step)))">Open this card</MudButton>
             }
             <div class="setup-actions">
                 <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="setup-action" OnClick="@(() => Save())">Save changes</MudButton>
@@ -99,6 +100,8 @@
     }
 
     private Task OpenStep(string field) => OnAction.InvokeAsync("open:" + field);
+
+    private static string StepField(SetupStep step) => step == SetupStep.Certificates ? "certificate" : "protection";
 
     private static string OpenLabel(string field) => field switch
     {

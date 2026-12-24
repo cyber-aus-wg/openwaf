@@ -1,8 +1,66 @@
 # 007 · Docker distribution and installation variants · Handoff
 
-**Last updated**: 2026-12-23 (session 6) · **Branch**: experimental · **Revision**: uncommitted (on bde589d)
+**Last updated**: 2026-12-24 (session 7) · **Branch**: experimental · **Revision**: uncommitted (on be68aa4)
 
-## Stopping point (session 6, latest)
+## Stopping point (session 7, latest)
+
+Delegated run. No task ticked: none has its whole text met. Standard and Full are still not executable
+(no 006 setup API, portal or 005 coordination service in the 001 definition), so the H-15 refusal stands.
+Grafana-optional not implemented (CON-14 owner-deferred). `design/mvp-scope.md` puts 007 beyond Core
+outside the MVP.
+
+Completed (implementer-run, not independently verified):
+
+- T010/T011 in part (Core and Monitored): the renderer now refuses, with exit 2 and before activation,
+  `UNPINNED_IMAGE` (any `*_IMAGE` value without `@sha256:<64 hex>`), `DUPLICATE_VALUE` and
+  `CONFLICTING_SELECTION` (`--variant` or `--values` given twice). RED first:
+  `evidence/007-docker/session7-render-red.log` (the three were silently accepted; its one ERROR was a
+  test mistake). GREEN: `session7-render-green.log` (13 tests with the declarations, OK).
+- T019 in part: the rendered gateway service is identical in Core and Monitored apart from the state
+  folder (pin; passed once the comparison was correct, so not a RED). No corpus replay, T018/T019 open.
+- T014 in part: new `tests/007-docker/test_monitored_runtime.py` (3 tests) runs the rendered Monitored
+  stack with synthetic peers. Passing: no monitoring port published or reachable from a peer on the
+  default bridge; enforcement, local records and delivery continue with Prometheus, Grafana and the
+  recipient, or the exporter, stopped. Loss of the collector is reported and enforcement and local
+  records continue.
+
+### Open failing test (finding for feature 004)
+
+`test_collector_outage_is_reported_and_receipts_reconcile_on_return` FAILS
+(`session7-monitored-final.log`). Records made while the collector was stopped are not delivered after
+it returns (waited more than 150 s), although `openwaf_collector_reachable` is 1,
+`openwaf_queue_messages` is 0 and nothing is counted as discarded. They arrive only after a later
+request produces new records (diagnostic run `session7-monitored-diag3.log`, both outage records
+received after two more requests). So they are delayed, not lost, and on a quiet site delivery can stall
+unnoticed. Likely in `deploy/monitoring/rsyslog/rsyslog.conf` (omrelp, `windowSize="1"`); cause not
+proven. Not edited (004 owns it) and the test was not weakened. `tools/test.sh docker` is red until 004
+fixes this. 004's `us2` outage test sends 50 records at once, which would hide it (inferred).
+
+Not covered by T014: identity cases (Monitored has no identity service; "approved integration" and
+authenticated dashboard access have no route), so T014 and T015 stay open even after the fix.
+
+### Commands (session 7)
+
+- `python3 -m unittest -v tests/007-docker/test_variant_render.py tests/007-docker/test_site_declarations.py`
+- `python3 -m unittest -v tests/007-docker/test_monitored_runtime.py` (1 fail, 2 pass)
+- `python3 -m unittest discover -v -s tests/007-docker -p 'test_*.py'` (SUITE)
+- `python3 -m unittest -v tests/consolidation/variants/test_variants.py`: 8 tests, 2 failures, 1 error,
+  unchanged RED (`session7-variants-009.log`).
+
+### Other open tasks
+
+T001 (needs `status.md`), T002 (examples must be independent; release check needs T027), T009, T020,
+T025, T030 (independent run), T012, T013, T016, T017, T021 to T025 (Standard/Full services), T026 to
+T029 (005 release manifest, SBOM, signing, 001 release images), T031 to T038 (frozen candidate),
+T039 (review). T010 also asks for runs under each host profile; no host-profile input exists yet.
+
+### Next action
+
+1. 004 owner: make held records deliver without new traffic, then rerun `test_monitored_runtime.py`.
+2. Add the 006, 003 and 005 services to the 001 definition, then Standard and Full (RED first).
+3. Owner: CON-14, and whether development-host IPv6 runs count (H-15).
+
+## Stopping point (session 6)
 
 Delegated run (Haiku agent, package C-007) for the coordinator: make Standard and Full render, and make
 Grafana optional in Monitored, so that `tests/consolidation/variants` (009 T044 RED, T045 GREEN) passes.

@@ -45,7 +45,7 @@ class Recovery(unittest.TestCase):
         self.n += 1
         return recovery.backup(self.repo, self.site, self.db, self.dir / f"export-{self.n}",
                                self.dir / "last-complete.json", "release-a", at, "2026-12-22T00:00:00Z",
-                               "secret:recovery/key-a")
+                               "secret:recovery/key-a", "schema-1")
 
     def restore(self, snapshot, **changes):
         self.n += 1

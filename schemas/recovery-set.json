@@ -9,6 +9,8 @@
     "set",
     "createdAt",
     "release",
+    "releaseDigest",
+    "migrationVersion",
     "members",
     "revocationsAsOf",
     "keyCustodyRef"
@@ -26,6 +28,14 @@
       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
     },
     "release": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "releaseDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "migrationVersion": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
     },

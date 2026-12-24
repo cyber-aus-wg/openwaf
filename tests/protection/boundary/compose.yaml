@@ -1,0 +1,15 @@
+# Adds a synthetic IPv6 segment between the gateway and origin-a.
+services:
+  gateway:
+    networks:
+      six: {}
+  origin-a:
+    environment: {ORIGIN_NAME: origin-a, ORIGIN_BIND: "::"}
+    networks:
+      six: {ipv6_address: "fd00:2002:b0::10"}
+networks:
+  six:
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: "fd00:2002:b0::/64"

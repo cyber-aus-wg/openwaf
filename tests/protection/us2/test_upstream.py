@@ -24,7 +24,7 @@ import stage  # noqa: E402
 import activate  # noqa: E402
 
 MOUNT = "/opt/openwaf/upstream"
-RULE_FILES = 27            # *.conf files in the CRS 4.25.2 release of the pinned image
+RULE_FILES = 27            # *.conf files in the CRS 4.25.3 release of the pinned image
 
 
 class Staging(unittest.TestCase):
@@ -39,7 +39,7 @@ class Staging(unittest.TestCase):
 
     def test_stages_the_approved_release_with_a_manifest(self):
         manifest = json.loads((self.out / "MANIFEST.json").read_text())
-        self.assertEqual(manifest["crsVersion"], "4.25.2")
+        self.assertEqual(manifest["crsVersion"], "4.25.3")
         self.assertEqual(manifest["image"], stage.IMAGE)
         self.assertTrue((self.out / "crs-setup.conf").is_file())
         self.assertEqual(len(list((self.out / "rules").glob("*.conf"))), RULE_FILES)

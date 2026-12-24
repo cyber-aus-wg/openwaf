@@ -36,6 +36,9 @@ public static partial class SetupJson
 
     public static string Write<T>(T value) => JsonSerializer.Serialize(value, Options);
 
+    /// <summary>One member of a request body under the same strict rules. Throws JsonException when it does not fit.</summary>
+    public static T? ReadMember<T>(JsonNode? node) where T : class => node?.Deserialize<T>(Options);
+
     /// <summary>Members sorted by name, no white space: the form that content digests cover.</summary>
     internal static string WriteCanonical<T>(T value) =>
         Sort(JsonSerializer.SerializeToNode(value, Options))!.ToJsonString(Options);

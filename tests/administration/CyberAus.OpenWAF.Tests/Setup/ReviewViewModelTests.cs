@@ -107,6 +107,16 @@ public sealed class ReviewViewModelTests
         Assert.False(model.CanVerify);
     }
 
+    // Wireframe 6 then 7: in the sequence the checks run on the verification card, after Review.
+    [Fact]
+    public void ACompleteDraftCanGoToVerificationWhenTheChecksRunThere()
+    {
+        var context = Context() with { Checks = [], VerificationFollows = true };
+
+        Assert.True(new ReviewViewModel(context, new FakeDrafts()).CanVerify);
+        Assert.False(new ReviewViewModel(context with { Committed = new() }, new FakeDrafts()).CanVerify);
+    }
+
     private sealed class FakeDrafts(int version = 2, DraftOutcome outcome = DraftOutcome.Ok) : IDraftClient
     {
         public int ExpectedVersion { get; private set; }

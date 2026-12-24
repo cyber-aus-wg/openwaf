@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Shipped-policy regression and baseline workload on a disposable replica (T018).
 
-    run.py --crs coreruleset-4.25.2.tar.gz --out FILE [--seconds 60] [--soak 300]
+    run.py --crs coreruleset-4.25.3.tar.gz --out FILE [--seconds 60] [--soak 300]
 
-The archive is https://github.com/coreruleset/coreruleset/archive/refs/tags/v4.25.2.tar.gz
+The archive is https://github.com/coreruleset/coreruleset/archive/refs/tags/v4.25.3.tar.gz
 and must match the digest below. Needs Docker, OpenSSL, go-ftw, k6 and PyYAML. No
 load, resource or false-positive budget is agreed, so this records a baseline
 and gives no PERF, API-04 or WAF-05 verdict. The synthetic marker is not loaded.
@@ -28,7 +28,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "rig"))
 from rig import Rig, run  # noqa: E402
 
-ARCHIVE = "a3ecf5d5b0f8001e2eaf2006448fc8e22d6b645d7fc1c71268be5b99a7395a2d"
+ARCHIVE = "3c46a1b3199e24346ef75a00b1079751bd2af1ed8d8f3d6177ce30be79906d81"
 MARKER_RULE = ('SecRule REQUEST_HEADERS:X-CRS-Test "@unconditionalMatch" '
                '"id:999999,phase:1,pass,log,t:none,msg:\'X-CRS-Test %{MATCHED_VAR}\'"\n')
 JSON = {"Content-Type": "application/json"}
@@ -47,6 +47,8 @@ EXPLAINED = {reason: cases.split() for reason, cases in (
     ("refused 421 before inspection, the Host names no site; the case expects 400", "920270-4"),
     ("refused 400 by engine rule 200002 before rule 922130, nothing dispatched",
      "922130-1 922130-2 922130-4 922130-7"),
+    ("refused 400 by engine rule 200003 before rule 920120, nothing dispatched; replayed 2026-12-24", "920120-41"),
+    ("by design: the baseline sets tx.crs_xml_attr_inspect=1, the case assumes the LTS default of 0", "932120-7"),
     ("unsupported: tx.crs_validate_utf8_encoding is off by default", "920250-1 920250-2 920250-3 920250-4"),
     ("unsupported: argument length limits are unset site values", "920370-1 920390-1"),
     ("unsupported: upload size limits are unset site values", "920400-1 920410-1"),
@@ -95,10 +97,11 @@ def adapt_for_ftw(rig):
     Its SNI must still be the site's own."""
     path = (rig.state / "current").resolve() / "nginx.conf"
     text = path.read_text()
+    listens = "listen 8443 ssl{0};\n    listen [::]:8443 ssl{0};"
     for old, new in (("error_log /dev/stderr warn;", "error_log /dev/stderr info;"),
-                     ("listen 8443 ssl default_server;", "listen 8443 ssl;"),
-                     ("listen 8443 ssl;\n    server_name a.example.test;",
-                      "listen 8443 ssl default_server;\n    server_name a.example.test;"),
+                     (listens.format(" default_server"), listens.format("")),
+                     (listens.format("") + "\n    server_name a.example.test;",
+                      listens.format(" default_server") + "\n    server_name a.example.test;"),
                      ("if ($ssl_server_name != $host)", "if ($ssl_server_name != a.example.test)")):
         assert old in text, old
         text = text.replace(old, new, 1)
@@ -182,7 +185,7 @@ testoverride:
     except ValueError:
         raise RuntimeError(done.stdout[-3000:] + done.stderr[-3000:]) from None
     return {"tool": run("go-ftw", "--version").stdout.splitlines()[0], "exit": done.returncode,
-            "crs": "4.25.2", "archiveSha256": ARCHIVE, "shippedParanoiaLevel": 1,
+            "crs": "4.25.3", "archiveSha256": ARCHIVE, "shippedParanoiaLevel": 1,
             "overrides": "upstream nginx-overrides.yaml; each case sends its own Host",
             "replicaAdaptation": "error_log info; first site answers any Host (SNI still checked); body limit 1 MiB",
             "testsInArchive": sum(every.values()),

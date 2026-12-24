@@ -74,6 +74,7 @@ with tempfile.TemporaryDirectory() as folder:
     recovery.Repository(folder / "repo", folder / "password").init()
     config = {"repository": str(folder / "repo"), "passwordFile": str(folder / "password"),
               "site": str(folder / "site"), "database": str(folder / "identity.sqlite3"), "release": "release-a",
+              "migrationVersion": "schema-1",
               "revocationsAsOf": "2026-12-22T00:00:00Z", "keyCustodyRef": "secret:recovery/key-a",
               "state": str(folder / "state")}
     backup_job.run(config, "2026-12-22T01:00:00Z")

@@ -103,6 +103,7 @@ def run(config, clock=now_stamp):
     repository = recovery.Repository(config["repository"], config["passwordFile"])
     report = {"admit": False, "reasons": [], "folder": str(target), "snapshot": config["snapshot"],
               "incidentAt": incident, "verifiedAt": None, "setCreatedAt": None, "release": None,
+              "releaseDigest": None, "migrationVersion": None,
               "revocations": None, "targets": None, "elapsedSeconds": None, "dataAgeSeconds": None,
               "checks": _not_run(validate_result)}
     reasons = report["reasons"]
@@ -126,8 +127,10 @@ def run(config, clock=now_stamp):
         reasons.append("INVALID_SET")
         return finish()
     report["setCreatedAt"], report["release"] = manifest["createdAt"], manifest["release"]
+    report["releaseDigest"], report["migrationVersion"] = manifest["releaseDigest"], manifest["migrationVersion"]
     reasons += [f"CORRUPT_MEMBER:{m['kind']}" for m in manifest["members"]
                 if not (target / m["kind"]).is_file() or recovery.digest(target / m["kind"]) != m["sha256"]]
+    reasons += recovery.release_digest_reasons(manifest)
     if reasons:
         return finish()
 

@@ -1,0 +1,314 @@
+@namespace CyberAus.OpenWAF.Web.Components.Setup
+@using CyberAus.OpenWAF.Web.ViewModels.Setup
+@using Microsoft.JSInterop
+@inject NavigationManager Navigation
+@inject IJSRuntime Js
+@implements IAsyncDisposable
+
+<MudThemeProvider @ref="theme" Theme="Theme" IsDarkMode="IsDark" />
+<MudPopoverProvider />
+
+<a class="wizard-skip" href="setup#setup-main" @onclick="SkipToContent" @onclick:preventDefault="true">Skip to content</a>
+
+<div class="wizard">
+    <header class="wizard-bar">
+        @if (Ready)
+        {
+            <button type="button" class="wizard-button wizard-open" @ref="openButton" aria-label="Open setup progress"
+                    aria-expanded="@(open ? "true" : "false")" @onclick="OpenDrawer">☰</button>
+        }
+        <img src="logo.png" alt="" width="32" height="32" />
+        <span class="wizard-title">OpenWAF setup</span>
+        <span class="wizard-theme">
+            <button type="button" class="wizard-button" @ref="themeButton" aria-label="Theme" aria-haspopup="menu"
+                    aria-expanded="@(themeMenu ? "true" : "false")" @onclick="() => themeMenu = !themeMenu">Theme</button>
+            @if (themeMenu)
+            {
+                <span class="wizard-menu" role="menu" aria-label="Theme">
+                    @foreach (var mode in new[] { "System", "Light", "Dark" })
+                    {
+                        <button type="button" class="wizard-button" role="menuitem" @onclick="() => ChooseTheme(mode)">@mode</button>
+                    }
+                </span>
+            }
+        </span>
+        <a class="wizard-link" href="docs/" target="_self">Local help</a>
+    </header>
+
+    <div class="wizard-body">
+        @if (Ready)
+        {
+            <div class="wizard-drawer @(open ? "open" : "")" @onkeydown="OnDrawerKey">
+                <MudFocusTrap Disabled="@(!open)">
+                    <div class="wizard-panel">
+                        <button type="button" class="wizard-button wizard-close" @ref="closeButton" @onclick="CloseDrawer">Close</button>
+                        <nav aria-label="Setup progress" class="setup-timeline">
+                            <ol>
+                                @foreach (var card in SetupViewModel.Order)
+                                {
+                                    <li aria-current="@(card == model!.Card ? "step" : null)">
+                                        <button type="button" class="wizard-step" disabled="@(!model.CanOpen(card))"
+                                                @onclick="() => Go(card)">
+                                            <span aria-hidden="true">@(model.IsGreen(card) && card != SetupCard.Welcome ? "✓" : "○")</span>
+                                            @card.ToString()
+                                        </button>
+                                    </li>
+                                }
+                            </ol>
+                        </nav>
+                        <p class="wizard-links">
+                            <a class="wizard-link" href="docs/getting-started/" target="_self">Setup guide</a>
+                            <a class="wizard-link" href="docs/recovery/" target="_self">Recovery guide</a>
+                            <a class="wizard-link" href="./" target="_self">Open components</a>
+                        </p>
+                        @if (model!.Draft is not null)
+                        {
+                            <p class="setup-summary">✓ Draft saved</p>
+                        }
+                    </div>
+                </MudFocusTrap>
+            </div>
+        }
+
+        <main id="setup-main" class="wizard-main" tabindex="-1" @ref="main">
+            @if (model is null || !model.Loaded)
+            {
+                <p>Loading setup.</p>
+            }
+            else if (model.Availability != SetupAvailability.Ready)
+            {
+                <div class="setup-card" role="alert">
+                    @if (model.Availability == SetupAvailability.SessionEnded)
+                    {
+                        <h1>Your session has ended</h1>
+                        <p>Nothing was changed. Protection continues with the active configuration.</p>
+                        <p><a class="wizard-link" href="auth/" target="_self">Sign in again</a></p>
+                    }
+                    else
+                    {
+                        <h1>Setup is unavailable</h1>
+                        <p>Protection continues with the active configuration. No change can be made from here now.</p>
+                    }
+                    <p class="wizard-links">
+                        <a class="wizard-link" href="docs/getting-started/" target="_self">Setup guide</a>
+                        <a class="wizard-link" href="docs/recovery/" target="_self">Recovery guide</a>
+                        <a class="wizard-link" href="./" target="_self">Open components</a>
+                    </p>
+                </div>
+            }
+            else
+            {
+                @if (model.Notice is { } notice)
+                {
+                    <MudAlert Severity="Severity.Warning" role="alert" Class="wizard-notice">@notice</MudAlert>
+                }
+                @if (model.Card == SetupCard.Website && model.ConfiguredHostnames.Count > 0)
+                {
+                    <p class="setup-summary wizard-notice">
+                        Already set up: @string.Join(", ", model.ConfiguredHostnames). Those settings are not changed here.
+                    </p>
+                }
+                @switch (model.Card)
+                {
+                    case SetupCard.Welcome:
+                        <WelcomeStep Model="model.Welcome!" OnAction="Act" />
+                        break;
+                    case SetupCard.Administrator:
+                        <AdministratorStep Model="model.Administrator!" OnAction="Act" />
+                        break;
+                    case SetupCard.Website:
+                        <WebsiteStep Model="model.Website!" OnAction="Act" />
+                        break;
+                    case SetupCard.Certificate:
+                        <CertificateStep Model="model.Certificate!" OnAction="Act" />
+                        break;
+                    case SetupCard.Protection:
+                        <ProtectionStep Model="model.Protection!" OnAction="Act" />
+                        break;
+                    case SetupCard.Review:
+                        <ReviewStep Model="model.Review!" OnAction="Act" />
+                        break;
+                    case SetupCard.Verification:
+                        <VerificationStep Model="model.Verification!" OnAction="Act" />
+                        break;
+                    case SetupCard.Completion:
+                        <CompletionView Model="model.Completion!" OnAction="Act" />
+                        break;
+                }
+                <div class="setup-actions wizard-footer">
+                    @if (model.Card != SetupCard.Welcome)
+                    {
+                        <button type="button" class="wizard-button" @onclick='() => Act("back")'>← Back</button>
+                    }
+                    @if (model.Card is not (SetupCard.Welcome or SetupCard.Completion))
+                    {
+                        <button type="button" class="wizard-button" @onclick='() => Act("save-exit")'>Save and exit</button>
+                    }
+                    @if (model.ReturnsToReview && model.Card != SetupCard.Review)
+                    {
+                        <button type="button" class="wizard-button" @onclick='() => Act("return-review")'>Return to review</button>
+                    }
+                    @if (model.ShowsContinue)
+                    {
+                        <button type="button" class="wizard-button" @onclick='() => Act("continue")'>Continue →</button>
+                    }
+                </div>
+            }
+        </main>
+    </div>
+</div>
+
+@code {
+    private static readonly MudTheme Theme = OpenWafTheme.CreateTheme();
+    private MudThemeProvider? theme;
+    private SetupWizardViewModel? model;
+    private IJSObjectReference? script;
+    private ElementReference main;
+    private ElementReference openButton;
+    private ElementReference closeButton;
+    private ElementReference themeButton;
+    private string mode = "System";
+    private bool systemDark;
+    private bool themeMenu;
+    private bool open;
+    private bool focusHeading;
+    private bool focusClose;
+    private bool shown;
+
+    [Parameter, EditorRequired] public ISetupServer Server { get; set; } = null!;
+
+    /// <summary>The card the address asks for. None is the entry card.</summary>
+    [Parameter] public SetupCard? Requested { get; set; }
+
+    [Parameter] public string? OperationId { get; set; }
+
+    private bool Ready => model is { Loaded: true, Availability: SetupAvailability.Ready };
+
+    private bool IsDark => mode == "Dark" || (mode == "System" && systemDark);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (model is null)
+        {
+            model = new(Server, () => DateTimeOffset.UtcNow, () => "op-" + Guid.NewGuid().ToString("N"));
+            model.ActivationStarting += id => Navigation.NavigateTo("setup/activate?operation=" + id, replace: true);
+            await model.LoadAsync(OperationId);
+        }
+        else if (!model.Loaded)
+        {
+            return;
+        }
+
+        var target = Requested ?? SetupCard.Welcome;
+        if (model.Availability != SetupAvailability.Ready || (shown && target == model.Card))
+        {
+            return;
+        }
+        var changed = shown;
+        var actual = await model.OpenAsync(target);
+        shown = true;
+        open = false;
+        focusHeading = changed;
+        if (actual != target)
+        {
+            Navigate(actual, replace: true);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            script = await Js.InvokeAsync<IJSObjectReference>("import", "./setup/setup.js");
+            if (theme is not null)
+            {
+                systemDark = await theme.GetSystemDarkModeAsync();
+                await theme.WatchSystemDarkModeAsync(dark =>
+                {
+                    systemDark = dark;
+                    return InvokeAsync(StateHasChanged);
+                });
+                StateHasChanged();
+            }
+        }
+        if (focusHeading && script is not null)
+        {
+            focusHeading = false;
+            await script.InvokeVoidAsync("focusHeading", main);
+        }
+        if (focusClose)
+        {
+            focusClose = false;
+            await closeButton.FocusAsync();
+        }
+    }
+
+    private void Navigate(SetupCard card, bool replace = false) => Navigation.NavigateTo(
+        card == SetupCard.Welcome ? "setup" : "setup/" + SetupWizardViewModel.Slug(card), replace: replace);
+
+    private async Task Act(string id)
+    {
+        if (model is null)
+        {
+            return;
+        }
+        if (await model.ActAsync(id) is { } next)
+        {
+            // The same address can stand for another card (a test host seam), so open it here too.
+            await model.OpenAsync(next);
+            focusHeading = true;
+            Navigate(model.Card);
+        }
+        StateHasChanged();
+    }
+
+    private Task Go(SetupCard card)
+    {
+        open = false;
+        Navigate(card);
+        return Task.CompletedTask;
+    }
+
+    private void OpenDrawer()
+    {
+        open = true;
+        focusClose = true;
+    }
+
+    private async Task CloseDrawer()
+    {
+        open = false;
+        await openButton.FocusAsync();
+    }
+
+    private async Task OnDrawerKey(KeyboardEventArgs args)
+    {
+        if (open && args.Key == "Escape")
+        {
+            await CloseDrawer();
+        }
+    }
+
+    private async Task SkipToContent() => await main.FocusAsync();
+
+    private async Task ChooseTheme(string chosen)
+    {
+        mode = chosen;
+        themeMenu = false;
+        await themeButton.FocusAsync();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (script is not null)
+        {
+            try
+            {
+                await script.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+    }
+}

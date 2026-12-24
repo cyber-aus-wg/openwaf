@@ -1,13 +1,15 @@
 # 008 FR-008-03 (T010): one catalogue refresh through the 008 scheduler. Never activates a revision (008 T024 owns that).
-# The entrypoint is not yet written (008 T010); until it exists the unit fails visibly.
+# Reads /etc/openwaf/rule-updates.json, which holds no secret and must be readable by the transient user.
+# Not installed by 001 yet. Not yet run under systemd on a host.
 [Unit]
 Description=OpenWAF: refresh the rule source catalogue (008)
 StartLimitIntervalSec=0
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/python3 -I /opt/openwaf/tools/maintenance/rule_updates/refresh.py refresh /etc/openwaf/rule-updates.json /var/lib/openwaf/rule-updates
-StateDirectory=openwaf/rule-updates
+ExecStart=/usr/bin/python3 -I /opt/openwaf/tools/maintenance/rule_updates/refresh.py refresh /etc/openwaf/rule-updates.json /var/lib/openwaf-rule-updates
+DynamicUser=yes
+StateDirectory=openwaf-rule-updates
 StateDirectoryMode=0700
 UMask=0077
 NoNewPrivileges=yes

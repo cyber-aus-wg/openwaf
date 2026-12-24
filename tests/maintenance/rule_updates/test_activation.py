@@ -5,6 +5,7 @@ the 005 durable activation (tools/maintenance/activation/activation.py) driven t
 that records every call. A switch is one host.apply of a candidate. Races are injected through the
 fault hook at named journal points, never by sleeping. Every case runs in a fresh temporary folder.
 """
+import fcntl
 import shutil
 import sys
 import tempfile
@@ -91,9 +92,12 @@ class ActivationCallOrder(unittest.TestCase):
             return ["APPROVAL_REVOKED"]
         return []
 
+    trusted = True
+
     def run_request(self, request, fault=lambda point: None):
         return rule_activation.request_activation(
-            self.folder, self.host, request, self.eligible, [], fault=fault)
+            self.folder, self.host, request, self.eligible, [], fault=fault,
+            trusted_time=lambda: self.trusted)
 
     def test_positive_control_one_switch(self):
         result = self.run_request(self.request())
@@ -163,6 +167,50 @@ class ActivationCallOrder(unittest.TestCase):
                                                restoreProof={"result": "Passed", "release": "4.25.1"}))
         self.assertEqual(result.get("result"), "refused")
         self.assertEqual(self.host.switches(), [])
+
+    def test_untrusted_time_refused_zero_switches(self):
+        self.trusted = False
+        result = self.run_request(self.request())
+        self.assertEqual((result.get("result"), result.get("reasons")), ("refused", ["TIME_UNTRUSTED"]))
+        self.assertEqual(self.host.calls, [])
+
+    def test_time_trust_lost_during_staging_zero_switches(self):
+        def lose(point):
+            if point == "journal:staged":
+                self.trusted = False
+        result = self.run_request(self.request(), fault=lose)
+        self.assertEqual(result.get("reasons"), ["TIME_UNTRUSTED"])
+        self.assertEqual(self.host.switches(), [])
+        self.assertIsNone(host_activation_005.journal(self.folder))
+
+    def test_resume_with_untrusted_time_changes_nothing_and_keeps_the_journal(self):
+        def crash(point):
+            if point == "isolate:after":
+                raise RuntimeError("crash")
+        with self.assertRaises(RuntimeError):
+            self.run_request(self.request(), fault=crash)
+        result = rule_activation.resume_activation(self.folder, self.host, self.eligible, [],
+                                                   trusted_time=lambda: False)
+        self.assertEqual(result.get("reasons"), ["TIME_UNTRUSTED"])
+        self.assertEqual(self.host.switches(), [])
+        self.assertIsNotNone(host_activation_005.journal(self.folder))
+
+    def test_the_deciding_check_before_the_switch_holds_the_activation_lock(self):
+        held = []
+
+        def eligible(candidate):
+            with open(self.folder / "activation.lock", "a") as handle:
+                try:
+                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    fcntl.flock(handle, fcntl.LOCK_UN)
+                    held.append(False)
+                except BlockingIOError:
+                    held.append(True)
+            return []
+
+        rule_activation.request_activation(self.folder, self.host, self.request(), eligible, [],
+                                           trusted_time=lambda: True)
+        self.assertTrue(held[-1], held)
 
 
 if __name__ == "__main__":

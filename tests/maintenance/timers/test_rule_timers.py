@@ -2,8 +2,8 @@
 
 Cadence: policy availability every 15 minutes online; full source catalogue refresh every six hours.
 Units live in deploy/debian/systemd beside the 001 units. Nothing is installed, enabled or started here.
-The services name entrypoints that do not exist yet (008 T010 and 005 T024 work); the static and
-systemd-analyze checks below do not claim that the jobs run.
+The 005 policy entrypoint does not exist yet (005 T024 work). The static and systemd-analyze checks
+below do not claim that either job runs under systemd.
 """
 import configparser
 import shutil
@@ -56,6 +56,18 @@ class RuleRefreshTimer(unittest.TestCase):
         service = parse(f"{REFRESH}.service")["Service"]
         self.assertEqual(service.get("NoNewPrivileges"), "yes")
         self.assertNotIn("Restart", service)
+
+
+    def test_service_stages_under_a_transient_unprivileged_identity(self):
+        # FR-008-05. /var/lib/openwaf is root-only (001), so the state has its own folder.
+        service = parse(f"{REFRESH}.service")["Service"]
+        self.assertEqual(service.get("DynamicUser"), "yes")
+        self.assertEqual(service.get("StateDirectory"), "openwaf-rule-updates")
+        self.assertTrue(service["ExecStart"].endswith(" /var/lib/openwaf-rule-updates"))
+
+    def test_service_entrypoint_exists(self):
+        program = parse(f"{REFRESH}.service")["Service"]["ExecStart"].split()[2]
+        self.assertTrue((ROOT / program.removeprefix("/opt/openwaf/")).is_file(), program)
 
 
 class UnitVerification(unittest.TestCase):

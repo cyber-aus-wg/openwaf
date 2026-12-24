@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
 import contracts  # noqa: E402
 
-CRS_VERSION = "4.25.2"
+CRS_VERSION = "4.25.3"
 SIGNED = ("policy.json", "probes.json", "settings.json")
 RULE_PATH = re.compile(r"rules/[a-z0-9][a-z0-9._-]*\.conf")
 LIMIT_KEYS = ("bodyBytes", "connectSeconds", "readSeconds")

@@ -44,7 +44,7 @@ class CutAndCompleteness(unittest.TestCase):
         (self.dir / "password").write_text("synthetic-fixture-only\n")
         self.config = {"repository": str(self.dir / "repo"), "passwordFile": str(self.dir / "password"),
                        "site": str(self.site), "database": str(self.db), "release": "release-a",
-                       "revocationsAsOf": "2026-12-22T00:00:00Z", "keyCustodyRef": "secret:recovery/key-a",
+                       "migrationVersion": "schema-1", "revocationsAsOf": "2026-12-22T00:00:00Z", "keyCustodyRef": "secret:recovery/key-a",
                        "state": str(self.dir / "state")}
         self.repo = recovery.Repository(self.config["repository"], self.config["passwordFile"])
         self.repo.init()
@@ -98,6 +98,7 @@ class CutAndCompleteness(unittest.TestCase):
                 sqlite3.connect(export / recovery.DATABASE)) as target:
             source.backup(target)
         manifest = {"schemaVersion": "1.0.0", "set": "set-partial", "createdAt": CUT, "release": "release-a",
+                    "releaseDigest": recovery.digest(export / "release"), "migrationVersion": "schema-1",
                     "members": [{"kind": n, "sha256": recovery.digest(export / n), "consistent": True}
                                 for n in (*members, recovery.DATABASE)],
                     "revocationsAsOf": "2026-12-22T00:00:00Z", "keyCustodyRef": "secret:recovery/key-a"}

@@ -1,8 +1,38 @@
 # Web application protection
 
 The gateway is the only public listener for a protected application. It is NGINX
-with ModSecurity and the OWASP Core Rule Set 4.25.2, from a digest-pinned image.
+with ModSecurity and the OWASP Core Rule Set 4.25.3, from a digest-pinned Alpine 3.24 image.
 Not validated for production use.
+
+## Component record
+
+| Item | Value |
+| --- | --- |
+| Component | `gateway` |
+| Purpose | Public TLS listener, request inspection and forwarding to the registered origin |
+| Version | NGINX 1.30.9, ModSecurity-nginx 1.0.5, libModSecurity 3.0.19, Core Rule Set 4.25.3 on Alpine 3.24.4; the digest is in `deploy/gateway/compose.yaml` |
+| Depends on | A staged Core Rule Set, an activated release in the state folder, the public address from 001, the origin and its certificate authority |
+| Administration | Headless. There is no web console; changes go through `activate.py` |
+| Upstream | <https://nginx.org/>, <https://modsecurity.org/>, <https://coreruleset.org/>, <https://github.com/coreruleset/modsecurity-crs-docker> |
+
+The guides are below: [develop and test](#develop-and-test-locally),
+[operate](#operating), and the how-to sections for
+[publishing a site](#publish-or-change-a-site),
+[changing the policy](#changing-the-policy) and [exceptions](#exceptions).
+
+## Develop and test locally
+
+Needs Docker with Compose and OpenSSL. All tests use synthetic sites, keys and
+origins on loopback.
+
+```sh
+tools/test.sh protection gateway
+python3 -m unittest discover -s tests/protection/boundary
+```
+
+The renderer is `deploy/gateway/sites/render.py`, validation and activation are in
+`deploy/gateway/validation/`, and the shipped rules are in `policies/gateway/`.
+See `tests/protection/README.md`.
 
 ## Core Rule Set staging
 
@@ -110,6 +140,13 @@ To permit more methods, add a local rule folder with `rules/*.conf` and
 SecAction "id:900200,phase:1,pass,t:none,nolog,setvar:'tx.allowed_methods=GET HEAD POST OPTIONS PUT DELETE'"
 ```
 
+`Location` and `Refresh` redirects and cookie `Domain` values that name the
+origin are rewritten to the public host, for `https`, `http` and scheme-relative
+forms. Other headers (for example `Content-Location`, `Link` or CORS headers) and
+response bodies are passed unchanged, so an application that writes its private
+name there discloses it. Direct access to the origin is restricted by the host and
+network configuration (001), not by the gateway.
+
 Not supported: WebSocket upgrades, HTTP/2 or HTTP/3 to clients, response body
 inspection, plain HTTP listeners or origins.
 
@@ -155,6 +192,15 @@ in attributes may need a scoped exception.
 - Certificate expiry is checked at activation only; monitor it separately.
 - Roll back by activating the previous site file and bundle, with
   `expectedActiveRevision` set to the current revision.
+
+### Image or rule set upgrade
+
+A bundle names the rule set version it was signed for. After an upgrade that
+changes it, stage the new set into an empty folder, build and sign the bundles
+again, and activate with the new image. Until then activation is refused as
+`UPSTREAM_VERSION` or `CRS_VERSION`. Keep the previous image digest, staged set and
+bundles together for rollback; reverting returns the advisories fixed in the newer
+rule set.
 
 Upstream projects: <https://nginx.org/>, <https://modsecurity.org/>,
 <https://coreruleset.org/>.

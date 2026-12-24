@@ -7,10 +7,14 @@ recovery reference) is kept. A protected revision that is also revoked is kept a
 candidate. apply_plan removes only the listed revision folders below the revisions folder; it
 never touches a sibling such as an independent backup folder.
 """
+import errno
+import json
+import re
 import shutil
 from pathlib import Path
 
 KEEP = 3
+REVISION = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")
 
 
 def _prior_newest_first(revisions, active):
@@ -71,3 +75,43 @@ def apply_plan(revisions_dir, plan):
         except OSError as error:
             report["failed"][name] = f"STORAGE_ERROR: {error.strerror or error}"
     return report
+
+
+def install_revision(revisions_dir, name, source):
+    """Add one immutable revision: copied beside its final name, then renamed. A failure leaves every
+    existing revision as it was and no partial folder."""
+    root = Path(revisions_dir)
+    if not REVISION.fullmatch(name):
+        return {"ok": False, "reason": "REVISION_NAME"}
+    target, partial = root / name, root / f".incoming-{name}"
+    if target.exists():
+        return {"ok": False, "reason": "REVISION_EXISTS"}
+    try:
+        shutil.rmtree(partial, ignore_errors=True)
+        shutil.copytree(source, partial)
+        partial.rename(target)
+    except OSError as error:    # shutil.Error is an OSError that lists the failures as text
+        shutil.rmtree(partial, ignore_errors=True)
+        full = error.errno == errno.ENOSPC or "No space left on device" in str(error)
+        return {"ok": False, "reason": "STORAGE_FULL" if full else "WRITE_FAILED"}
+    return {"ok": True, "reason": None}
+
+
+def restore_revision(revisions, active, revoked, eligible, switch):
+    """Restore the newest prior revision that is eligible now. `switch` is the guarded activation."""
+    candidates = restore_candidates(revisions, active, revoked, eligible)
+    if not candidates:
+        return {"restored": None, "reason": "NO_ELIGIBLE_REVISION"}
+    switch(candidates[0])
+    return {"restored": candidates[0], "reason": None}
+
+
+def protected_references(state_folder):
+    """The revisions 005 still refers to: the active one, and both ends of an unfinished change."""
+    found = set()
+    for name, keys in (("active.json", None), ("journal.json", ("candidate", "previous"))):
+        path = Path(state_folder) / name
+        if path.exists():
+            document = json.loads(path.read_text())
+            found |= {(document[k] if k else document)["release"] for k in (keys or (None,))}
+    return found

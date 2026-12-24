@@ -21,8 +21,8 @@ import uuid
 from pathlib import Path
 
 IMAGE = ("ghcr.io/coreruleset/modsecurity-crs@sha256:"
-         "f53985c6fe56a4fc93abd6cb3c4f0753b5c8c9c469445b72dbf50c7f26195ad1")
-CRS_VERSION = "4.25.2"                  # the Core Rule Set inside IMAGE
+         "a382a12313fd81319d83d15450288828a21ef62bfd5247d44a9f9d622a7f1c44")
+CRS_VERSION = "4.25.3"                  # the Core Rule Set inside IMAGE
 SOURCE = "/opt/owasp-crs"
 MANIFEST = "MANIFEST.json"
 
