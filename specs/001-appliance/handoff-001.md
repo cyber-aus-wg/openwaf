@@ -1,6 +1,6 @@
 # 001 · Appliance installation and isolation · Handoff
 
-**Last updated**: 2026-12-24 · **Branch**: experimental · **Revision**: uncommitted (on be68aa4)
+**Last updated**: 2026-12-24 · **Branch**: experimental · **Revision**: d71bbd4 (001-appliance)
 
 ## Stopping point
 
@@ -16,6 +16,53 @@ Since then (2026-12-23): the host service publishes `results/status.json` for th
 setup API (R4), and 001 installs the 005 jobs with
 `deploy/debian/install_host_jobs.py`; both observed on the test VM (66 of 66 and,
 for the jobs, 85 of 87 with the two failed checks rerun 4 of 4).
+
+Since then (2026-12-24, session 11): two RED-first defect repairs — the installer's
+missing host folders and the access adapter's absent-site-file degradation — both
+verified on replica `a001` and committed in d71bbd4. See Session 11 below.
+
+## Session 11 (2026-12-24, two RED-first defect repairs; no task ticked)
+
+Implementer-run, not independently verified. Both fixes are within already-ticked
+task scope (T005–T007 installer, T013 adapters), so no ticks change.
+
+**Defect 1 — installer did not create the host folders its own units read.**
+RED-first: `evidence/001-appliance/host-folders-001/red-before-fix.log`. Fix in
+`deploy/debian/install_appliance.py`: `site-files` now creates `{SRV}/evidence` and
+`{SRV}/inventory`; `stage` creates `{STATE}/maintenance` (the maintenance adapter
+reads it; the 005 host jobs installer owns its contents). GREEN and full appliance
+suite passed (`green.log`, `suite-appliance.log`).
+
+**Defect 2 — access adapter failed the unit on absent site files.** On a fresh
+appliance the user file `users.yml` is a site value the installer never creates, so
+`openwaf-access-adapter.timer` ran every five minutes against a missing file and
+systemd reported the unit permanently `failed`, hiding real failures. RED-first:
+`evidence/001-appliance/access-adapter-absent-site-files/red-before-fix.log` — two
+new tests failed with `AssertionError: 2 != 0`; a third (corrupt-but-present store)
+passed as the positive control that a real failure still exits 2. Fix in
+`deploy/monitoring/adapter/access_grants.py`: new `Absent(Unreadable)` exception for
+`FileNotFoundError`, three-valued `step()` (`None` absent / `False` unreadable /
+`True` ok), `main()` returns 0 unless the result is `False`. GREEN 7 tests OK; full
+appliance and monitoring suites passed (logs in the same folder). The installer does
+NOT create `users.yml` or secrets — recorded decision respected.
+
+**VM verification (replica `a001`).** Fixed adapter synced to both
+`/opt/openwaf/deploy/monitoring/adapter/` and the unit's runtime path
+`/srv/openwaf/monitoring/adapter/`; fixed installer synced too.
+`openwaf-access-adapter.service`: `start rc=0`, not failed, reports the missing
+`users.yml` on stderr. `openwaf-maintenance-adapter.service`: rc=0.
+`openwaf-support.service`: still exits 1 — expected, not a defect: it fails only on
+the missing `/srv/openwaf/inventory/live.json` (no collector produces it yet; T016/T021
+open). The unit's exit-1-on-blocked design is intentional per its own comment.
+
+**Stopping point:** both defects repaired, verified on the live replica and committed
+(d71bbd4). The full composition run from the installer has not been started.
+
+**Next action:** unchanged from Session 10 — run `tools/build-images.sh`, load the
+images on the VM with digest references, supply synthetic monitoring TLS, management
+TLS, identity users and secrets, and run `run-installer.sh` without
+`--service gateway` (MVP chain steps 4 and 6). Expect further file, ownership or
+volume gaps there.
 
 ## Session 10 (2026-12-24, installable Core path on a fresh VM; no task ticked)
 
