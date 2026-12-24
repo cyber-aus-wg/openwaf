@@ -215,3 +215,8 @@ is now available for those tasks to use.
 - Activation volume policy: a container that mounts the activation folder may not publish or expose a port. A setup-api container that needs an internal HTTP listener will need an explicit, reviewed rule (decision for 006 and 007).
 - Timer units for 005 policy availability and 008 refresh are not installed: no entrypoint exists. Installing them without a program would fail visibly, so they wait (008 T010, 005 T024).
 - The setup API correlation ID is a fresh GUID per request and is not stored with the audit record. Joining request to audit needs a decision with 004.
+
+## 2026-12-24 · timer registration held (owner decision)
+
+- The owner decided to hold `openwaf-rules-refresh` and `openwaf-policy-check` out of `install_appliance.py` until real programs exist: `tools/maintenance/rule_updates/refresh.py` (008 T010) and `tools/maintenance/policy/policy.py` (005 T024). No placeholder entrypoints will be written.
+- The two unit files stay in `deploy/debian/systemd/` but are not installed or enabled.
