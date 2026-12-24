@@ -22,10 +22,14 @@ operator can install, verify, maintain and recover.
 
 ## Status
 
-Early development. A first implementation pass covers parts of features
-001 to 005, tested with synthetic sites on a development machine and a Debian 13
-test VM. Features 006 and 007 are early, 008 is early, and
-009 is accepted and not started. No feature is complete. [status.md](status.md) lists what is open.
+Early development. All nine features are in progress; none is complete. Parts
+of features 001 to 005 have been tested with synthetic sites on a development
+machine and a Debian 13 test VM; the rest of the work is open. The owner has
+set an [MVP scope](design/mvp-scope.md) for the current push: an installable
+Core appliance demonstrating the first proof (an authorised write reaching the
+origin once, a denied test write reaching it zero times, then another
+successful write), with private sign-in, basic event collection, and backup
+with restore. Everything else is deferred, not cancelled. [status.md](status.md) lists what is open.
 
 ## Deployment profiles
 
@@ -92,10 +96,13 @@ None of these verifies an appliance. See [tests](tests/README.md).
 
 ## Next steps
 
-The next step is an installer. The first demonstration (an authorised write,
-then a harmless marked denial with no origin receipt, then another successful
-write) has run on a test VM with a synthetic origin; it still needs independent
-verification with real peers.
+The next step is the integration chain that makes the Core appliance
+installable: the setup API service behind the activation request, host timer
+registration, and the private configuration API handlers (see the
+[MVP scope](design/mvp-scope.md) for the order). The first demonstration (an
+authorised write, then a harmless marked denial with no origin receipt, then
+another successful write) has run on a test VM with a synthetic origin; it
+still needs independent verification with real peers.
 
 ## Layout and ownership
 

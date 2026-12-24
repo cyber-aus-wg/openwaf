@@ -68,7 +68,7 @@ You also provide the web servers, their certificates, a public certificate for e
 
 ## Prerequisites and installation
 
-No installation guide exists yet. The [protection guide](https://cyber-aus-wg.github.io/openwaf/protection/) lists what publishing a site needs, and the [guides index](https://cyber-aus-wg.github.io/openwaf/guides/) shows what is still missing.
+No installation guide exists yet. An installable Core appliance is the next milestone (see the [MVP scope](https://github.com/cyber-aus-wg/openwaf/blob/main/design/mvp-scope.md)). The [protection guide](https://cyber-aus-wg.github.io/openwaf/protection/) lists what publishing a site needs, and the [guides index](https://cyber-aus-wg.github.io/openwaf/guides/) shows what is still missing.
 
 ## How to check your setup
 

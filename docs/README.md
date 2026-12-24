@@ -11,7 +11,9 @@ folder and [website/](../website/README.md); everything under `docs/` is public.
 Operator guides so far, for review rather than production use:
 [protection](protection/README.md), [administration](administration/getting-started.md),
 [monitoring](monitoring/README.md) and [maintenance](maintenance/README.md). No
-installation guide exists yet. Feature 003 owns assembly; each feature writes its
+installation guide exists yet; the owner-defined
+[MVP scope](../design/mvp-scope.md) targets an installable Core appliance as the
+next milestone. Feature 003 owns assembly; each feature writes its
 own guides under its subfolder. The minimum each operator guide must reach:
 
 | Guide | Minimum operator result |

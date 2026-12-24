@@ -6,7 +6,7 @@ OpenWAF is in development. These guides describe the parts that exist, for trial
 
 | Task | Guide | What is missing |
 | --- | --- | --- |
-| Install | No guide yet | There is no installable release |
+| Install | No guide yet | An installable Core appliance is the next milestone (see the [MVP scope](https://github.com/cyber-aus-wg/openwaf/blob/main/design/mvp-scope.md)) |
 | Configure | [Administration settings](https://cyber-aus-wg.github.io/openwaf/administration/configuration.html) · [Publish a site](https://cyber-aus-wg.github.io/openwaf/protection/) | Host network and backup settings |
 | Sign in and enrol | [Getting started with the portal](https://cyber-aus-wg.github.io/openwaf/administration/getting-started.html) | Publishing the first site from the portal |
 | Verify | [Check your setup](https://cyber-aus-wg.github.io/openwaf/deployment/#check) | An automated site check |
