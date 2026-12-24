@@ -2,6 +2,71 @@
 
 **Last updated**: 2026-12-23 · **Branch**: experimental · **Revision**: uncommitted (on d3729a0)
 
+## Session 9 (2026-12-24, Tier 1 brief item 1, T048 WIZ-12 three cases): all 15 WIZ-12 cases green, T048 stays unticked
+
+Done (the three red cases named in session 8):
+- `AddingAnotherWebsitePreservesTheApprovedValuesOfTheFirstSite`: `Components/Setup/CompletionView.razor` renders
+  "Add another website" as an anchor (`href="#"`, preventDefault) that invokes `OnAction("another")`.
+- `ChangingTheHostnameAfterVerificationReturnsToTheWebsiteCard`: `Components/Setup/VerificationStep.razor` adds an
+  "Edit website" button that invokes `OnAction("edit-website")`. The draft is not reset.
+- `ReopeningDuringActivationShowsTheRequestOnceAndDoesNotRepeatIt`: `ViewModels/Setup/VerificationViewModel.cs`.
+  `VerificationContext` gains an optional `ActivationOperation? Operation` (default null, so existing callers compile).
+  The model is seeded from it. When the operation is Recorded or Requested, `Outcome` reads "Activation already
+  requested. Its result will appear here; it is not sent again." and no Activate action is offered.
+- Test-only: `tests/006-wizard/host/CardScenarios.cs` gains an `activating` scenario (checks pass, operation Requested),
+  `tests/006-wizard/host/Pages/Setup.razor` maps seam `activating` to it and routes `edit-website` and `another` to
+  `setup?state=website`.
+- RED before the fix: `tests/administration/CyberAus.OpenWAF.Tests/Setup/VerificationViewModelTests.cs`
+  `AnActivationAlreadyRequestedIsShownOnceAndNotOfferedAgain`. A nullability build error came first and was fixed in the
+  test helper (`observed` made nullable). Then 1 failed, 9 passed.
+
+Commands and results (exact commands in the evidence logs):
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `tests/006-wizard/run-browser.sh --filter "FullyQualifiedName~SetupSequenceTests"` before edits | Failed 3, passed 12 (the three named cases; others as in session 8) | `evidence/006-t048-s9-red-before-edits.log` |
+| `dotnet test tests/administration/CyberAus.OpenWAF.Tests --filter "FullyQualifiedName~VerificationViewModelTests"` before fix | Failed 1, passed 9 | `evidence/006-t048-s9-unit-red.log` |
+| same, after fix | Passed 10 of 10 | `evidence/006-t048-s9-unit-green.log` |
+| `tests/006-wizard/run-browser.sh --filter "FullyQualifiedName~SetupSequenceTests"` after fix | Passed 15 of 15 (WIZ-12) | `evidence/006-t048-s9-green.log` |
+| `tests/006-wizard/run-browser.sh` card gate (`!~SetupSequenceTests&!~SetupExperienceTests`) | Passed 57 of 57 | `evidence/006-t048-s9-card-gate.log` |
+| `tests/006-wizard/run.sh` | Setup xUnit 168 of 168; API 12 of 12 | `evidence/006-t048-s9-xunit.log` |
+| `dotnet test tests/administration/CyberAus.OpenWAF.Tests --no-restore` | Passed 255 of 255 | `evidence/006-t048-s9-admin-all.log` |
+
+Not run: the unfiltered `run-browser.sh` (SetupExperienceTests is red by design until T050), `tools/test.sh wizard`.
+
+T048 is NOT ticked. The three WIZ-12 cases pass, but the task text is not wholly met: "one authorised draft",
+"Save and exit", "review edits" and "subsequent websites" are not built. The sequence is a test-host seam. The
+production `/setup` page is not mounted in the 003 web project (out of this package's paths). The brief's
+"tick if all pass" condition is therefore not the whole task text; the coordinator decides.
+
+003 files touched in this session (the 003 owner must review them, recorded in `specs/003-administration/handoff-003.md`):
+`src/CyberAus.OpenWAF.Web/Components/Setup/CompletionView.razor`, `.../Components/Setup/VerificationStep.razor`,
+`.../ViewModels/Setup/VerificationViewModel.cs`, and the test `tests/administration/CyberAus.OpenWAF.Tests/Setup/VerificationViewModelTests.cs`.
+
+### T044 (Tier 1 brief item 4): one defect fixed, T044 stays unticked
+
+- RED: `tests/006-wizard/api/CyberAus.OpenWAF.Api.Tests/SetupApiTests.cs` `AnOversizedChunkedBodyIsRefusedAsTooLargeWithoutAnActivation`.
+  An unsized (chunked) body of 64 KB was read whole, then refused as 400 `MALFORMED_MESSAGE`, not 413. Evidence: `evidence/006-t044-s9-red.log` (Expected 413, Actual 400).
+- GREEN: `src/CyberAus.OpenWAF.Api/SetupApi.cs` `ReadBody` reads at most the limit plus one byte, returns `TooLarge`
+  (refused as 413 `BODY_TOO_LARGE` before parsing) or `Malformed`. Evidence: `evidence/006-t044-s9-green.log` (13 of 13).
+- Repeated: `tests/006-wizard/run.sh` 168 of 168 and API 13 of 13 (`evidence/006-t044-s9-run-xunit.log`); admin suite 255 of 255 (`evidence/006-t044-s9-admin-all.log`).
+- The T043 cases (current, expired and missing grant, origin, anti-forgery, repeated submit, lost reply, field errors,
+  malformed body, unknown draft, held lock, read needs authority) already pass and were run again.
+
+T044 is NOT ticked. Its text is not wholly met:
+- The principal and the anti-forgery check still come from delegates injected by tests. The 003 production session
+  (server-side session with grant expiry) and anti-forgery issuance are not built (003 owns them).
+- `MapSetupApi` is not mounted by any host. Nothing exposes the routes outside the test project.
+- "Audit correlation": the response `correlationId` is a fresh GUID per request. It is not stored with the audit
+  record, so a request cannot be joined to its audit trail through it. Joining them is an open gap (006 and 004).
+
+Dependants: 007 Standard and Full and 008 T033 wait for T044 to be ticked (the mounted, authorised route). They stay
+blocked while T044 is open; this item did not start them.
+
+Next action for the production page: the 003 web project mounts `/setup` with the cards and the sequence, using the
+authorised draft and the activation status read on load (the `VerificationContext.Operation` seed). The `another` link
+should target the website card's route once the sequence exists; the `href="#"` is a placeholder until then.
+
 ## Session 8 (2026-12-23, delegated Haiku run, package B-006, T048 GREEN): partial, T048 stays unticked
 
 Owner decision on `?state=` is recorded in NOTES.md: a test-host seam only, ignored by the production build.

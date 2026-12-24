@@ -50,6 +50,26 @@ class Volume(unittest.TestCase):
         self.assertIn("WRITABLE_MOUNT", codes("setup-api", "8060:8060", ("/srv/openwaf/gateway", False)))
         self.assertIn("RUNTIME_SOCKET", codes("setup-api", "8060:8060", ("/run/docker.sock", True)))
 
+    def test_a_named_volume_cannot_stand_in_for_the_activation_folders(self):
+        # Named volumes are not bind mounts; the bind rules alone would let one reach the volume unseen.
+        named = {"image": "x@sha256:" + "a" * 64, "user": "101:101", "read_only": True, "cap_drop": ["ALL"],
+                 "security_opt": ["no-new-privileges:true"],
+                 "deploy": {"resources": {"limits": {"memory": "1", "cpus": "1"}}},
+                 "volumes": [{"type": "volume", "source": "openwaf-activation", "target": "/x"}]}
+        found = {f.split(":")[1] for f in compose_policy.check({"services": {"management": named}}, set())}
+        self.assertIn("ACTIVATION_VOLUME", found)
+
+    def test_a_container_that_mounts_the_volume_publishes_no_listener(self):
+        # The writer identity has no listener: a published port would be a way in to the request folders.
+        binding = ("127.0.0.1", "9443", "tcp")
+        candidate = {"services": {"setup-api": dict(service("8060:8060", (f"{BASE}/requests", False),
+                                                          (f"{BASE}/candidates", False),
+                                                          (f"{BASE}/results", True)),
+                                                    ports=[{"host_ip": "127.0.0.1", "published": "9443"}])}}
+        found = {f.split(":")[1] for f in compose_policy.check(candidate, {binding})}
+        self.assertIn("ACTIVATION_LISTENER", found)
+        self.assertNotIn("UNAPPROVED_PORT", found)
+
 
 class HostFiles(unittest.TestCase):
     def read(self, name):

@@ -19,7 +19,7 @@ dependencies"; for 006 and 007 they follow the
 [registration](specs/006-007-integration.md). Those of 001 to 005 are mutual, so
 each starts against shared examples and stand-ins and integrates later.
 
-Last updated: 2026-12-23
+Last updated: 2026-12-24
 
 ## Feature state
 
@@ -30,7 +30,7 @@ Last updated: 2026-12-23
 | 003 | 5 of 58 | [handoff-003](specs/003-administration/handoff-003.md), [website](specs/003-administration/handoff-003-website.md) | In progress: portal, identity, grant enforcement and recovery package on loopback; not integrated; control work orders mostly not started |
 | 004 | 9 of 42 | [handoff-004](specs/004-monitoring/handoff-004.md) | In progress: gateway, identity, maintenance and access-grant producers on the rig; host adapters not installed; host audit producers missing |
 | 005 | 15 of 59 | [handoff-005](specs/005-maintenance/handoff-005.md) | In progress: feed and scanner database refresh, assessment, backup job and timer units on fixtures; installed and run on the 001 test VM; no site host, real feed or inventory |
-| 006 | 42 of 62 | [handoff-006](specs/006-wizard/handoff-006.md) | US1 and US2 cards built and tested with fake clients, not connected to navigation or a real API; T040 needs an independent run; US3 and US4 wait for the activation contract and draft schemas |
+| 006 | 42 of 62 | [handoff-006](specs/006-wizard/handoff-006.md) | US1 and US2 cards built and tested with fake clients; the 15 WIZ-12 sequence cases pass on the test-host seam (2026-12-24), T048 open until the production `/setup` is mounted with the authorised draft; T044 handlers fixed for chunked bodies (13 of 13 API) but open until the 003 session principal, anti-forgery and mounting exist; T040 needs an independent run |
 | 007 | 6 of 39 | [handoff-007](specs/007-docker/handoff-007.md) | In progress: Core proof, origin identity and restart windows pass on a development host, including the IPv6 (::1) windows (6 tests OK, 387 s); Monitored renders; Standard and Full need compose services for the 006 API, portal and 005 coordination; replica rule H-15 open |
 | 008 | 11 of 56 | [handoff-008](specs/008-rule-updates/handoff-008.md) | In progress: fixtures, contract validator, selection, scheduler, activation, recovery and retention on fixtures (108 rule-update tests OK); T023 RED ticked and independently verified; T006, T008 and T010 wait for work-order reconciliation |
 | 009 | 17 of 62 | [handoff-009](specs/009-consolidation/handoff-009.md) | In progress: preflight done; baseline partly evidenced; inventory and runtime-only assembly under way; Alpine gateway candidate built and qualified (T016 GREEN); hardening validation complete (T017-T018); equivalence testing infrastructure complete (T019-T020); platform list and budgets not agreed |
@@ -81,6 +81,9 @@ holds on a Debian 13 test VM with a synthetic origin.
 | Item | Owner | Affects |
 | --- | --- | --- |
 | Wizard activation (D1): host service checked on the test VM (001 T048). T047 stays open until a setup API service exists to mount the volume and report its absence | 001, 006 | 006 T042, 007 Standard and Full |
+| 001 T047 policy rules for the activation volume now reject named volumes and listeners (2026-12-24). Still open until a setup-api service is in composition | 001, 006 | 006 T044, 007 Standard and Full |
+| 001 timer units `openwaf-rules-refresh.*` and `openwaf-policy-check.*` are not registered: their entrypoints `tools/maintenance/rule_updates/refresh.py` (008 T010) and `tools/maintenance/policy/policy.py` (005 T024) do not exist | 008, 005, 001 | Timers installed and enabled (Tier 1 item 3) |
+| 006 T044 needs the 003 production session (principal with grant expiry) and anti-forgery issuance, and `MapSetupApi` mounted; the response correlation ID is not joined to the audit record | 003, 006, 004 | 006 T044, 007 Standard and Full, 008 T033 |
 | Before the repository is made public: an input file removed from tracking remains in the history of `main`. Choose between publishing a fresh history, rewriting it, or accepting the disclosure | Repository owner | Publication |
 | Confirm the author email shown in commit history, and that the group is content for the MIT licence to cover the product logo file | Repository owner | Publication |
 | Legal review of `DISCLAIMER.md` and of how Grafana is distributed | Repository owner | Publication |

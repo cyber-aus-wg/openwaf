@@ -130,8 +130,8 @@
         }
     }
 
-    // Only the welcome card's start action moves the sequence forward so far. The other transitions wait for the
-    // authorised draft (T048 remaining work) and are not faked here.
+    // Only the welcome card's start action, and the two WIZ-12 jumps to the website card, move the sequence so far.
+    // The other transitions wait for the authorised draft (T048 remaining work) and are not faked here.
     private void OnAction(string id)
     {
         if (ActiveCard == "welcome" && id == "start")

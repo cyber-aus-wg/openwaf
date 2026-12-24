@@ -17,6 +17,34 @@ setup API (R4), and 001 installs the 005 jobs with
 `deploy/debian/install_host_jobs.py`; both observed on the test VM (66 of 66 and,
 for the jobs, 85 of 87 with the two failed checks rerun 4 of 4).
 
+## Session 9 (2026-12-24, Tier 1 brief item 2: T047 policy gap closed, T047 stays open)
+
+Found in place: the request service, `openwaf-activation.{path,service}`, `tmpfiles.d/openwaf-activation.conf`, and the
+installer's `wizard` step (only with `--wizard-env`) that installs them. Host-level absent-service behaviour is tested:
+`tests/administration/CyberAus.OpenWAF.Tests/Setup/SetupActivationHostTests.cs` (`Status()` null when absent) and the
+setup API maps `Unavailable` to 503 (`src/CyberAus.OpenWAF.Api/SetupApi.cs`).
+
+Gap closed (RED first): `deploy/appliance/compose_policy.py` ignored named volumes, and it did not reject a listener on a
+container that mounts the activation volume.
+- New: `reaches_activation()`. A named volume whose name contains `activation`, or whose target is under the
+  activation folder, is `ACTIVATION_VOLUME`. A container that mounts the activation folder (bind or named) and
+  publishes or exposes a port is `ACTIVATION_LISTENER`.
+- Tests in `tests/appliance/us2/test_activation_install.py`: two new cases. RED: 2 failures
+  (`evidence/001-appliance/t047-s9-red.log`). GREEN: 11 of 11 (`t047-s9-green.log`).
+- `tools/test.sh appliance`: passed (`evidence/001-appliance/t047-s9-suite-appliance.log`).
+
+Not done, so T047 stays unticked: no `setup-api` service exists in composition (006 has the API project, no container).
+Per the handoff above, T047 closes when a setup-api service mounts the volume as the policy allows, and it reports its
+own absence. The decision for 006 and 007: a setup-api container that needs an internal HTTP listener will need an
+explicit rule, because `ACTIVATION_LISTENER` now refuses `expose` and `ports` on any container that mounts the volume.
+
+### Item 3 (Tier 1 brief, 2026-12-24): timer units NOT registered, entrypoints missing
+
+- `openwaf-rules-refresh.{service,timer}` runs `/opt/openwaf/tools/maintenance/rule_updates/refresh.py`. The file does not exist (008 T010).
+- `openwaf-policy-check.{service,timer}` runs `/opt/openwaf/tools/maintenance/policy/policy.py`. The file does not exist (005 T024). A search of the repository found no other policy or refresh program.
+- Per the brief, the units were not added to `install_appliance.py` and not enabled. No installer change was made.
+- Owner for the fix: 008 (write `refresh.py` on `scheduler.step()` with a real, approved refresh, which needs the owner decisions on the signer) and 005 (write `policy.py`). Then 001 adds the units to `ALWAYS_UNITS` and enables the timers.
+
 ## Update 2026-12-23 (installer and host adapter)
 
 The installer `deploy/debian/install_appliance.py` runs the handoff order (preflight,

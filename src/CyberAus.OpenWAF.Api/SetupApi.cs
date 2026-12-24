@@ -57,7 +57,11 @@ public static class SetupApi
             return Refuse(413, "BODY_TOO_LARGE", correlation);
         }
 
-        var parsed = await ReadBody(context);
+        var (read, parsed) = await ReadBody(context);
+        if (read == BodyRead.TooLarge)
+        {
+            return Refuse(413, "BODY_TOO_LARGE", correlation);
+        }
         if (parsed is null)
         {
             return Refuse(400, "MALFORMED_MESSAGE", correlation);
@@ -140,17 +144,34 @@ public static class SetupApi
 
     private static string Correlation(HttpContext context) => Guid.NewGuid().ToString("N");
 
-    private static async Task<JsonNode?> ReadBody(HttpContext context)
+    private enum BodyRead { Ok, TooLarge, Malformed }
+
+    /// <summary>Reads at most the limit plus one byte, so an unsized (chunked) body cannot exhaust memory.</summary>
+    private static async Task<(BodyRead Result, JsonNode? Node)> ReadBody(HttpContext context)
     {
+        var buffer = new byte[BodyLimit + 1];
+        var count = 0;
         try
         {
-            using var reader = new StreamReader(context.Request.Body);
-            var text = await reader.ReadToEndAsync(context.RequestAborted);
-            return text.Length > BodyLimit ? null : JsonNode.Parse(text) as JsonObject;
+            while (count < buffer.Length)
+            {
+                var read = await context.Request.Body.ReadAsync(buffer.AsMemory(count), context.RequestAborted);
+                if (read == 0)
+                {
+                    break;
+                }
+                count += read;
+            }
+            if (count > BodyLimit)
+            {
+                return (BodyRead.TooLarge, null);
+            }
+            using var stream = new MemoryStream(buffer, 0, count);
+            return JsonNode.Parse(stream) is JsonObject node ? (BodyRead.Ok, node) : (BodyRead.Malformed, null);
         }
         catch (JsonException)
         {
-            return null;
+            return (BodyRead.Malformed, null);
         }
     }
 }

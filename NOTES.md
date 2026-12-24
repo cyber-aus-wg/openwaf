@@ -205,3 +205,13 @@ is now available for those tasks to use.
 - Synthetic policy limit values approved for the MVP demonstration only, marked not production-approved; real values come with site commissioning.
 - Independent verification: separate agent per session, synthetic records first. Implementer-run evidence is marked not independently verified until the verifier track covers it.
 - Tasks outside the MVP slice stay unticked with reason "outside MVP scope" rather than a technical blocker; progress percentages are read against `design/mvp-scope.md`.
+
+## 2026-12-24 · 006 T048 partial (Tier 1 item 1)
+- The `activating` seam now means "checks passed, activation already requested" (operation seeded through `VerificationContext.Operation`). It used to mean "verified". Seam states remain test-only.
+- The "Add another website" link uses `href="#"` with a handler until the production sequence owns the website route. The production page must replace it.
+- T048 stays open: the brief's "all 15 pass" condition is met, but "one authorised draft", "Save and exit", "review edits" and "subsequent websites" are not built, and the production `/setup` page is not mounted in the 003 web project.
+
+## 2026-12-24 · Tier 1 items 2 to 4
+- Activation volume policy: a container that mounts the activation folder may not publish or expose a port. A setup-api container that needs an internal HTTP listener will need an explicit, reviewed rule (decision for 006 and 007).
+- Timer units for 005 policy availability and 008 refresh are not installed: no entrypoint exists. Installing them without a program would fail visibly, so they wait (008 T010, 005 T024).
+- The setup API correlation ID is a fresh GUID per request and is not stored with the audit record. Joining request to audit needs a decision with 004.

@@ -2,6 +2,18 @@
 
 **Last updated**: 2026-12-23 · **Branch**: experimental · **Revision**: uncommitted on bde589d
 
+## Change record, 2026-12-24 (Tier 1 brief, feature 006 WIZ-12, made by a 006 agent)
+
+Files in this 003-owned project that changed, with the reason. The 003 owner reviews them; no 003 task is ticked by them.
+
+- `src/CyberAus.OpenWAF.Web/Components/Setup/CompletionView.razor`: "Add another website" is an anchor, not a MudButton, and calls `OnAction("another")`.
+- `src/CyberAus.OpenWAF.Web/Components/Setup/VerificationStep.razor`: adds the "Edit website" button (calls `OnAction("edit-website")`).
+- `src/CyberAus.OpenWAF.Web/ViewModels/Setup/VerificationViewModel.cs`: `VerificationContext` takes an optional `Operation`; an in-progress activation shows "Activation already requested" and offers no Activate action.
+- `tests/administration/CyberAus.OpenWAF.Tests/Setup/VerificationViewModelTests.cs`: one new case (red, then green), and the helper's `observed` parameter made nullable.
+
+Evidence: `tests/006-wizard/evidence/006-t048-s9-*.log`. Details in `specs/006-wizard/handoff-006.md`, Session 9.
+The production `/setup` page is still not mounted in this project.
+
 ## Stopping point
 
 The portable slice, grant enforcement at the management service, the separate
