@@ -62,7 +62,8 @@ class RestoreJob(unittest.TestCase):
         self.repo = recovery.Repository(self.dir / "repo", self.dir / "password")
         self.repo.init()
         made = recovery.backup(self.repo, self.site, self.db, self.dir / "export", self.dir / "last-complete.json",
-                               "release-a", CREATED, CREATED, "secret:recovery/key-a")
+                               "release-a", CREATED, CREATED, "secret:recovery/key-a",
+                               "schema-1")
         self.assertEqual(made["result"], "complete")
         self.snapshot = made["snapshot"]
         self.write("revocations.json", {"asOf": "2026-12-22T01:30:00Z", "revoked": ["grant-removed"]})
@@ -113,6 +114,8 @@ class RestoreJob(unittest.TestCase):
         self.assertEqual((report["incidentAt"], report["verifiedAt"], report["setCreatedAt"]),
                          (INCIDENT, VERIFIED, CREATED))
         self.assertEqual((report["snapshot"], report["release"]), (self.snapshot, "release-a"))
+        self.assertEqual((report["releaseDigest"], report["migrationVersion"]),
+                         (recovery.digest(self.site / "release"), "schema-1"))
         self.assertEqual(report["revocations"], {"asOf": "2026-12-22T01:30:00Z", "applied": ["grant-removed"]})
         self.assertEqual(report["targets"]["approvedBy"], "custodian-synthetic")
         results = {c["kind"]: c["result"] for c in report["checks"]}

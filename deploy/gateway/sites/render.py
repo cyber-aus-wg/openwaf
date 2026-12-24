@@ -110,9 +110,13 @@ def server(site, loaded, base, probe):
     limit = ""
     if loaded["rate"] and not probe:
         limit = f"    limit_req zone=rate_{sid.replace('.', '_').replace('-', '_')} burst={loaded['rate']['burst']} nodelay;\n"
-    redirects = "".join(f'        proxy_redirect https://{name}{port}/ https://$host/;\n'
-                        for name in dict.fromkeys((origin["expectedName"], target))
-                        for port in (f":{origin['port']}", ""))
+    # An origin may name itself in a redirect or cookie, in any of these forms.
+    private = dict.fromkeys((origin["expectedName"], target))
+    redirects = "".join(f'        proxy_redirect {scheme}//{name}{port}/ https://$host/;\n'
+                        for name in private
+                        for port in (f":{origin['port']}", "")
+                        for scheme in ("https:", "http:", ""))
+    redirects += "".join(f'        proxy_cookie_domain {name} $host;\n' for name in private)
     return f"""server {{
     listen 8443 ssl;
     listen [::]:8443 ssl;

@@ -9,7 +9,7 @@ Complete each RED task before its corresponding GREEN task. Record exact command
 - [X] T001 Apply the [registration sequence](plan.md#start-here). Check existing work, reconcile 006–008, run verifier before and after registration, preserve evidence and initialise specs/009-consolidation/handoff-009.md from the repository template at implementation start.
 - [X] T002 Record preflight articles I–X, affected owners and decisions for CON-12 and CON-14. Keep the approved services until changes are authorised. Confirm actual paths, supported platforms and agreed budgets.
 - [ ] T003 [P] Record independent baseline inventories, process roles, delivery paths and origin observations in the evidence store. Add sanitised comparison fixtures to tests/consolidation/baseline/.
-- [ ] T004 [P] Prepare isolated control fixtures in tests/consolidation/fixtures/ with synthetic payloads, test-only identities, disposable images and no production secrets. Demonstrate that deliberately wrong observations fail.
+- [X] T004 [P] Prepare isolated control fixtures in tests/consolidation/fixtures/ with synthetic payloads, test-only identities, disposable images and no production secrets. Demonstrate that deliberately wrong observations fail.
 
 ## US1 · Assemble runtime-only releases
 

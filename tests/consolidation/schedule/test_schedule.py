@@ -87,5 +87,52 @@ class OverlapReconciliationTests(unittest.TestCase):
         self.assertEqual(OVERLAP["expected"]["retryAfterReconcile"], result["retryAllowed"])
 
 
+
+def op(operation_id, origin, state, effective, **extra):
+    return dict({"operationId": operation_id, "kind": "rules-update", "origin": origin,
+                 "state": state, "effectiveUpdates": effective}, **extra)
+
+
+KILLED, BOOTED = "2026-12-23T10:02:00Z", "2026-12-23T10:03:00Z"
+
+
+class ReconcileRuleTests(unittest.TestCase):
+    """Cases beyond the single overlap fixture. Expectations are hand-written from CON-11."""
+
+    def test_applied_update_is_not_retried(self):
+        result = schedule.reconcile([op("a", "schedule", "completed", 1), op("a", "manual", "requested", 0)],
+                                    KILLED, BOOTED)
+        self.assertEqual((1, False, []), (result["effectiveUpdates"], result["retryAllowed"],
+                                          result["retryOperationIds"]))
+
+    def test_two_identifiers_for_one_candidate_coalesce_onto_the_interrupted_one(self):
+        result = schedule.reconcile([op("manual-1", "manual", "requested", 0, candidateDigest="d1"),
+                                     op("timer-1", "schedule", "running", 0, candidateDigest="d1")],
+                                    KILLED, BOOTED)
+        self.assertEqual((1, True, ["timer-1"]), (result["effectiveUpdates"], result["retryAllowed"],
+                                                  result["retryOperationIds"]))
+
+    def test_job_that_was_not_terminated_blocks_the_retry(self):
+        result = schedule.reconcile([op("a", "schedule", "running", 0), op("a", "manual", "requested", 0)],
+                                    None, None)
+        self.assertFalse(result["retryAllowed"])
+
+    def test_unknown_outcome_blocks_the_retry(self):
+        result = schedule.reconcile([op("a", "schedule", "running", None)], KILLED, BOOTED)
+        self.assertFalse(result["retryAllowed"])
+
+    def test_double_application_is_an_error(self):
+        with self.assertRaises(schedule.ScheduleError):
+            schedule.reconcile([op("a", "schedule", "completed", 1, candidateDigest="d1"),
+                                op("b", "manual", "completed", 1, candidateDigest="d1")], KILLED, BOOTED)
+
+    def test_contradictory_records_are_an_error(self):
+        other = dict(op("a", "manual", "requested", 0), kind="backup")
+        for operations, killed, booted in (([op("a", "schedule", "running", 0), other], KILLED, BOOTED),
+                                           ([op("a", "schedule", "bogus", 0)], KILLED, BOOTED),
+                                           ([op("a", "schedule", "running", 0)], BOOTED, KILLED)):
+            with self.assertRaises(schedule.ScheduleError):
+                schedule.reconcile(operations, killed, booted)
+
 if __name__ == "__main__":
     unittest.main()

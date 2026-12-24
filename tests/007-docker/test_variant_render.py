@@ -96,6 +96,55 @@ class MonitoredRender(core.Harness):
         self.assertFalse(self.state.exists(), "the site was activated before the values were checked")
         self.assertFalse((self.out / "compose.monitored.yaml").exists())
 
+    def test_an_image_value_without_a_digest_pin_is_refused_before_activation(self):
+        # DCK-04: a missing image pin is refused before mutation, for every image value.
+        for name in ("OPENWAF_RSYSLOG_IMAGE", "OPENWAF_GRAFANA_IMAGE"):
+            for value in ("registry.example.test/image:latest", "registry.example.test/image",
+                          "registry.example.test/image@sha256:abc"):
+                with self.subTest(name=name, value=value):
+                    done = self.render_monitored(self.write_values({**MONITORING_VALUES, name: value}))
+                    self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+                    self.assertIn(f"UNPINNED_IMAGE: {name}", done.stderr)
+                    self.assertFalse(self.state.exists(), "activated before the image pins were checked")
+                    self.assertFalse((self.out / "compose.monitored.yaml").exists())
+
+    def test_conflicting_variant_selections_are_refused_before_activation(self):
+        for second in ("core", "monitored"):
+            with self.subTest(second=second):
+                done = run("python3", "-I", str(TOOL), "first-run", "--variant", "monitored",
+                           "--variant", second, "--site", str(self.site_declaration()),
+                           "--secrets", str(self.secrets), "--public-key", str(self.pub),
+                           "--state", str(self.state), "--out", str(self.out),
+                           "--public-ip", "127.0.0.1", "--gid", str(os.getgid()),
+                           "--bundle", str(self.bundle),
+                           "--values", str(self.write_values(MONITORING_VALUES)))
+                self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+                self.assertIn("CONFLICTING_SELECTION: --variant", done.stderr)
+                self.assertFalse(self.state.exists())
+                self.assertFalse(self.out.exists())
+
+    def test_a_value_given_twice_is_refused_before_activation(self):
+        path = self.write_values(MONITORING_VALUES)
+        path.write_text(path.read_text() + "COLLECTOR_HOST=other.example.test\n")
+        done = self.render_monitored(path)
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertIn("DUPLICATE_VALUE: COLLECTOR_HOST", done.stderr)
+        self.assertFalse(self.state.exists())
+
+    def test_the_gateway_definition_is_identical_in_core_and_monitored(self):
+        # FR-007-08 (Core and Monitored only): same image, mounts and settings for the gateway.
+        monitored = self.render_monitored(self.write_values(MONITORING_VALUES))
+        self.assertEqual(monitored.returncode, 0, monitored.stdout + monitored.stderr)
+        first = json.loads((self.out / "compose.monitored.yaml").read_text())["services"]["gateway"]
+        first_state = str(self.state)
+        self.state, self.out = self.dir / "state-core", self.dir / "out-core"   # a clean second deployment
+        done = self.first_run(self.site_declaration())
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        second = json.loads((self.out / "compose.core.yaml").read_text())["services"]["gateway"]
+        # Only the installation's own state folder may differ.
+        self.assertEqual(json.loads(json.dumps(first).replace(first_state, "STATE")),
+                         json.loads(json.dumps(second).replace(str(self.state), "STATE")))
+
     def test_standard_and_full_are_refused_by_name_before_any_activation(self):
         # review.md H-15: until the 006 setup API, the portal and the 005 coordination service are in
         # the 001 definition, the renderer refuses these variants by name and writes nothing.

@@ -77,6 +77,11 @@
     private void Select(CertificateMode mode)
     {
         Model.SelectMode(mode);
+        // The only challenge offered, so the model holds what the list shows as selected.
+        if (mode == CertificateMode.Acme)
+        {
+            Model.SetChallenge("dns-01");
+        }
     }
 
     private void OnChallenge(ChangeEventArgs args)

@@ -43,6 +43,7 @@ public sealed class VerificationViewModel
     private ValidationResult? last;
     private bool validating;
     private bool validationUnknown;
+    private bool validationUnavailable;
     private bool activating;
     private bool activationUnknown;
     private string? operationId;
@@ -60,6 +61,9 @@ public sealed class VerificationViewModel
     }
 
     public VerificationContext Context => context;
+
+    /// <summary>The activation operation known for this draft, if any.</summary>
+    public ActivationOperation? Operation => operation;
 
     public IValidationClient Validation => validation;
 
@@ -89,6 +93,10 @@ public sealed class VerificationViewModel
         {
             last = await validation.ValidateAsync(context.DraftId, context.DraftVersion, CancellationToken.None);
             validationUnknown = false;
+        }
+        catch (SetupUnavailableException)
+        {
+            validationUnavailable = true;
         }
         catch (Exception)
         {
@@ -158,6 +166,11 @@ public sealed class VerificationViewModel
             && !activating && statuses.All(item => item.Status == CheckStatus.Passed);
 
         List<CardIssue> issues = [];
+        if (validationUnavailable)
+        {
+            issues.Add(new("checks", "CHECKS_UNAVAILABLE",
+                "The checks cannot run on this appliance yet, so activation is not offered."));
+        }
         if (validationUnknown)
         {
             issues.Add(new("checks", "VALIDATION_UNKNOWN",

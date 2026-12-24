@@ -54,6 +54,7 @@ def setup():
     OUT.mkdir(exist_ok=True)
     config = {"repository": str(WORK / "repo"), "passwordFile": str(WORK / "password"),
               "site": str(WORK / "site"), "database": str(database), "release": "release-a",
+              "migrationVersion": "schema-1",
               "revocationsAsOf": now(), "keyCustodyRef": "secret:recovery/key-t027", "state": str(WORK / "state")}
     recovery.Repository(config["repository"], config["passwordFile"]).init()
     return config

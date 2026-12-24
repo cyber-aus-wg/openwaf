@@ -44,6 +44,7 @@ VARIANTS = {
 # Set by the operator for this installation; never taken from the inert file.
 OPERATOR = ("OPENWAF_PUBLIC_IP", "OPENWAF_STATE", "OPENWAF_GID")
 PLACEHOLDER = "inert-not-used-by-variant"
+PINNED_IMAGE = re.compile(r"^[^@\s]+@sha256:[0-9a-f]{64}$")
 REQUIRED_VAR = re.compile(r"\$\{([A-Z_][A-Z0-9_]*):\?")
 
 
@@ -103,6 +104,10 @@ def load_values(path):
         key, sep, value = line.partition("=")
         if not sep or key not in required_names():
             raise RuntimeError(f"UNKNOWN_VALUE: {key or line!r} is not a value of the 001 definition")
+        if key in values:
+            raise RuntimeError(f"DUPLICATE_VALUE: {key}")
+        if key.endswith("_IMAGE") and not PINNED_IMAGE.match(value):
+            raise RuntimeError(f"UNPINNED_IMAGE: {key} must name an image by sha256 digest")
         values[key] = value
     return values
 
@@ -157,6 +162,15 @@ def render(variant, out, state, public_ip, gid, values=None):
     if check.returncode:
         raise RuntimeError("rendered variant does not validate: " + check.stderr.strip())
     return path
+
+
+class Once(argparse.Action):
+    """A selection stated twice is a conflict; argparse would silently keep the last one."""
+
+    def __call__(self, parser, namespace, value, option_string=None):
+        if getattr(namespace, self.dest) is not None:
+            parser.error(f"CONFLICTING_SELECTION: {option_string} given more than once")
+        setattr(namespace, self.dest, value)
 
 
 class Refusal(Exception):
@@ -353,8 +367,8 @@ def main(argv=None):
     declared.add_argument("--out")
     declared.set_defaults(handler=site_command)
     run = sub.add_parser("first-run")
-    run.add_argument("--variant", required=True, choices=sorted(VARIANTS))
-    run.add_argument("--values")
+    run.add_argument("--variant", required=True, choices=sorted(VARIANTS), action=Once)
+    run.add_argument("--values", action=Once)
     run.add_argument("--site", required=True)
     run.add_argument("--bundle", action="append", default=[])
     run.add_argument("--secrets", required=True)

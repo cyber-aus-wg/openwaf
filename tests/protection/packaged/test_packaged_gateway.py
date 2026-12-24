@@ -176,7 +176,7 @@ class Packaged(unittest.TestCase):
         found = gateway("nginx -v 2>&1; ls /usr/local/modsecurity/lib; "
                         "grep -m1 -o \"ver:'OWASP_CRS/[0-9.]*\" /opt/owasp-crs/rules/REQUEST-901-INITIALIZATION.conf; "
                         "grep -a -m1 -o 'ModSecurity-nginx v[0-9.]*' /etc/nginx/modules/ngx_http_modsecurity_module.so")
-        for wanted in ("nginx/1.30.9", "libmodsecurity.so.3.0.18", "OWASP_CRS/4.25.2", "ModSecurity-nginx v1.0.5"):
+        for wanted in ("nginx/1.30.9", "libmodsecurity.so.3.0.19", "OWASP_CRS/4.25.3", "ModSecurity-nginx v1.0.5"):
             self.assertIn(wanted, found)
 
 

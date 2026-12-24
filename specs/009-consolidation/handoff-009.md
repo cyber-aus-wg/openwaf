@@ -13,7 +13,7 @@ Ticks are read from [tasks.md](tasks.md). "Not ticked" means the task's whole te
 | T001 registration | [X] | Verifier before registration: 70 errors, kept in `evidence/009-verifier-before.txt` (ignored). Repository suite passes after registration. |
 | T002 preflight | [X] | [preflight.md](preflight.md). Budgets, platform list and CON-12/CON-14 decisions are recorded as missing, not invented. |
 | T003 baseline | [ ] | Partly evidenced: 37 build and mount citations, 9 service lines and delivery lines resolve (`evidence/009-consolidation/t003-baseline-check.txt`). Not done: origin observations and running-process observations (no stack run). |
-| T004 control fixtures | [ ] | Red then green: naive comparator gave 19 failures (`t004-red-naive-compare.txt`); real comparison 4 tests OK (`t004-green.txt`). Not done: disposable images (none built under 009 rules). |
+| T004 control fixtures | [X] | Comparator red then green (2026-12-23). Disposable images, containers and origin added 2026-12-24 (session 7): `t004-disposable-red.txt`, `t004-disposable-green.txt` under `evidence/009-consolidation/session7/`. |
 | T005 inventory RED | [X] | Run against a stub: `evidence/009-consolidation/inventory/red-run1-stub.txt`. Failures name the missing behaviour. |
 | T006 inventory GREEN | [ ] | Run 1 failure (`test_real_full_image_matches_independent_approval`) is still unexplained. Change on 2026-12-23: the test now uses per-run image tags (`openwaf-009-inv-<run>-*`) and the Dockerfile takes the base by build argument, so concurrent runs cannot move each other's tags. Three concurrent runs of the new test: 22 OK each, no leftover tags. Three concurrent runs of the old fixed-tag test (HEAD, scratchpad copy): OK, so the race was not reproduced. Not ticked: the failure's cause is not established. |
 | T007 publish RED | [X] | Five negative cases fail before Docker against the stub (`evidence/009-consolidation/T007-red.txt`). The real-Docker valid-build case was re-run on 2026-12-23 against a stub that raises NotImplementedError, so its failure is the missing implementation: `evidence/009-consolidation/T007/t007-red-real-docker-stub.txt` (1 error, NotImplementedError). GREEN on the real implementation: `evidence/009-consolidation/T007/t007-green-publish.txt`, 7 tests OK, including the `--network none` real build. Ticked per review.md H-09 item 5. |
@@ -324,3 +324,33 @@ None. Reasons:
 - `status.md` row 009: no tick change. Note the citation repair and the 50 passing C# tests.
 - `CHANGELOG.md` (append): 2026-12-23 · 009 · baseline citation drift repaired (installer line 167 to 169, copy citation 130-134 to 169-171); baseline suite OK.
 - `NOTES.md`: none new beyond the citation drift.
+
+## Session 7 (2026-12-24, delegated pass: executable open tasks)
+
+Scope: `tools/consolidation`, `tests/consolidation`, `evidence/009-consolidation` and this feature's records. CON-12 and CON-14 untouched. No git writes. No `dotnet` command was run. `tools/test.sh` not edited. Other features had uncommitted work in the tree during this pass.
+
+Evidence is under `evidence/009-consolidation/session7/` (ignored by Git). All of it is implementer-run and not independently verified.
+
+| Task | State | What was done, and what is still missing |
+| --- | --- | --- |
+| T004 | ticked | `tests/consolidation/fixtures/{test_disposable.py,observe.py,disposable/}`. Per-run images (network none), internal network, counting origin and a gateway built from `deploy/gateway/images/alpine`. Allow, deny, allow gives origin receipts 1, 0, 1. Replaced payload, source in a layer, a published port and a denied write sent past the gateway each give Failed. Nothing left behind. RED `t004-disposable-red.txt`, GREEN `t004-disposable-green.txt` (9 tests OK). |
+| T012 | open | Closed the known false negative: headers under `usr/local/include/` are now prohibited. RED `t012-local-include-red.txt` (1 failure), GREEN 32 OK. Still missing: quarantine and regenerated release evidence (005, image rebuilds); the 256 MiB member limit (owner). |
+| T032 | open | `schedule.reconcile` implemented; 7 more cases added. RED `t032-red.txt` (8 errors), GREEN `t032-green.txt` (13 OK, cadence tests included). Still missing: no 005 or 008 job calls it; the two timers exist as files but are not installed (owner held them until 005 T024 `policy.py` exists); grants and host-profile ownership not reconciled; no VUL-10, APP-10 or ADM-12 evidence. |
+| T047 | open | `tests/consolidation/recovery/` RED against stubs: `t047-red.txt` (18 errors, all `NotImplementedError`; the real restic backup in set-up succeeded). Not ticked: "a clean host" is stood in by a disposable container with no network, and interruptions are journal states, not killed processes. |
+| T048 | open | `tools/consolidation/migration.py`: resume, restore or isolate decisions, and `rebuild` through 005 `recovery.restore`. `t048-green-partial.txt`, 9 OK. One test input was corrected after RED: its journal skipped transitions, which the module rightly refuses. Still missing: 005 activation tooling does not call it; rollback and restore on real disposable deployments; service verification (rebuild checks only the set and database integrity); BAK-10 to BAK-12 and VUL-13 evidence. |
+| T050, T053 | open | `tools/consolidation/reconcile_matrix.py` with mutations of ID set, clock, owner, digest, freshness and result. RED `t053-red.txt` (12 errors), GREEN `t053-green-partial.txt` (6 OK). Actual result with the evidence available, which is none: not accepted, 28 `NO_ASSET` findings (`t053-actual-result.json`, exit 1). Missing: real asset register and evidence records per profile; release inventory and deployed identities. |
+| baseline | repair | The uncommitted installer change now copies all four monitoring folders. Citations and notes in `roles-and-delivery.json`, `test_baseline.py` and `preflight.md` updated (`baseline-citation-red.txt`, `-green.txt`). Recheck the line numbers after that change is committed. |
+
+Final run, `python3 -B -m unittest discover -s tests/consolidation/<dir> -p 'test_*.py'` (`suite-<dir>.txt`): baseline 4, fixtures 9, inventory 22, publish 7, context 16, layers 32, gateway 9, hardening 11, equivalence 11, schedule 13, assurance 6, recovery 9, reconcile 6, all OK. variants: 8 run, 2 failures, 1 error. `python3 tools/verify_repository.py`: passed (0 errors).
+
+Variants (T045) stays red for two reasons. The 007 renderer has no `standard` or `full`. `test_monitored_grafana_is_optional_not_required` needs Grafana to be omittable, which the plan ties to the CON-14 approval the owner deferred; the owner should decide whether that assertion waits with CON-14. The test was not changed.
+
+Blocked, unchanged: T003 (inventories and process roles of the running appliance, and the test VM baseline); T006 (run-1 failure unexplained); T008, T010, T013 (release workflow, isolated worker, EXE-10 and ADM-11 evidence); T022, T023, T025 to T030, T039, T040 (`src/` and `tests/administration/` are outside this pass's paths); T014, T021, T033, T043, T051 (independent verifier); T046, T052, T054 to T062.
+
+Next: the parent adds `recovery` and `reconcile` to the consolidation suite in `tools/test.sh` (recovery needs `restic`, `jsonschema` and `python:3.14-slim`; fixtures needs Docker). Then decide the Grafana assertion, and whether 009 may edit `src/`.
+
+### Shared-file entries for the parent
+
+- `status.md` row 009: 18 of 62 (T004 ticked).
+- `CHANGELOG.md` (append): 2026-12-24 · 009 · T004 ticked with disposable control rig; overlap reconcile, migration recovery decisions and Essential Eight reconciliation tool added (partial); `usr/local/include` headers now prohibited.
+- `NOTES.md` (append): the Monitored Grafana assertion conflicts with the CON-14 deferral; `tools/test.sh consolidation` omits `recovery` and `reconcile`.

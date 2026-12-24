@@ -3,6 +3,8 @@
   "set": "recovery-a",
   "createdAt": "2026-12-22T00:00:00Z",
   "release": "release-a",
+  "releaseDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "migrationVersion": "schema-1",
   "members": [
     {
       "kind": "configuration",

@@ -1,0 +1,28 @@
+{
+  "recordedAt": "2026-12-24",
+  "recordedBy": "002 implementing agent",
+  "independentReview": null,
+  "package": {
+    "image": "ghcr.io/coreruleset/modsecurity-crs@sha256:a382a12313fd81319d83d15450288828a21ef62bfd5247d44a9f9d622a7f1c44",
+    "os": "Alpine 3.24.4",
+    "nginx": "1.30.9",
+    "modsecurityNginx": "1.0.5",
+    "libmodsecurity": "3.0.19",
+    "crs": "4.25.3",
+    "platformTested": "linux/amd64"
+  },
+  "interfaces": [
+    {"schema": "site", "version": "1.0.0", "supplier": "002", "consumer": "006, 007", "state": "real"},
+    {"schema": "waf-policy", "version": "1.0.0", "supplier": "002", "consumer": "005, 008", "state": "real"},
+    {"schema": "policy-validation", "version": "1.0.0", "supplier": "002", "consumer": "001, 005", "state": "real"},
+    {"schema": "event", "version": "1.0.0", "supplier": "002", "consumer": "004", "state": "real"},
+    {"schema": "verification-result", "version": "1.0.0", "supplier": "independent verifier", "consumer": "002", "state": "stand-in"}
+  ],
+  "assumptions": [
+    "001 provides the state and upstream folders, the gateway group and the public address.",
+    "Site, rule set and policy validation have one owner, 002; 005 and 008 call the same validator.",
+    "Gateway dispatch and audit log lines are not in the event schema; 004 adapts them.",
+    "Origin, IIS, Goat and Trex records are synthetic stand-ins until those producers exist.",
+    "The application owner has supplied no limits, critical workflows or budgets."
+  ]
+}

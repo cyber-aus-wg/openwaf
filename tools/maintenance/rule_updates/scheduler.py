@@ -57,7 +57,8 @@ def retry_delay(action, failures, moment):
     return min(BACKOFF_CAP, nominal + jitter)
 
 
-def step(state, moment, settings, fetch):
+def step(state, moment, settings, fetch, actions=(POLICY, REFRESH)):
+    """`actions` limits a run to the jobs its caller owns: the 008 timer runs only the catalogue refresh."""
     if settings["connection"] == "disconnected":
         return state, []
     state = {**state, "notBefore": dict(state.get("notBefore", {})), "failures": dict(state.get("failures", {}))}
@@ -69,7 +70,7 @@ def step(state, moment, settings, fetch):
         (REFRESH, "nextCatalogueRefreshAt", timedelta(hours=schedule["catalogueRefreshHours"])),
     )
     for action, due_key, interval in jobs:
-        if now < state[due_key]:
+        if action not in actions or now < state[due_key]:
             continue
         if action in state["notBefore"] and now < state["notBefore"][action]:
             continue

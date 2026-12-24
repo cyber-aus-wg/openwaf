@@ -12,7 +12,7 @@ public sealed record ReviewRow(string Label, string Value, SetupStep Step);
 
 /// <summary>The saved draft, the live site it would change, and the validation checks last seen for it.</summary>
 public sealed record ReviewContext(
-    string DraftId, int Version, SetupInputs Committed, SetupInputs? Active, IReadOnlyList<ValidationCheck> Checks);
+    string DraftId, int Version, SetupInputs Committed, SetupInputs? Active, IReadOnlyList<ValidationCheck> Checks, bool VerificationFollows = false);
 
 /// <summary>
 /// FR-006-08 (WIZ-08). Review shows the saved draft without secret values. Edit works on a copy; Cancel restores
@@ -22,6 +22,7 @@ public sealed class ReviewViewModel
 {
     private readonly string draftId;
     private readonly IDraftClient client;
+    private readonly bool verificationFollows;
     private IReadOnlyList<ValidationCheck> checks;
     private string? conflictMessage;
     private string? stateCode;
@@ -30,6 +31,7 @@ public sealed class ReviewViewModel
     {
         draftId = context.DraftId;
         this.client = client;
+        verificationFollows = context.VerificationFollows;
         Committed = context.Committed;
         Working = context.Committed;
         Version = context.Version;
@@ -151,8 +153,9 @@ public sealed class ReviewViewModel
         Errors = issues;
 
         Changes = ComputeChanges();
-        CanVerify = issues.Count == 0 && EditingStep is null && checks.Count > 0
-            && checks.All(check => check.Status == CheckStatus.Passed);
+        // Where the checks run on the next card, a complete saved draft may go there; activation still needs them.
+        CanVerify = issues.Count == 0 && EditingStep is null
+            && (verificationFollows || (checks.Count > 0 && checks.All(check => check.Status == CheckStatus.Passed)));
     }
 
     private IReadOnlyList<SetupChange> ComputeChanges()

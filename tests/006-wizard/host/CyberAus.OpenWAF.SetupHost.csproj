@@ -25,6 +25,8 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="../../../src/CyberAus.OpenWAF.Web/wwwroot/setup/setup.css" Link="wwwroot/setup/setup.css" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../../artwork/logo.png" Link="wwwroot/logo.png" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../../src/CyberAus.OpenWAF.Web/wwwroot/setup/setup.js" Link="wwwroot/setup/setup.js" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <Target Name="BuildCardsAssembly" BeforeTargets="ResolveAssemblyReferences">
     <MSBuild Projects="../../../src/CyberAus.OpenWAF.Web/CyberAus.OpenWAF.Web.csproj" Targets="Build"

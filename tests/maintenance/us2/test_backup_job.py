@@ -32,7 +32,7 @@ class BackupJob(unittest.TestCase):
         (self.dir / "password").write_text("synthetic-fixture-only\n")
         self.config = {"repository": str(self.dir / "repo"), "passwordFile": str(self.dir / "password"),
                        "site": str(self.dir / "site"), "database": str(self.dir / "identity.sqlite3"),
-                       "release": "release-a", "revocationsAsOf": "2026-12-22T00:00:00Z",
+                       "release": "release-a", "migrationVersion": "schema-1", "revocationsAsOf": "2026-12-22T00:00:00Z",
                        "keyCustodyRef": "secret:recovery/key-a", "state": str(self.dir / "state")}
         self.repo = recovery.Repository(self.config["repository"], self.config["passwordFile"])
         self.repo.init()

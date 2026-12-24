@@ -27,7 +27,7 @@ PROHIBITED_PATHS = (
     ("sdk", ("usr/share/dotnet/sdk", "usr/lib/dotnet/sdk", "usr/local/dotnet/sdk")),
     ("source tree", ("src/", "app/src/", "workspace/", ".git/")),
     ("package cache", ("root/.nuget/", "root/.dotnet/", "node_modules/")),
-    ("development headers", ("usr/include/",)),
+    ("development headers", ("usr/include/", "usr/local/include/")),
 )
 RUNTIME_SOURCE_VOLUMES = ("/src", "/app/src", "/workspace", "/usr/share/dotnet/sdk")
 

@@ -1,0 +1,17 @@
+{
+  "note": "Synthetic releases, grants and interruption points. Expectations are written by hand from CON-16. Nothing here is a real release or identity.",
+  "now": "2026-12-24T10:00:00Z",
+  "minimumPolicyVersion": 7,
+  "revocations": {"asOf": "2026-12-24T09:00:00Z", "revoked": ["grant-test-revoked"]},
+  "previous": {"release": "release-test-previous", "policyVersion": 7, "eligibleUntil": "2027-03-01T00:00:00Z", "verified": true, "prohibitedContent": false},
+  "target": {"release": "release-test-target", "policyVersion": 8, "eligibleUntil": "2027-03-01T00:00:00Z", "verified": true, "prohibitedContent": false},
+  "interruptions": [
+    {"inFlight": "freeze-writers", "observed": "previous", "action": "resume", "nextStep": "freeze-writers"},
+    {"inFlight": "capture-state", "observed": "previous", "action": "resume", "nextStep": "capture-state"},
+    {"inFlight": "verify-recovery", "observed": "previous", "action": "resume", "nextStep": "verify-recovery"},
+    {"inFlight": "switch", "observed": "previous", "action": "resume", "nextStep": "switch"},
+    {"inFlight": "switch", "observed": "target", "action": "resume", "nextStep": "verify-active"},
+    {"inFlight": "verify-active", "observed": "target", "action": "resume", "nextStep": "verify-active"},
+    {"inFlight": "retire-previous", "observed": "target", "action": "resume", "nextStep": "retire-previous"}
+  ]
+}

@@ -1,5 +1,6 @@
 """T008: the installer runs the handoff order, refuses before writing and fails closed (FR-001-06, FR-001-09)."""
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -11,7 +12,7 @@ sys.path.insert(0, str(ROOT / "deploy/debian"))
 
 import install_appliance as installer  # noqa: E402
 
-ORDER = ["preflight", "release", "site-files", "packages", "gateway-activate", "stage", "units",
+ORDER = ["preflight", "release", "site-files", "packages", "upstream-rules", "gateway-activate", "stage", "units",
          "environment", "start", "activate", "adapter-job"]
 
 
@@ -200,6 +201,30 @@ class Release(Fixture):
         self.assertEqual(0o600, (self.host / "etc/openwaf/compose.env").stat().st_mode & 0o777)
 
 
+class MountedReleaseFiles(Fixture):
+    """Every shipped folder the composition mounts from the site folder is placed there; Docker would
+    otherwise create it empty and the service would start without its configuration."""
+
+    def mounted(self):
+        text = (ROOT / "deploy/monitoring/compose.yaml").read_text()
+        names = set(re.findall(r"\$\{OPENWAF_SITE:-/srv/openwaf\}/monitoring/([a-z]+)", text))
+        return sorted(n for n in names if (ROOT / "deploy/monitoring" / n).is_dir())
+
+    def test_the_fragment_still_mounts_the_folders_this_case_reads(self):
+        self.assertEqual(["adapter", "exporter", "grafana", "prometheus"], self.mounted())
+
+    def test_each_mounted_release_folder_is_placed_with_the_same_files(self):
+        self.apply()
+        for name in self.mounted():
+            source = ROOT / "deploy/monitoring" / name
+            expected = {p.relative_to(source): p.read_bytes() for p in source.rglob("*")
+                        if p.is_file() and "__pycache__" not in p.parts}
+            placed = self.host / "srv/openwaf/monitoring" / name
+            with self.subTest(folder=name):
+                self.assertEqual(expected, {p.relative_to(placed): p.read_bytes()
+                                            for p in placed.rglob("*") if p.is_file()})
+
+
 class Units(Fixture):
     def test_isolation_admission_assessment_and_adapter_are_enabled(self):
         self.apply()
@@ -223,6 +248,45 @@ class Units(Fixture):
         self.assertIn("openwaf-activation.path", flat)
         self.assertTrue((self.host / "etc/openwaf/activation-requests.env").is_file())
         self.assertIn("systemd-tmpfiles --create", flat)
+
+
+class UpstreamRules(Fixture):
+    """Handoff 002: activation refuses UPSTREAM_MISSING unless 001 stages the Core Rule Set first."""
+
+    def commands(self):
+        return [" ".join(c) for c in self.calls]
+
+    def staging(self):
+        return [c for c in self.commands() if "gateway/upstream/stage.py" in c]
+
+    def test_the_rules_are_staged_into_the_gateway_mount_before_the_gateway_is_activated(self):
+        self.apply()
+        self.assertEqual(["python3 -I /opt/openwaf/deploy/gateway/upstream/stage.py /srv/openwaf/upstream"],
+                         self.staging())
+        joined = self.commands()
+        activation = next(i for i, c in enumerate(joined) if "gateway/validation/activate.py" in c)
+        self.assertLess(joined.index(self.staging()[0]), activation)
+
+    def test_an_already_staged_set_is_kept_and_left_to_activation_to_verify(self):
+        staged = self.host / "srv/openwaf/upstream"
+        staged.mkdir(parents=True)
+        (staged / "MANIFEST.json").write_text("{}")
+        self.apply()
+        self.assertEqual([], self.staging())
+        self.assertTrue((staged / "MANIFEST.json").is_file())
+
+    def test_a_failed_staging_stops_before_activation(self):
+        self.failing = "stage.py"
+        with self.assertRaisesRegex(installer.Refused, "upstream-rules"):
+            self.apply()
+        self.assertFalse(any("gateway/validation/activate.py" in c for c in self.commands()))
+
+    def test_an_environment_that_mounts_another_rules_folder_is_refused_before_writing(self):
+        self.environment.write_text("OPENWAF_UPSTREAM_RULES=/var/tmp/elsewhere\n")
+        with self.assertRaisesRegex(installer.Refused, "OPENWAF_UPSTREAM_RULES"):
+            self.apply()
+        self.assertEqual([], self.calls)
+        self.assertFalse(self.host.exists())
 
 
 class AdapterJob(Fixture):

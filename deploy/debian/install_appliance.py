@@ -11,8 +11,8 @@ failed stage or start never reaches activation. Routes stay closed unless activa
 reports admitted. Site values are only the files named on the command line; none is
 invented here. The 005 host jobs and the wizard's volume are separate, optional steps.
 
-Steps: preflight, release, site-files, packages, gateway-activate, stage, units,
-environment, start, activate, adapter-job, and wizard when --wizard-env is given.
+Steps: preflight, release, site-files, packages, upstream-rules, gateway-activate, stage,
+units, environment, start, activate, adapter-job, and wizard when --wizard-env is given.
 Exit 0 completed or plan shown, 1 refused.
 """
 import argparse
@@ -27,8 +27,12 @@ RELEASE = ("compose.yaml", "deploy", "tools", "policies", "schemas")
 OPT = "/opt/openwaf"
 SRV = "/srv/openwaf"
 PRODUCER_DIR = f"{SRV}/producer-logs"
+# The folder the gateway mounts read-only (deploy/gateway/compose.yaml) and activation verifies.
+UPSTREAM_DIR = f"{SRV}/upstream"
 RESULTS_DIR = f"{SRV}/activation/results"
 GATEWAY_GID = "101"
+# Release folders the monitoring fragment mounts from the site folder (004).
+MONITORING_FILES = ("adapter", "exporter", "prometheus", "grafana")
 READINESS = "/usr/bin/python3 -I /opt/openwaf/deploy/appliance/activation/readiness.py"
 ACTIVATE = f"{OPT}/deploy/appliance/activation/activate.py"
 COMPOSE_ENV = "/etc/openwaf/compose.env"
@@ -52,7 +56,7 @@ USER_FILE = f"{IDENTITY}/users/users.yml"
 SECRETS = ("session_secret", "storage_key", "reset_secret")
 WIZARD_UNITS = ("openwaf-activation.service", "openwaf-activation.path")
 UNIT_SOURCE = "deploy/debian/systemd"
-STEPS = ("preflight", "release", "site-files", "packages", "gateway-activate", "stage", "units",
+STEPS = ("preflight", "release", "site-files", "packages", "upstream-rules", "gateway-activate", "stage", "units",
          "environment", "start", "activate", "adapter-job")
 
 
@@ -147,6 +151,8 @@ class Installer:
             key, _, value = line.partition("=")
             if key == "PRODUCER_LOGS" and value != PRODUCER_DIR:
                 raise Refused(f"PRODUCER_LOGS must be {PRODUCER_DIR}: the host adapter writes there")
+            if key == "OPENWAF_UPSTREAM_RULES" and value != UPSTREAM_DIR:
+                raise Refused(f"OPENWAF_UPSTREAM_RULES must be {UPSTREAM_DIR}: the rules are staged there")
             if key == "OPENWAF_GID" and value != GATEWAY_GID:
                 raise Refused(f"OPENWAF_GID must be {GATEWAY_GID}: the gateway group")
         self.command(["docker", "compose", "version"])
@@ -166,10 +172,11 @@ class Installer:
                 shutil.copyfile(origin, copy)
 
     def site_files(self):
-        adapter = self.at(f"{SRV}/monitoring/adapter")
-        shutil.rmtree(adapter, ignore_errors=True)
-        shutil.copytree(self.o.source / "deploy/monitoring/adapter", adapter,
-                        ignore=shutil.ignore_patterns("__pycache__"))
+        for name in MONITORING_FILES:
+            target = self.at(f"{SRV}/monitoring/{name}")
+            shutil.rmtree(target, ignore_errors=True)
+            shutil.copytree(self.o.source / "deploy/monitoring" / name, target,
+                            ignore=shutil.ignore_patterns("__pycache__"))
         for folder in (f"{SRV}/gateway", f"{SRV}/producer-logs", f"{SRV}/activation/results"):
             self.at(folder).mkdir(parents=True, exist_ok=True)
         self.at(f"{SRV}/producer-logs").chmod(0o755)
@@ -199,6 +206,13 @@ class Installer:
         self.command(["apt-get", "update", "-qq"], env)
         self.command(["apt-get", "install", "-y", "-qq", "--no-install-recommends",
                       "python3-jsonschema", "python3-yaml", "openssl"], env)
+
+    def upstream_rules(self):
+        """Stage the pinned Core Rule Set. A staged set is never merged or replaced here
+        (008 replaces it as a whole); gateway activation verifies it against its manifest."""
+        if self.at(f"{UPSTREAM_DIR}/MANIFEST.json").is_file():
+            return
+        self.command(["python3", "-I", f"{OPT}/deploy/gateway/upstream/stage.py", UPSTREAM_DIR])
 
     def gateway_activate(self):
         argv = ["env", f"OPENWAF_GID={GATEWAY_GID}", "python3", "-I", f"{OPT}/deploy/gateway/validation/activate.py",
@@ -285,7 +299,8 @@ class Installer:
     def apply(self, dry_run=False):
         """Run every step in order. Only preflight is run on a dry run."""
         actions = {"preflight": self.preflight, "release": self.release, "site-files": self.site_files,
-                   "packages": self.packages, "gateway-activate": self.gateway_activate, "stage": self.stage,
+                   "packages": self.packages, "upstream-rules": self.upstream_rules,
+                   "gateway-activate": self.gateway_activate, "stage": self.stage,
                    "units": self.units, "environment": self.environment, "start": self.start,
                    "activate": self.activate, "adapter-job": self.adapter_job, "wizard": self.wizard}
         management = "not ready: installation has not run"

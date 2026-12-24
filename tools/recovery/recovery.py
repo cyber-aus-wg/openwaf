@@ -53,7 +53,14 @@ def digest(path):
     return "sha256:" + hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def backup(repository, site, database, export, last_complete, release, at, revocations_as_of, key_ref):
+def release_digest_reasons(manifest):
+    """releaseDigest must be the digest of the release member, which is itself verified on restore."""
+    member = next(m["sha256"] for m in manifest["members"] if m["kind"] == "release")
+    return [] if manifest["releaseDigest"] == member else ["RELEASE_DIGEST_MISMATCH"]
+
+
+def backup(repository, site, database, export, last_complete, release, at, revocations_as_of, key_ref,
+           migration_version):
     export = Path(export)
     export.mkdir(mode=0o700)
     missing = [name for name in FILE_MEMBERS if not (Path(site) / name).is_file()]
@@ -64,10 +71,14 @@ def backup(repository, site, database, export, last_complete, release, at, revoc
     before = {name: digest(Path(site) / name) for name in FILE_MEMBERS}
     for name in FILE_MEMBERS:
         shutil.copyfile(Path(site) / name, export / name)
-    with closing(sqlite3.connect(database)) as source, closing(sqlite3.connect(export / DATABASE)) as target:
-        source.backup(target)
-        if target.execute("pragma integrity_check").fetchone() != ("ok",):
-            return {"result": "incomplete", "reasons": [f"INCONSISTENT_MEMBER:{DATABASE}"]}
+    spoiled = {"result": "incomplete", "reasons": [f"INCONSISTENT_MEMBER:{DATABASE}"]}
+    try:
+        with closing(sqlite3.connect(database)) as source, closing(sqlite3.connect(export / DATABASE)) as target:
+            source.backup(target)
+            if target.execute("pragma integrity_check").fetchone() != ("ok",):
+                return spoiled
+    except sqlite3.Error:
+        return spoiled
     # The file members must be one cut: any that moved while the set was exported spoils it.
     changed = [name for name in FILE_MEMBERS
                if digest(Path(site) / name) != before[name] or digest(export / name) != before[name]]
@@ -75,6 +86,7 @@ def backup(repository, site, database, export, last_complete, release, at, revoc
         return {"result": "incomplete", "reasons": [f"INCONSISTENT_MEMBER:{n}" for n in changed]}
     manifest = {"schemaVersion": "1.0.0", "set": "set-" + at.replace(":", "").replace("-", "").lower(),
                 "createdAt": at, "release": release,
+                "releaseDigest": digest(export / "release"), "migrationVersion": migration_version,
                 "members": [{"kind": n, "sha256": digest(export / n), "consistent": True}
                             for n in (*FILE_MEMBERS, DATABASE)],
                 "revocationsAsOf": revocations_as_of, "keyCustodyRef": key_ref}
@@ -103,10 +115,14 @@ def restore(repository, snapshot, target, *, revocations, eligible, verify, inci
         reasons.append("REPOSITORY_ERROR")
         return report
     if contracts.check("recovery-set", manifest, {}):
-        reasons.append("INVALID_SET")
+        # Name each absent member: an incomplete set is refused, and the operator needs to know which.
+        kinds = {m.get("kind") for m in manifest.get("members", []) if isinstance(m, dict)}
+        missing = [k for k in (*FILE_MEMBERS, DATABASE) if k not in kinds]
+        reasons += [f"MISSING_MEMBER:{k}" for k in missing] or ["INVALID_SET"]
         return report
     reasons += [f"CORRUPT_MEMBER:{m['kind']}" for m in manifest["members"]
                 if not (target / m["kind"]).is_file() or digest(target / m["kind"]) != m["sha256"]]
+    reasons += release_digest_reasons(manifest)
     if reasons:
         return report
     reasons += [f"INELIGIBLE_RELEASE:{code}" for code in eligible(manifest["release"])]

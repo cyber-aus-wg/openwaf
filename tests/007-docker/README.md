@@ -14,6 +14,8 @@ secret references only. Nothing here is a deployment value or a key.
 | `test_site_declarations.py` | DCK-02 (T005, T006): declarations from each source, no Docker |
 | `test_core_gateway.py` | DCK-01 (T003, T004): Core starts only the gateway; missing trust, policy or hostname prevents exposure |
 | `test_core_traffic.py` | DCK-03 (T007, T008) and the first proof (T009): ordinary write once, denied write never, peer isolation, restart |
+| `test_variant_render.py` | DCK-04 (T010, T011, in part): Monitored service set, refusals before activation (missing, duplicate or unpinned values, conflicting selection), Standard and Full refused |
+| `test_monitored_runtime.py` | DCK-06 (T014, in part): the rendered Monitored stack with synthetic peers; private ports and outages. Uses the 004 peers in `tests/monitoring` and the local `openwaf/*:local` monitoring images |
 | `origin/origin.py`, `compose.origin.yaml` | Synthetic origin with per-request receipts, on the gateway's network only |
 
 The tool under test is `deploy/docker/openwaf_docker.py`. Core is rendered from the
@@ -40,9 +42,9 @@ Nothing under `specs/` or `tests/` holds run output.
 
 ## Not yet covered
 
-- IPv6 (DCK-03): the Docker daemon has IPv6 disabled; enabling it is a host change.
-- The origin-identity negative (a wrong origin certificate must be refused).
-- Variants Standard, Monitored and Full, and the restore and migration cases.
+- IPv6 acceptance: the `::1` cases have run only on the development host (review.md H-15).
+- Variants Standard and Full (not renderable), variant changes, restore and release bundles.
+- DCK-06 identity cases: Monitored has no identity service.
 
 ## Scope
 

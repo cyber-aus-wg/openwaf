@@ -238,6 +238,26 @@ public sealed class SetupApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AnOversizedChunkedBodyIsRefusedAsTooLargeWithoutAnActivation()
+    {
+        // No Content-Length, so the early size check cannot see it. The handler must still stop reading at the limit.
+        var padding = new string('a', 64 * 1024);
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/setup/drafts/{draftId}/activate")
+        {
+            Content = new StringContent("{\"expectedActiveRevision\":\"" + padding + "\",\"draftVersion\":1}",
+                Encoding.UTF8, "application/json"),
+        };
+        request.Headers.TransferEncodingChunked = true;
+        Decorate(request, new Call());
+
+        var response = await client!.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        Assert.Contains("BODY_TOO_LARGE", await response.Content.ReadAsStringAsync());
+        Assert.Empty(host.Submissions);
+    }
+
+    [Fact]
     public async Task AnUnknownDraftIsNotFound()
     {
         var response = await Activate(new Call(), draft: "draft-00000000000000000000000000000000");

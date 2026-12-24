@@ -1,0 +1,59 @@
+{
+  "status": "PROPOSED_DEFAULT_PENDING_CUSTODIAN_SIGN_OFF",
+  "defaultTier": "critical",
+  "note": "Proposals by the implementing agent, not approved targets. The independent backup custodian changes or accepts them; restore_job.py admits nothing until a targets file names an approver and an approval date.",
+  "everyTier": [
+    "Back up before every migration, major upgrade, policy or configuration change.",
+    "Never prune the last complete set.",
+    "Keep the repository password, recovery keys and the exact release artefacts off the appliance, under a different role.",
+    "Check the age of the last complete set from outside the appliance (backup_monitor.py)."
+  ],
+  "tiers": {
+    "critical": {
+      "appliesTo": "The protected application is essential to the organisation, or the site has not been classified.",
+      "dataAgeSeconds": 14400,
+      "recoveryTimeSeconds": 14400,
+      "backupIntervalSeconds": 7200,
+      "maxAgeSeconds": 10800,
+      "retention": {
+        "keepHourly": 48,
+        "keepDaily": 35,
+        "keepWeekly": 13,
+        "keepMonthly": 12
+      },
+      "reasonDataAge": "A 2 hour schedule tolerates one missed run within 4 hours. The loss is at most a few enrolments or password changes; revocations are re-applied from their current authority, not from the set.",
+      "reasonRecoveryTime": "The appliance is in the request path. 4 hours covers provisioning a replacement host, restoring and running every check by hand.",
+      "reasonRetention": "A compromise may be found weeks late: daily sets for 5 weeks and weekly sets for a quarter leave a clean set to choose, monthly sets cover a year."
+    },
+    "important": {
+      "appliesTo": "Interruption for a working day is tolerable.",
+      "dataAgeSeconds": 86400,
+      "recoveryTimeSeconds": 28800,
+      "backupIntervalSeconds": 43200,
+      "maxAgeSeconds": 46800,
+      "retention": {
+        "keepDaily": 35,
+        "keepWeekly": 13,
+        "keepMonthly": 12
+      },
+      "reasonDataAge": "Configuration and identity data change rarely; a twice-daily schedule tolerates one missed run within a day.",
+      "reasonRecoveryTime": "One working day, without out-of-hours staff.",
+      "reasonRetention": "The same detection window as the critical tier; only the hourly sets are dropped."
+    },
+    "standard": {
+      "appliesTo": "Interruption for more than a day is tolerable, for example a test or internal low-use service.",
+      "dataAgeSeconds": 172800,
+      "recoveryTimeSeconds": 86400,
+      "backupIntervalSeconds": 86400,
+      "maxAgeSeconds": 90000,
+      "retention": {
+        "keepDaily": 14,
+        "keepWeekly": 8,
+        "keepMonthly": 6
+      },
+      "reasonDataAge": "A daily schedule tolerates one missed run within two days.",
+      "reasonRecoveryTime": "Recovery in the next working day.",
+      "reasonRetention": "Two months of weekly sets and six monthly sets limit storage of identity data for a low-value service."
+    }
+  }
+}

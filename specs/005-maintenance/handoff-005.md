@@ -380,3 +380,59 @@ Nothing is ticked. FR-005-06 is covered by T013 (failing assertions under `tests
 1. Coordinator: when `tools/maintenance/policy/policy.py` exists, ask 001 to add the unit to the installer list and enable it.
 2. 005 T013 and the FR-005-06 policy check: write the failing `tests/maintenance/us3/` assertions, then the check.
 3. Record evidence in `status.md`, `CHANGELOG.md` and `NOTES.md`; this package did not edit them.
+
+## Session 4 record, 2026-12-24 (package B-005: BAK-10 and BAK-11 core)
+
+Synthetic data and a disposable local restic repository only. RPO, RTO and retention remain
+synthetic and not production-approved (MVP owner decision); no production values were set.
+
+### What changed
+
+| Item | Code | Tests |
+| --- | --- | --- |
+| RED: restore must refuse a snapshot omitting a required member and name it (`MISSING_MEMBER:documents`); the labelled write during backup must be recovered exactly at the cut through `recovery.restore()` | `tests/maintenance/us2/test_bak10_cut.py` | 2 tests |
+| GREEN: restore names each absent member instead of a generic `INVALID_SET` when the shared contract reports `INCOMPLETE_SET` (the refusal already held; only the reason was generic) | `tools/recovery/recovery.py` (`restore`) | `test_bak10_cut.py` |
+
+### Commands and real results
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `python3 -m unittest -v tests.maintenance.us2.test_bak10_cut` before the fix (RED) | 1 of 2 failed: `(False, ['INVALID_SET']) != (False, ['MISSING_MEMBER:documents'])`. The write-at-cut test passed already (existing behaviour) | `evidence/maintenance/bak-10-2026-12-24/red.txt` |
+| Same command after the fix (GREEN) | 2 of 2 OK | `evidence/maintenance/bak-10-2026-12-24/green.txt` |
+| `python3 -m unittest discover -s tests/maintenance/us2 -t tests/maintenance/us2 -p 'test_*.py'` | 11 tests OK (existing 9 plus 2 new) | `evidence/maintenance/bak-10-2026-12-24/us2-all.txt` |
+| `python3 -m unittest discover -s tests/maintenance/recovery -p 'test_*.py'` (BAK-12 regression) | 10 tests OK | `evidence/maintenance/bak-10-2026-12-24/recovery-suite.txt` |
+| `restic version` | restic 0.20.0 on linux/amd64 | console |
+
+### Task state after session 4
+
+| Task | State | Reason |
+| --- | --- | --- |
+| T025 | Not ticked (partial) | Two clauses unmet: `migration version` and `software release digest` are not in the set manifest (the manifest carries only the release name; the release file is digested as a member), and the export is not restricted to a scoped worker identity with protected key references on a host. The schema change below is needed first |
+| T026 | Blocked | Needs the approved RPO, RTO, retention and schedule from the site/business owner. Not started |
+| T027 | Not ticked | Unchanged from session 3: the approved-schedule clause depends on T026. The write-during-backup, cut recovery and omitted-member checks run and pass (`evidence/maintenance/t027-b005-20261223T082450Z/`) |
+| T031 | Not started | Needs an independently administered restic target and `deploy/backup-receiver/` (outside this package's owned paths) |
+| T032 | Not started | Needs the custodian and separate roles (T026 dependency) |
+| T033 | Not started | Needs `tests/backup-roles` fixtures with two tenants and a repository that can show read isolation. A local repository with one password cannot show it (`test_recovery.py` docstring), so a separate-key or append-only storage design is needed first |
+
+### Shared-contract request (not edited here, for the coordinator)
+
+`schemas/recovery-set.json` (and `tools/contracts.py` `recovery_set` rule) should gain:
+1. A required `migrationVersion` string (the application schema or migration level of the identity database and application state at the cut).
+2. A required `releaseDigest` of the exact release artefact set (`sha256:` pattern), so the set names the software release by digest and not only by name.
+
+Once both exist, the producer in `tools/recovery/recovery.py` `backup()` can write them, and TEST-BAK-10 can assert them. The `tests/maintenance/fixtures/valid/recovery-set.json` fixture would need the same fields. Until then T025 stays open.
+
+### Next action
+
+1. Coordinator decides the two recovery-set fields above. If accepted, add a RED test in `tests/maintenance/us2/test_bak10_cut.py` asserting them, then implement in `backup()`.
+2. Site owner supplies approved RPO, RTO and retention (T026). Do not use the synthetic values as approved.
+3. BAK-11 (T031 to T033): choose the separate repository design (independent key holder, append-only or rest-server with per-tenant keys) and an owner for `deploy/backup-receiver/` before any code.
+
+### Shared-file entries (for the coordinator, not edited here)
+
+| File | Record |
+| --- | --- |
+| `status.md` | 005 still 15 of 59 tasks; BAK-10 core re-verified (11 us2 tests, 10 recovery tests); T025 partial pending the recovery-set schema request |
+| `NOTES.md` | `restore()` refusal of an incomplete set previously reported only `INVALID_SET`; now names `MISSING_MEMBER:<kind>` |
+| `CHANGELOG.md` | Session 4: BAK-10 restore names missing members; new `test_bak10_cut.py` |
+| `schemas/recovery-set.json`, `tools/contracts.py` | Request above: `migrationVersion` and `releaseDigest` |

@@ -22,9 +22,23 @@ ACTIVATION_MOUNTS = {f"{ACTIVATION}/requests": False, f"{ACTIVATION}/candidates"
 SECRET_NAME = re.compile("PASSWORD|SECRET|TOKEN|PRIVATE_KEY", re.IGNORECASE)
 
 
+def reaches_activation(service):
+    """True when a volume of the service is, or lies under, the activation folder (bind or named)."""
+    for volume in service.get("volumes", []):
+        if volume.get("type") == "bind":
+            if (posixpath.normpath(volume["source"]) + "/").startswith(ACTIVATION + "/"):
+                return True
+        elif "activation" in str(volume.get("source", "")) or str(volume.get("target", "")).startswith(ACTIVATION):
+            return True
+    return False
+
+
 def mounts(name, service):
     for volume in service.get("volumes", []):
         if volume.get("type") != "bind":
+            # A named volume cannot stand in for the activation folders, so it is judged by its name and target.
+            if reaches_activation({"volumes": [volume]}):
+                yield "ACTIVATION_VOLUME", str(volume.get("source") or volume.get("target"))
             continue
         source = posixpath.normpath(volume["source"])
         if source in ("/run", "/var/run") or re.search(r"(docker|containerd|podman)[^/]*\.sock|/run/docker", source):
@@ -62,6 +76,8 @@ def service_findings(name, service, approved):
         yield "NO_LIMITS", "memory and cpu limits are required"
     if not re.search(r"@sha256:[0-9a-f]{64}$", service.get("image", "")):
         yield "MUTABLE_IMAGE", service.get("image", "no image")
+    if reaches_activation(service) and (service.get("ports") or service.get("expose")):
+        yield "ACTIVATION_LISTENER", "a container with the activation volume publishes or exposes no port"
     for port in service.get("ports", []):
         binding = (port.get("host_ip", "0.0.0.0"), str(port.get("published", "")), port.get("protocol", "tcp"))
         if binding not in approved:

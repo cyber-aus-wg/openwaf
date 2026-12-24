@@ -51,6 +51,9 @@ public sealed class CertificateViewModel
 
     public bool CanExposeKey => false;
 
+    /// <summary>The scoped handle of an issued certificate. Never key material.</summary>
+    public string? IssuedReference => Issuance == IssuanceState.Issued ? handle : null;
+
     public void SelectMode(CertificateMode mode)
     {
         var previous = Input.Settings;
@@ -189,7 +192,9 @@ public sealed class CertificateViewModel
                 if (Issuance == IssuanceState.Failed && issuanceCode is { } failure)
                 {
                     issues.Add(new("certificate.issuance", failure,
-                        "The DNS record is not in place yet. Add it, then retry."));
+                        failure == "ISSUANCE_UNAVAILABLE"
+                            ? "Certificates cannot be requested on this appliance yet. Nothing was sent."
+                            : "The DNS record is not in place yet. Add it, then retry."));
                 }
                 if (Issuance == IssuanceState.Unknown)
                 {

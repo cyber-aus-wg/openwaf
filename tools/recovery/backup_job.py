@@ -28,7 +28,8 @@ def run(config, at):
         try:
             made = recovery.backup(repository, config["site"], config["database"], export,
                                    state / "last-complete.json", config["release"], at,
-                                   config["revocationsAsOf"], config["keyCustodyRef"])
+                                   config["revocationsAsOf"], config["keyCustodyRef"],
+                                   config["migrationVersion"])
         except (subprocess.SubprocessError, OSError, StopIteration):
             made = {"result": "incomplete", "reasons": ["REPOSITORY_ERROR"]}
         if made["result"] == "complete":

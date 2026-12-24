@@ -148,6 +148,10 @@ class LayerTests(unittest.TestCase):
         findings = layers.inspect_layers([b"not an archive at all"])
         self.assert_one_finding(findings, 0, "", "uninspectable")
 
+    def test_headers_under_usr_local_include_are_detected(self):
+        findings = self.findings_of(CLEAN_BASE, [("usr/local/include/synthetic/abi.dat", "file", b"x")])
+        self.assert_one_finding(findings, 1, "usr/local/include/synthetic/abi.dat", "development headers")
+
     def test_admission_refuses_any_finding(self):
         dirty = [("usr/share/doc/notes.dat", "file", b"#include <stdio.h>\nint main(void){return 0;}\n")]
         with self.assertRaises(layers.LayerRejected):

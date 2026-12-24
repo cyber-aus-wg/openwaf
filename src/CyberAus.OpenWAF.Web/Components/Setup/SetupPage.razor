@@ -1,0 +1,27 @@
+@page "/setup"
+@page "/setup/{Step}"
+@layout SetupLayout
+@namespace CyberAus.OpenWAF.Web.Components.Setup
+@using CyberAus.OpenWAF.Web.ViewModels.Setup
+@inject HttpClient Http
+
+@* The product setup page. It reads the step from the path and the operation identifier from the query, nothing else. *@
+
+<PageTitle>OpenWAF setup</PageTitle>
+<HeadContent>
+    <link rel="stylesheet" href="setup/setup.css" />
+</HeadContent>
+
+<SetupWizard Server="server" Requested="SetupWizardViewModel.FromSlug(Step)" OperationId="@Operation" />
+
+@code {
+    private ISetupServer server = null!;
+
+    [Parameter] public string? Step { get; set; }
+
+    [SupplyParameterFromQuery(Name = "operation")]
+    public string? Operation { get; set; }
+
+    // The anti-forgery value is issued by the management session (003). Until it is, the server refuses writes.
+    protected override void OnInitialized() => server = new HttpSetupServer(Http, () => DateTimeOffset.UtcNow);
+}

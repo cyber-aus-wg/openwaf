@@ -59,9 +59,11 @@
                 break;
             default:
                 await OnAction.InvokeAsync(id);
-                break;
+                return;
         }
         StateHasChanged();
+        // The page reads the card's state again, for example to offer the next step.
+        await OnAction.InvokeAsync("changed");
     }
 
     private static string Icon(CheckStatus status) => status switch

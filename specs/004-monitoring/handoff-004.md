@@ -1,6 +1,24 @@
 # 004 · Monitoring and incident response · Handoff
 
-**Last updated**: 2026-12-23 (session 6) · **Branch**: experimental · **Revision**: uncommitted
+**Last updated**: 2026-12-24 (session 7) · **Branch**: experimental · **Revision**: uncommitted
+
+## Session 7 (2026-12-24) · MVP collection pass (package C-004)
+
+Scope set by the owner in [design/mvp-scope.md](../../design/mvp-scope.md): basic event collection only (rsyslog producers, protected local delivery, event schema). Dashboards, alerts and incident tooling (T013-T017, T027-T032) are outside MVP scope and stay unticked for that reason.
+
+- Test run: `PATH=/git/openwaf/.venv/bin:$PATH tools/test.sh monitoring`, exit 0, `== monitoring passed`. Log: `evidence/monitoring/session7/monitoring-suite-run.log`. us1 47 OK (85 s), us2 7 OK (133 s; restart lost in flight 6; saturation spool 144 KiB, missing 846 = discarded 846), us3 12 OK (150 s), delivery 3 OK (150 s). jmespath 1.0.1 resolved from `.venv`, so no skip.
+- `delivery` is present in `tools/test.sh` (monitoring suite, line 34 area) and runs with the monitoring suite. The "add a delivery entry" change request in the table below is therefore already met; it is not a new request.
+- Ticks: none changed this session. Re-checked each collection task against its full text:
+  - T004: still needs an appliance observation of producer, collector, monitoring status and recipient, plus recovery reconciliation. Open.
+  - T005: assertions exist but were not written red-first. Open.
+  - T006: needs the shared schema owner's source-specific required fields; `schemas/` is not this feature's to edit. Open.
+  - T020: isolated TLS collector exists in us2, but `collector-reconciliation.json`, the saved receipt, and the gateway-administrator tamper check are not produced. Open.
+  - T021: policy version (`activeRevision` is `unrecorded`), operator actor, and the `tests/monitoring/audit/` path are not met. Open.
+  - T023: `identity-event-receipts.json` from the integrated Test IdP run and the failure-before-redirect case are not produced. Open.
+  - T024, T026: need auditd on the test VM. `deploy/audit/` and `commissioning/process-logs.yaml` are outside this package's owned paths. Blocked.
+- Outside this pass: T008, T012, T017, T019, T022, T025, T028, T031 are appliance or site duties.
+
+Exact-change request for the 001 installer owner (not edited here): install the rsyslog producer and `adapter/` scripts as listed in [operations](../../docs/monitoring/operations.md), mount `gateway-logs`, `identity-state` (read-only) and `producer-logs`, and supply `OPENWAF_RSYSLOG_IMAGE`. Unchanged from the table below.
 
 ## Session 6 (2026-12-23) · delegated implement pass (Haiku agent)
 

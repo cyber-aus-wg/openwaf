@@ -38,6 +38,10 @@ Session 2 (2026-12-23, brief from the coordinating session) continued from T011.
 
 Session 1 (earlier, same date): T001 to T010 worked; T003, T004, T005, T007, T009 ticked; T002 stays unticked (integration inputs open).
 
+## Tier 1 brief item 3 (2026-12-24): 001 did not register the refresh timer
+
+`openwaf-rules-refresh.{service,timer}` stays unregistered: `tools/maintenance/rule_updates/refresh.py` does not exist, so the unit would fail visibly. 001 installs nothing without an entrypoint. Next action for 008: write `refresh.py` (T010 GREEN) on `scheduler.step()`, with the real approved source and the owner's signer decision. Only then can 001 add the unit to its installer list and enable it.
+
 ## Next action
 
 Session 5 position: 11 of 56 tasks ticked in tasks.md (T001, T003, T004, T005, T007, T009, T012, T014, T016, T020, T023; `grep -c '^- \[X\]'` gives 11). Session 5 ticked nothing.
