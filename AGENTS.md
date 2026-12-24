@@ -64,7 +64,7 @@ Feature numbers are ownership boundaries, not an order of work.
 - The constitution wins over this file, plans and tasks. Report a material conflict with the affected requirement and a proposed resolution before changing behaviour.
 - Work on the `experimental` branch; `main` holds verified work only. Stay within the assigned feature and its paths. Shared files, contracts and fixtures change only as [CONTRIBUTING](CONTRIBUTING.md) describes.
 - Paths in plans are targets. Confirm the actual checkout first.
-- Write the independently expected negative result before repairing a defect. Preserve original failing evidence.
+- Write the expected negative result before repairing a defect. Preserve original failing evidence.
 - Never report a planned, skipped or unexecuted test as passing. A missing tool or environment leaves the result open.
 - Keep `.private/`, credentials, raw records and site details out of tracked files, build context and images. Use synthetic examples and secret references.
 
@@ -73,7 +73,7 @@ Feature numbers are ownership boundaries, not an order of work.
 **Every fixable vulnerability must be fixed**, at every severity, in shipped images, dependencies, host packages and build inputs. A vulnerability is fixable when a corrected version exists or the affected part can be upgraded, rebuilt, replaced or removed.
 
 - Update the pin, rebuild or remove the affected part, then rescan and record before-and-after results.
-- Do not suppress, ignore or filter out a fixable finding to pass a scan. Only an independent authority accepts a scoped, dated exception.
+- Do not suppress, ignore or filter out a fixable finding to pass a scan. Only an authority other than the implementer accepts a scoped, dated exception.
 - Record findings with no available fix, with their component, and check them again at every scan.
 
 ## Development state
@@ -105,4 +105,4 @@ An explicitly requested individual feature implementation stays scoped to that f
 | Portal cases | PORT-01, PORT-02, PORT-03, PORT-04, PORT-05, PORT-06 (P0), PORT-07 (P1) | [003 specification](specs/003-administration/spec.md) |
 | Release security | SEC-01, SEC-02, SEC-03, SEC-04, SEC-05, SEC-06, after the last change | [005 plan](specs/005-maintenance/plan.md) |
 
-Applicable P0 results are required for pilot, and P0 plus P1 for supported release. Incomplete documentation blocks release. The implementing agent repairs findings and supplies before-and-after evidence; only an independent authority accepts a scoped exception.
+Applicable P0 results are required for pilot, and P0 plus P1 for supported release. Incomplete documentation blocks release. The implementing agent repairs findings and supplies before-and-after evidence; only an authority other than the implementer accepts a scoped exception.

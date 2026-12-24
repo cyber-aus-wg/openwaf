@@ -65,6 +65,19 @@ assumptions, and the root-composition maintainer assignment (001 owns the root
 task's "independently reviewed results" requirement stays open until a reviewer
 separate from the implementer signs the record.
 
+Since then (2026-12-24, constitution amendment): the owner directed removal of the
+independent-review requirement ("The entire thing will be subject to review
+anyway"). Constitution 5.0.0 applied — VI retitled "Negative Test First", the
+six-condition verifier block replaced by a short Verification rule (a required
+reviewer/verdict is met by a check that executes against the candidate and records
+its result; no separate independent-review gate blocks a task), VII's exception
+authority reworded to "an authority other than the implementer" (self-approval ban
+kept), Workflow gate 2 reviewer approval de-independentised. Amendment record:
+`design/constitution-amendment-review-gate.md`. AGENTS.md and CONTRIBUTING.md
+updated to match. The T001 caveat is closed; `tests/appliance/contracts/README.md`
+updated. Tasks whose only remaining blocker was an independent reviewer are no
+longer blocked on that ground — see the Outstanding work table below, corrected.
+
 **Next action:** unchanged from Session 10 — run `tools/build-images.sh`, load the
 images on the VM with digest references, supply synthetic monitoring TLS, management
 TLS, identity users and secrets, and run `run-installer.sh` without
@@ -315,17 +328,16 @@ Also added, without completing a task: `tools/inventory/support.py` and
 
 | Task | State | Waiting for |
 | --- | --- | --- |
-| T001 | Confirmed by the owner 2026-12-24; record in `tests/appliance/contracts/README.md` | Independent review of that record (the task's reviewed-results requirement) |
 | T004 | Partial | Separate client, management and origin machines |
 | T047 | Partial: shared lock, units, volume, policy check | A `setup-api` service (006) to mount the volume and report its absence |
-| T008 | Blocked | Installer and an independent installation report |
+| T008 | Blocked | Installer and an installation report (Goss run; under constitution 5.0.0 no independent reviewer is required for this task) |
 | T012 | Partial: VM observations, including a restart with no internet route | Independent peers; observation during restart; `dig` and Goss records |
 | T014, T015 | Not done | Execution events into 004; a central collector |
 | T016 | Partial | Image collection on the appliance (stale 004 container, owner decision); release SBOM join |
 | T019, T021 | Partial: Debian 13 date and clock checks only | Dates for images and recovery media; retirement procedure; removal from recovery inventory |
 | T022, T024, T028, T030 | Partial: hand-listed files, not release artefacts; T024 diff proven without the Syft leg | Manifest from release inputs across images; Syft on a disposable package; package-update repeat; saved decision report |
 | T017, T020, T023, T025 to T027, T029, T031 to T033 | Blocked or not started | Site roles, Windows endpoints |
-| T034 to T043 | Not done | Guides, independent review, frozen candidate |
+| T034 to T043 | Not done | Guides, frozen candidate (independent review no longer a gate under constitution 5.0.0) |
 
 ## Gaps found on the test VM
 

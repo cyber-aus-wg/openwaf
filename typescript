@@ -1,7 +1,0 @@
-Script started on 2026-12-23 08:18:25+00:00 [COMMAND="gpg --homedir /tmp/claude-1000/s/807485416963/scratchpad/gpgtest --yes --pinentry-mode loopback --passphrase '' --output /tmp/claude-1000/s/807485416963/scratchpad/gpgtest/revoke3.asc --gen-revoke AC6E20510AF00FAA261EEDF3D2264CD08A240390" <not executed on terminal>]
-
-sec  ed25519/D2264CD08A240390 2026-12-23 Synthetic test signer <signer@test.invalid>
-
-[?2004hCreate a revocation certificate for this key? (y/N) [?2004l
-
-Script done on 2026-12-23 08:18:25+00:00 [COMMAND_EXIT_CODE="0"]

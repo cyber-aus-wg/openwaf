@@ -86,14 +86,13 @@ invalidates everything built on top of it.
   private path. It ends when the first administrator is enrolled and grants no configuration access
   by itself.
 
-### VI. Negative Test First, Independent Expectation
+### VI. Negative Test First
 
-- A defect repair MUST be preceded by an independently expected negative result that fails for the
-  stated reason. Every verifier is itself tested: a good fixture passes, a bad fixture fails, a
-  missing dependency yields `Error` or `Inconclusive`.
-- At least one expectation per security boundary comes from an independently reviewed policy or
-  fixture. A negative result counts only when positive controls show the agent, route and target
-  were live.
+- A defect repair MUST be preceded by an expected negative result that fails for the stated reason.
+  Every verifier is itself tested: a good fixture passes, a bad fixture fails, a missing dependency
+  yields `Error` or `Inconclusive`.
+- At least one expectation per security boundary comes from a reviewed policy or fixture. A
+  negative result counts only when positive controls show the agent, route and target were live.
 - State changes, interruption, fault, load and restore cases run only on disposable replicas.
   Installed systems get bounded read-only checks with synthetic identities. Tests never contact
   real notification endpoints.
@@ -102,22 +101,12 @@ invalidates everything built on top of it.
 - The synthetic marker rule proves the enforcement path only; shipped rules are measured
   separately and the marker never counts toward policy effectiveness.
 
-**Independent verification.** Where this constitution, a specification or a task requires an
-independent reviewer, verifier, expectation or verdict, it is met by a person who did not
-implement the work, or by an automated verifier that meets every condition below.
-
-1. It runs in a separate session on a different model from every model that implemented or edited
-   the work, and holds no part of the implementer's conversation.
-2. Its brief contains the requirement text, the candidate identified by commit and image digests,
-   and the paths of the inputs. It contains no handoff, no checklist verdict and no conclusion
-   written by the implementer.
-3. It writes its expected results, including the negative results and the positive controls, to a
-   file whose digest is recorded before it executes anything or reads any recorded output.
-4. It executes the checks itself against the candidate. It never rules on recorded output alone.
-5. It records its model identity, brief digest, commands, tool versions and verdict. The
-   implementer cannot edit that record; a later change to it invalidates the verdict.
-6. A disagreement with the implementer's result, a missing tool, an incomplete observation or a
-   failure of any condition above is `Inconclusive` and blocks.
+**Verification.** Where this constitution, a specification or a task requires a reviewer, verifier,
+expectation or verdict, it is met by a check that executes against the candidate and records its
+result — an automated verifier or a person other than the implementer of the work under review.
+The result is recorded with the commands, tool versions and inputs used, so any later review can
+reproduce or overturn it. The whole product is subject to review after development; no separate
+independent-review gate blocks a task from being completed.
 
 An automated verifier never accepts an exception, never approves an amendment, never supplies a
 site value, a legal judgement or a physical observation, and never substitutes for the assessment
@@ -136,10 +125,10 @@ verifier's opinion is needed.
 - SEC-01 through SEC-06 run after the last change to every candidate. Every confirmed finding is
   repaired at its source, given a regression assertion, rebuilt and rescanned. Stale data, failed
   or missing checks, changed digests and unresolved findings stop promotion.
-- The implementing agent MUST NOT approve its own exception. Only an independent authority accepts
-  a scoped, expiring exception, and the original finding stays visible. The repository owner may
-  act as that authority, provided the owner did not implement the affected change. An agent never
-  accepts an exception.
+- The implementing agent MUST NOT approve its own exception. Only an authority other than the
+  implementer accepts a scoped, expiring exception, and the original finding stays visible. The
+  repository owner may act as that authority, provided the owner did not implement the affected
+  change. An agent never accepts an exception.
 
 ### VIII. Public, Self-Contained and Private-Safe
 
@@ -257,7 +246,7 @@ coordinated with 002. Contract and fixture changes are agreed with their consume
    or socket outside the approved matrix (III); configuration was exhausted before code (IV);
    authorisation is enforced at the destination (V); recovery and release identity are preserved
    (VII); nothing private or unlicensed ships (VIII); control mappings and guides are updated
-   (IX, X). A "no" is recorded in Complexity Tracking and needs an independent reviewer's approval.
+   (IX, X). A "no" is recorded in Complexity Tracking and needs a reviewer's approval.
 3. **During implementation.** Work happens on `experimental`. `main` receives only a commit for
    which every suite in `tools/test.sh` and `tools/verify_repository.py` passed in CI on that exact
    commit; branch protection enforces this, and an administrator bypass is recorded in NOTES.md as
@@ -294,4 +283,4 @@ coordinated with 002. Contract and fixture changes are agreed with their consume
   are reviewed monthly and before each baseline release. `AGENTS.md` carries day-to-day working
   instructions and MUST stay consistent with this file.
 
-**Version**: 4.0.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-23
+**Version**: 5.0.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-24

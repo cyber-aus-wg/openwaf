@@ -101,7 +101,7 @@ behaviour. Only 001 changes the root `compose.yaml` and its bindings.
 ## Testing
 
 Run the [repository checks](tests/README.md) before requesting review. Write the
-independently expected negative result before repairing a defect. Run fault,
+expected negative result before repairing a defect. Run fault,
 load, interruption and restore cases only on isolated replicas.
 
 ## Evidence

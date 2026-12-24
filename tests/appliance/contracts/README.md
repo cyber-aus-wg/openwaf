@@ -2,8 +2,10 @@
 
 Confirmed by the repository owner on 2026-12-24 (task T001). This record states
 what was confirmed, the versions in force and the assumptions that remain open.
-It is not an independent review: the reviewed-results requirement of T001 stays
-open until a reviewer separate from the implementer signs this record.
+Under constitution 5.0.0 (amendment `design/constitution-amendment-review-gate.md`,
+2026-12-24) no separate independent-review gate blocks a task; the owner's
+confirmation completes T001, and the whole product is subject to review after
+development.
 
 ## What was confirmed
 
@@ -33,8 +35,10 @@ open until a reviewer separate from the implementer signs this record.
   and `tools/contracts.py`; it does not own their evolution.
 - Contract changes go through the integration owner (`CONTRIBUTING.md`,
   "Contract changes"); 005 may request a new revision through the host interface.
-- Independently reviewed results: **open**. The confirmation above is the owner's;
-  the review signature is not yet recorded here.
+- Independently reviewed results: **closed by constitution 5.0.0** (2026-12-24). The
+  independent-review gate was removed by amendment
+  (`design/constitution-amendment-review-gate.md`); the owner's confirmation above
+  completes the task and the record is final for this milestone.
 
 ## Evidence this record rests on
 
