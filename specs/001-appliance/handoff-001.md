@@ -1,6 +1,6 @@
 # 001 · Appliance installation and isolation · Handoff
 
-**Last updated**: 2026-12-23 · **Branch**: experimental · **Revision**: uncommitted (on 6971572)
+**Last updated**: 2026-12-24 · **Branch**: experimental · **Revision**: uncommitted (on be68aa4)
 
 ## Stopping point
 
@@ -16,6 +16,37 @@ Since then (2026-12-23): the host service publishes `results/status.json` for th
 setup API (R4), and 001 installs the 005 jobs with
 `deploy/debian/install_host_jobs.py`; both observed on the test VM (66 of 66 and,
 for the jobs, 85 of 87 with the two failed checks rerun 4 of 4).
+
+## Session 10 (2026-12-24, installable Core path on a fresh VM; no task ticked)
+
+Implementer-run, not independently verified. Replica `a001`, snapshot `base`, synthetic inputs, gateway service only.
+Evidence in `evidence/001-appliance/s10/` (local, ignored).
+
+- **Regression found.** `tests/appliance/host/run-installer.sh` on the current tree: 1 passed, 10 failed
+  (`installer-baseline/`). Gateway activation refused `UPSTREAM_MISSING:no staged manifest`: the installer never staged
+  the Core Rule Set that 002 now requires.
+- **Fixed (RED first).** New step `upstream-rules` in `deploy/debian/install_appliance.py`, after `packages` and before
+  `gateway-activate`: runs `deploy/gateway/upstream/stage.py /srv/openwaf/upstream` unless a `MANIFEST.json` is there
+  (never merged or replaced; activation verifies it). A failed or partial staging stops the run. Preflight refuses an
+  `OPENWAF_UPSTREAM_RULES` naming another folder. RED `upstream-red.log` (5 failures), GREEN `upstream-green.log` (29 OK).
+- **Fixed (RED first).** `site-files` placed only `monitoring/adapter`; it now also places `monitoring/exporter`,
+  `prometheus` and `grafana`, which the 004 fragment mounts from the site folder. RED `mounts-red.log` (3 failures),
+  GREEN `mounts-green.log` (31 OK).
+- `tools/test.sh appliance`: passed (us1 24, us2 143, us3 12, support 15, composition 4, evidence 14),
+  `suite-appliance.log`. `python3 tools/verify_repository.py`: passed.
+- `run-installer.sh` after the first fix (`installer-after/`) and again after both (`installer-final/`): 14 passed, 0 failed.
+  The staging pulls the pinned gateway image if it is absent, so the host needs registry access at that step.
+
+Unchanged: T047 (no `setup-api` service in composition); `openwaf-rules-refresh` and `openwaf-policy-check` held out of
+the installer (owner decision; entrypoints absent). Stale container not touched.
+
+**Stopping point:** the installer completes on a fresh VM with the gateway only. The full composition (management
+sign-in, monitoring) has not been started from the installer.
+
+**Next action:** run `tools/build-images.sh`, load the images on the VM with digest references, supply synthetic
+monitoring TLS, management TLS, identity users and secrets, and run `run-installer.sh` without `--service gateway`
+(MVP chain steps 4 and 6). Expect further file, ownership or volume gaps there. 005: a clean-host restore must also
+stage `/srv/openwaf/upstream` before activation.
 
 ## Session 9 (2026-12-24, Tier 1 brief item 2: T047 policy gap closed, T047 stays open)
 
@@ -199,8 +230,9 @@ created here) so that `management` reads `ready`; (2) T047 closes when 006 adds 
 need Goss and an independent report, which no agent can supply.
 
 The installer's order, as implemented: copy the release to `/opt/openwaf` and the site
-files to `/srv/openwaf` (including `deploy/monitoring/adapter/`, the management template
-and identity defaults), install `python3-jsonschema`, `python3-yaml` and OpenSSL, activate
+files to `/srv/openwaf` (including the `deploy/monitoring/` adapter, exporter, prometheus and
+grafana folders, the management template and identity defaults), install `python3-jsonschema`,
+`python3-yaml` and OpenSSL, stage the Core Rule Set into `/srv/openwaf/upstream`, activate
 the gateway release, run
 `activate.py stage` (closes published routes), enable the `openwaf-*` units,
 start the composition, then `activate.py activate`. Where the wizard may

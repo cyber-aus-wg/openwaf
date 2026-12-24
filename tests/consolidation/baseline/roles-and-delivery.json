@@ -16,14 +16,14 @@
     "The bindings file replaces management ports with 443:8443 on OPENWAF_MANAGEMENT_ADDRESS (deploy/appliance/compose.bindings.yaml:6-7).",
     "Root compose.yaml includes the four fragments (compose.yaml:4-10).",
     "The gateway publishes 443 on OPENWAF_PUBLIC_IP (deploy/gateway/compose.yaml:23).",
-    "The exporter's mount source (monitoring/exporter) is not copied by the installer. deploy/debian/install_appliance.py:169-171 copies only monitoring/adapter; RELEASE at line 26 copies deploy/ into the release folder, not the site folder. Monitoring configuration folders are copied by hand, per docs/monitoring/how-to.md:27."
+    "Until 2026-12-24 the installer copied only monitoring/adapter to the site folder. deploy/debian/install_appliance.py:35 and :174-179 now copy the adapter, exporter, prometheus and grafana folders, so the exporter mount source has an installer step. The sources are still mounted at run time."
   ],
   "deliveryPaths": [
     {"path": "tools/build-images.sh:23", "what": "docker build --tag openwaf/<name>:local with the subdirectory as build context; default set at tools/build-images.sh:12"},
     {"path": "tools/build-images.sh:24-25", "what": "reads RepoDigests and prints OPENWAF_<NAME>_IMAGE assignments"},
     {"path": "deploy/docker/core-inert.env:25-30", "what": "variant inputs as inert placeholder digests on registry.example.test"},
-    {"path": "deploy/debian/install_appliance.py:26 and :121-125", "what": "copies compose.yaml, deploy, tools, policies and schemas into the release folder"},
-    {"path": "deploy/debian/install_appliance.py:169-171", "what": "copies deploy/monitoring/adapter to the site folder as a mounted source tree"},
+    {"path": "deploy/debian/install_appliance.py:26 and :162-172", "what": "copies compose.yaml, deploy, tools, policies and schemas into the release folder"},
+    {"path": "deploy/debian/install_appliance.py:35 and :174-179", "what": "copies the deploy/monitoring adapter, exporter, prometheus and grafana folders to the site folder; the adapter and exporter run from these mounted source trees"},
     {"path": "deploy/gateway/validation/activate.py", "what": "writes the rendered gateway release that the gateway mounts at /etc/openwaf (deploy/gateway/compose.yaml:18)"}
   ]
 }

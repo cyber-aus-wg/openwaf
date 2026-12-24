@@ -67,7 +67,7 @@ Status key: **Gap** means the current checkout conflicts with the article as app
 The full list with file, line and token is in `tests/consolidation/baseline/build-and-mount-findings.json`. Summary:
 
 - 22 build-time findings. Remote fetch or ADD: Authelia (`Dockerfile:8`), Grafana (`:8-9`, `:12`), Prometheus (`:7`). Package install inside an image: nginx (`:5`), rsyslog (`:3-4`). Compile inside Docker: Authelia (`:37`), Grafana (`:18`), Prometheus (`:16`). Deletion in a later layer that does not remove the lower layer: exporter (`:4`).
-- 15 mount findings. The adapter, identity adapter and exporter run Python from a runtime source mount (`deploy/monitoring/compose.yaml:45, 62, 84`). The installer copies only `deploy/monitoring/adapter` (`deploy/debian/install_appliance.py:169-171`). The exporter's mount source has no installer step.
+- 15 mount findings. The adapter, identity adapter and exporter run Python from a runtime source mount (`deploy/monitoring/compose.yaml:45, 62, 84`). At preflight the installer copied only `deploy/monitoring/adapter`. Updated 2026-12-24: it now copies the adapter, exporter, prometheus and grafana folders (`deploy/debian/install_appliance.py:35` and `:174-179`); the sources are still mounted at run time.
 
 ## Open decisions (not decided here)
 
