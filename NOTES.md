@@ -220,3 +220,11 @@ is now available for those tasks to use.
 
 - The owner decided to hold `openwaf-rules-refresh` and `openwaf-policy-check` out of `install_appliance.py` until real programs exist: `tools/maintenance/rule_updates/refresh.py` (008 T010) and `tools/maintenance/policy/policy.py` (005 T024). No placeholder entrypoints will be written.
 - The two unit files stay in `deploy/debian/systemd/` but are not installed or enabled.
+
+## 2026-12-24 · Windows test host and backup core
+
+- **Clock change on the Windows test host**: the W-002 run corrected a clock about 19 hours ahead (w32tm, Stratum 5). The change was kept; evidence is `evidence/002-protection/windows/clock-correction.txt`.
+- **Goat is not implemented**: `/git/goat` has no code or commits, so 002 T017 and T019 cannot close. Trex is absent from the workspace.
+- **Origin reachability**: the synthetic origin listens on 127.0.0.1 only, with no firewall rule for the port, so the workstation cannot reach it.
+- **Schema request for 005 T025**: `schemas/recovery-set.json` and `tools/contracts.py` need required `migrationVersion` and `releaseDigest` fields (sha256 pattern). Not edited by the agent; needs the coordinator.
+- **Untracked `tools/test-server/`**: a deployment record containing the Windows host address and firewall rules. Not committed; keep it out of tracked files.

@@ -103,7 +103,10 @@ def restore(repository, snapshot, target, *, revocations, eligible, verify, inci
         reasons.append("REPOSITORY_ERROR")
         return report
     if contracts.check("recovery-set", manifest, {}):
-        reasons.append("INVALID_SET")
+        # Name each absent member: an incomplete set is refused, and the operator needs to know which.
+        kinds = {m.get("kind") for m in manifest.get("members", []) if isinstance(m, dict)}
+        missing = [k for k in (*FILE_MEMBERS, DATABASE) if k not in kinds]
+        reasons += [f"MISSING_MEMBER:{k}" for k in missing] or ["INVALID_SET"]
         return report
     reasons += [f"CORRUPT_MEMBER:{m['kind']}" for m in manifest["members"]
                 if not (target / m["kind"]).is_file() or digest(target / m["kind"]) != m["sha256"]]

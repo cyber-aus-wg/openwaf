@@ -1,8 +1,11 @@
 # 002 · Web application protection · Handoff
 
-**Last updated**: 2026-12-23 (IPv6 listeners added to gateway render.py) · **Branch**: experimental · **Revision**: committed (on 32df4c6)
+**Last updated**: 2026-12-24 (Windows track session, W-002 package; earlier entry 2026-12-23 IPv6 listeners added to gateway render.py) · **Branch**: experimental · **Revision**: committed (on 32df4c6)
 
 ## Stopping point
+
+Latest (2026-12-24): Windows track session, see "Windows track session" below. The synthetic origin is torn down and the host is clean. T004, T017 and T019 remain open because Goat and Trex are not built.
+
 
 T002, T003, T005, T008, T014 and T018 are done against synthetic origins (11 of
 32 tasks). T022 has a producer side and stays open. US3 verdict work is not
@@ -68,6 +71,68 @@ stays with the independent verifier, who has not started.
 | T018 | `tests/protection/regression/` | `evidence/002-protection/regression.json`; results below |
 | Upstream mount (no task; 008 input, H-13 row 10) | `deploy/gateway/upstream/stage.py`, `deploy/gateway/compose.yaml` (read-only mount), `deploy/gateway/validation/activate.py` (`upstream_check`, `UPSTREAM_*` refusals, mount in the probe container), `deploy/gateway/sites/render.py` (`UPSTREAM`), `tests/protection/us2/test_upstream.py` (12 cases) | `evidence/002-protection/T-upstream-red*.txt` (red: module absent), `T-upstream-green-4.txt` (12 passed), `T-us1-after-upstream.log` (20 passed) |
 | Limits template (no task; H-10) | `policies/gateway/limits.template.json`, `tests/protection/us2/test_limits_template.py` (5 cases), `docs/protection/README.md` schema | `evidence/002-protection/T-upstream-red-limits.txt` (4 red, template absent), then green |
+
+## Windows track session (W-002, 2026-12-24, implementer-run, not independently verified)
+
+Scope: T004 (separate IIS and Goat records), T017 (Trex and Goat operations, scheduled isolated session, clock and state, sanitised export before teardown) and T019 (SC-002-03). T021 is the independent verifier's and is not ticked. No task is ticked by this session.
+
+### What was done
+
+- Host: the Windows test host (Windows Server 2025 Standard Evaluation, IIS 10 with ASP.NET 4.5 installed, OpenSSH). Real address, account and host name are not in tracked files. They are supplied at run time through `OWF_WIN_TARGET` and `OWF_WIN_SANITISE`.
+- Clock: the host was about 19 hours ahead of UTC and `w32tm /resync` refused the correction. It was set from an HTTP Date header and resynchronised with `time.windows.com`. Afterwards the offset was about +0.003 s. Before and after output: `evidence/002-protection/windows/clock-correction.txt`. The clock change is kept (not reverted).
+- Synthetic origin: `tests/protection/windows/kit/origin/synthetic-origin.ashx` under IIS on `127.0.0.1:18080` only (app pool and site `owf-synthetic-origin`). It has one record (`Alive` to `Eaten`, revision, invocation count). It is a stand-in, not Goat.
+- Session: `tests/protection/windows/kit/session.ps1`, run as a one-off scheduled task (SYSTEM), eight origin calls (state, reset, marked eat, state, reset, unmarked eat, state, reset). Records: `session-result.json`, `clock.json`, IIS W3C log, origin receipts.
+- Teardown: site, app pool, scheduled task and `C:\owf-test` removed and verified absent.
+- Docs: `docs/protection/windows-reference.md`; `tests/protection/README.md` gained a `windows/` row.
+
+### Commands and results (all implementer-run)
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `python3 -I -m unittest discover -s tests/protection/windows -p test_sanitise.py` before `sanitise.py` existed | RED: `ModuleNotFoundError: sanitise` | `evidence/002-protection/windows/red-sanitise-module-absent.txt` |
+| same, after `sanitise.py` | GREEN, 4 tests | `green-sanitise.txt` |
+| `run.py session` before setup (origin absent) | RED: `Unable to connect to the remote server`, session failed | `red-session-before-setup.txt` |
+| `run.py run setup` | Site, pool and ACL created; binding `127.0.0.1:18080` | `setup-run1.txt`, `setup-run2.txt` |
+| `run.py session s1` (first full run) | Exit 1. Six assertions passed; `iis-records-every-step` failed: the driver read the default site's log (W3SVC1) and the request IDs were only in headers. Kept as failing evidence in `s1/sanitised/` | `s1/sanitised/session-result.json`, `session-s1-driver.txt` |
+| fix: request ID in `rid=` query string; log folder from the new site's ID; custom-field registration removed (it had silently failed) | `teardown` then `setup` again | `teardown-after-s1.txt`, `setup-run2.txt` |
+| `run.py session s2` | Exit 0. All seven assertions passed: control read 200, each eat accepted once (one origin receipt), state Eaten after each eat, reset Alive, IIS records every step after 10 s | `s2/sanitised/` |
+| origin reachability from workstation to `18080` | Timed out, no connection; origin listener is loopback-bound; no firewall rule for 18080 | `host-state-before-teardown.txt` |
+| sanitisation leak scan of `s2/sanitised` for address, host name and account | No matches | command output (grep exit 1) |
+| `s1/sanitised/iis-w3c-log.txt` | Contained a lab client address; scrubbed to `<lab-client>` and the driver now maps the lab prefix too | `run.py` |
+| `python3 -I -m unittest discover -s tests/protection/windows -p 'test_*.py'` | 5 tests OK (sanitiser 4, guard 1) | `green-unit-windows-track-final.txt` |
+| `run.py run teardown`, then host probe | Site, app pool, task, folder absent; 18080 listener absent | `teardown-after-s2.txt`, `host-state-after-teardown.txt` |
+
+### Host state observed (not changed by this session unless stated)
+
+- Changed by this session and removed: site and app pool `owf-synthetic-origin`, scheduled task `owf-test-session`, folder `C:\owf-test`.
+- Changed by this session and kept: system clock correction and NTP resync (see above).
+- Present before the session and left alone: app pools `OpenWAF-Core` and `OpenWAF-Framework`, folder `C:\inetpub\openwaf` (empty, created before this session's first probe), Default Web Site.
+- Not mine: IIS logs for the Default Web Site show requests to `/__owaf_smoke/smoke.aspx` and a request from a lab workstation. Someone else used the host; not investigated here.
+
+### Why T004, T017 and T019 stay unticked
+
+- **Goat is not built.** `/git/goat` contains specs only (features 100 to 103 are Ready, unassigned, no code and no commits). There is no authenticated Goat API, no Goat record and no reset/eat operation of the real kind. The synthetic origin only stands in for the shape.
+- **Trex is not in the workspace.** No Trex case runner, request IDs or route records exist.
+- **No OpenWAF path was exercised.** The eight-step WAF-01 sequence in `plan.md` needs the gateway decision step (steps 5 and 6) and the deployment-mode step (8). None has run.
+- **No independent verifier** has read these records, so SC-002-03 and RIG-01 to RIG-04 remain open (T021 is not ours).
+- The T017 clock and state checks were done. The T017 comparison exception removal was not applicable: the origin has no comparison exception because it is loopback-only.
+
+### Stopping point
+
+The synthetic origin is torn down. The host is clean of the test site, pool, task and folder. The clock is corrected. Sanitised proof for `s2` is in `evidence/002-protection/windows/s2/sanitised/` and the failing `s1` run is kept in `s1/sanitised/`.
+
+### Next action
+
+1. Goat feature (100-aspnet or the chosen implementation) must provide an authenticated API with a Goat record, reset and an `eat` operation that changes Alive to Eaten, plus a handler invocation count. Owner: Goat track.
+2. Trex case runner with request IDs and route records. Owner: Trex track (no repository yet).
+3. Then re-run this track on Goat, through OpenWAF (both paths), with the WAF-01 sessions for steps 1 to 8. The `kit/` scripts can be reused for the scheduled session and sanitised export.
+4. Independent verifier (T021) then reads the records. Not this agent.
+
+### Recommendations for the coordinator (not edited here)
+
+- `status.md`: record the Windows host clock correction and the synthetic-origin session as implementer-run results against 002, not as Goat or SC-002-03 progress.
+- `NOTES.md`: the Goat repository has no implementation; the 002 Windows comparison cannot run until a Goat build exists. The host clock was 19 hours off; time sync is now verified at the time of the session.
+- `CHANGELOG.md`: add the Windows track session entry for 2026-12-24.
 
 ## Outstanding work
 

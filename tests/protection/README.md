@@ -9,6 +9,7 @@
 | `regression/` | Legitimate corpus, go-ftw and k6 baseline (`run.py`, run by hand) | Docker, OpenSSL, go-ftw, k6, PyYAML |
 | `rig/` | Shared harness: two synthetic origins added to the real gateway fragment | |
 | `packaged/` | The pinned image on its own | Docker, OpenSSL |
+| `windows/` | Synthetic IIS origin on the Windows test host, scheduled isolated session, sanitised export; `run.py` and host-free guard tests. Not Goat, not Trex | SSH to the Windows test host (`OWF_WIN_TARGET`) |
 
 ```sh
 python3 -m unittest discover -s tests/protection/us1
@@ -35,6 +36,8 @@ scanning with the others.
 
 Projects are named `openwaf-002-*`, ports are on loopback and containers are
 removed afterwards. A missing tool is an error, not a skip.
+
+The Windows track (`windows/`, see `docs/protection/windows-reference.md`) runs a synthetic origin under IIS on the test host. Its unit tests run with `python3 -I -m unittest discover -s tests/protection/windows -p 'test_*.py'`; the host session needs `OWF_WIN_TARGET` and `OWF_WIN_SANITISE`.
 
 These results are against a synthetic origin, written and run by the
 implementer. They are not results for Goat or IIS, not an independent verdict
