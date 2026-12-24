@@ -333,3 +333,54 @@ not touch it and it is left for its owner.
 Stopping point and next action are unchanged: 001 installs `deploy/management/compose.yaml`
 and supervises `grants.py watch`; call sites for `grants.py use` remain open in 001, 005,
 008 and 006; then T007 and T008 run on the installed profile.
+
+## Delegated run, 2026-12-24 (MVP sign-in slice, S-003, no task ticked)
+
+Scope: MVP private management sign-in only (identity, session, grant enforcement,
+lost-authenticator recovery). Portal (T011-T014, T049 portal part), WASM catalogue
+(T012) and guide assembly are outside MVP scope and stay unticked for that reason.
+Read: AGENTS.md, status.md, design/mvp-scope.md, tasks.md, checklist.md, this handoff.
+No file under `deploy/identity/` or `deploy/management/` was changed. No
+`src/CyberAus.OpenWAF.Web` file was touched. `tools/test-server/` was not read.
+
+Commands run (logs under `evidence/003-administration/2026-12-24/`, git-ignored):
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `python3 -m unittest discover -s tests/administration/us1` | Passed (25) | `us1-run1.log` |
+| `python3 -m unittest discover -s tests/administration/access-coverage` | Passed (6) | `access-coverage-run1.log` |
+| `python3 -m unittest discover -v -s tests/administration/access` (live Compose rig, 11 cases, 33.7 s) | Passed (11) | `access-live-run1.log` |
+| `dotnet build tests/administration/CyberAus.OpenWAF.BrowserTests` | 0 warnings, 0 errors | console |
+| `python3 tests/administration/access/rig.py run dotnet test tests/administration/CyberAus.OpenWAF.BrowserTests --no-build` (full browser suite, live stack) | Failed 2, Passed 22 of 24 | `browser-live-run1.log` |
+| Same rig, filter `AnApprovedAdministratorSeesEveryComponentOnce` or `LayoutFollowsTheWidth` (fresh stack) | Passed 10 of 10 | `browser-live-rerun-filtered.log` |
+
+Browser failures in the full run: `AnApprovedAdministratorSeesEveryComponentOnce`
+(no `.component` rendered) and `LayoutFollowsTheWidth(959, 2)` (sign-in stopped at
+`/auth/2fa/webauthn`; static assets failed with `ERR_NETWORK_CHANGED`). Both pass on a
+fresh stack. This is the same intermittent `ERR_NETWORK_CHANGED` flake already recorded
+as open. Cause not found; not treated as fixed. Full-suite pass is not claimed.
+
+Mount check: the root `compose.yaml` already includes `deploy/management/compose.yaml`,
+and the live rig brings that fragment up on a loopback management address. The
+sign-in slice is therefore mountable on the management listener. What is missing is
+001's supervision of `deploy/identity/grants.py watch` on the host (see below).
+
+Tick decisions (none changed):
+- T005 stays open: PORT-04 has no native destination; IDENTITY-01 coverage not shown.
+- T007 stays open: integration with the 001 installed profile and port exposure not shown.
+- T008 stays open: needs a running 002 origin (PORT-05) and a native Grafana destination.
+- T025, T027 stay open: Grafana OIDC is withheld (decision 2026-12-23 in this file);
+  console and jump-host evidence absent.
+- T031, T033 stay open: no site grant store connected; `grant-transitions.json` not saved;
+  restart-during-session case not shown on the live stack.
+- T026, T028-T030, T032 and T034-T048 are site, provider or endpoint owner work outside this package.
+
+Change needed outside this package (001 installer, not edited here): the host-side
+installer must install and supervise `deploy/identity/grants.py watch --grants G
+--revocations R --users U --interval 300` (python3-yaml and python3-jsonschema required),
+and report management as not ready until it runs. Without it, access is group
+membership only.
+
+Stopping point: unchanged. Next action: 001 installs the watcher; then rerun the full
+browser suite until the `ERR_NETWORK_CHANGED` flake is explained; then T007 and T008 on the
+installed profile; T031 and T033 once a site grant store and `grant-transitions.json` exist.
