@@ -244,3 +244,8 @@ is now available for those tasks to use.
 - On replica a001, `openwaf-support.service` exits 1 because `/srv/openwaf/inventory/live.json` does not exist — no collector produces it yet (T016/T021 open). This is the unit's intended visible-failure design, not an installer defect.
 - VM sync lesson: `tools/replica.sh copy` scp's as the guest user; root-owned paths under `/opt/openwaf` and `/srv/openwaf` need staging to `/tmp` then `sudo cp`. The access adapter unit reads `/srv/openwaf/monitoring/adapter/access_grants.py` (the site copy), not the repo path — both must be synced.
 - 2026-12-24 · 002: the staged Core Rule Set belongs at `/srv/openwaf/upstream` (the `OPENWAF_UPSTREAM_RULES` default, mounted read-only into the gateway), never in the repository. Its host folder was created by hand on this development machine with sudo, owned by the developer account; the installer's `upstream-rules` step creates it in a real install.
+
+## 2026-12-24 · 001 T001 owner confirmation
+
+- The owner confirmed the Wave 0 contract (T001). The record is in `tests/appliance/contracts/README.md`; it states what was confirmed, the versions in force and the assumptions that remain open. The task text also requires "independently reviewed results" — that part stays open until a reviewer separate from the implementer signs the record; the tick carries that caveat.
+- This resolves the 2026-12-23 NOTES item "T001 approval": the owner has now confirmed, so the earlier agent-written registration record is no longer the only basis.

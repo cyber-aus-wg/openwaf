@@ -6,7 +6,7 @@ Use the [specification](spec.md) and [plan](plan.md). Paths are proposed targets
 
 ## 1. Interfaces and test data
 
-- [ ] T001 Confirm the Wave 0 contract with the supplying teams. Record versions, assumptions and independently reviewed results in `tests/appliance/contracts/`. Assign one maintainer to root composition. 005 may request a new revision through the host interface. Only 001 may change the root bindings.
+- [X] T001 Confirm the Wave 0 contract with the supplying teams. Record versions, assumptions and independently reviewed results in `tests/appliance/contracts/`. Assign one maintainer to root composition. 005 may request a new revision through the host interface. Only 001 may change the root bindings. (Owner confirmed 2026-12-24; record in `tests/appliance/contracts/README.md`. Independent review of that record still open.)
 - [X] T002 [P] Create the positive fixtures in `tests/appliance/fixtures/valid/` using a deployment, an independent path policy, two inventory revisions and a customer report.
 - [X] T003 [P] Create separate negative fixtures in `tests/appliance/fixtures/invalid/` covering a missing observation, an unexpected binding, a stale host record and an unapproved binary.
 - [ ] T004 Connect the fixture suites to the shared local and CI commands. Show that incorrect inputs fail for the expected reason. Observe host sockets and effective forwarding from separate client, management and origin peers. Compare a fresh inventory and a customer evidence import after restart.

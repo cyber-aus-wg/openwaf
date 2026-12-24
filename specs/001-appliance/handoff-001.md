@@ -58,6 +58,13 @@ open). The unit's exit-1-on-blocked design is intentional per its own comment.
 **Stopping point:** both defects repaired, verified on the live replica and committed
 (d71bbd4). The full composition run from the installer has not been started.
 
+Since then (2026-12-24, later): the owner confirmed the Wave 0 contract (T001).
+Record written in `tests/appliance/contracts/README.md` — versions in force,
+assumptions, and the root-composition maintainer assignment (001 owns the root
+`compose.yaml` and bindings per CONTRIBUTING). T001 ticked with that caveat: the
+task's "independently reviewed results" requirement stays open until a reviewer
+separate from the implementer signs the record.
+
 **Next action:** unchanged from Session 10 — run `tools/build-images.sh`, load the
 images on the VM with digest references, supply synthetic monitoring TLS, management
 TLS, identity users and secrets, and run `run-installer.sh` without
@@ -308,7 +315,7 @@ Also added, without completing a task: `tools/inventory/support.py` and
 
 | Task | State | Waiting for |
 | --- | --- | --- |
-| T001 | Blocked | Independent reviewer |
+| T001 | Confirmed by the owner 2026-12-24; record in `tests/appliance/contracts/README.md` | Independent review of that record (the task's reviewed-results requirement) |
 | T004 | Partial | Separate client, management and origin machines |
 | T047 | Partial: shared lock, units, volume, policy check | A `setup-api` service (006) to mount the volume and report its absence |
 | T008 | Blocked | Installer and an independent installation report |

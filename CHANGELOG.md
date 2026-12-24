@@ -156,3 +156,6 @@ Evidence: `evidence/009-consolidation/gateway/t016-build-and-test.txt`
 - Defect: `deploy/gateway/upstream/stage.py --help` treated `--help` as the output folder and staged the Core Rule Set into `./--help` (66 files, committed in d71bbd4). RED-first: `tests/protection/us2/test_upstream.py::StageCommandLine` failed for `--help` and `-h` (rc 0, files staged, no usage).
 - Fix: `-h`/`--help` print usage and exit 0; any other flag-like argument exits 2 without staging. GREEN: `tests/protection/us2`, `test_upstream.py` 13 passed, 7 subtests passed.
 - Restaged the same pinned image into `/srv/openwaf/upstream` (CRS 4.25.3, 65 files, manifest verified). Byte-identical to the misplaced copy (`diff -r` clean). Removed `--help/` from the repository.
+
+## 2026-12-24 · 001 T001 confirmed by the owner
+- Wave 0 contract confirmation recorded in `tests/appliance/contracts/README.md`: versions in force (schemas 1.0.0, gateway image digest pin), assumptions, root-composition maintainer assignment (001 owns the root `compose.yaml` and bindings). T001 ticked with the caveat that the task's independently reviewed results requirement stays open until a reviewer separate from the implementer signs the record.
