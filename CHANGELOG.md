@@ -180,3 +180,4 @@ Evidence: `evidence/009-consolidation/gateway/t016-build-and-test.txt`
 
 - 2026-12-24 · 006/001: setup API in the root composition; audit correlation; the activation host restores the
   previous revision after a refused admission and keeps the inventory snapshot.
+- 2026-12-26 · repo: removed the broken CI workflow `.github/workflows/repository-checks.yml` at the user's request. No CI runs now, so the constitution's CI condition for promotion to `main` cannot currently be met.
