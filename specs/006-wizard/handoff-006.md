@@ -780,3 +780,42 @@ No installation or runtime change. The new code is in `src/CyberAus.OpenWAF.Web/
 session's work, remove those folders, the `tests/006-wizard/host`, `tests/006-wizard/browser` and
 `tests/006-wizard/serve.py`, `run-browser.sh`, and the `Setup` test files added here. Evidence under
 `tests/006-wizard/evidence/` is local and can be kept or deleted.
+
+## Session 14 (2026-12-24, /speckit-implement-all, Wave 1 Run 6 — T048 ticked)
+
+T048's Session 11 blocker ("one authorised draft") cleared by Session 13:
+`MapSetupApi` mounted in `src/CyberAus.OpenWAF.Api/SetupHost.cs` with the
+003 session principal and anti-forgery issuance; T044 ticked.
+
+Evidence (this session, working tree):
+- `bash tests/006-wizard/live/run.sh` — 3 of 3, incl.
+  `ASignedInAdministratorSavesOneDraftAndResumesItAfterAReload` (one
+  authorised draft end to end through real services).
+- `bash tests/006-wizard/run-browser.sh --filter SetupSequenceTests` — 15 of 15.
+- `bash tests/006-wizard/run-browser.sh` — 94 of 94 (earlier checks repeated).
+
+T048 ticked. T045 stays unticked (agent verification this session): the live
+suite covers acceptance and refusal, but rollback is only exercised by the
+card-host mock (`VerificationStepTests`), not through real services.
+007 T001 stays unticked: feature pointer and clean-baseline clauses are
+session artifacts; status row already accurate at 6 of 39.
+
+## 2026-12-25 (Pass 2, Wave 1 Run 6 — T045 rollback leg assessed, not ticked)
+
+A live rollback test was attempted (sign in, save draft, activate via the
+real API, simulate only the host's result-file write with
+POST_SWITCH_FAILED/RESTORED). Two walls, both real:
+1. With a served active revision, the API correctly refuses activation
+   against an unconfirmed active revision (ACTIVE_UNCONFIRMED) unless the
+   status carries a valid activeSite document.
+2. With a valid activeSite, the website step validates against the status
+   origins, and the live wizard cannot complete a draft anyway: the
+   connection-check route does not exist (T049-T053), so the UI stops at
+   "Test connection" and no complete draft can be activated through real
+   services. Building one via API PUT needs enum/policy values only that
+   route produces.
+The RESTORED reporting itself is covered: SetupActivationTests (refused,
+restored, POST_SWITCH_FAILED), SetupActivationHostTests
+(ARestoreTheHostMadeItselfIsReportedAsRestored), and the real host's
+appliance_activator revert. T045 stays unticked until the connection-check
+route exists; the attempt was reverted (no test left in the tree).

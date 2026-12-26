@@ -15,22 +15,15 @@ sign-in, basic event collection, and backup with restore.
 
 ## In scope
 
-| Feature | MVP slice |
-| --- | --- |
-| 001 Appliance | Installation, root composition, network isolation, activation request service (T047) and host timer registration. The installable Core path. |
-| 002 Protection | Gateway with validated policy: site contract, TLS, CRS + local rules, candidate validation, the first-proof demonstration on a synthetic origin. |
-| 003 Administration | Private management sign-in only (Authelia, identity, grants). The portal, WASM catalogue and guide assembly are deferred. |
-| 004 Monitoring | Basic event collection: rsyslog producers, protected local delivery, event schema. Dashboards, alerts and incident tooling are deferred. |
-| 005 Maintenance | Backup job and clean-host restore (BAK-10/BAK-11 core). Release selection, promotion and the full update pipeline are deferred. |
+Use the [new schedule](../specs/README.md) through 109. 100 establishes the foundation and packaged check. 101–105 supply the shared services, gateway, identity, bounded local events and restore primitives. 106–108 integrate host operations, the private sequence and compiled installer. 109 proves the installed result on fresh Debian 13, including recovery on a second clean host. The single-gateway Core Docker variant has a separate service inventory.
 
-## Out of scope for MVP (deferred, not cancelled)
+## Deferred work
 
-- 006 beyond the setup API service needed by 001 T047 and the sequence page; US3/US4 completion cards, SEC gates.
-- 007 entirely beyond the already-proven Core slice; Standard, Monitored and Full variants.
-- 008 rule updates in full; the refresh timer units are registered but the update pipeline is deferred.
-- 009 consolidation beyond what the Core assembly needs.
-- All SEC-01 through SEC-06 release-gate families (they require a frozen candidate).
-- All independent-verification SC-xxx runs as MVP gates. Verification runs as a standing parallel track on whatever implementers produce, with results recorded but not blocking MVP.
+Keep full catalogue and guide acceptance, dashboards and response tooling, extended site evidence, automatic release and rule workflows, non-Core variants, broad platform qualification and final candidate gates outside the MVP. Timer wiring and read-only checks are in scope. Automatic changes require real recovery proof. The licence and SBOM decision remains due at pilot. Synthetic limits remain labelled and confined to disposable demonstrations.
+
+## Evidence
+
+Private sign-in, protected local events, installed request flow, actual activation and a clean restore are required. Keep gateway decisions, dispatch and origin observations distinct. Use the current constitution for review. Keep site and release readiness separate from this milestone. See [109 proof](../specs/109-mvp-proof/spec.md).
 
 ## Owner decisions supporting this scope (2026-12-23)
 
@@ -39,27 +32,9 @@ sign-in, basic event collection, and backup with restore.
    deferred to pilot; the deferral is noted in `status.md` blockers.
 2. **Synthetic policy limits for MVP.** Clearly-marked synthetic limit values
    are used for the MVP demonstration only, recorded as not
-   production-approved. Real values arrive with site commissioning. 006 may
+   production-approved. Real values arrive with site commissioning. 107 may
    offer a policy built from them; activation still requires the upstream rule
-   stage per 002's handoff.
+   stage under 102.
 3. **Independent verification runs as a separate agent per session**, synthetic
    records first, live rig later. Implementer-run evidence is marked as not
    independently verified until the verifier track covers it.
-
-## Effect on task tracking
-
-- Tasks inside the MVP slice are worked in the integration-chain order below.
-- Tasks outside it stay unticked; handoffs record "outside MVP scope" rather
-  than a technical blocker, so progress percentages are read against this file.
-- The MVP is complete when the first proof runs on a fresh install from the
-  installer (not a hand-built VM), with sign-in, event collection and backup
-  restore demonstrated, and evidence recorded per AGENTS.md.
-
-## Integration-chain order
-
-1. 006 T048 GREEN (sequence page) → 001 T047 (setup API service and volume).
-2. 001 timer registration (`openwaf-rules-refresh`, `openwaf-policy-check`) in `install_appliance.py`.
-3. 006 T044 GREEN (private API handlers) → Core bundle installable from the installer.
-4. 003 sign-in slice mounted on the management listener; 004 producers installed by 001.
-5. 005 backup job and restore exercised on the disposable host.
-6. First proof re-run on the fresh install; evidence recorded; MVP declared.

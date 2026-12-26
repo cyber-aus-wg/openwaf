@@ -2,6 +2,10 @@
 
 21 December 2026 · Shared requirements for [AGENTS.md](../AGENTS.md) and all features. This is an acceptance plan. No build, deployment or assessment is represented as passing.
 
+## Application to the compiled features
+
+The cases, thresholds, interface obligations and site responsibilities below remain binding. Historical feature numbers, role assignments and implementation ordering are superseded by the [active schedule](README.md), [control owners](control-owners.csv), [requirement map](requirement-map.csv) and [case schedule](case-map.csv). Use 109 for the installed MVP, 116 for the integrated observations and 117 for the final decision. The two [deferred alternatives](deferred.md) are outside the current release.
+
 ## Scope and responsibilities
 
 The public design of 21 December, implementation plan 0.2 and test plan 0.3 establish five owners and 47 original case families. These specifications resolve component choices to NGINX, ModSecurity, CRS, private NGINX, Authelia, Blazor WebAssembly, MudBlazor, Hugo, rsyslog, Prometheus, Grafana OSS and restic. Use the detailed settings in the feature plans. Keep all integration fixtures synthetic.

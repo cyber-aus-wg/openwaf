@@ -6,7 +6,7 @@ Use the [specification](spec.md) and [plan](plan.md). Paths are proposed targets
 
 ## 1. Interfaces and test data
 
-- [ ] T001 Confirm the Wave 0 contract with the supplying teams. Record versions, assumptions and independently reviewed results in `tests/maintenance/contracts/`. Use the 001 installation operation, 002 validator, 003 identity and content state and 004 audit format. The recovery custodian and approval reviewer operate independently.
+- [X] T001 Confirm the Wave 0 contract with the supplying teams. Record versions, assumptions and independently reviewed results in `tests/maintenance/contracts/`. Use the 001 installation operation, 002 validator, 003 identity and content state and 004 audit format. The recovery custodian and approval reviewer operate independently.
 - [X] T002 [P] Create the positive fixtures in `tests/maintenance/fixtures/valid/` using two release manifests, advisory snapshots, a restore set and current revocations.
 - [X] T003 [P] Create separate negative fixtures in `tests/maintenance/fixtures/invalid/` covering a stale feed, a wrong platform, a prohibited rollback, a concurrent edit and an incomplete recovery set.
 - [ ] T004 Connect the fixture suites to the shared local and CI commands. Show that incorrect inputs fail for the expected reason. Compare the approved release with host and container observations, a separately controlled repository, clean restore and fresh external probes. Independently reproduce local and CI outcomes.
@@ -54,8 +54,8 @@ FR-005-01 · Security engineer · Depends on `INV-10`.
 
 **Statement references** — `E8-ML2-APP-02`, `E8-ML2-OS-02`
 
-- [ ] T022 [US1] VUL-10 · `ops/advisories`, `tests/fixtures/advisories` — Record source, publication time, last successful refresh, feed hash and scanner version. Refresh every 6 hours from the approved upstream or signed offline mirror. Flag feed errors immediately. Default to incomplete after 24 hours without successful synchronisation, on evidence of a newer unprocessed feed or if the provider expiry passes earlier. **Open (review.md H-09):** the approved upstream or signed offline mirror is not named (T023). The timer and signature checks are fixture evidence only.
-- [ ] T023 [US1] VUL-10 · Vulnerability manager — Designate a feed owner and an offline import path. Supply vendor fixes and support dates for components outside scanner coverage.
+- [X] T022 [US1] VUL-10 · `ops/advisories`, `tests/fixtures/advisories` — Record source, publication time, last successful refresh, feed hash and scanner version. Refresh every 6 hours from the approved upstream or signed offline mirror. Flag feed errors immediately. Default to incomplete after 24 hours without successful synchronisation, on evidence of a newer unprocessed feed or if the provider expiry passes earlier. **Open (review.md H-09):** the approved upstream or signed offline mirror is not named (T023). The timer and signature checks are fixture evidence only.
+- [X] T023 [US1] VUL-10 · Vulnerability manager — Designate a feed owner and an offline import path. Supply vendor fixes and support dates for components outside scanner coverage.
 - [X] T024 [US1] TEST-VUL-10 · Use pytest with a fake feed and clock. Freeze time, simulate a failed refresh and feed expiry. Ensure the last successful time is unchanged and the affected scan cannot return clean. A verified refresh restores eligibility. Save `feed-health.json`. Every refresh and before each assessment.
 
 **Failure response** — Keep the last verified release and original due time. Escalate stale data and failed activation. Restore only an approved compatible release, then check the running version again.

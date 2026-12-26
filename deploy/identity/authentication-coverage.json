@@ -1,0 +1,97 @@
+{
+  "generatedFrom": "deploy/identity/access-paths.yaml + deploy/management/nginx.conf.template",
+  "findings": [],
+  "entries": [
+    {
+      "id": "portal",
+      "kind": "ui",
+      "userClass": "administrator",
+      "dataSensitivity": "sensitive",
+      "provider": "local",
+      "mfa": "password+webauthn-user-verification",
+      "assurance": "two_factor",
+      "enforcement": "management proxy auth_request and identity access rules",
+      "routes": [
+        "/",
+        "/docs/",
+        "/recovery/",
+        "/data/",
+        "/_framework/",
+        "/_content/",
+        "= /routes.json"
+      ],
+      "covered": true
+    },
+    {
+      "id": "setup-api",
+      "kind": "api",
+      "userClass": "administrator",
+      "dataSensitivity": "sensitive",
+      "provider": "local",
+      "mfa": "password+webauthn-user-verification",
+      "assurance": "two_factor",
+      "enforcement": "management proxy auth_request, then the setup API's own check with the identity service",
+      "routes": [
+        "/api/setup/",
+        "@api_refused",
+        "@api_unavailable"
+      ],
+      "covered": true
+    },
+    {
+      "id": "sign-in",
+      "kind": "api",
+      "userClass": "anyone on the private path",
+      "dataSensitivity": "credentials",
+      "provider": "local",
+      "mfa": "not applicable",
+      "assurance": "none",
+      "enforcement": "identity service; grants nothing before both factors",
+      "routes": [
+        "/auth/"
+      ],
+      "covered": true
+    },
+    {
+      "id": "authorisation-check",
+      "kind": "api",
+      "userClass": "the proxy itself",
+      "dataSensitivity": "session",
+      "provider": "local",
+      "mfa": "not applicable",
+      "assurance": "internal",
+      "enforcement": "nginx internal location, unreachable by a client",
+      "routes": [
+        "= /internal/authz"
+      ],
+      "covered": true
+    }
+  ],
+  "open": [
+    {
+      "id": "host-console",
+      "owner": "site identity owner",
+      "covered": false
+    },
+    {
+      "id": "host-remote-support",
+      "owner": "site identity owner",
+      "covered": false
+    },
+    {
+      "id": "local-recovery",
+      "owner": "site identity owner",
+      "covered": false
+    },
+    {
+      "id": "native-consoles",
+      "owner": "feature 004 and the site identity owner",
+      "covered": false
+    },
+    {
+      "id": "customer-and-third-party-services",
+      "owner": "site identity owner",
+      "covered": false
+    }
+  ]
+}

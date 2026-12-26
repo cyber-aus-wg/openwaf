@@ -9,8 +9,10 @@ removes records: they are kept and marked stale (FR-001-01).
 """
 import argparse
 import json
+import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 STAMP = "%Y-%m-%dT%H:%M:%SZ"
 SOURCES = {"package": "dpkg", "kernel": "kernel", "image": "images"}
@@ -100,9 +102,31 @@ def project(reconciliation):
 
 def register_from_sbom(sbom, owner, exposure, support_ends):
     """Expected package entries from a Syft JSON document for one release."""
-    return [{"component": a["name"], "kind": "package", "version": a["version"], "owner": owner,
-             "exposure": exposure, "supportEnds": support_ends, "managed": False, "optional": False}
-            for a in sbom["artifacts"] if a["type"] == "deb"]
+    entries = []
+    for artifact in sbom["artifacts"]:
+        if artifact["type"] != "deb":
+            continue
+        if not artifact.get("version"):
+            raise ValueError(f"deb artifact {artifact.get('name')!r} has no version")
+        entries.append({"component": artifact["name"], "kind": "package", "version": artifact["version"],
+                        "owner": owner, "exposure": exposure, "supportEnds": support_ends,
+                        "managed": False, "optional": False})
+    return entries
+
+
+def register_from_sbom_file(path, deployment, site, asset, release, owner, exposure, support_ends):
+    """A full expected register for one release, from a Syft SBOM file."""
+    return {"deployment": deployment, "site": site, "assetId": asset, "release": release,
+            "components": register_from_sbom(json.load(open(path, encoding="utf-8")),
+                                             owner, exposure, support_ends)}
+
+
+def syft_scan(target):
+    """Scan a Syft target (e.g. image:openwaf/rsyslog:local) and return its JSON."""
+    import subprocess
+    done = subprocess.run(["syft", "packages", target, "-o", "json"], capture_output=True, text=True,
+                          timeout=600, check=True)
+    return json.loads(done.stdout)
 
 
 def evaluate_host_report(report, expected):
@@ -137,7 +161,48 @@ def evaluate_host_report(report, expected):
     return {"host": "rejected" if reasons else "accepted", "reasons": sorted(reasons)}
 
 
+def _register_from_sbom_main(argv):
+    parser = argparse.ArgumentParser(description="Build an expected register from a Syft SBOM file.")
+    parser.add_argument("sbom")
+    for name in ("deployment", "site", "asset", "release", "owner", "exposure", "support-ends", "output"):
+        parser.add_argument(f"--{name}", required=name != "output")
+    args = parser.parse_args(argv)
+    try:
+        register = register_from_sbom_file(args.sbom, args.deployment, args.site, args.asset,
+                                           args.release, args.owner, args.exposure, args.support_ends)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        print(f"ERROR {type(error).__name__}: {error}", file=sys.stderr)
+        return 2
+    if args.output:
+        Path(args.output).write_text(json.dumps(register, indent=2) + "\n")
+    else:
+        print(json.dumps(register, indent=2))
+    return 0
+
+
+def _syft_main(argv):
+    parser = argparse.ArgumentParser(description="Scan a Syft target and print its SBOM as JSON.")
+    parser.add_argument("target")
+    parser.add_argument("--output")
+    args = parser.parse_args(argv)
+    try:
+        sbom = syft_scan(args.target)
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        print(f"ERROR {type(error).__name__}: {error}", file=sys.stderr)
+        return 2
+    if args.output:
+        Path(args.output).write_text(json.dumps(sbom, indent=2) + "\n")
+    else:
+        print(json.dumps(sbom, indent=2))
+    return 0
+
+
 def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["register-from-sbom"]:
+        return _register_from_sbom_main(argv[1:])
+    if argv[:1] == ["syft"]:
+        return _syft_main(argv[1:])
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("register")
     parser.add_argument("observation")

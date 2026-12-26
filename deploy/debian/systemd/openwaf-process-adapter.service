@@ -1,0 +1,16 @@
+# Turns host audit records into process and execution-policy events
+# (FR-004-02, LOG-11). Reads /var/log/audit/audit.log and the audit rules;
+# argument values are never written into events. No network.
+[Unit]
+Description=OpenWAF: convert audit records into process and execution events
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /srv/openwaf/monitoring/adapter/process_events.py /var/log/audit/audit.log /srv/openwaf/producer-logs /etc/audit/rules.d/99-openwaf.rules
+PrivateNetwork=yes
+ProtectSystem=strict
+ReadOnlyPaths=/etc/audit /var/log/audit /srv/openwaf/monitoring/adapter
+ReadWritePaths=/srv/openwaf/producer-logs
+PrivateTmp=yes
+NoNewPrivileges=yes

@@ -9,10 +9,14 @@ last time. Each change is appended once to OUTPUT_DIR/access.log. Nothing in the
 files is written, and password hashes, tokens and grant contents beyond these fields never
 leave this file.
 
-The records name no operator for a revocation, a membership or an account change, so the
-actor is "unrecorded". Their time is the observation time unless the record carries one.
-On the first pass every existing record is reported with reason "first-observed", because
-its change time is unknown. activeRevision is "unrecorded": the files carry no revision.
+Revocations and administrator changes name their approver in 003's
+grant-changes journal beside the revocation list, and the actor is taken
+from the latest matching entry when that file is present and readable.
+Account changes name no operator, so their actor is "unrecorded". Their
+time is the observation time unless the record carries one. On the first
+pass every existing record is reported with reason "first-observed",
+because its change time is unknown. activeRevision is "unrecorded": the
+files carry no revision.
 A grant that cannot be read is reported and changes nothing; no administrator is withdrawn.
 """
 import hashlib
@@ -86,10 +90,36 @@ def read_grants(grants_path, revocations_path, users_path):
     return {"grants": records, "accounts": accounts, "admins": admins}
 
 
-def changes(previous, current, now, first):
+def read_journal(revocations_path):
+    """Latest approver per grant and per user from 003's grant-changes journal.
+
+    Absent or unreadable journal: no approvers, and the unit still succeeds.
+    """
+    by_grant, by_user = {}, {}
+    try:
+        lines = Path(revocations_path).with_name("grant-changes.jsonl").read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return by_grant, by_user
+    for line in lines:
+        try:
+            entry = json.loads(line)
+            approver = entry["approver"]
+            if approver == "unrecorded":
+                continue
+            if entry["action"] == "revoked" and entry.get("grant"):
+                by_grant[entry["grant"]] = approver
+            elif entry["action"] in ("admin-granted", "admin-withdrawn") and entry.get("user"):
+                by_user[entry["user"]] = approver
+        except (ValueError, KeyError, TypeError):
+            continue
+    return by_grant, by_user
+
+
+def changes(previous, current, now, first, journal=None):
     """Events for everything that differs from the saved state."""
     found, before = [], previous.get("grants", {})
     reason_new = "first-observed" if first else None
+    by_grant, by_user = journal or ({}, {})
     for ident, record in sorted(current["grants"].items()):
         old = before.get(ident)
         if old is None:
@@ -99,7 +129,8 @@ def changes(previous, current, now, first):
             found.append(event(["grant-used", ident, record["lastUsedAt"]], record["lastUsedAt"],
                                record["holder"], "management", "grant-used", "succeeded", "used"))
         if record["revoked"] and not (old or {}).get("revoked"):
-            found.append(event(["grant-revoked", ident], record["revokedAt"] or now, "unrecorded",
+            found.append(event(["grant-revoked", ident], record["revokedAt"] or now,
+                               by_grant.get(ident, "unrecorded"),
                                record["holder"], "grant-revoked", "succeeded", "revoked"))
     for kind, label, added, removed in (
             ("membership", "membership", set(current["admins"]) - set(previous.get("admins", [])),
@@ -107,10 +138,14 @@ def changes(previous, current, now, first):
             ("account", "account", set(current["accounts"]) - set(previous.get("accounts", [])),
              set(previous.get("accounts", [])) - set(current["accounts"]))):
         for name in sorted(added):
-            found.append(event([f"{kind}-added", name, now], now, "unrecorded", name, f"{label}-added",
+            found.append(event([f"{kind}-added", name, now], now,
+                               by_user.get(name, "unrecorded") if kind == "membership" else "unrecorded",
+                               name, f"{label}-added",
                                "succeeded", reason_new or ("granted" if kind == "membership" else "created")))
         for name in sorted(removed):
-            found.append(event([f"{kind}-removed", name, now], now, "unrecorded", name, f"{label}-removed",
+            found.append(event([f"{kind}-removed", name, now], now,
+                               by_user.get(name, "unrecorded") if kind == "membership" else "unrecorded",
+                               name, f"{label}-removed",
                                "succeeded", "removed"))
     return found
 
@@ -133,7 +168,7 @@ def step(grants_path, revocations_path, users_path, output_dir):
         print(f"openwaf-access-adapter: cannot read records: {error}", file=sys.stderr, flush=True)
         return False
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    found = changes(previous, current, now, first)
+    found = changes(previous, current, now, first, read_journal(revocations_path))
     if found:
         with open(output / LOG, "a", encoding="utf-8") as handle:
             handle.write("".join(json.dumps(e, separators=(",", ":")) + "\n" for e in found))

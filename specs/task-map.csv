@@ -1,0 +1,459 @@
+oldTask,oldLine,priorTick,disposition,feature,story,destination,primaryTask
+001-T001,9,1,revalidate prior work,100,US2,specs/100-foundation/tasks.md,T009
+001-T002,10,1,revalidate prior work,100,US2,specs/100-foundation/tasks.md,T009
+001-T003,11,1,revalidate prior work,100,US2,specs/100-foundation/tasks.md,T006
+001-T004,12,0,carry forward,100,US4,specs/100-foundation/tasks.md,T017
+001-T005,20,1,revalidate prior work,106,US1,specs/106-host/tasks.md,T003
+001-T006,21,1,revalidate prior work,106,US1,specs/106-host/tasks.md,T005
+001-T007,22,1,revalidate prior work,108,US2,specs/108-installer/tasks.md,T008
+001-T008,23,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+001-T009,27,1,revalidate prior work,106,US1,specs/106-host/tasks.md,T003
+001-T010,28,1,revalidate prior work,106,US1,specs/106-host/tasks.md,T005
+001-T011,29,1,revalidate prior work,106,US1,specs/106-host/tasks.md,T005
+001-T012,30,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+001-T013,34,1,revalidate prior work,110,US2,specs/110-inventory/tasks.md,T012
+001-T014,35,0,carry forward,110,US2,specs/110-inventory/tasks.md,T026
+001-T015,36,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+001-T016,58,0,carry forward,110,US1,specs/110-inventory/tasks.md,T006
+001-T017,59,0,carry forward,110,US1,specs/110-inventory/tasks.md,T007
+001-T018,60,0,carry forward,110,US1,specs/110-inventory/tasks.md,T005
+001-T019,70,0,carry forward,110,US1,specs/110-inventory/tasks.md,T009
+001-T020,71,0,carry forward,110,US1,specs/110-inventory/tasks.md,T010
+001-T021,72,0,carry forward,110,US1,specs/110-inventory/tasks.md,T008
+001-T022,82,0,carry forward,110,US2,specs/110-inventory/tasks.md,T015
+001-T023,83,0,carry forward,110,US2,specs/110-inventory/tasks.md,T016
+001-T024,84,0,carry forward,110,US2,specs/110-inventory/tasks.md,T014
+001-T025,94,0,carry forward,110,US2,specs/110-inventory/tasks.md,T018
+001-T026,95,0,carry forward,110,US2,specs/110-inventory/tasks.md,T019
+001-T027,96,0,carry forward,110,US2,specs/110-inventory/tasks.md,T017
+001-T028,106,0,carry forward,110,US2,specs/110-inventory/tasks.md,T021
+001-T029,107,0,carry forward,110,US2,specs/110-inventory/tasks.md,T022
+001-T030,108,0,carry forward,110,US2,specs/110-inventory/tasks.md,T020
+001-T031,118,0,carry forward,110,US2,specs/110-inventory/tasks.md,T024
+001-T032,119,0,carry forward,110,US2,specs/110-inventory/tasks.md,T025
+001-T033,120,0,carry forward,110,US2,specs/110-inventory/tasks.md,T023
+001-T034,138,0,carry forward,114,US1,specs/114-portal/tasks.md,T005
+001-T035,139,0,carry forward,116,US2,specs/116-integration/tasks.md,T007
+001-T036,140,0,carry forward,116,US3,specs/116-integration/tasks.md,T011
+001-T037,146,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+001-T038,147,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+001-T039,148,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+001-T040,149,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+001-T041,150,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+001-T042,151,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+001-T043,152,0,carry forward,117,US3,specs/117-release/tasks.md,T011
+001-T044,42,1,revalidate prior work,100,US2,specs/100-foundation/tasks.md,T009
+001-T045,43,1,revalidate prior work,106,US2,specs/106-host/tasks.md,T007
+001-T046,44,1,revalidate prior work,106,US2,specs/106-host/tasks.md,T008
+001-T047,45,0,carry forward,108,US2,specs/108-installer/tasks.md,T008
+001-T048,46,1,revalidate prior work,109,US1,specs/109-mvp-proof/tasks.md,T004
+002-T001,9,0,carry forward,100,US2,specs/100-foundation/tasks.md,T009
+002-T002,10,1,revalidate prior work,100,US2,specs/100-foundation/tasks.md,T009
+002-T003,11,1,revalidate prior work,100,US2,specs/100-foundation/tasks.md,T006
+002-T004,12,0,carry forward,100,US4,specs/100-foundation/tasks.md,T017
+002-T005,20,1,revalidate prior work,102,US1,specs/102-gateway/tasks.md,T003
+002-T006,21,1,revalidate prior work,102,US1,specs/102-gateway/tasks.md,T004
+002-T007,22,1,revalidate prior work,102,US1,specs/102-gateway/tasks.md,T004
+002-T008,23,1,revalidate prior work,102,US1,specs/102-gateway/tasks.md,T004
+002-T009,24,0,carry forward,116,US1,specs/116-integration/tasks.md,T005
+002-T010,28,1,revalidate prior work,102,US2,specs/102-gateway/tasks.md,T006
+002-T011,29,1,revalidate prior work,102,US2,specs/102-gateway/tasks.md,T007
+002-T012,30,1,revalidate prior work,102,US2,specs/102-gateway/tasks.md,T007
+002-T013,31,1,revalidate prior work,102,US2,specs/102-gateway/tasks.md,T007
+002-T014,32,1,revalidate prior work,116,US1,specs/116-integration/tasks.md,T005
+002-T015,36,0,carry forward,116,US1,specs/116-integration/tasks.md,T003
+002-T016,37,0,carry forward,116,US1,specs/116-integration/tasks.md,T004
+002-T017,38,0,carry forward,116,US1,specs/116-integration/tasks.md,T004
+002-T018,39,1,revalidate prior work,116,US1,specs/116-integration/tasks.md,T004
+002-T019,40,0,carry forward,116,US1,specs/116-integration/tasks.md,T005
+002-T020,46,0,carry forward,102,US1,specs/102-gateway/tasks.md,T004
+002-T021,47,0,carry forward,116,US1,specs/116-integration/tasks.md,T004
+002-T022,48,0,carry forward,102,US2,specs/102-gateway/tasks.md,T007
+002-T023,64,0,carry forward,114,US1,specs/114-portal/tasks.md,T005
+002-T024,65,0,carry forward,116,US1,specs/116-integration/tasks.md,T004
+002-T025,66,0,carry forward,116,US3,specs/116-integration/tasks.md,T011
+002-T026,72,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+002-T027,73,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+002-T028,74,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+002-T029,75,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+002-T030,76,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+002-T031,77,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+002-T032,78,0,carry forward,117,US3,specs/117-release/tasks.md,T011
+003-T001,9,0,carry forward,100,US2,specs/100-foundation/tasks.md,T009
+003-T002,10,1,revalidate prior work,100,US2,specs/100-foundation/tasks.md,T009
+003-T003,11,1,revalidate prior work,100,US2,specs/100-foundation/tasks.md,T006
+003-T004,12,0,carry forward,100,US4,specs/100-foundation/tasks.md,T017
+003-T005,20,0,carry forward,103,US1,specs/103-identity/tasks.md,T003
+003-T006,21,1,revalidate prior work,103,US1,specs/103-identity/tasks.md,T005
+003-T007,22,0,carry forward,103,US1,specs/103-identity/tasks.md,T005
+003-T008,23,0,carry forward,103,US2,specs/103-identity/tasks.md,T008
+003-T009,24,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+003-T010,28,1,revalidate prior work,114,US1,specs/114-portal/tasks.md,T003
+003-T011,29,0,carry forward,114,US1,specs/114-portal/tasks.md,T005
+003-T012,30,0,carry forward,114,US1,specs/114-portal/tasks.md,T005
+003-T013,31,1,revalidate prior work,114,US1,specs/114-portal/tasks.md,T005
+003-T014,32,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+003-T015,36,0,carry forward,114,US1,specs/114-portal/tasks.md,T003
+003-T016,37,0,carry forward,114,US1,specs/114-portal/tasks.md,T005
+003-T017,38,0,carry forward,114,US1,specs/114-portal/tasks.md,T005
+003-T018,39,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+003-T019,51,0,carry forward,111,US1,specs/111-assurance/tasks.md,T006
+003-T020,52,0,carry forward,111,US1,specs/111-assurance/tasks.md,T007
+003-T021,53,0,carry forward,111,US1,specs/111-assurance/tasks.md,T005
+003-T022,63,0,carry forward,111,US1,specs/111-assurance/tasks.md,T009
+003-T023,64,0,carry forward,111,US1,specs/111-assurance/tasks.md,T010
+003-T024,65,0,carry forward,111,US1,specs/111-assurance/tasks.md,T008
+003-T025,75,0,carry forward,111,US1,specs/111-assurance/tasks.md,T012
+003-T026,76,0,carry forward,111,US1,specs/111-assurance/tasks.md,T013
+003-T027,77,0,carry forward,111,US1,specs/111-assurance/tasks.md,T011
+003-T028,87,0,carry forward,111,US1,specs/111-assurance/tasks.md,T015
+003-T029,88,0,carry forward,111,US1,specs/111-assurance/tasks.md,T016
+003-T030,89,0,carry forward,111,US1,specs/111-assurance/tasks.md,T014
+003-T031,99,0,carry forward,111,US1,specs/111-assurance/tasks.md,T018
+003-T032,100,0,carry forward,111,US1,specs/111-assurance/tasks.md,T019
+003-T033,101,0,carry forward,111,US1,specs/111-assurance/tasks.md,T017
+003-T034,111,0,carry forward,111,US1,specs/111-assurance/tasks.md,T021
+003-T035,112,0,carry forward,111,US1,specs/111-assurance/tasks.md,T022
+003-T036,113,0,carry forward,111,US1,specs/111-assurance/tasks.md,T020
+003-T037,123,0,carry forward,111,US1,specs/111-assurance/tasks.md,T024
+003-T038,124,0,carry forward,111,US1,specs/111-assurance/tasks.md,T025
+003-T039,125,0,carry forward,111,US1,specs/111-assurance/tasks.md,T023
+003-T040,135,0,carry forward,111,US1,specs/111-assurance/tasks.md,T027
+003-T041,136,0,carry forward,111,US1,specs/111-assurance/tasks.md,T028
+003-T042,137,0,carry forward,111,US1,specs/111-assurance/tasks.md,T026
+003-T043,147,0,carry forward,111,US1,specs/111-assurance/tasks.md,T030
+003-T044,148,0,carry forward,111,US1,specs/111-assurance/tasks.md,T031
+003-T045,149,0,carry forward,111,US1,specs/111-assurance/tasks.md,T029
+003-T046,159,0,carry forward,111,US1,specs/111-assurance/tasks.md,T033
+003-T047,160,0,carry forward,111,US1,specs/111-assurance/tasks.md,T034
+003-T048,161,0,carry forward,111,US1,specs/111-assurance/tasks.md,T032
+003-T049,191,0,carry forward,114,US1,specs/114-portal/tasks.md,T005
+003-T050,192,0,carry forward,116,US2,specs/116-integration/tasks.md,T007
+003-T051,193,0,carry forward,116,US3,specs/116-integration/tasks.md,T011
+003-T052,199,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+003-T053,200,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+003-T054,201,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+003-T055,202,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+003-T056,203,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+003-T057,204,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+003-T058,205,0,carry forward,117,US3,specs/117-release/tasks.md,T011
+004-T001,9,0,carry forward,100,US2,specs/100-foundation/tasks.md,T009
+004-T002,10,1,revalidate prior work,100,US2,specs/100-foundation/tasks.md,T009
+004-T003,11,1,revalidate prior work,100,US2,specs/100-foundation/tasks.md,T006
+004-T004,12,0,carry forward,100,US4,specs/100-foundation/tasks.md,T017
+004-T005,20,0,carry forward,104,US1,specs/104-events/tasks.md,T003
+004-T006,21,0,carry forward,104,US1,specs/104-events/tasks.md,T005
+004-T007,22,1,revalidate prior work,104,US1,specs/104-events/tasks.md,T005
+004-T008,23,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+004-T009,27,0,carry forward,104,US2,specs/104-events/tasks.md,T007
+004-T010,28,1,revalidate prior work,104,US2,specs/104-events/tasks.md,T008
+004-T011,29,1,revalidate prior work,104,US2,specs/104-events/tasks.md,T008
+004-T012,30,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+004-T013,34,0,carry forward,114,US3,specs/114-portal/tasks.md,T011
+004-T014,35,1,revalidate prior work,114,US3,specs/114-portal/tasks.md,T012
+004-T015,36,0,carry forward,114,US3,specs/114-portal/tasks.md,T012
+004-T016,37,1,revalidate prior work,114,US3,specs/114-portal/tasks.md,T012
+004-T017,38,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+004-T018,50,1,revalidate prior work,111,US2,specs/111-assurance/tasks.md,T039
+004-T019,51,0,carry forward,111,US2,specs/111-assurance/tasks.md,T040
+004-T020,52,0,carry forward,111,US2,specs/111-assurance/tasks.md,T038
+004-T021,62,0,carry forward,111,US2,specs/111-assurance/tasks.md,T042
+004-T022,63,0,carry forward,111,US2,specs/111-assurance/tasks.md,T043
+004-T023,64,0,carry forward,111,US2,specs/111-assurance/tasks.md,T041
+004-T024,74,0,carry forward,111,US2,specs/111-assurance/tasks.md,T045
+004-T025,75,0,carry forward,111,US2,specs/111-assurance/tasks.md,T046
+004-T026,76,0,carry forward,111,US2,specs/111-assurance/tasks.md,T044
+004-T027,86,0,carry forward,111,US2,specs/111-assurance/tasks.md,T048
+004-T028,87,0,carry forward,111,US2,specs/111-assurance/tasks.md,T049
+004-T029,88,0,carry forward,111,US2,specs/111-assurance/tasks.md,T047
+004-T030,98,1,revalidate prior work,111,US2,specs/111-assurance/tasks.md,T051
+004-T031,99,0,carry forward,111,US2,specs/111-assurance/tasks.md,T052
+004-T032,100,0,carry forward,111,US2,specs/111-assurance/tasks.md,T050
+004-T033,118,0,carry forward,114,US1,specs/114-portal/tasks.md,T005
+004-T034,119,0,carry forward,116,US2,specs/116-integration/tasks.md,T007
+004-T035,120,0,carry forward,116,US3,specs/116-integration/tasks.md,T011
+004-T036,126,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+004-T037,127,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+004-T038,128,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+004-T039,129,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+004-T040,130,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+004-T041,131,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+004-T042,132,0,carry forward,117,US3,specs/117-release/tasks.md,T011
+005-T001,9,0,carry forward,100,US2,specs/100-foundation/tasks.md,T009
+005-T002,10,1,revalidate prior work,100,US2,specs/100-foundation/tasks.md,T009
+005-T003,11,1,revalidate prior work,100,US2,specs/100-foundation/tasks.md,T006
+005-T004,12,0,carry forward,100,US4,specs/100-foundation/tasks.md,T017
+005-T005,20,1,revalidate prior work,112,US1,specs/112-maintenance/tasks.md,T003
+005-T006,21,1,revalidate prior work,112,US1,specs/112-maintenance/tasks.md,T005
+005-T007,22,1,revalidate prior work,106,US3,specs/106-host/tasks.md,T011
+005-T008,23,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+005-T009,27,0,carry forward,105,US1,specs/105-recovery/tasks.md,T003
+005-T010,28,1,revalidate prior work,105,US1,specs/105-recovery/tasks.md,T005
+005-T011,29,1,revalidate prior work,105,US2,specs/105-recovery/tasks.md,T008
+005-T012,30,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+005-T013,34,0,carry forward,112,US2,specs/112-maintenance/tasks.md,T016
+005-T014,35,1,revalidate prior work,112,US2,specs/112-maintenance/tasks.md,T017
+005-T015,36,1,revalidate prior work,112,US2,specs/112-maintenance/tasks.md,T017
+005-T016,37,1,revalidate prior work,112,US2,specs/112-maintenance/tasks.md,T017
+005-T017,38,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+005-T018,42,0,carry forward,112,US3,specs/112-maintenance/tasks.md,T028
+005-T019,43,1,revalidate prior work,112,US3,specs/112-maintenance/tasks.md,T029
+005-T020,44,1,revalidate prior work,112,US3,specs/112-maintenance/tasks.md,T029
+005-T021,45,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+005-T022,57,0,carry forward,112,US1,specs/112-maintenance/tasks.md,T007
+005-T023,58,0,carry forward,112,US1,specs/112-maintenance/tasks.md,T008
+005-T024,59,1,revalidate prior work,112,US1,specs/112-maintenance/tasks.md,T006
+005-T025,69,0,carry forward,111,US3,specs/111-assurance/tasks.md,T057
+005-T026,70,0,carry forward,111,US3,specs/111-assurance/tasks.md,T058
+005-T027,71,0,carry forward,111,US3,specs/111-assurance/tasks.md,T056
+005-T028,81,0,carry forward,112,US1,specs/112-maintenance/tasks.md,T010
+005-T029,82,0,carry forward,112,US1,specs/112-maintenance/tasks.md,T011
+005-T030,83,0,carry forward,112,US1,specs/112-maintenance/tasks.md,T009
+005-T031,93,0,carry forward,111,US3,specs/111-assurance/tasks.md,T060
+005-T032,94,0,carry forward,111,US3,specs/111-assurance/tasks.md,T061
+005-T033,95,0,carry forward,111,US3,specs/111-assurance/tasks.md,T059
+005-T034,105,1,revalidate prior work,112,US1,specs/112-maintenance/tasks.md,T013
+005-T035,106,0,carry forward,112,US1,specs/112-maintenance/tasks.md,T014
+005-T036,107,1,revalidate prior work,112,US1,specs/112-maintenance/tasks.md,T012
+005-T037,117,0,carry forward,111,US3,specs/111-assurance/tasks.md,T063
+005-T038,118,0,carry forward,111,US3,specs/111-assurance/tasks.md,T064
+005-T039,119,0,carry forward,111,US3,specs/111-assurance/tasks.md,T062
+005-T040,129,0,carry forward,112,US2,specs/112-maintenance/tasks.md,T019
+005-T041,130,0,carry forward,112,US2,specs/112-maintenance/tasks.md,T020
+005-T042,131,0,carry forward,112,US2,specs/112-maintenance/tasks.md,T018
+005-T043,141,0,carry forward,112,US2,specs/112-maintenance/tasks.md,T022
+005-T044,142,0,carry forward,112,US2,specs/112-maintenance/tasks.md,T023
+005-T045,143,0,carry forward,112,US2,specs/112-maintenance/tasks.md,T021
+005-T046,153,0,carry forward,112,US2,specs/112-maintenance/tasks.md,T025
+005-T047,154,0,carry forward,112,US2,specs/112-maintenance/tasks.md,T026
+005-T048,155,0,carry forward,112,US2,specs/112-maintenance/tasks.md,T024
+005-T049,173,0,carry forward,114,US1,specs/114-portal/tasks.md,T005
+005-T050,174,0,carry forward,116,US2,specs/116-integration/tasks.md,T007
+005-T051,175,0,carry forward,117,US2,specs/117-release/tasks.md,T007
+005-T052,176,0,carry forward,116,US3,specs/116-integration/tasks.md,T011
+005-T053,182,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+005-T054,183,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+005-T055,184,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+005-T056,185,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+005-T057,186,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+005-T058,187,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+005-T059,188,0,carry forward,117,US3,specs/117-release/tasks.md,T011
+006-T001,9,1,supersede registration,100,US1,specs/100-foundation/tasks.md,T003
+006-T002,10,1,revalidate prior work,100,US2,specs/100-foundation/tasks.md,T006
+006-T003,14,1,revalidate prior work,100,US2,specs/100-foundation/tasks.md,T006
+006-T004,15,1,revalidate prior work,100,US2,specs/100-foundation/tasks.md,T009
+006-T005,16,1,revalidate prior work,101,US1,specs/101-services/tasks.md,T003
+006-T006,17,1,revalidate prior work,101,US1,specs/101-services/tasks.md,T005
+006-T007,18,1,revalidate prior work,101,US1,specs/101-services/tasks.md,T007
+006-T008,22,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T007
+006-T009,23,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T009
+006-T010,24,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T007
+006-T011,25,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T009
+006-T012,26,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T007
+006-T013,27,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T009
+006-T014,28,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T007
+006-T015,29,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T009
+006-T016,30,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T007
+006-T017,31,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T009
+006-T018,32,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T007
+006-T019,33,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T009
+006-T020,34,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T007
+006-T021,35,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T009
+006-T022,36,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T007
+006-T023,37,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T009
+006-T024,38,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T007
+006-T025,39,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T009
+006-T026,40,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T007
+006-T027,41,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T009
+006-T028,42,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T007
+006-T029,43,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T009
+006-T030,44,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T007
+006-T031,45,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T009
+006-T032,46,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T007
+006-T033,47,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T009
+006-T034,48,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T007
+006-T035,49,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T009
+006-T036,50,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T007
+006-T037,51,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T009
+006-T038,52,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T007
+006-T039,53,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T009
+006-T040,54,1,revalidate prior work,107,US2,specs/107-setup/tasks.md,T010
+006-T041,58,1,revalidate prior work,101,US2,specs/101-services/tasks.md,T008
+006-T042,59,1,revalidate prior work,101,US2,specs/101-services/tasks.md,T009
+006-T043,60,1,revalidate prior work,107,US1,specs/107-setup/tasks.md,T003
+006-T044,61,1,revalidate prior work,107,US1,specs/107-setup/tasks.md,T005
+006-T045,62,0,carry forward,109,US1,specs/109-mvp-proof/tasks.md,T005
+006-T046,66,1,revalidate prior work,107,US3,specs/107-setup/tasks.md,T011
+006-T047,67,1,revalidate prior work,107,US3,specs/107-setup/tasks.md,T011
+006-T048,68,0,carry forward,107,US3,specs/107-setup/tasks.md,T013
+006-T049,69,0,carry forward,114,US2,specs/114-portal/tasks.md,T007
+006-T050,70,0,carry forward,114,US2,specs/114-portal/tasks.md,T009
+006-T051,71,0,carry forward,114,US2,specs/114-portal/tasks.md,T007
+006-T052,72,0,carry forward,114,US2,specs/114-portal/tasks.md,T009
+006-T053,73,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+006-T054,77,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+006-T055,78,0,carry forward,116,US3,specs/116-integration/tasks.md,T011
+006-T056,79,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+006-T057,80,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+006-T058,81,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+006-T059,82,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+006-T060,83,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+006-T061,84,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+006-T062,85,0,carry forward,117,US3,specs/117-release/tasks.md,T011
+007-T001,9,0,supersede registration,100,US1,specs/100-foundation/tasks.md,T003
+007-T002,10,0,carry forward,100,US2,specs/100-foundation/tasks.md,T006
+007-T003,14,1,revalidate prior work,108,US2,specs/108-installer/tasks.md,T007
+007-T004,15,1,revalidate prior work,108,US2,specs/108-installer/tasks.md,T008
+007-T005,16,1,revalidate prior work,108,US2,specs/108-installer/tasks.md,T007
+007-T006,17,1,revalidate prior work,108,US2,specs/108-installer/tasks.md,T008
+007-T007,18,1,revalidate prior work,108,US2,specs/108-installer/tasks.md,T007
+007-T008,19,1,revalidate prior work,108,US2,specs/108-installer/tasks.md,T008
+007-T009,20,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+007-T010,24,0,carry forward,115,US1,specs/115-distribution/tasks.md,T003
+007-T011,25,0,carry forward,115,US1,specs/115-distribution/tasks.md,T004
+007-T012,26,0,carry forward,115,US1,specs/115-distribution/tasks.md,T003
+007-T013,27,0,carry forward,115,US1,specs/115-distribution/tasks.md,T004
+007-T014,28,0,carry forward,115,US1,specs/115-distribution/tasks.md,T003
+007-T015,29,0,carry forward,115,US1,specs/115-distribution/tasks.md,T004
+007-T016,30,0,carry forward,115,US1,specs/115-distribution/tasks.md,T003
+007-T017,31,0,carry forward,115,US1,specs/115-distribution/tasks.md,T004
+007-T018,32,0,carry forward,115,US1,specs/115-distribution/tasks.md,T003
+007-T019,33,0,carry forward,115,US1,specs/115-distribution/tasks.md,T004
+007-T020,34,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+007-T021,38,0,carry forward,115,US2,specs/115-distribution/tasks.md,T006
+007-T022,39,0,carry forward,115,US2,specs/115-distribution/tasks.md,T007
+007-T023,40,0,carry forward,115,US2,specs/115-distribution/tasks.md,T006
+007-T024,41,0,carry forward,115,US2,specs/115-distribution/tasks.md,T007
+007-T025,42,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+007-T026,46,0,carry forward,115,US2,specs/115-distribution/tasks.md,T006
+007-T027,47,0,carry forward,115,US2,specs/115-distribution/tasks.md,T007
+007-T028,48,0,carry forward,115,US2,specs/115-distribution/tasks.md,T006
+007-T029,49,0,carry forward,115,US2,specs/115-distribution/tasks.md,T007
+007-T030,50,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+007-T031,54,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+007-T032,55,0,carry forward,116,US3,specs/116-integration/tasks.md,T011
+007-T033,56,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+007-T034,57,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+007-T035,58,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+007-T036,59,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+007-T037,60,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+007-T038,61,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+007-T039,62,0,carry forward,117,US3,specs/117-release/tasks.md,T011
+008-T001,9,1,supersede registration,100,US1,specs/100-foundation/tasks.md,T003
+008-T002,10,0,carry forward,113,US1,specs/113-rules/tasks.md,T005
+008-T003,11,1,revalidate prior work,100,US2,specs/100-foundation/tasks.md,T009
+008-T004,12,1,revalidate prior work,113,US1,specs/113-rules/tasks.md,T005
+008-T005,16,1,revalidate prior work,100,US2,specs/100-foundation/tasks.md,T006
+008-T006,17,0,carry forward,100,US2,specs/100-foundation/tasks.md,T009
+008-T007,18,1,revalidate prior work,113,US1,specs/113-rules/tasks.md,T003
+008-T008,19,0,carry forward,113,US1,specs/113-rules/tasks.md,T005
+008-T009,20,1,revalidate prior work,106,US3,specs/106-host/tasks.md,T010
+008-T010,21,0,carry forward,106,US3,specs/106-host/tasks.md,T011
+008-T011,22,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+008-T012,26,1,revalidate prior work,113,US1,specs/113-rules/tasks.md,T003
+008-T013,27,0,carry forward,113,US1,specs/113-rules/tasks.md,T005
+008-T014,28,1,revalidate prior work,113,US1,specs/113-rules/tasks.md,T003
+008-T015,29,0,carry forward,113,US1,specs/113-rules/tasks.md,T005
+008-T016,30,1,revalidate prior work,113,US1,specs/113-rules/tasks.md,T003
+008-T017,31,0,carry forward,113,US1,specs/113-rules/tasks.md,T005
+008-T018,32,0,carry forward,113,US1,specs/113-rules/tasks.md,T003
+008-T019,33,0,carry forward,113,US1,specs/113-rules/tasks.md,T005
+008-T020,34,1,revalidate prior work,113,US1,specs/113-rules/tasks.md,T003
+008-T021,35,0,carry forward,113,US1,specs/113-rules/tasks.md,T005
+008-T022,36,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+008-T023,40,1,revalidate prior work,113,US2,specs/113-rules/tasks.md,T007
+008-T024,41,0,carry forward,113,US2,specs/113-rules/tasks.md,T008
+008-T025,42,0,carry forward,113,US2,specs/113-rules/tasks.md,T007
+008-T026,43,0,carry forward,113,US2,specs/113-rules/tasks.md,T008
+008-T027,44,0,carry forward,113,US2,specs/113-rules/tasks.md,T007
+008-T028,45,0,carry forward,113,US2,specs/113-rules/tasks.md,T008
+008-T029,46,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+008-T030,50,0,carry forward,113,US3,specs/113-rules/tasks.md,T010
+008-T031,51,0,carry forward,113,US3,specs/113-rules/tasks.md,T011
+008-T032,52,0,carry forward,113,US3,specs/113-rules/tasks.md,T010
+008-T033,53,0,carry forward,113,US3,specs/113-rules/tasks.md,T011
+008-T034,54,0,carry forward,114,US2,specs/114-portal/tasks.md,T007
+008-T035,55,0,carry forward,114,US2,specs/114-portal/tasks.md,T009
+008-T036,56,0,carry forward,114,US2,specs/114-portal/tasks.md,T009
+008-T037,57,0,carry forward,114,US2,specs/114-portal/tasks.md,T009
+008-T038,58,0,carry forward,115,US1,specs/115-distribution/tasks.md,T003
+008-T039,59,0,carry forward,115,US1,specs/115-distribution/tasks.md,T004
+008-T040,60,0,carry forward,113,US2,specs/113-rules/tasks.md,T007
+008-T041,61,0,carry forward,113,US2,specs/113-rules/tasks.md,T008
+008-T042,62,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+008-T043,66,0,carry forward,113,US2,specs/113-rules/tasks.md,T007
+008-T044,67,0,carry forward,113,US2,specs/113-rules/tasks.md,T008
+008-T045,68,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+008-T046,72,0,carry forward,116,US2,specs/116-integration/tasks.md,T007
+008-T047,73,0,carry forward,116,US3,specs/116-integration/tasks.md,T010
+008-T048,74,0,carry forward,116,US3,specs/116-integration/tasks.md,T010
+008-T049,78,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+008-T050,79,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+008-T051,80,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+008-T052,81,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+008-T053,82,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+008-T054,83,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+008-T055,84,0,carry forward,117,US2,specs/117-release/tasks.md,T008
+008-T056,85,0,carry forward,117,US3,specs/117-release/tasks.md,T010
+009-T001,9,1,supersede registration,100,US1,specs/100-foundation/tasks.md,T003
+009-T002,10,1,supersede registration,100,US1,specs/100-foundation/tasks.md,T003
+009-T003,11,0,carry forward,110,US1,specs/110-inventory/tasks.md,T004
+009-T004,12,1,revalidate prior work,100,US4,specs/100-foundation/tasks.md,T017
+009-T005,16,1,revalidate prior work,110,US1,specs/110-inventory/tasks.md,T003
+009-T006,17,0,carry forward,110,US1,specs/110-inventory/tasks.md,T004
+009-T007,18,1,reopen for behavioural evidence,108,US1,specs/108-installer/tasks.md,T003
+009-T008,19,0,carry forward,108,US1,specs/108-installer/tasks.md,T004
+009-T009,20,1,revalidate prior work,108,US1,specs/108-installer/tasks.md,T003
+009-T010,21,0,carry forward,108,US1,specs/108-installer/tasks.md,T004
+009-T011,22,1,revalidate prior work,108,US1,specs/108-installer/tasks.md,T003
+009-T012,23,0,carry forward,108,US1,specs/108-installer/tasks.md,T004
+009-T013,24,0,carry forward,108,US1,specs/108-installer/tasks.md,T004
+009-T014,25,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+009-T015,29,1,revalidate prior work,102,US3,specs/102-gateway/tasks.md,T009
+009-T016,30,1,revalidate prior work,102,US3,specs/102-gateway/tasks.md,T010
+009-T017,31,1,reopen for behavioural evidence,102,US3,specs/102-gateway/tasks.md,T009
+009-T018,32,1,reopen for behavioural evidence,102,US3,specs/102-gateway/tasks.md,T010
+009-T019,33,1,reopen for behavioural evidence,116,US1,specs/116-integration/tasks.md,T003
+009-T020,34,1,reopen for behavioural evidence,116,US1,specs/116-integration/tasks.md,T004
+009-T021,35,0,carry forward,116,US1,specs/116-integration/tasks.md,T005
+009-T022,39,0,carry forward,100,US2,specs/100-foundation/tasks.md,T006
+009-T023,40,0,carry forward,100,US2,specs/100-foundation/tasks.md,T009
+009-T024,41,1,revalidate prior work,101,US2,specs/101-services/tasks.md,T008
+009-T025,42,0,carry forward,101,US2,specs/101-services/tasks.md,T009
+009-T026,43,0,carry forward,101,US2,specs/101-services/tasks.md,T009
+009-T027,44,0,carry forward,113,US3,specs/113-rules/tasks.md,T010
+009-T028,45,0,carry forward,113,US3,specs/113-rules/tasks.md,T011
+009-T029,46,0,carry forward,113,US3,specs/113-rules/tasks.md,T010
+009-T030,47,0,carry forward,113,US3,specs/113-rules/tasks.md,T011
+009-T031,48,1,revalidate prior work,106,US3,specs/106-host/tasks.md,T010
+009-T032,49,0,carry forward,106,US3,specs/106-host/tasks.md,T011
+009-T033,50,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+009-T034,54,0,deferred by Q8,114,HOLD-CON-12,specs/deferred.md,HOLD-CON-12
+009-T035,55,0,deferred by Q8,114,HOLD-CON-12,specs/deferred.md,HOLD-CON-12
+009-T036,56,0,deferred by Q8,114,HOLD-CON-12,specs/deferred.md,HOLD-CON-12
+009-T037,57,0,deferred by Q8,114,HOLD-CON-12,specs/deferred.md,HOLD-CON-12
+009-T038,58,1,revalidate prior work,104,US1,specs/104-events/tasks.md,T003
+009-T039,59,0,carry forward,104,US1,specs/104-events/tasks.md,T003
+009-T040,60,0,carry forward,104,US1,specs/104-events/tasks.md,T005
+009-T041,61,0,deferred by Q8,114,HOLD-CON-14,specs/deferred.md,HOLD-CON-14
+009-T042,62,0,deferred by Q8,114,HOLD-CON-14,specs/deferred.md,HOLD-CON-14
+009-T043,63,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+009-T044,67,1,revalidate prior work,115,US1,specs/115-distribution/tasks.md,T003
+009-T045,68,0,carry forward,115,US1,specs/115-distribution/tasks.md,T004
+009-T046,69,0,carry forward,115,US1,specs/115-distribution/tasks.md,T005
+009-T047,70,0,carry forward,115,US2,specs/115-distribution/tasks.md,T006
+009-T048,71,0,carry forward,115,US2,specs/115-distribution/tasks.md,T007
+009-T049,72,1,revalidate prior work,116,US3,specs/116-integration/tasks.md,T009
+009-T050,73,0,carry forward,116,US3,specs/116-integration/tasks.md,T010
+009-T051,74,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+009-T052,78,0,carry forward,116,US2,specs/116-integration/tasks.md,T008
+009-T053,79,0,carry forward,116,US3,specs/116-integration/tasks.md,T010
+009-T054,80,0,carry forward,116,US2,specs/116-integration/tasks.md,T007
+009-T055,84,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+009-T056,85,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+009-T057,86,0,merge by SEC gate,117,US1,specs/117-release/tasks.md,T005
+009-T058,87,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+009-T059,88,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+009-T060,89,0,merge by SEC gate,117,US2,specs/117-release/tasks.md,T008
+009-T061,90,0,carry forward,117,US2,specs/117-release/tasks.md,T008
+009-T062,91,0,carry forward,117,US3,specs/117-release/tasks.md,T011

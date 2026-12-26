@@ -1,4 +1,4 @@
-# 005 FR-005-06: policy availability every 15 minutes online. Not enabled by the installer yet (001 owns the list).
+# 005 FR-005-06: policy availability every 15 minutes online. Enabled by the 001 installer.
 [Unit]
 Description=OpenWAF: check policy availability every 15 minutes, caught up after downtime
 

@@ -6,7 +6,7 @@ Use the [specification](spec.md) and [plan](plan.md). Paths are proposed targets
 
 ## 1. Interfaces and test data
 
-- [ ] T001 Confirm the Wave 0 contract with the supplying teams. Record versions, assumptions and independently reviewed results in `tests/monitoring/contracts/`. Keep the customer collector separate from the dashboard and the public request path. Publish a projection for other features without giving those features write access to the evidence.
+- [X] T001 Confirm the Wave 0 contract with the supplying teams. Record versions, assumptions and independently reviewed results in `tests/monitoring/contracts/`. Keep the customer collector separate from the dashboard and the public request path. Publish a projection for other features without giving those features write access to the evidence.
 - [X] T002 [P] Create the positive fixtures in `tests/monitoring/fixtures/valid/` using correlated producer records, timestamps, collector receipts and a notification sink.
 - [X] T003 [P] Create separate negative fixtures in `tests/monitoring/fixtures/invalid/` covering a secret canary, clock skew, collector loss, an invalid peer and a missing source.
 - [ ] T004 Connect the fixture suites to the shared local and CI commands. Show that incorrect inputs fail for the expected reason. Observe producer, independently administered collector, monitoring status and the separate test recipient. Check recovery and reconcile unique event IDs.
@@ -59,7 +59,7 @@ FR-004-02 · Application engineer · Depends on `IAM-10`, `LOG-12`.
 
 **Statement references** — `E8-ML2-MFA-13`, `E8-ML2-ADM-13`, `E8-ML2-ADM-14`
 
-- [ ] T021 [US1] LOG-10 · `schemas/event.schema.json`, `tests/monitoring/audit/` — Record event ID, correlation ID, UTC timestamp, asset, actor reference, target, action, outcome, reason and policy version. Emit administrative grant, use, revocation, account and group changes. Connect upstream identity-provider events so denied MFA attempts that never reach the app are included.
+- [X] T021 [US1] LOG-10 · `schemas/event.schema.json`, `tests/monitoring/audit/` — Record event ID, correlation ID, UTC timestamp, asset, actor reference, target, action, outcome, reason and policy version. Emit administrative grant, use, revocation, account and group changes. Connect upstream identity-provider events so denied MFA attempts that never reach the app are included.
 - [ ] T022 [US1] LOG-10 · Customer collector custodian — Route identity, directory, jump host, application and support grant events to the operator collector. Keep raw credentials, tokens and cookies out of event fields.
 - [ ] T023 [US1] TEST-LOG-10 · Use Test IdP, API client and collector reader. Perform one successful and one rejected fixture sign-in and a privilege change. Match each source event to the correct off-host record. Include failure at the IdP before redirect. No test secret may occur. Save `identity-event-receipts.json`. On integration, at commissioning and after identity changes.
 
@@ -71,7 +71,7 @@ FR-004-02 · Platform engineer · Depends on `INV-10`, `LOG-12`.
 
 **Statement references** — `E8-ML2-EXE-08`, `E8-ML2-USR-15`, `E8-ML2-USR-16`
 
-- [ ] T024 [US1] LOG-11 · `deploy/audit/`, `commissioning/process-logs.yaml` — On Debian configure the auditd or equivalent supported audit mechanism for process execution and command-line context. Route approved and denied execution-policy decisions to a restricted log stream. Separate sensitive process evidence from public reports. Prevent applications passing secrets on command lines.
+- [X] T024 [US1] LOG-11 · `deploy/audit/`, `commissioning/process-logs.yaml` — On Debian configure the auditd or equivalent supported audit mechanism for process execution and command-line context. Route approved and denied execution-policy decisions to a restricted log stream. Separate sensitive process evidence from public reports. Prevent applications passing secrets on command lines.
 - [ ] T025 [US1] LOG-11 · Customer collector custodian — For Windows configure process creation auditing with command lines, PowerShell module and script-block logging and protected transcription collection. Route event channels and transcript files through appropriate separate inputs. Limit access to sensitive records.
 - [ ] T026 [US1] TEST-LOG-11 · Use auditd, endpoint event forwarding and collector reader. Run a harmless labelled process and a benign PowerShell fixture where applicable. Match the command, actor and timestamp centrally, link transcript and event references, and verify one allowed and denied application-control record. A missing channel leaves that asset incomplete. Save `process-event-receipts.json`. At enrolment, on policy change and daily health check.
 

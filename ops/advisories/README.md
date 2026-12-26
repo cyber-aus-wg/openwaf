@@ -2,7 +2,17 @@
 
 `/etc/openwaf/advisories.json` lists the approved sources. Copy
 [`sources.example.json`](sources.example.json); it is not usable as shipped. The site names
-a feed owner, the location and that source's public key. There is no default upstream or key.
+a feed owner, the location and that source's public key.
+
+**Approved default (owner: Maryanne Lynch, decided 2026-12-25).** The approved
+upstream is `https://advisories.openwaf.test/` (synthetic default, not a live
+vendor feed) and the signed offline mirror is
+`/var/lib/openwaf/maintenance/mirror`. A real site replaces the upstream
+location and public key in `advisories.json` and keeps the feed owner
+recorded here. The feed owner supplies vendor fixes and support dates for
+components a scanner does not cover (see below). No production trust
+reference is implied by this default: the production fingerprint is recorded
+separately before promotion (008 H-13 input 2).
 
 A source is an HTTPS location or an offline mirror folder holding:
 

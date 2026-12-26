@@ -22,14 +22,7 @@ operator can install, verify, maintain and recover.
 
 ## Status
 
-Early development. All nine features are in progress; none is complete. Parts
-of features 001 to 005 have been tested with synthetic sites on a development
-machine and a Debian 13 test VM; the rest of the work is open. The owner has
-set an [MVP scope](design/mvp-scope.md) for the current push: an installable
-Core appliance demonstrating the first proof (an authorised write reaching the
-origin once, a denied test write reaching it zero times, then another
-successful write), with private sign-in, basic event collection, and backup
-with restore. Everything else is deferred, not cancelled. [status.md](status.md) lists what is open.
+The [active schedule](specs/README.md) begins with the compiled foundation. The first target is the [installed MVP](design/mvp-scope.md). Earlier work includes synthetic tests on a Debian 13 VM. Check the existing implementation against its actual evidence before relying on it. See [status.md](status.md) for the next task.
 
 ## Deployment profiles
 
@@ -44,33 +37,22 @@ collector, approvals, backups and incident obligations. See
 
 ## Architecture
 
-One on-premises Docker Compose project with separate public and management
-services. Only feature 001 owns the root `compose.yaml`; each other feature
-contributes its own service definitions.
+C# is the default for custom executable behaviour. The [architecture amendment](design/OpenWAF-v2.md) separates the shared contracts, services, host operations and clients. Feature 108 owns the root Compose project and integrates service fragments.
 
 | Area | Selected components |
 | --- | --- |
-| Gateway (002) | NGINX, ModSecurity-nginx, libModSecurity 3, OWASP CRS 4.25.x LTS |
-| Management (003) | Separate private NGINX, Authelia, standalone Blazor WebAssembly, MudBlazor, Hugo |
-| Monitoring (004) | rsyslog, Prometheus, Grafana OSS |
-| Recovery (005) | restic, with updates coordinated through 001 |
+| Gateway · 102 | NGINX, ModSecurity-nginx, libModSecurity 3, OWASP CRS 4.25.x LTS |
+| Management · 103, 107, 114 | Private NGINX, Authelia, ASP.NET Core, standalone Blazor WebAssembly, MudBlazor and Hugo |
+| Monitoring · 104, 111, 114 | Compiled telemetry adapters, rsyslog, Prometheus and Grafana OSS |
+| Recovery and maintenance · 105, 106, 112, 113 | restic, host worker and compiled administration commands |
 
-Deferred: provider access and community reporting. Local access expiry and
-customer audit delivery are required now.
+Provider access and community reporting remain deferred. Local access expiry and customer audit delivery are required.
 
 ## Features
 
-| Feature | Specification | Plan | Tasks |
-| --- | --- | --- | --- |
-| 001 Appliance installation and isolation | [spec](specs/001-appliance/spec.md) | [plan](specs/001-appliance/plan.md) | [tasks](specs/001-appliance/tasks.md) |
-| 002 Web application protection | [spec](specs/002-protection/spec.md) | [plan](specs/002-protection/plan.md) | [tasks](specs/002-protection/tasks.md) |
-| 003 Secure administration and documentation | [spec](specs/003-administration/spec.md) | [plan](specs/003-administration/plan.md) | [tasks](specs/003-administration/tasks.md) |
-| 004 Monitoring and incident response | [spec](specs/004-monitoring/spec.md) | [plan](specs/004-monitoring/plan.md) | [tasks](specs/004-monitoring/tasks.md) |
-| 005 Updates, backup and recovery | [spec](specs/005-maintenance/spec.md) | [plan](specs/005-maintenance/plan.md) | [tasks](specs/005-maintenance/tasks.md) |
-| 006 Setup wizard and configuration API | [spec](specs/006-wizard/spec.md) | [plan](specs/006-wizard/plan.md) | [tasks](specs/006-wizard/tasks.md) |
-| 007 Docker distribution and installation variants | [spec](specs/007-docker/spec.md) | [plan](specs/007-docker/plan.md) | [tasks](specs/007-docker/tasks.md) |
-| 008 Rule updates | [spec](specs/008-rule-updates/spec.md) | [plan](specs/008-rule-updates/plan.md) | [tasks](specs/008-rule-updates/tasks.md) |
-| 009 Consolidation | [spec](specs/009-consolidation/spec.md) | [plan](specs/009-consolidation/plan.md) | [tasks](specs/009-consolidation/tasks.md) |
+Read the [feature index](specs/README.md) for prerequisites, specifications, plans and task lists. [Feature 100](specs/100-foundation/tasks.md) supplies the shared contracts. Services, gateway, identity, events and recovery can then progress concurrently on disjoint paths. The first complete installation is assessed at 109. System integration and release evidence have separate owners at 116 and 117.
+
+The nine earlier queues are retired. Use the [task map](specs/task-map.csv) to follow an original item and the [archive](specs/archive/README.md) for prior evidence.
 
 Progress: [status](status.md), [changelog](CHANGELOG.md), [engineering notes](NOTES.md).
 
@@ -96,13 +78,7 @@ None of these verifies an appliance. See [tests](tests/README.md).
 
 ## Next steps
 
-The next step is the integration chain that makes the Core appliance
-installable: the setup API service behind the activation request, host timer
-registration, and the private configuration API handlers (see the
-[MVP scope](design/mvp-scope.md) for the order). The first demonstration (an
-authorised write, then a harmless marked denial with no origin receipt, then
-another successful write) has run on a test VM with a synthetic origin; it
-still needs independent verification with real peers.
+Read the [migration instructions](START-OPENWAF-V2.md) and follow [the implement workflow](.specify/instructions/implement.md). Use the same published candidate for the private sign-in, event capture, backup and clean-host restore. Confirm a healthy origin records one authorised write, zero writes from the denied transaction and one further authorised write.
 
 ## Layout and ownership
 

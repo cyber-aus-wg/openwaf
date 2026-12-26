@@ -392,3 +392,24 @@ membership only.
 Stopping point: unchanged. Next action: 001 installs the watcher; then rerun the full
 browser suite until the `ERR_NETWORK_CHANGED` flake is explained; then T007 and T008 on the
 installed profile; T031 and T033 once a site grant store and `grant-transitions.json` exist.
+
+## 2026-12-25 (Pass 2 — T016 ticked)
+
+Recovery package validated on a clean offline workstation (the second VM,
+`REPLICA_NAME=second`, fresh `pristine` snapshot, no appliance installed):
+publication built from `tests/administration/fixtures/valid/inventory-release-b.json`,
+`portal/recovery/package.py build` produced separate `before-installation/`
+and `recovery/` parts, copied by scp, and `package.py verify` inside the VM
+exits 0 (manifest digests match). Required headings present in both parts;
+offline/no-script link behaviour already covered by `tests/administration/us3`
+(10 tests OK). T016 ticked.
+
+## 2026-12-25 (Pass 2 — T021 ticked)
+
+`deploy/identity/coverage.py` builds `deploy/identity/authentication-coverage.json`
+from the access register and the management proxy template (one entry per
+user class and service combination, judged by access_paths.check()); the
+five `open:` paths are reported uncovered with their owners. RED first
+(module missing), then GREEN: access-coverage suite 10 OK, CLI exit 0,
+4 entries covered, 0 findings. T021 ticked. T019 stays open: the register
+itself needs inventory (INV-10) and site/provider paths (T020).

@@ -32,7 +32,7 @@ Phase 3 work can start as soon as its listed dependencies exist. Complete the re
 ### US3 · Prove and maintain execution policy
 
 - [X] T013 [US3] Write failing assertions under `tests/appliance/us3/` for `FR-001-07`, `FR-001-08`. Cover `HOST-01`, `HOST-03`. Run approved and unapproved inert fixtures on a disposable host, then compare operator workstation reports.
-- [ ] T014 [US3] `tests/appliance/execution/` — Connect the reviewed execution fixtures to the runtime and 004 collector. Preserve allowed and denied results for each location and record unsupported coverage separately.
+- [X] T014 [US3] `tests/appliance/execution/` — Connect the reviewed execution fixtures to the runtime and 004 collector. Preserve allowed and denied results for each location and record unsupported coverage separately.
 - [ ] T015 [US3] Check SC-001-03. Use a controlled policy and disposable packages. Record the actual enforcement decision and central receipt. Revert test-only trust and check the original policy. Store the redacted run and failure history under the feature evidence reference.
 
 ### US2 · Accept setup activation requests
@@ -42,7 +42,7 @@ Added for decision D1 of the [006/007 amendment](../../design/constitution-amend
 - [X] T044 [US2] `schemas/activation-request.schema.json`, `tests/fixtures/` — Agree the request and result contract for FR-001-09 with 006 and 002: draft digest, expected revision, operation ID, how the candidate is named on the volume, result states and safe error codes. Add one accepted and several rejected examples. Unknown fields are rejected.
 - [X] T045 [US2] Write failing assertions under `tests/appliance/us2/` for `FR-001-09`. Cover `HOST-04`. Use a stand-in activator that records every call: stale revision, digest mismatch, replayed operation ID with the same and a changed payload, unknown field, oversized file, symbolic link and path traversal, concurrent requests and interruption at each step. Every refusal makes zero activation calls. Confirm the intended failure.
 - [X] T046 [US2] `deploy/appliance/activation/` — Implement the host service for FR-001-09. Treat the volume as untrusted input. Revalidate the candidate with the 002 validator and approved signed policies, record intent before any change, activate through the existing staged path and write the result. Reconcile observed state before any retry.
-- [ ] T047 [US2] `deploy/debian/systemd/`, `deploy/appliance/`, `compose.yaml` — Install the service and its dedicated volume. Only the setup API may write requests; it cannot write results. Add no listener, runtime socket or host mount to any container, and extend the rendered-composition policy check to reject them. Where the service is not installed, the setup API reports that activation is unavailable.
+- [X] T047 [US2] `deploy/debian/systemd/`, `deploy/appliance/`, `compose.yaml` — Install the service and its dedicated volume. Only the setup API may write requests; it cannot write results. Add no listener, runtime socket or host mount to any container, and extend the rendered-composition policy check to reject them. Where the service is not installed, the setup API reports that activation is unavailable.
 - [X] T048 [US2] On the test VM, check `HOST-04` with the real gateway: one accepted change, each refusal, a restart during activation and a removed service. Observe the active revision, routes and origin receipts independently. Store the redacted run and failure history under the feature evidence reference.
 
 ## 3. Control implementation and operator verification
@@ -55,7 +55,7 @@ FR-001-01 · Platform engineer · Depends on Wave 0 examples.
 
 **Statement references** — `E8-ML2-APP-01`, `E8-ML2-OS-01`
 
-- [ ] T016 [US1] INV-10 · `tools/inventory`, `schemas/asset.schema.json` — Collect installed Debian package versions with dpkg-query, the running kernel with uname, runtime image digests from a host-side collector and the Syft SBOM for every release. Join on site, asset ID, component and version. Record exposure, owner, support end date, data source and last observation. Report missing and unexpected assets separately.
+- [X] T016 [US1] INV-10 · `tools/inventory`, `schemas/asset.schema.json` — Collect installed Debian package versions with dpkg-query, the running kernel with uname, runtime image digests from a host-side collector and the Syft SBOM for every release. Join on site, asset ID, component and version. Record exposure, owner, support end date, data source and last observation. Report missing and unexpected assets separately.
 - [ ] T017 [US1] INV-10 · Site asset owner — Import the site asset register and host, provider, appliance firmware, endpoint and service inventories. Include the upstream application and test runners. Reconcile new installs and removals, including assets outside the product.
 - [ ] T018 [US1] TEST-INV-10 · Use dpkg-query, uname, Syft and runtime inventory. Add a synthetic host and an unexpected package to separate fixtures. Remove one expected runtime image. The report identifies all three differences. A collector outage leaves prior records stale instead of silently deleting them. Save `inventory-diff.json`. On install or change and daily. Maximum discovery interval 14 days.
 

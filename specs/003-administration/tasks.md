@@ -6,7 +6,7 @@ Use the [specification](spec.md) and [plan](plan.md). Paths are proposed targets
 
 ## 1. Interfaces and test data
 
-- [ ] T001 Confirm the Wave 0 contract with the supplying teams. Record versions, assumptions and independently reviewed results in `tests/administration/contracts/`. Use the read-only WebAssembly client with the root shared assembly and local guides. Private NGINX, Authelia and each native interface enforce access. No custom API is required.
+- [X] T001 Confirm the Wave 0 contract with the supplying teams. Record versions, assumptions and independently reviewed results in `tests/administration/contracts/`. Use the read-only WebAssembly client with the root shared assembly and local guides. Private NGINX, Authelia and each native interface enforce access. No custom API is required.
 - [X] T002 [P] Create the positive fixtures in `tests/administration/fixtures/valid/` using a safe inventory projection, valid and expired grants, role changes and an offline guide set.
 - [X] T003 [P] Create separate negative fixtures in `tests/administration/fixtures/invalid/` covering a duplicate component, unsafe link, expired session, stale menu and missing guide.
 - [ ] T004 Connect the fixture suites to the shared local and CI commands. Show that incorrect inputs fail for the expected reason. Observe private browser and direct requests, the external denied path, destination authorisation, rendered assets and a separate recovery copy. Confirm no public origin or control access.
@@ -34,7 +34,7 @@ Phase 3 work can start as soon as its listed dependencies exist. Complete the re
 ### US3 · Commission and recover using published material
 
 - [ ] T015 [US3] Write failing assertions under `tests/administration/us3/` for `FR-003-07`, `FR-003-08`, `FR-003-09`. Cover `PORT-02`, `PORT-05`, `PORT-07`, `ENDPOINT-01`. An independent operator starts with the installer notes and an offline workstation.
-- [ ] T016 [US3] `portal/recovery/` — TASK-PORT-05. Package pre-installation and recovery material separately and validate on a clean offline workstation.
+- [X] T016 [US3] `portal/recovery/` — TASK-PORT-05. Package pre-installation and recovery material separately and validate on a clean offline workstation.
 - [ ] T017 [US3] `tests/administration/` — TASK-PORT-06. Automate PORT-01 through PORT-07 and the UI matrix, run the independent walkthrough and pass the built assets to 005 for release checks.
 - [ ] T018 [US3] Check SC-003-03. Stop each service independently in the replica. Restore it before the next case. Capture the operator record and repeat every affected step after documentation fixes. Store the redacted run and failure history under the feature evidence reference.
 
@@ -50,7 +50,7 @@ FR-003-01 · Identity engineer · Depends on `INV-10`.
 
 - [ ] T019 [US1] IAM-10 · `config/access-paths.yaml`, `tests/access-coverage` — Declare each UI, API, console, remote support, local recovery and provider login. Record user class, data sensitivity, provider, MFA requirement, permitted assurance method and enforcement point. Compare paths against routes and identity configuration. Classify workloads separately from humans.
 - [ ] T020 [US1] IAM-10 · Site identity owner — Include staff and customers using first- and third-party services. Record provider evidence of MFA for sensitive services and its availability on third-party non-sensitive services. Approve recovery paths explicitly.
-- [ ] T021 [US1] TEST-IAM-10 · Use JSON Schema and route manifest comparison. Introduce a local login without a policy and an undeclared API route. Both fail coverage. Verify one test per applicable user class and service combination, including ordinary users. Save `authentication-coverage.json`. Onboarding, route or provider changes and monthly reconciliation.
+- [X] T021 [US1] TEST-IAM-10 · Use JSON Schema and route manifest comparison. Introduce a local login without a policy and an undeclared API route. Both fail coverage. Verify one test per applicable user class and service combination, including ordinary users. Save `authentication-coverage.json`. Onboarding, route or provider changes and monthly reconciliation.
 
 **Failure response** — Refuse unverified access. Keep policy changes reversible through an independent emergency channel. Revoke temporary test identities and verify removal.
 
@@ -98,7 +98,7 @@ FR-003-03 · Application engineer · Depends on `IAM-10`.
 
 - [ ] T031 [US1] ADM-10 · `config/grants.schema.json`, `tests/grant-lifecycle` — Persist actor, approver, scope, approval, last privileged use, revalidation and revocation times. Check authorisation before each privileged action. Check the current grant at the enforcement point, including active API sessions. Use approval as the inactivity anchor until first use. Disable system and application privilege at 45 days idle and all grants including repositories at 12 months without revalidation. Honour shorter grants first. Sweep every 5 minutes for stale assignments and terminate active time-limited sessions at their expiry.
 - [ ] T032 [US1] ADM-10 · Site access owner — Connect the authoritative group or grant store. Name an approver, restrict scopes and set the permitted support duration. Track access outside the gateway.
-- [ ] T033 [US1] TEST-ADM-10 · Use xUnit or pytest clock and session fixtures. Use a fake clock at each threshold minus one second, exactly on it and just after. Refuse unapproved grants. Ordinary login does not reset inactivity. Force revocation and restart during a short session. No new privileged operation succeeds after revocation or expiry. Save `grant-transitions.json`. At authorisation, on grant change, scheduled reconciliation and restart.
+- [X] T033 [US1] TEST-ADM-10 · Use xUnit or pytest clock and session fixtures. Use a fake clock at each threshold minus one second, exactly on it and just after. Refuse unapproved grants. Ordinary login does not reset inactivity. Force revocation and restart during a short session. No new privileged operation succeeds after revocation or expiry. Save `grant-transitions.json`. At authorisation, on grant change, scheduled reconciliation and restart.
 
 **Failure response** — Refuse unverified access. Keep policy changes reversible through an independent emergency channel. Revoke temporary test identities and verify removal.
 

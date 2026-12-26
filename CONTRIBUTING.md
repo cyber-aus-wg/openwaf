@@ -16,10 +16,10 @@ Nothing else is needed: no feature branches and no worktrees. Keep each change
 within the feature you are working on so that files have one owner.
 
 `.specify/feature.json` selects the feature for the Spec Kit commands. It is
-local to your checkout (ignored by Git). Set it when you switch feature:
+local to your checkout. Set it when you switch feature:
 
 ```bash
-printf '{"feature_directory":"specs/002-protection"}\n' > .specify/feature.json
+printf '{"feature_directory":"specs/100-foundation"}\n' > .specify/feature.json
 ```
 
 An implementer:
@@ -31,72 +31,54 @@ An implementer:
    [contracts](schemas/README.md) and [fixtures](tests/fixtures/README.md).
 3. Implements the assigned tasks, runs the feature's tests and repairs defects.
 4. Keeps `handoff-NNN.md` in the feature folder current (for example
-   `specs/002-protection/handoff-002.md`), updates [status.md](status.md),
+   `specs/100-foundation/handoff-100.md`), updates [status.md](status.md),
    appends to [CHANGELOG.md](CHANGELOG.md) and [NOTES.md](NOTES.md), and
    reports integration dependencies and open issues.
 
 ## File ownership
 
-| Path | Owner |
+The [feature register](specs/README.md) supersedes earlier ownership numbers for implementation. The integration owner serialises edits to the solution, shared projects, schemas, fixtures, build configuration, CI, authority files, control matrix and shared acceptance. A feature may propose an interface change alongside an executable compatibility test. Agree with affected consumers before cutover.
+
+| Feature | Responsible-area |
 | --- | --- |
-| `compose.yaml`, `deploy/appliance/`, `deploy/debian/` | 001 |
-| `tools/inventory/`, `tests/appliance/`, `docs/appliance/` | 001 |
-| `deploy/gateway/`, `policies/gateway/`, `tests/protection/`, `docs/protection/` | 002 |
-| `tests/verification/` | Independent verification, coordinated with 002 |
-| `deploy/management/`, `deploy/identity/`, `portal/`, `src/CyberAus.OpenWAF.Web/` | 003 |
-| `tests/administration/`, `docs/administration/` | 003 |
-| `deploy/monitoring/`, `tests/monitoring/`, `docs/monitoring/` | 004 |
-| `deploy/maintenance/`, `tools/maintenance/`, `tools/recovery/` | 005 |
-| `tests/maintenance/`, `tests/release/`, `docs/maintenance/` | 005 |
-| `src/CyberAus.OpenWAF.Api/`, `src/CyberAus.OpenWAF/Setup/`, `tests/006-wizard/` | 006 |
-| `deploy/docker/`, `tests/007-docker/` | 007 |
-| `src/CyberAus.OpenWAF/RuleUpdates/`, `tools/maintenance/rule_updates/`, `tests/maintenance/rule_updates/`, `tests/fixtures/rule-updates/` | 008 |
-| `tools/consolidation/`, `tests/consolidation/`, `src/CyberAus.OpenWAF.Services/`, `src/CyberAus.OpenWAF.Cli/`, `src/CyberAus.OpenWAF.Telemetry/` | 009; changes to another feature's paths are agreed with its owner |
-| `ops/`, `runbooks/` | Integration owner (owners pending assignment per status.md) |
+| 100 | Root models, service ports, CLI composition and repository tests |
+| 101 | Services, scoped draft store and activation client |
+| 102 | Gateway fragments and portable site validation |
+| 103 | Management NGINX, Authelia and grant enforcement |
+| 104 | Telemetry executable and delivery fragments |
+| 105 | Recovery use cases and provider adapters |
+| 106 | Host Worker, privileged adapters and systemd definitions |
+| 107 | Private Minimal API, setup ViewModels, components and sequence |
+| 108 | Installer executable, runtime assembly, root Compose and bindings |
+| 109 | Installed proof and independent evidence |
+| 110 | Inventory adapters and execution controls |
+| 111 | Access, recovery and incident work orders |
+| 112 | Maintenance operations, release selection and host integration |
+| 113 | Rule provider, release coordinator, private API and CLI |
+| 114 | Blazor, local guides, private administration and alert presentation |
+| 115 | Compiled variant selection and migration |
+| 116 | Independent verification, load comparisons and control reconciliation |
+| 117 | Candidate evidence, remediation and release decision |
 
-Shared files change only through the integration owner: `AGENTS.md`, `README.md`, the constitution, `schemas/`,
-`tests/fixtures/`, the shared assembly `src/CyberAus.OpenWAF/`, solution files,
-`.github/workflows/`, `specs/acceptance.md` and `specs/control-matrix.json`.
-Work on one feature does not change a shared file as a side effect; make the
-shared change deliberately, as its own change, with the consumers' agreement.
-
-Known overlaps to settle before parallel work starts:
-
-- `deploy/debian/apt/` is a 005 task target inside a 001 folder. 005 supplies
-  the fragment; 001 integrates it.
-- 006 adds views under `src/CyberAus.OpenWAF.Web/`, which 003 owns, and code in
-  the shared assembly. 007 extends the renderer that 001 owns. Agree these with
-  the owner first.
-- `release-manifest.json` is named by SEC-01 in every backlog. 005 produces the
-  manifest; other features supply their component identities to it.
-- `ops/`, `build/`, `config/`, `commissioning/`, `runbooks/`, `records/` and
-  the flat control-test folders under `tests/` are task targets with no agreed
-  owner per root. Each file has one feature today; keep it that way.
-- Every feature must record build and test commands. Put them in the feature's
-  own `docs/<feature>/` or `tests/<feature>/README.md`; the integration owner
-  links them from the root README.
+Separate files inside Services and Infrastructure by the operation they support. The application contract owner reviews public surface changes. 106 supplies unit definitions to 108. 107 owns setup views and 114 owns integrated navigation and common UI. 115 extends renderer inputs through 108. 117 collects evidence once for the exact candidate.
 
 ## Concurrent test environments
 
 Each feature runs its disposable Compose environment with its own project
 name (for example `openwaf-002-test`), its own networks and volumes, and
 loopback listener ports that no other feature uses. Never reuse the appliance's
-real bindings in a test environment. Only 001 changes the root `compose.yaml`;
+real bindings in a test environment. Only 108 changes the root `compose.yaml`;
 other features supply service fragments under their own `deploy/` folder.
 
 ## Integration order
 
-Features are built concurrently and integrated in this order: protection
-(001, 002, 004), independent verification (Goat and Trex) alongside
-administration (003), maintainability (005, with unattended changes enabled
-only after recovery is proven), then the setup wizard (006) and Docker
-distribution (007), then rule updates (008), then consolidation (009), then release readiness with SEC-01 through SEC-06.
+Use the [feature dependencies](specs/features.json) and start at 100. No archived folder can supply an active queue. Keep the local Spec Kit pointer out of commits.
 
 ## Contract changes
 
 Agree changes to schemas, fixtures and interfaces with every consumer. Report a
 conflict with the affected requirement and a proposed resolution before changing
-behaviour. Only 001 changes the root `compose.yaml` and its bindings.
+behaviour. Only 108 changes the root `compose.yaml` and its bindings.
 
 ## Testing
 

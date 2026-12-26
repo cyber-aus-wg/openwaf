@@ -43,19 +43,20 @@ invalidates everything built on top of it.
   verified separately, on each configured IP family, before and after restart.
 - No application container may mount the host root or the container runtime socket, hold restart
   authority, administer the host or choose a release. Privileged host work stays on the host.
-- One Docker Compose project with separate public, management and supporting services. 001 alone
+- One Docker Compose project with separate public, management and supporting services. 108 alone
   integrates `compose.yaml`; other features supply fragments.
 - The private setup functions (`/setup` and `/api/setup`) are reachable only on the management
   listener. The setup service holds no host, container runtime, restart, signing or release
-  authority. It requests activation of a site revision from a host service that 001 owns, which
-  accepts one typed request (draft digest, expected revision and operation ID) from a dedicated
-  volume. Where that service is absent, the wizard cannot activate.
+  authority. It requests activation of a site revision from a host service that 106 owns, which
+  accepts one typed request through a dedicated volume, in the shape specified by the owning
+  feature (106).
+  Where that service is absent, the wizard cannot activate.
 - A site revision made by the wizard is not signed. It is bound to the operator's authorised
   operation record. Policy bundles remain signed off the appliance.
 - Rule updates fetch only from approved official release sources over a declared outbound path,
   or from imported offline media. An upstream signature never grants release authority, and the
   updater holds no signing key and no control over the gateway, the host or Docker.
-- Installation variants are rendered from the single service definition that 001 owns. A variant
+- Installation variants are rendered from the single service definition that 108 owns. A variant
   that omits a service needs a verified equivalent control, or the deployment is blocked. A variant
   never weakens inspection, identity or origin isolation.
 - Portal outage MUST leave protection working. Gateway outage MUST leave recovery guides readable.
@@ -69,8 +70,8 @@ invalidates everything built on top of it.
   and local logging MUST NOT require cloud registration or community reporting.
 - The component selection in the design is settled. An incompatibility is recorded against the
   owning feature and reviewed before any product is substituted.
-- Provider access and community reporting stay deferred, unnumbered and out of every
-  installation variant and its exposed ports.
+- Provider access and community reporting stay deferred, carry no feature number, and stay out of
+  every installation variant and its exposed ports.
 
 ### V. Authority at the Destination
 
@@ -92,7 +93,7 @@ invalidates everything built on top of it.
   Every verifier is itself tested: a good fixture passes, a bad fixture fails, a missing dependency
   yields `Error` or `Inconclusive`.
 - At least one expectation per security boundary comes from a reviewed policy or fixture. A
-  negative result counts only when positive controls show the agent, route and target were live.
+  negative result counts only when positive controls show the client, route and target were live.
 - State changes, interruption, fault, load and restore cases run only on disposable replicas.
   Installed systems get bounded read-only checks with synthetic identities. Tests never contact
   real notification endpoints.
@@ -106,7 +107,10 @@ expectation or verdict, it is met by a check that executes against the candidate
 result — an automated verifier or a person other than the implementer of the work under review.
 The result is recorded with the commands, tool versions and inputs used, so any later review can
 reproduce or overturn it. The whole product is subject to review after development; no separate
-independent-review gate blocks a task from being completed.
+independent-review gate blocks a task from being completed. For 109 and 116, an automated
+verifier's expected results, including negative controls, are recorded before execution and the
+implementing session cannot edit that record; that pre-recorded, externally checked expectation is
+what makes the observation independent.
 
 An automated verifier never accepts an exception, never approves an amendment, never supplies a
 site value, a legal judgement or a physical observation, and never substitutes for the assessment
@@ -148,7 +152,7 @@ verifier's opinion is needed.
 
 ### IX. Honest Control Claims
 
-- Essential Eight Maturity Level Two is the engineering target for both deployment profiles. The
+- Essential Eight Maturity Level Two is the engineering target for every installation variant. The
   target MUST NOT be lowered to match an implementation, and an unsupported platform feature is a
   gap, not an exclusion.
 - Every applicable control maps to a requirement, an owner, a reproducible test and current
@@ -156,6 +160,8 @@ verifier's opinion is needed.
   re-evaluation trigger.
 - Build readiness, site readiness and assessment are three separate decisions. Results are
   reported per strategy and never averaged. No product test implies organisational maturity.
+  Assessment is performed by an authority other than the implementer of the build under
+  assessment; the assessing authority and date are recorded with the result.
 - Product, shared and site obligations stay distinct. Missing site evidence, disproven claims,
   expired approvals and incomplete observations remain visible.
 
@@ -174,16 +180,24 @@ verifier's opinion is needed.
 - Incomplete documentation blocks release. TASK-PORT-01 through TASK-PORT-06 and PORT-01 through
   PORT-07 are part of done.
 
+### XI. Compiled product and dependency direction
+
+C# is the default for all new OpenWAF executable logic. Deliver compiled .NET executables for installation, host operations, administration, telemetry, maintenance, validation and recovery. No new shipped OpenWAF behaviour may require a Python, shell, PowerShell or other interpreted application script. Existing interpreted implementations named in the migration register in `design/OpenWAF-v2.md` may continue to ship only until a verified successor and rollback are proven equivalent; a new interpreted implementation is never grandfathered. Existing native components, declarative configuration, versioned rules, systemd units, generated Blazor framework assets and approved third-party runtime files retain their proper roles. Development-only compatibility tools remain outside the shipped runtime.
+
+Use one-way project references, portable typed models, validated options, dependency injection and a common service operation per behaviour. Check authority again at the destination. Keep protected IO and host privileges outside client and portable code. Compile and test before assembly. Check binary provenance, signatures, exact installed digests and read-only execution paths independently of compilation. Never dynamically load executable content from mutable configuration or data locations.
+
+The [design amendment](../../design/OpenWAF-v2.md) and [reliability rules](../../design/dotnet-guidance.md) define product-specific .NET decisions. A working implementation and its regression evidence are retained until a verified successor and rollback are available. Use contract tests, real providers and the published process in that order. A check of a name, method, file or configuration entry proves only its existence.
+
 ## Technical Constraints and Fixed Thresholds
 
-**Stack.** OWASP CRS NGINX image with ModSecurity-nginx, libModSecurity 3 and CRS 4.25.x LTS for
-the gateway; a separate unprivileged NGINX with Authelia for management; standalone Blazor
-WebAssembly with MudBlazor 9.16.0 in `src/CyberAus.OpenWAF.Web/`; Hugo static guides at `/docs/`;
+**Stack.** OWASP CRS NGINX image with ModSecurity-nginx, libModSecurity and a pinned CRS LTS
+release for the gateway; a separate unprivileged NGINX with Authelia for management; standalone Blazor
+WebAssembly with a pinned MudBlazor release in `src/CyberAus.OpenWAF.Web/`; Hugo static guides at `/docs/`;
 rsyslog, Prometheus and Grafana OSS for observation; restic for backup; Debian 13 with
 iptables-nft, fapolicyd and auditd on the managed host. No portal database and no custom backend
-for the menu. Authelia owns identity state. 006 adds a private ASP.NET Core Minimal API and a
+for the menu. Authelia owns identity state. 107 owns a private ASP.NET Core Minimal API and a
 protected server-side draft store; the store holds no secrets or keys and is not active
-configuration. The Core and Standard variants may omit the 004 observation services only where the
+configuration. The Core and Standard variants may omit the 104 observation services only where the
 site supplies verified equivalents. Local security logs and protected delivery are required in
 every variant.
 
@@ -218,23 +232,30 @@ recorded decision; these minimums may not.
 
 ## Feature Addenda
 
-Each feature's `constitution-part.md` is part of this constitution within that feature and is
-read with it. A feature addendum may tighten these rules; it MUST NOT relax them.
+Only entries in `specs/features.json` are active delivery units. Read the relevant constitution-part.md as an additive rule: a feature addendum may tighten these rules; it MUST NOT relax them. This table is the canonical statement of feature ownership; restatements elsewhere must not conflict with it. Runtime integration cannot create a build prerequisite in the opposite direction. Historical controls and obligations survive reassignment. Historical sequencing and obsolete implementation languages do not.
 
-| Feature | Binding addendum principles | Sole owner of |
-| --- | --- | --- |
-| 001 Appliance | Permitted paths; host custody; observed readiness; execution evidence | Root `compose.yaml`, bindings, installer, inventory, host operations |
-| 002 Protection | Site integrity; enforcement; transaction integrity; independent proof | Complete site and policy candidate and its validation |
-| 003 Administration | Destination authorisation; revocation; content integrity; independent recovery | Management routes, navigation, documentation assembly |
-| 004 Monitoring | Independent evidence; data minimisation; continuity | Event compatibility and protected delivery |
-| 005 Maintenance | Release integrity; effective state; recovery first; independent approval | Release selection, promotion and recovery |
-| 006 Setup wizard | Private mutation; drafts convey no authority; secret exclusion; contracts first | Setup views, setup API, saved drafts |
-| 007 Docker distribution | No weakening by variant; approved bindings; consistent release state; same evidence duties | Variant templates, bundles and distribution |
-| 008 Rule updates | Two trust decisions; ownership survives replacement; effective behaviour decides; one activation owner; recovery precedes automation | Release discovery, acquisition, staging and update orchestration |
-| 009 Consolidation | Publish before assembly; prove the entire image; share decisions across interfaces; preserve isolation; migrate by evidence | Runtime assembly, shared services and CLI, telemetry binary and consolidation migration |
+| Feature | Responsibility |
+| --- | --- |
+| 100 · Compiled foundation | Root models, service ports, CLI composition and repository tests |
+| 101 · Shared operations and durable drafts | Services, scoped draft store and activation client |
+| 102 · Gateway and site validation | Gateway fragments and portable site validation |
+| 103 · Private sign-in and grants | Management NGINX, Authelia and grant enforcement |
+| 104 · Local evidence and protected delivery | Telemetry executable and delivery fragments |
+| 105 · Backup and restore engine | Recovery use cases and provider adapters |
+| 106 · Host isolation and activation | Host Worker, privileged adapters and systemd definitions |
+| 107 · Setup API and operator sequence | Private Minimal API, setup ViewModels, components and sequence |
+| 108 · Compiled installer and appliance assembly | Installer executable, runtime assembly, root Compose and bindings |
+| 109 · Installed appliance proof | Installed proof and independent evidence |
+| 110 · Inventory and execution trust | Inventory adapters and execution controls |
+| 111 · Access, audit and recovery assurance | Access, recovery and incident work orders |
+| 112 · Maintenance and release eligibility | Maintenance operations, release selection and host integration |
+| 113 · Rule lifecycle and transport parity | Rule provider, release coordinator, private API and CLI |
+| 114 · Operator portal, guides and dashboards | Blazor, local guides, private administration and alert presentation |
+| 115 · Installation variants and migration | Compiled variant selection and migration |
+| 116 · Independent integration and control evidence | Independent verification, load comparisons and control reconciliation |
+| 117 · Final candidate and promotion | Candidate evidence, remediation and release decision |
 
-Verification (Trex, Goat, adjudication) is independent of the features it judges and is
-coordinated with 002. Contract and fixture changes are agreed with their consumers.
+The integration owner coordinates shared edits and 108 owns root Compose. 106 is the host activation writer. 112 owns release eligibility. The verifier uses independent observations under 109 and 116. Component owners supply fragments and keep existing interfaces compatible.
 
 ## Workflow and Quality Gates
 
@@ -246,7 +267,7 @@ coordinated with 002. Contract and fixture changes are agreed with their consume
    or socket outside the approved matrix (III); configuration was exhausted before code (IV);
    authorisation is enforced at the destination (V); recovery and release identity are preserved
    (VII); nothing private or unlicensed ships (VIII); control mappings and guides are updated
-   (IX, X). A "no" is recorded in Complexity Tracking and needs a reviewer's approval.
+   (IX, X), compiled product and one-way dependencies are verified (XI). A "no" is recorded in Complexity Tracking and needs a reviewer's approval.
 3. **During implementation.** Work happens on `experimental`. `main` receives only a commit for
    which every suite in `tools/test.sh` and `tools/verify_repository.py` passed in CI on that exact
    commit; branch protection enforces this, and an administrator bypass is recorded in NOTES.md as
@@ -258,7 +279,8 @@ coordinated with 002. Contract and fixture changes are agreed with their consume
    gated on the packaged check. Integration answers, in order: does protection work, can the team
    reproduce it, can someone else operate it, can it maintain and recover itself, is the exact
    candidate ready.
-5. **Done.** Each requirement maps to an implementation, controls where applicable, a
+5. **Feature exit.** A provider closes against its own reproducible observations. Later integrated and customer evidence remains with its assigned owner. No provider waits for release.
+6. **Release done.** Each requirement maps to an implementation, controls where applicable, a
    reproducible test and current evidence; local and CI decisions agree; SEC-01 through SEC-06
    are complete after the final change; the checklist is updated against evidence; and
    the numbered `handoff-NNN.md` in the feature folder records exact changes, commands, results, omissions,
@@ -268,14 +290,15 @@ coordinated with 002. Contract and fixture changes are agreed with their consume
 
 ## Governance
 
-- This constitution supersedes conflicting guidance in plans, tasks, templates and `AGENTS.md`.
+- This constitution supersedes conflicting guidance in plans, tasks, templates, `AGENTS.md` and design documents, except where a principle expressly delegates a decision to a design document.
   Where documents disagree, the stricter rule applies until the conflict is resolved by amendment.
 - An amendment requires a recorded design decision, the corresponding requirement and negative
   test, review by each affected interface owner and an update to this file. Feature addenda are
   amended the same way and rechecked against their plan and acceptance criteria.
 - Versioning is semantic: MAJOR for removing or redefining a principle, MINOR for a new principle
-  or materially expanded rule, PATCH for clarification. Evidence stays linked to the version under
-  which it was gathered.
+  or materially expanded rule, PATCH for clarification. An amendment combining changes of different
+  magnitude takes the highest applicable bump, and its record must name any principle removed or
+  redefined. Evidence stays linked to the version under which it was gathered.
 - Compliance is reviewed at every plan (Constitution Check), every analysis, every review and
   every release decision. A violation of a MUST is critical and is fixed in the artefact, not by
   reinterpreting the rule.
@@ -283,4 +306,4 @@ coordinated with 002. Contract and fixture changes are agreed with their consume
   are reviewed monthly and before each baseline release. `AGENTS.md` carries day-to-day working
   instructions and MUST stay consistent with this file.
 
-**Version**: 5.0.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-24
+**Version**: 6.1.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-26

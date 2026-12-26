@@ -1,0 +1,408 @@
+{
+  "source": "2996e3eefa1b13222c117893586ad70a7e0fc395cbd38ad8651cd28302d51aff",
+  "path": "specs/001-appliance",
+  "active": false,
+  "requirements": [
+    [
+      "FR-001-01",
+      "US1",
+      "Enumerate package and runtime identities, owner, source, observation time, exposure and support status on install, change and daily. Track missing and unexpected assets independently.",
+      "HOST-02",
+      "INV-10, INV-11"
+    ],
+    [
+      "FR-001-02",
+      "US1",
+      "Assemble one project from digest-bound fragments. Remove defaults, restrict identities, mounts, capabilities, writable paths and resources. Isolate privileged host work.",
+      "HOST-01, NET-02",
+      "—"
+    ],
+    [
+      "FR-001-03",
+      "US1",
+      "On a customer host, import effective state and surface missing, mismatched, expired or unsupported evidence. Retire unsupported deployments and prevent their reinstatement.",
+      "HOST-02",
+      "—"
+    ],
+    [
+      "FR-001-04",
+      "US2",
+      "Bind service TCP 443 to the approved public IP and internal TLS 8443. Permit TCP 80 only for explicit redirect. Bind management 443 separately or to loopback behind the approved tunnel.",
+      "NET-01, NET-02, RES-03",
+      "—"
+    ],
+    [
+      "FR-001-05",
+      "US2",
+      "Use Docker’s iptables backend and Debian iptables-nft and ip6tables-nft. Apply host input and DOCKER-USER forwarding restrictions. Verify actual paths, trusted sources and family disablement where applicable.",
+      "NET-01, NET-02",
+      "—"
+    ],
+    [
+      "FR-001-06",
+      "US2",
+      "Reconcile effective configuration with the approved revision after restart and change. Admit traffic only after 002 readiness. Keep local management, protection and logging available without external connectivity. Report stale advisories.",
+      "RES-03, NET-05, HOST-03",
+      "—"
+    ],
+    [
+      "FR-001-07",
+      "US3",
+      "Generate a signed execution manifest. Stage explicit file trust and SHA-256 integrity with package changes. Verify fapolicyd and auditd on each applicable host, interpreter and filesystem before enforcing.",
+      "HOST-01",
+      "EXE-10, EXE-11"
+    ],
+    [
+      "FR-001-08",
+      "US3",
+      "Import external workstation and Windows execution evidence separately. Verify allow and deny observations at the collector, after changes and at least annually.",
+      "HOST-03",
+      "EXE-12, EXE-13"
+    ],
+    [
+      "FR-001-09",
+      "US2",
+      "Accept setup activation requests through one host service. Take only a typed request (draft digest, expected revision, operation ID) and the candidate it names from a dedicated volume. Revalidate, activate at most once through the existing staged path and report the outcome. Grant no container host or runtime authority.",
+      "HOST-04",
+      "—"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "001-T001",
+      "priorTick": true,
+      "line": 9,
+      "text": "Confirm the Wave 0 contract with the supplying teams. Record versions, assumptions and independently reviewed results in `tests/appliance/contracts/`. Assign one maintainer to root composition. 005 may request a new revision through the host interface. Only 001 may change the root bindings. (Owner confirmed 2026-12-24; record in `tests/appliance/contracts/README.md`. The independent-review caveat is closed by constitution 5.0.0, amendment `design/constitution-amendment-review-gate.md`.)",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "001-T002",
+      "priorTick": true,
+      "line": 10,
+      "text": "[P] Create the positive fixtures in `tests/appliance/fixtures/valid/` using a deployment, an independent path policy, two inventory revisions and a customer report.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "001-T003",
+      "priorTick": true,
+      "line": 11,
+      "text": "[P] Create separate negative fixtures in `tests/appliance/fixtures/invalid/` covering a missing observation, an unexpected binding, a stale host record and an unapproved binary.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "001-T004",
+      "priorTick": false,
+      "line": 12,
+      "text": "Connect the fixture suites to the shared local and CI commands. Show that incorrect inputs fail for the expected reason. Observe host sockets and effective forwarding from separate client, management and origin peers. Compare a fresh inventory and a customer evidence import after restart.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T005",
+      "priorTick": true,
+      "line": 20,
+      "text": "[US1] Write failing assertions under `tests/appliance/us1/` for `FR-001-01`, `FR-001-02`, `FR-001-03`. Cover `HOST-02`, `HOST-01`, `NET-02`. Install a disposable Debian appliance and import a customer-host fixture against the same expected release.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "001-T006",
+      "priorTick": true,
+      "line": 21,
+      "text": "[US1] `deploy/appliance/` — Implement the two installation profiles, independent expected inventory and host evidence boundary. Publish the component projection only after reconciliation.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "001-T007",
+      "priorTick": true,
+      "line": 22,
+      "text": "[US1] `compose.yaml` — Assemble reviewed service fragments. Set explicit networks, validated bindings and least privileges. Compare the fully rendered output to policy before deployment.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "001-T008",
+      "priorTick": false,
+      "line": 23,
+      "text": "[US1] Check SC-001-01. Use dpkg-query, uname, host-side runtime observation, Goss and an independent installation report. Repeat after removal and rollback. Store the redacted run and failure history under the feature evidence reference.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T009",
+      "priorTick": true,
+      "line": 27,
+      "text": "[US2] Write failing assertions under `tests/appliance/us2/` for `FR-001-04`, `FR-001-05`, `FR-001-06`. Cover `NET-01`, `NET-02`, `RES-03`, `NET-05`, `HOST-03`. Observe an authorised client, ordinary client and management station while restarting a disposable host.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "001-T010",
+      "priorTick": true,
+      "line": 28,
+      "text": "[US2] `deploy/appliance/network/` — Render the approved matrix for both packet paths. Enforce origin, device, DNS, update, log and management restrictions. Isolate the temporary comparison path from deployment configuration.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "001-T011",
+      "priorTick": true,
+      "line": 29,
+      "text": "[US2] `deploy/appliance/activation/` — Implement stage, validate, activate, inspect and eligible revert with the expected active revision. Tie readiness to the running policy, effective bindings and health checks.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "001-T012",
+      "priorTick": false,
+      "line": 30,
+      "text": "[US2] Check SC-001-02. Pair ss, dig and Goss observations with approved protocol requests and independent firewall records. Recheck after restart with internet egress disabled. Store the redacted run and failure history under the feature evidence reference.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T013",
+      "priorTick": true,
+      "line": 34,
+      "text": "[US3] Write failing assertions under `tests/appliance/us3/` for `FR-001-07`, `FR-001-08`. Cover `HOST-01`, `HOST-03`. Run approved and unapproved inert fixtures on a disposable host, then compare operator workstation reports.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "001-T014",
+      "priorTick": false,
+      "line": 35,
+      "text": "[US3] `tests/appliance/execution/` — Connect the reviewed execution fixtures to the runtime and 004 collector. Preserve allowed and denied results for each location and record unsupported coverage separately.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T015",
+      "priorTick": false,
+      "line": 36,
+      "text": "[US3] Check SC-001-03. Use a controlled policy and disposable packages. Record the actual enforcement decision and central receipt. Revert test-only trust and check the original policy. Store the redacted run and failure history under the feature evidence reference.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T044",
+      "priorTick": true,
+      "line": 42,
+      "text": "[US2] `schemas/activation-request.schema.json`, `tests/fixtures/` — Agree the request and result contract for FR-001-09 with 006 and 002: draft digest, expected revision, operation ID, how the candidate is named on the volume, result states and safe error codes. Add one accepted and several rejected examples. Unknown fields are rejected.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "001-T045",
+      "priorTick": true,
+      "line": 43,
+      "text": "[US2] Write failing assertions under `tests/appliance/us2/` for `FR-001-09`. Cover `HOST-04`. Use a stand-in activator that records every call: stale revision, digest mismatch, replayed operation ID with the same and a changed payload, unknown field, oversized file, symbolic link and path traversal, concurrent requests and interruption at each step. Every refusal makes zero activation calls. Confirm the intended failure.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "001-T046",
+      "priorTick": true,
+      "line": 44,
+      "text": "[US2] `deploy/appliance/activation/` — Implement the host service for FR-001-09. Treat the volume as untrusted input. Revalidate the candidate with the 002 validator and approved signed policies, record intent before any change, activate through the existing staged path and write the result. Reconcile observed state before any retry.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "001-T047",
+      "priorTick": false,
+      "line": 45,
+      "text": "[US2] `deploy/debian/systemd/`, `deploy/appliance/`, `compose.yaml` — Install the service and its dedicated volume. Only the setup API may write requests; it cannot write results. Add no listener, runtime socket or host mount to any container, and extend the rendered-composition policy check to reject them. Where the service is not installed, the setup API reports that activation is unavailable.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T048",
+      "priorTick": true,
+      "line": 46,
+      "text": "[US2] On the test VM, check `HOST-04` with the real gateway: one accepted change, each refusal, a restart during activation and a removed service. Observe the active revision, routes and origin receipts independently. Store the redacted run and failure history under the feature evidence reference.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "001-T016",
+      "priorTick": false,
+      "line": 58,
+      "text": "[US1] INV-10 · `tools/inventory`, `schemas/asset.schema.json` — Collect installed Debian package versions with dpkg-query, the running kernel with uname, runtime image digests from a host-side collector and the Syft SBOM for every release. Join on site, asset ID, component and version. Record exposure, owner, support end date, data source and last observation. Report missing and unexpected assets separately.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T017",
+      "priorTick": false,
+      "line": 59,
+      "text": "[US1] INV-10 · Site asset owner — Import the site asset register and host, provider, appliance firmware, endpoint and service inventories. Include the upstream application and test runners. Reconcile new installs and removals, including assets outside the product.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T018",
+      "priorTick": false,
+      "line": 60,
+      "text": "[US1] TEST-INV-10 · Use dpkg-query, uname, Syft and runtime inventory. Add a synthetic host and an unexpected package to separate fixtures. Remove one expected runtime image. The report identifies all three differences. A collector outage leaves prior records stale instead of silently deleting them. Save `inventory-diff.json`. On install or change and daily. Maximum discovery interval 14 days.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T019",
+      "priorTick": false,
+      "line": 70,
+      "text": "[US1] INV-11 · `policies/support.json`, `ops/retire.md` — Store vendor support evidence and dates for base OS, images, recovery media and priority products. Warn 90 and 30 days before support ends. Reject unsupported releases and prevent fallback to a retired image. Provide a tested replacement or decommissioning procedure.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T020",
+      "priorTick": false,
+      "line": 71,
+      "text": "[US1] INV-11 · Site asset owner — Replace expired operating systems. Remove unsupported online services and office suites, browsers, extensions, email clients, PDF software, security products and legacy Flash. Remove their routes, package sources and startup entries.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T021",
+      "priorTick": false,
+      "line": 72,
+      "text": "[US1] TEST-INV-11 · Use pytest with a support-date fixture. Expire a fixture on the clock. Verify blocked promotion, a retirement ticket and removal from the live and recovery inventories. Unknown support dates require review. Save `support-status.json`. Daily, on build and before rollback.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T022",
+      "priorTick": false,
+      "line": 82,
+      "text": "[US3] EXE-10 · `build/execution-manifest`, `policies/execution.json` — From approved release inputs produce a signed inventory of executable files, libraries, interpreters, scripts and installers, including product extensions. Map paths, content identities, versions and permitted roles across image layers, host files and mounted volumes. Reject location-only trust in writable folders. Record platform-specific executable types.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T023",
+      "priorTick": false,
+      "line": 83,
+      "text": "[US3] EXE-10 · Site platform administrator — Approve the permitted set and update process. Account for administrator tools and recovery components separately. Record file classes the chosen enforcement engine cannot mediate.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T024",
+      "priorTick": false,
+      "line": 84,
+      "text": "[US3] TEST-EXE-10 · Use Syft plus a signed file manifest and diff. Add an unknown benign file to a disposable package and replace one approved file without changing its path. The manifest diff flags both. Rebuilding the identical release produces the same list. Save `execution-manifest-diff.json`. Each build, package change and extension installation.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T025",
+      "priorTick": false,
+      "line": 94,
+      "text": "[US3] EXE-12 · `commissioning/workstation-execution.csv`, `tests/endpoint-import` — Provide an import format for device ID, active policy ID, enforcement state, blocklist revision, file class, path class, decision and central event ID. Require per-device evidence. Do not install Windows components in the appliance.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T026",
+      "priorTick": false,
+      "line": 95,
+      "text": "[US3] EXE-12 · Site platform administrator — On managed Windows endpoints deploy an enforced allow policy such as App Control for Business with the current Microsoft recommended application block rules. Cover scripts, executables, libraries, installers, compiled HTML, HTML applications and control panel applets where supported. Include workstations and exposed Windows servers.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T027",
+      "priorTick": false,
+      "line": 96,
+      "text": "[US3] TEST-EXE-12 · Use Effective policy export and fixture importer. Import approved and denied inert fixture outcomes across profiles, temporary folders and other locations. Detect an audit-only policy, a missing blocklist or an uncovered file class. Retain endpoint and collector references. Save `endpoint-execution.json`. At enrolment and after endpoint policy or baseline changes.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T028",
+      "priorTick": false,
+      "line": 106,
+      "text": "[US3] EXE-11 · `deploy/debian/fapolicyd/`, `tests/execution` — On a representative VM, evaluate fapolicyd with an explicit file trust source built from approved release artefacts, SHA-256 content integrity checking and deny-by-default execution rules. Stage trust updates with package changes. Verify local policy support before enforcing. Test interpreter inputs, library loads, host, bind mounts, overlay filesystems and writable paths individually. Require a second enforcement point or record a gap for unsupported paths.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T029",
+      "priorTick": false,
+      "line": 107,
+      "text": "[US3] EXE-11 · Site platform administrator — Approve a recovery route and a known-good rule set before rollout. For a customer host, obtain equivalent enforcement records from its administrator. A container-only install cannot assert host coverage.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T030",
+      "priorTick": false,
+      "line": 108,
+      "text": "[US3] TEST-EXE-11 · Use fapolicyd, file trust manifest and audit records. Run harmless approved and unapproved fixtures in each applicable class, including profile and temporary folders. Approved work succeeds, unapproved operations are denied and both decisions are recorded. Fail coverage for any path tested only in audit mode. Repeat after a real package update on the replica. Save `execution-decisions.json`. Before activation and after policy, image, mount or kernel changes.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T031",
+      "priorTick": false,
+      "line": 118,
+      "text": "[US3] EXE-13 · `ops/review-execution`, `records/execution-review.schema.json` — Track the policy digest, accountable reviewer and last validation date. Issue a reminder 30 days before the annual limit. Re-run the supported execution fixture suite after each policy change and at least annually.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T032",
+      "priorTick": false,
+      "line": 119,
+      "text": "[US3] EXE-13 · Site platform administrator — Remove obsolete permissions and document identities, scope and expiry of retained exceptions. Include each applicable host and workstation class.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T033",
+      "priorTick": false,
+      "line": 120,
+      "text": "[US3] TEST-EXE-13 · Use Scheduled CI replay and signed review record. Advance a review fixture to the due date and withhold approval. Flag overdue status. A new policy digest invalidates review evidence from the old release. Save `execution-review.json`. On change and at least annually.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T034",
+      "priorTick": false,
+      "line": 138,
+      "text": "Complete the 001 contribution to TASK-PORT-01 through TASK-PORT-06. Supply version, purpose, dependencies, native or headless administration, local developer, operations and how-to guides plus the upstream destination in `docs/appliance/`. Check PORT-01 through PORT-07 with 003.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T035",
+      "priorTick": false,
+      "line": 139,
+      "text": "Replace stand-ins with versioned producer output. Apply the approved path matrix and compare actual installed identity, restart and execution results. Obtain the customer host and physical device evidence. Capture effective settings and expiry separately for managed and customer-hosted deployments.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T036",
+      "priorTick": false,
+      "line": 140,
+      "text": "Review all applicable [matrix rows](../control-matrix.json) with the designated owners. Implement and verify the product duties. Register operator evidence, unsupported paths, treatment, recheck and any time-limited exceptions separately.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "001-T037",
+      "priorTick": false,
+      "line": 146,
+      "text": "SEC-01 · Freeze the candidate from a clean build. Produce `release-manifest.json` and a per-platform SBOM covering images, rules, extensions, portal, generated guides, installer, updater and recovery assets.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "001-T038",
+      "priorTick": false,
+      "line": 147,
+      "text": "SEC-02 · Check source, configuration generation, secrets and direct and transitive dependencies. Include packaged browser code and the authorisation, error and redaction paths.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "001-T039",
+      "priorTick": false,
+      "line": 148,
+      "text": "SEC-03 · Scan the exact shipped images and rendered deployment. Check host coverage, actual privileges, mounts, listeners, origin restrictions, logging and enforcement on an isolated installation.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "001-T040",
+      "priorTick": false,
+      "line": 149,
+      "text": "SEC-04 · Track every confirmed finding to the affected component and owner. Repair the source, dependency, image, rule or configuration. Remove or replace affected functionality where appropriate. Preserve evidence of the original problem.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "001-T041",
+      "priorTick": false,
+      "line": 150,
+      "text": "SEC-05 · Add a regression assertion, rebuild from versioned inputs, regenerate the inventory and rescan. Repeat functional, security, update, isolation and recovery checks. Match each correction to evidence on the new candidate.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "001-T042",
+      "priorTick": false,
+      "line": 151,
+      "text": "SEC-06 · Require matching local and CI decisions. Prove that stale data, failed or missing checks, changed digests and unresolved findings stop automatic promotion. Promote only the verified candidate and compare deployed digests with approved ones.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "001-T043",
+      "priorTick": false,
+      "line": 152,
+      "text": "Complete [the review](checklist.md). Maintain `specs/001-appliance/handoff-001.md` throughout and finalise it after implementation with actual revisions, commands, observations, residual gaps, site actions and rollback steps. Leave unexecuted checks open.",
+      "disposition": "carry forward"
+    }
+  ]
+}

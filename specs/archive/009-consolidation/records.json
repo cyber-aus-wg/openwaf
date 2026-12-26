@@ -1,0 +1,562 @@
+{
+  "source": "2996e3eefa1b13222c117893586ad70a7e0fc395cbd38ad8651cd28302d51aff",
+  "path": "specs/009-consolidation",
+  "active": false,
+  "requirements": [
+    [
+      "FR-009-01",
+      "US1",
+      "Inventory every shipped image, inherited base, downloaded executable and mounted runtime payload. Record origin, licence, version, support, platform, digest, purpose and owner.",
+      "CON-01",
+      "[Inherited](plan.md#essential-eight)"
+    ],
+    [
+      "FR-009-02",
+      "US1",
+      "Compile and publish all OpenWAF executables, WASM assets and Hugo guides on a clean host or VM before Docker assembly. Keep build tools and test output outside exported products.",
+      "CON-02",
+      "[Inherited](plan.md#essential-eight)"
+    ],
+    [
+      "FR-009-03",
+      "US1",
+      "Generate a fresh allow-listed context per image. Admit only approved runtime files and minimal assembly metadata. No source checkout, build stage, remote fetch, shell installation or compiler execution in Docker.",
+      "CON-03",
+      "[Inherited](plan.md#essential-eight)"
+    ],
+    [
+      "FR-009-04",
+      "US1",
+      "Inspect all final and inherited OCI layers, metadata, nested payloads and runtime mounts for prohibited material. Preserve required notices and produce an SBOM per platform.",
+      "CON-04",
+      "[Inherited](plan.md#essential-eight)"
+    ],
+    [
+      "FR-009-05",
+      "US2",
+      "Use a supported Alpine-based NGINX, ModSecurity-nginx, libModSecurity 3 and approved CRS 4.25.x LTS gateway pinned by digest per platform across all variants. Retain Debian 13 host responsibilities. First release: linux/amd64 only (review.md Q8b). The Alpine release is the newest stable release with at least 12 months of vendor support remaining on the build day, pinned by digest and recorded in the release manifest; a release with under six months remaining fails the check (review.md Q8c).",
+      "CON-05",
+      "[Inherited](plan.md#essential-eight)"
+    ],
+    [
+      "FR-009-06",
+      "US2",
+      "Preserve direct NGINX startup, unprivileged execution, read-only root, bounded writable paths, dropped capabilities, no new privileges, approved bindings, TLS and readiness.",
+      "CON-06",
+      "[Inherited](plan.md#essential-eight)"
+    ],
+    [
+      "FR-009-07",
+      "US2",
+      "Prove behaviour, rule updates and resource use against the approved baseline on matched workloads. Keep 008 content updates independent of the image.",
+      "CON-07",
+      "[Inherited](plan.md#essential-eight)"
+    ],
+    [
+      "FR-009-08",
+      "US3",
+      "Place typed data and portable validation in CyberAus.OpenWAF. Put reusable operational decisions in CyberAus.OpenWAF.Services. Keep transport, policy and host authority separate.",
+      "CON-08",
+      "[Inherited](plan.md#essential-eight)"
+    ],
+    [
+      "FR-009-09",
+      "US3",
+      "Implement configuration, validation, rule operations, certificate renewal, backup, restore, diagnostics and status through shared service methods. Delegate to existing authorities.",
+      "CON-09",
+      "[Inherited](plan.md#essential-eight)"
+    ],
+    [
+      "FR-009-10",
+      "US3",
+      "Provide a compiled CLI for all variants and thin Minimal API handlers for approved private operations only. Match structured results for equivalent authorised requests.",
+      "CON-10",
+      "[Inherited](plan.md#essential-eight)"
+    ],
+    [
+      "FR-009-11",
+      "US3",
+      "Run scheduled maintenance using the compiled CLI through existing trusted host scheduling or approved transient jobs. Retain a single scheduler per responsibility.",
+      "CON-11",
+      "[Inherited](plan.md#essential-eight)"
+    ],
+    [
+      "FR-009-12",
+      "US4",
+      "Deferred (review.md Q8a, 2026-12-23; not in the first release). Offer one private management runtime serving prepublished Blazor WASM, generated guides, setup and the Minimal API through Kestrel only after the required architecture decision and parity proof.",
+      "CON-12",
+      "[Inherited](plan.md#essential-eight)"
+    ],
+    [
+      "FR-009-13",
+      "US4",
+      "Deliver one compiled telemetry executable and one approved image with separate adapter and exporter invocations. Preserve independent service identities, mounts and network access.",
+      "CON-13",
+      "[Inherited](plan.md#essential-eight)"
+    ],
+    [
+      "FR-009-14",
+      "US4",
+      "Deferred (review.md Q8a, 2026-12-23; not in the first release). Keep rsyslog and Prometheus where required. Make Grafana optional only with approved coverage of required dashboard workflows and private access.",
+      "CON-14",
+      "[Inherited](plan.md#essential-eight)"
+    ],
+    [
+      "FR-009-15",
+      "US5",
+      "Render Core, Standard, Monitored and Full against managed-debian and customer-host with separate service and image counts, digest locks and capabilities.",
+      "CON-15",
+      "[Inherited](plan.md#essential-eight)"
+    ],
+    [
+      "FR-009-16",
+      "US5",
+      "Migrate with protected state, local exclusions, trust, revocations and audit continuity intact. Recover only an eligible combination and remeasure effective protection.",
+      "CON-16",
+      "[Inherited](plan.md#essential-eight)"
+    ],
+    [
+      "FR-009-17",
+      "US5",
+      "Require matching local and CI evidence for the final release and separate customer-site assessments. Remediate and rescan after changes.",
+      "CON-17",
+      "[Inherited](plan.md#essential-eight)"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "009-T001",
+      "priorTick": true,
+      "line": 9,
+      "text": "Apply the [registration sequence](plan.md#start-here). Check existing work, reconcile 006–008, run verifier before and after registration, preserve evidence and initialise specs/009-consolidation/handoff-009.md from the repository template at implementation start.",
+      "disposition": "supersede registration"
+    },
+    {
+      "id": "009-T002",
+      "priorTick": true,
+      "line": 10,
+      "text": "Record preflight articles I–X, affected owners and decisions for CON-12 and CON-14. Keep the approved services until changes are authorised. Confirm actual paths, supported platforms and agreed budgets.",
+      "disposition": "supersede registration"
+    },
+    {
+      "id": "009-T003",
+      "priorTick": false,
+      "line": 11,
+      "text": "[P] Record independent baseline inventories, process roles, delivery paths and origin observations in the evidence store. Add sanitised comparison fixtures to tests/consolidation/baseline/.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T004",
+      "priorTick": true,
+      "line": 12,
+      "text": "[P] Prepare isolated control fixtures in tests/consolidation/fixtures/ with synthetic payloads, test-only identities, disposable images and no production secrets. Demonstrate that deliberately wrong observations fail.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "009-T005",
+      "priorTick": true,
+      "line": 16,
+      "text": "[US1] FR-009-01 · CON-01 · RED — use the existing native or integration runner with fixtures in tests/consolidation/inventory/. Omit a third-party layer or replace a mounted binary after approval. Expected result — Detect every omission and mismatch before release or startup. Report precisely which inventory entry changed.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "009-T006",
+      "priorTick": false,
+      "line": 17,
+      "text": "[US1] FR-009-01 · CON-01 · GREEN — tools/consolidation/ — Create independent inventory fixtures and compare actual image and installation identities. Confirm all required behaviour in FR-009-01 and record INV-10 INV-11 evidence.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T007",
+      "priorTick": true,
+      "line": 18,
+      "text": "[US1] FR-009-02 · CON-02 · RED — use the existing native or integration runner with fixtures in tests/consolidation/publish/. Withhold one publish result and offer a stale output from another commit or architecture. Expected result — Reject both before invoking Docker. The valid build can assemble with no checkout, SDK or build network available. **Open (review.md H-09):** the real-Docker case of this RED fails from a harness fault (its fixture has no Dockerfile), so the valid build with no network is not yet shown. Re-run it with a correct fixture before ticking. The five negative cases stand as evidence.",
+      "disposition": "reopen for behavioural evidence"
+    },
+    {
+      "id": "009-T008",
+      "priorTick": false,
+      "line": 19,
+      "text": "[US1] FR-009-02 · CON-02 · GREEN — tools/consolidation/ and the existing release workflow — Record pinned inputs and export only verified runtime outputs with target and revision metadata. Confirm all required behaviour in FR-009-02 and record APP-10 EXE-10 evidence.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T009",
+      "priorTick": true,
+      "line": 20,
+      "text": "[US1] FR-009-03 · CON-03 · RED — use the existing native or integration runner with fixtures in tests/consolidation/context/. Inject an unlisted file, escaping link, extra context, remote ADD, hidden build stage or inherited ONBUILD trigger. Expected result — Fail before submitting the context. Capture the actual submitted inventory for the clean run and prove closure over approved inputs.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "009-T010",
+      "priorTick": false,
+      "line": 21,
+      "text": "[US1] FR-009-03 · CON-03 · GREEN — tools/consolidation/ and per-role assembly recipes — Enforce a parsed recipe policy and verify the entire context before invoking the isolated assembler. Confirm all required behaviour in FR-009-03 and record EXE-10 ADM-11 evidence.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T011",
+      "priorTick": true,
+      "line": 22,
+      "text": "[US1] FR-009-04 · CON-04 · RED — use the existing native or integration runner with fixtures in tests/consolidation/layers/. Seed inert source under an unrelated extension, an SDK in a deleted lower layer, source map, test key, debug symbol and opaque nested archive. Expected result — Detect each independently. Uninspectable content fails closed. A clean image starts without development dependencies or mounted source.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "009-T012",
+      "priorTick": false,
+      "line": 23,
+      "text": "[US1] FR-009-04 · CON-04 · GREEN — tools/consolidation/ and 005 release gates — Inspect actual layer bytes and exported runtime paths. Quarantine defective inputs and regenerate affected release evidence. Confirm all required behaviour in FR-009-04 and record EXE-11 VUL-11 APP-10 evidence.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T013",
+      "priorTick": false,
+      "line": 24,
+      "text": "[US1] FR-009-04 · CON-04 · Reassemble using only approved exports and local pinned bases on an isolated worker with no checkout or SDK. Compare actual sent bytes, all inherited OCI layers, merged files and runtime mounts. Verify the same controls in CI.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T014",
+      "priorTick": false,
+      "line": 25,
+      "text": "[US1] Verify SC-009-01 independently. Provide only a clean export and an approved local runtime base to an isolated assembler. Repeat with a forbidden file in a lower layer. Record the actual result and any remaining dependency.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T015",
+      "priorTick": true,
+      "line": 29,
+      "text": "[US2] FR-009-05 · CON-05 · RED — use the existing native or integration runner with fixtures in tests/consolidation/gateway/. Select an unsupported Alpine release, wrong platform, missing module and incompatible CRS release in turn. Expected result — Reject every incompatible combination. Record observed version and module identity for the valid running candidate.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "009-T016",
+      "priorTick": true,
+      "line": 30,
+      "text": "[US2] FR-009-05 · CON-05 · GREEN — deploy/gateway/ and the 007 release manifest — Resolve the candidate and its runtime libraries. Supply reviewed runtime files only if an upstream image fails the content gate. Confirm all required behaviour in FR-009-05 and record OS-10 APP-10 INV-10 evidence.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "009-T017",
+      "priorTick": true,
+      "line": 31,
+      "text": "[US2] FR-009-06 · CON-06 · RED — use the existing native or integration runner with fixtures in tests/consolidation/hardening/. Run under the current restrictions. Remove the readiness client, deny a required directory and break a test certificate separately. Expected result — Readiness fails truthfully without loosening privileges. No default route or uninspected forwarding during restart or failure.",
+      "disposition": "reopen for behavioural evidence"
+    },
+    {
+      "id": "009-T018",
+      "priorTick": true,
+      "line": 32,
+      "text": "[US2] FR-009-06 · CON-06 · GREEN — deploy/gateway/compose.yaml and the 002 renderer — Adapt the rendered paths, native linkage, permissions and probe to Alpine. Verify effective state inside an isolated installation. Confirm all required behaviour in FR-009-06 and record ADM-11 EXE-10 evidence.",
+      "disposition": "reopen for behavioural evidence"
+    },
+    {
+      "id": "009-T019",
+      "priorTick": true,
+      "line": 33,
+      "text": "[US2] FR-009-07 · CON-07 · RED — use the existing native or integration runner with fixtures in tests/consolidation/equivalence/. Run pinned 002 regression cases, an eligible rules-only update, a rejected candidate and a restart. Measure footprint and matched load. Expected result — Allow, deny, allow yields independent origin counts 1, 0, 1. The active rule digest changes only on success. The gateway image digest stays fixed during rule changes.",
+      "disposition": "reopen for behavioural evidence"
+    },
+    {
+      "id": "009-T020",
+      "priorTick": true,
+      "line": 34,
+      "text": "[US2] FR-009-07 · CON-07 · GREEN — 002 validation and 008 update integration — Run go-ftw and the approved application corpus, compare k6 measurements and preserve actual results for each platform. Confirm all required behaviour in FR-009-07 and record APP-10 VUL-13 BAK-12 evidence.",
+      "disposition": "reopen for behavioural evidence"
+    },
+    {
+      "id": "009-T021",
+      "priorTick": false,
+      "line": 35,
+      "text": "[US2] Verify SC-009-02 independently. Replay the same controlled business traffic against the previous digest and the Alpine candidate. Roll back to an eligible baseline. Record the actual result and any remaining dependency.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T022",
+      "priorTick": false,
+      "line": 39,
+      "text": "[US3] FR-009-08 · CON-08 · RED — use xUnit in CyberAus.OpenWAF.Tests with fixtures in tests/consolidation/contracts/. Round-trip the same valid and invalid inputs through both adapters and inspect project references and published WASM. Expected result — Equivalent inputs produce identical typed validation. Browser output contains no operational assembly or privileged implementation. No dependency cycle.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T023",
+      "priorTick": false,
+      "line": 40,
+      "text": "[US3] FR-009-08 · CON-08 · GREEN — src/CyberAus.OpenWAF/ — Freeze versioned fixtures, dependency tests, DTOs and validation in that order. Confirm all required behaviour in FR-009-08 and record EXE-10 ADM-11 evidence.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T024",
+      "priorTick": true,
+      "line": 41,
+      "text": "[US3] FR-009-09 · CON-09 · RED — use xUnit in CyberAus.OpenWAF.Tests with fixtures in tests/consolidation/services/. Record calls on success, stale revision, expired grant, missing recovery evidence, cancellation and repeated operation. Expected result — Validate scope before privileged action, preserve exact call order and return safe correlated outcomes. No duplicate activation or direct bypass of 005.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "009-T025",
+      "priorTick": false,
+      "line": 42,
+      "text": "[US3] FR-009-09 · CON-09 · GREEN — src/CyberAus.OpenWAF.Services/ — Implement services behind narrow destination interfaces. Reuse existing activation, identity, recovery and audit mechanisms. Confirm all required behaviour in FR-009-09 and record ADM-10 BAK-12 LOG-10 evidence.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T026",
+      "priorTick": false,
+      "line": 43,
+      "text": "[US3] FR-009-09 · CON-09 · Assert the exact validation, authorisation, durable operation, activation, observation and audit calls where applicable. Inject a failure at each transition and verify no duplicate dispatch after retry.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T027",
+      "priorTick": false,
+      "line": 44,
+      "text": "[US3] FR-009-10 · CON-10 · RED — use xUnit in CyberAus.OpenWAF.Tests with fixtures in tests/consolidation/adapters/. Compare real CLI processes and HTTP requests for success, invalid input, conflict, denied access and interruption. Try a host-only operation over HTTP. Expected result — Both adapters use the same service implementation. Host-only actions remain unavailable remotely. Responses and diagnostics disclose no secrets.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T028",
+      "priorTick": false,
+      "line": 45,
+      "text": "[US3] FR-009-10 · CON-10 · GREEN CLI — implement one command at a time in src/CyberAus.OpenWAF.Cli/. Run the real process under permitted and refused identities. Prove it uses the tested shared service. Repeat for every command in the plan.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T029",
+      "priorTick": false,
+      "line": 46,
+      "text": "[US3] FR-009-10 · CON-10 · RED API — exercise only permitted operations through HTTP before handler implementation. Record CSRF, expired grants, duplicate requests, direct access and denied host-only actions. Verify zero destination effects for refusal.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T030",
+      "priorTick": false,
+      "line": 47,
+      "text": "[US3] FR-009-10 · CON-10 · GREEN — src/CyberAus.OpenWAF.Cli/ and src/CyberAus.OpenWAF.Api/ — Implement the CLI first and then each allowed HTTP operation. Verify status translation and audited effects against independent expectations. Confirm all required behaviour in FR-009-10 and record IAM-10 IAM-11 ADM-11 evidence.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T031",
+      "priorTick": true,
+      "line": 48,
+      "text": "[US3] FR-009-11 · CON-11 · RED — use the existing native or integration runner with fixtures in tests/consolidation/schedule/. Overlap scheduled rule refresh with a manual action, terminate the job and restart the host. Expected result — Reconcile durable state before retry. One effective update, preserved cadence and no extra resident scheduler container, host socket or public port.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "009-T032",
+      "priorTick": false,
+      "line": 49,
+      "text": "[US3] FR-009-11 · CON-11 · GREEN — 005 host scheduling and 008 transient jobs — Reconcile 005 and 008 timers, grants and retry behaviour with host-profile ownership. Confirm all required behaviour in FR-009-11 and record VUL-10 APP-10 ADM-12 evidence.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T033",
+      "priorTick": false,
+      "line": 50,
+      "text": "[US3] Verify SC-009-03 independently. Run equivalent requests through both real entry points with a recording destination and compare canonical results and side effects. Record the actual result and any remaining dependency.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T034",
+      "priorTick": false,
+      "line": 54,
+      "text": "[US4] FR-009-12 · CON-12 · RED — use Playwright Chromium and direct private HTTP integration with fixtures in tests/consolidation/management/. Test management routing, identity checks, trusted headers, claims, CSRF, TLS, certificate renewal, static fallback and outage behaviour before and after cutover. Expected result — No public administration route. API and docs errors cannot fall through to the SPA. The catalogue remains read-only. Preserve independent recovery instructions. **Deferred** (review.md Q8a, 2026-12-23): not started and not ticked.",
+      "disposition": "deferred by Q8"
+    },
+    {
+      "id": "009-T035",
+      "priorTick": false,
+      "line": 55,
+      "text": "[US4] FR-009-12 · CON-12 · Check the constitutional decision. RED — test independent static fallback, SPA routing, dashboard grants, help without WASM and the loss of management during an active gateway request on a replica. **Deferred** (review.md Q8a, 2026-12-23): not started and not ticked.",
+      "disposition": "deferred by Q8"
+    },
+    {
+      "id": "009-T036",
+      "priorTick": false,
+      "line": 56,
+      "text": "[US4] FR-009-12 · CON-12 · GREEN — src/CyberAus.OpenWAF.Api/, src/CyberAus.OpenWAF.Web/ and deploy/management/ — Prove parity on a replica before retiring private NGINX. Leave the approved route in place if a prerequisite is missing. Confirm all required behaviour in FR-009-12 and record IAM-11 ADM-11 USR-10 evidence. **Deferred** (review.md Q8a, 2026-12-23): not started and not ticked.",
+      "disposition": "deferred by Q8"
+    },
+    {
+      "id": "009-T037",
+      "priorTick": false,
+      "line": 57,
+      "text": "[US4] FR-009-12 · CON-12 · Repeat connected 006 and 008 scenarios using Chromium at phone and desktop widths, both themes, keyboard and zoom. Verify private routing, static assets, outage handling and no changes to public gateway behaviour. **Deferred** (review.md Q8a, 2026-12-23): not started and not ticked.",
+      "disposition": "deferred by Q8"
+    },
+    {
+      "id": "009-T038",
+      "priorTick": true,
+      "line": 58,
+      "text": "[US4] FR-009-13 · CON-13 · RED — use the existing native or integration runner with fixtures in tests/consolidation/telemetry/. Replay identical fixtures with missing records, collector outage, role mismatch and forbidden mount or network access. Expected result — The adapter cannot use a network. The exporter cannot read raw gateway logs. Required sanitised events and metrics match their independent expectations.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "009-T039",
+      "priorTick": false,
+      "line": 59,
+      "text": "[US4] FR-009-13 · CON-13 · RED — replay synthetic 004 events using separate identities. Demonstrate detection of an unexpected network on the adapter and a raw log mount on the exporter. Test missing and conflicting mode selection.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T040",
+      "priorTick": false,
+      "line": 60,
+      "text": "[US4] FR-009-13 · CON-13 · GREEN — src/CyberAus.OpenWAF.Telemetry/ and deploy/monitoring/ — Replace container Python entry points and source mounts only after event, retry, delivery and isolation tests pass. Confirm all required behaviour in FR-009-13 and record LOG-12 IR-10 ADM-11 evidence.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T041",
+      "priorTick": false,
+      "line": 61,
+      "text": "[US4] FR-009-14 · CON-14 · RED — use Playwright Chromium and direct private HTTP integration with fixtures in tests/consolidation/dashboard/. Enable and omit Grafana on eligible stacks. Test unavailable identity, stale metrics and direct access without a grant. Expected result — No public or anonymous dashboard. Missing observability remains explicit. Required alerting and evidence persist with the optional UI absent. **Deferred** (review.md Q8a, 2026-12-23): not started and not ticked.",
+      "disposition": "deferred by Q8"
+    },
+    {
+      "id": "009-T042",
+      "priorTick": false,
+      "line": 62,
+      "text": "[US4] FR-009-14 · CON-14 · GREEN — 004 dashboard provisioning and approved 003 routes — Prove approved alternate views or external dashboards. Retain existing requirements wherever approval is absent. Confirm all required behaviour in FR-009-14 and record IAM-12 LOG-12 IR-11 evidence. **Deferred** (review.md Q8a, 2026-12-23): not started and not ticked.",
+      "disposition": "deferred by Q8"
+    },
+    {
+      "id": "009-T043",
+      "priorTick": false,
+      "line": 63,
+      "text": "[US4] Verify SC-009-04 independently. Run browser, routing and delivery tests against each proposed role. Remove the management service and disconnect the collector separately. Record the actual result and any remaining dependency.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T044",
+      "priorTick": true,
+      "line": 67,
+      "text": "[US5] FR-009-15 · CON-15 · RED — use the existing native or integration runner with fixtures in tests/consolidation/variants/. Compare exact runtime inventory against independent manifests for clean installs and upgrades. Inject an orphan container, stale route and unexpected published port. Expected result — Reject all extra authority. Each supported combination runs with only its approved services. Transient jobs exit and leave no extra access.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "009-T045",
+      "priorTick": false,
+      "line": 68,
+      "text": "[US5] FR-009-15 · CON-15 · GREEN — 007 deployment renderer and 001 owned integration — Supply service fragments to 001 and update the 007 combination manifest and verified installation evidence. Confirm all required behaviour in FR-009-15 and record INV-10 INV-11 ADM-11 evidence.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T046",
+      "priorTick": false,
+      "line": 69,
+      "text": "[US5] FR-009-15 · CON-15 · Run all eight installations per advertised platform. Count images, running services and scheduled jobs separately. Verify optional Grafana present and absent where authorised. Re-run 007 variant transitions and 008 rule-only update checks.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T047",
+      "priorTick": false,
+      "line": 70,
+      "text": "[US5] FR-009-16 · CON-16 · RED — use the existing native or integration runner with fixtures in tests/consolidation/recovery/. Interrupt each transition, revoke a prior grant, expire a recovery candidate and rebuild on a clean host. Expected result — Resume or restore safely. No restored privilege or policy downgrade. Isolate affected routes if no eligible recovery exists.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T048",
+      "priorTick": false,
+      "line": 71,
+      "text": "[US5] FR-009-16 · CON-16 · GREEN — 005 recovery and activation tooling — Integrate versioned migration checkpoints with 005. Prove rollback and independent restore using real disposable deployments. Confirm all required behaviour in FR-009-16 and record BAK-10 BAK-11 BAK-12 VUL-13 evidence.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T049",
+      "priorTick": true,
+      "line": 72,
+      "text": "[US5] FR-009-17 · CON-17 · RED — use the existing native or integration runner with fixtures in tests/consolidation/assurance/. Remove an endpoint report, change a digest, substitute stale scan data and leave an underlying application unpatched. Expected result — Block each affected decision and preserve owner, evidence gap and original deadline. An Alpine image or rule change cannot close an unrelated patch finding.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "009-T050",
+      "priorTick": false,
+      "line": 73,
+      "text": "[US5] FR-009-17 · CON-17 · GREEN — 005 evidence and release checks — Reconcile the inherited matrix, release inventory, evidence freshness and deployed identities after every correction. Confirm all required behaviour in FR-009-17 and record VUL-10 VUL-11 VUL-12 VUL-13 evidence.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T051",
+      "priorTick": false,
+      "line": 74,
+      "text": "[US5] Verify SC-009-05 independently. Exercise each supported variant on both host profiles, interrupt a change and restore from independent custody. Record the actual result and any remaining dependency.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T052",
+      "priorTick": false,
+      "line": 78,
+      "text": "Re-run the applicable shared P0 and P1 families including 002 real-policy and receipt tests, 005 signed promotion and recovery, WIZ, DCK and RULE checks. Verify cold start, size, latency, throughput, memory, resource limits and baseline comparison evidence.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T053",
+      "priorTick": false,
+      "line": 79,
+      "text": "For each profile and asset reconcile all eight strategies against specs/control-matrix.json. Include endpoint and operator obligations. Mutate the ID set, clock, owner, digest and report freshness. Assert correct failure before accepting real evidence.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T054",
+      "priorTick": false,
+      "line": 80,
+      "text": "Update offline getting started, deployment, configuration, CLI/API, developer build, troubleshooting, update and rollback guides. Validate TASK-PORT-01 through TASK-PORT-06 and PORT-01 through PORT-07. Have an independent operator perform a clean restoration.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T055",
+      "priorTick": false,
+      "line": 84,
+      "text": "SEC-01 · Freeze the candidate from a clean build. Produce `release-manifest.json` and a per-platform SBOM covering images, rules, extensions, portal, generated guides, installer, updater and recovery assets.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "009-T056",
+      "priorTick": false,
+      "line": 85,
+      "text": "SEC-02 · Check source, configuration generation, secrets and direct and transitive dependencies. Include packaged browser code and the authorisation, error and redaction paths.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "009-T057",
+      "priorTick": false,
+      "line": 86,
+      "text": "SEC-03 · Scan the exact shipped images and rendered deployment. Check host coverage, actual privileges, mounts, listeners, origin restrictions, logging and enforcement on an isolated installation.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "009-T058",
+      "priorTick": false,
+      "line": 87,
+      "text": "SEC-04 · Track every confirmed finding to the affected component and owner. Repair the source, dependency, image, rule or configuration. Remove or replace affected functionality where appropriate. Preserve evidence of the original problem.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "009-T059",
+      "priorTick": false,
+      "line": 88,
+      "text": "SEC-05 · Add a regression assertion, rebuild from versioned inputs, regenerate the inventory and rescan. Repeat functional, security, update, isolation and recovery checks. Match each correction to evidence on the new candidate.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "009-T060",
+      "priorTick": false,
+      "line": 89,
+      "text": "SEC-06 · Require matching local and CI decisions. Prove that stale data, failed or missing checks, changed digests and unresolved findings stop automatic promotion. Promote only the verified candidate and compare deployed digests with approved ones.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "009-T061",
+      "priorTick": false,
+      "line": 90,
+      "text": "Repair every fixable finding at every severity, including build inputs. Repeat SEC-01 through SEC-06 after any change. Retain before-and-after results and independent decisions for residual issues. Block release on missing mandatory evidence.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "009-T062",
+      "priorTick": false,
+      "line": 91,
+      "text": "Complete the post-implementation constitution review and [checklist](checklist.md). Run the verifier. Update status.md, handoff-009.md, CHANGELOG.md and NOTES.md with actual results, evidence references, next action and blocked work.",
+      "disposition": "carry forward"
+    }
+  ]
+}

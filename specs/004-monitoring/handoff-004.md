@@ -290,3 +290,48 @@ us1 asserts on.
 ## Migration and rollback
 
 No existing installation. Removing the fragment leaves protection unaffected.
+
+## 2026-12-25 (Pass 2, §C.1: collector outage delivery fix)
+
+`deploy/monitoring/rsyslog/rsyslog.conf` forward action: `windowSize="1"` and
+`queue.dequeueBatchSize="1"` held the single in-flight message until the next
+enqueue re-drove the worker, so records made during a collector outage stayed
+with the forwarder after the collector returned (queue reading 0). Changed
+to `windowSize="100"`, `queue.dequeueBatchSize="20"`,
+`queue.timeoutEnqueue="1"`; resume-retry, LinkedList queue and
+saveOnShutdown unchanged. New config test
+`tests/monitoring/us2/test_forward_queue.py` (RED first, then 2 OK).
+Proof: `python3 -m unittest tests/007-docker/test_monitored_runtime.py` —
+all 3 OK, including `test_collector_outage_is_reported_and_receipts_reconcile_on_return`
+(previously failing, 007 session 7); evidence
+`evidence/007-docker/2026-12-25-monitored-outage-green.log`.
+Note: the run required stopping the idle main `openwaf` stack (its networks
+own the `owaf-*` bridge names the test needs). It was stopped with
+`docker compose -p openwaf down` (no `-v`; volumes preserved) and not
+restarted: its required environment lived in the starting session's shell,
+not in any file. Whoever started it should restart it with that environment.
+
+## 2026-12-25 (Pass 2 — T021 ticked)
+
+`tests/monitoring/audit/` created: `test_access_actors.py` (RED first, then
+3 OK). The access adapter now reads 003's `grant-changes.jsonl` beside the
+revocation list and names the approver as actor for revocations and
+administrator changes; a missing or corrupt journal never fails the unit
+and the actor stays `unrecorded`. Existing adapter tests 7 OK.
+`activeRevision` remains `"unrecorded"`: the grant store, revocation list
+and user file carry no revision to record, and the event schema has no
+separate policy-revision field (the value is pattern-valid). That contract
+limitation is recorded here rather than papered over with an invented
+revision. T021 ticked.
+
+## 2026-12-25 (Pass 2 — T024 ticked)
+
+Auditd configured on the second VM (Debian 13): rules in
+`deploy/monitoring/audit/openwaf.rules` loaded via augenrules (execve under
+`openwaf-execution`), commissioning defaults in
+`commissioning/process-logs.yaml` (owner: Maryanne Lynch). Adapter job
+`openwaf-process-adapter.{service,timer}` created, registered in the 001
+installer (ALWAYS_UNITS + ENABLE_UNITS), installed and run on the VM:
+exit 0, 157 execution events from the real audit log (allowed and denied,
+no argument values written). T024 ticked. T026 stays open: it needs the
+collector reader and a PowerShell fixture (Windows, deferred per §F).

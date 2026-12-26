@@ -1,0 +1,541 @@
+{
+  "source": "2996e3eefa1b13222c117893586ad70a7e0fc395cbd38ad8651cd28302d51aff",
+  "path": "specs/006-wizard",
+  "active": false,
+  "requirements": [
+    [
+      "FR-006-01",
+      "US1",
+      "Reuse typed site, origin, trust, policy and revision contracts. Version wizard draft and result projections in the root assembly.",
+      "WIZ-01",
+      "[Inherited](../006-007-controls.md)"
+    ],
+    [
+      "FR-006-02",
+      "US1",
+      "Separate saved drafts from active state. Record safe fields, owner, site, version, expected revision, content identity and last valid step. Authorise every read or write.",
+      "WIZ-02",
+      "[Inherited](../006-007-controls.md)"
+    ],
+    [
+      "FR-006-03",
+      "US2",
+      "Welcome offers new or resumable setup. Restrict bootstrap to the approved management path and one installation.",
+      "WIZ-03",
+      "[Inherited](../006-007-controls.md)"
+    ],
+    [
+      "FR-006-04",
+      "US2",
+      "Use Authelia for administrator identity and verified password plus WebAuthn. Confirm trust, recovery and fresh login before management operations.",
+      "WIZ-04",
+      "[Inherited](../006-007-controls.md)"
+    ],
+    [
+      "FR-006-05",
+      "US2",
+      "Collect public hostname, approved HTTPS origin, expected identity, port, trust, supported application and limits. Restrict server-side checks to authorised targets.",
+      "WIZ-05",
+      "[Inherited](../006-007-controls.md)"
+    ],
+    [
+      "FR-006-06",
+      "US2",
+      "Separate management trust from public TLS. Provision via approved ACME, import, stored reference or explicit private trust. Never silently switch public trust modes.",
+      "WIZ-06",
+      "[Inherited](../006-007-controls.md)"
+    ],
+    [
+      "FR-006-07",
+      "US2",
+      "Offer Standard blocking by default. Only expose supported profiles, signed approved limits and scoped expiring exceptions.",
+      "WIZ-07",
+      "[Inherited](../006-007-controls.md)"
+    ],
+    [
+      "FR-006-08",
+      "US2",
+      "Derive Review from the draft. Allow field-specific Edit, Save and Cancel, and show changes without sensitive values.",
+      "WIZ-08",
+      "[Inherited](../006-007-controls.md)"
+    ],
+    [
+      "FR-006-09",
+      "US2",
+      "Show separate validation progress, failure details, retry and explicit activation. Model the outcome outside the seven numbered steps.",
+      "WIZ-09",
+      "[Inherited](../006-007-controls.md)"
+    ],
+    [
+      "FR-006-10",
+      "US3",
+      "Use a server-side orchestration service to authorise, validate the full candidate through 002, preserve recovery state and request controlled activation through 001.",
+      "WIZ-10",
+      "[Inherited](../006-007-controls.md)"
+    ],
+    [
+      "FR-006-11",
+      "US3",
+      "Expose thin private Minimal API handlers over tested services. Enforce current grants, input validation, CSRF controls, idempotency and audit correlation.",
+      "WIZ-11",
+      "[Inherited](../006-007-controls.md)"
+    ],
+    [
+      "FR-006-12",
+      "US4",
+      "Sequence the independently tested views using one authorised draft. Support deep links, browser navigation, refresh, Save and exit, review edits and subsequent websites.",
+      "WIZ-12",
+      "[Inherited](../006-007-controls.md)"
+    ],
+    [
+      "FR-006-13",
+      "US4",
+      "Use a responsive accessible timeline, one active card and offline contextual help. Keep the existing component catalogue and guides independent.",
+      "WIZ-13",
+      "[Inherited](../006-007-controls.md)"
+    ],
+    [
+      "FR-006-14",
+      "US4",
+      "Prove the complete browser to gateway workflow with independently recorded observations and safe diagnostic export.",
+      "WIZ-14",
+      "[Inherited](../006-007-controls.md)"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "006-T001",
+      "priorTick": true,
+      "line": 9,
+      "text": "Read [registration](../006-007-integration.md), verify approval, dependencies, feature pointer and clean baseline. Initialise the feature handoff and update status.md.",
+      "disposition": "supersede registration"
+    },
+    {
+      "id": "006-T002",
+      "priorTick": true,
+      "line": 10,
+      "text": "Freeze independent positive and negative examples, expected observations and sanitised evidence paths in tests/006-wizard/. Confirm no public release includes test hosts or design references.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T003",
+      "priorTick": true,
+      "line": 14,
+      "text": "[US1] FR-006-01 · WIZ-01 · RED — write xUnit tests. Round-trip known JSON in both directions. Omit a required field, add an unknown key, duplicate a site, use invalid ports and an unsupported schema. Assert the following. The valid projection preserves IDs and revisions. Reject invalid inputs consistently on client and server. No secret survives projection. Confirm the intended failure.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T004",
+      "priorTick": true,
+      "line": 15,
+      "text": "[US1] FR-006-01 · WIZ-01 · GREEN — Reuse typed site, origin, trust, policy and revision contracts. Version wizard draft and result projections in the root assembly. Run the targeted tests, refactor and repeat all earlier checks.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T005",
+      "priorTick": true,
+      "line": 16,
+      "text": "[US1] FR-006-02 · WIZ-02 · RED — write xUnit tests. Simulate two editors, stale writes, a late save response, wrong owner and a restart during save. Assert the following. Preserve the newest authorised draft. Report conflicts, deny another owner and never mutate active settings through autosave. Confirm the intended failure.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T006",
+      "priorTick": true,
+      "line": 17,
+      "text": "[US1] FR-006-02 · WIZ-02 · GREEN — Separate saved drafts from active state. Record safe fields, owner, site, version, expected revision, content identity and last valid step. Authorise every read or write. Run the targeted tests, refactor and repeat all earlier checks.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T007",
+      "priorTick": true,
+      "line": 18,
+      "text": "[US1] Run independently and record the results. Round-trip two sites with different trust settings, then reject a stale revision and secret-bearing input.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T008",
+      "priorTick": true,
+      "line": 22,
+      "text": "[P] [US2] FR-006-03 · WIZ-03 · RED xUnit — WelcomeViewModelTests for no draft, valid resume, expired enrolment and safe start over. Assert errors, available actions and safe state.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T009",
+      "priorTick": true,
+      "line": 23,
+      "text": "[US2] FR-006-03 · WIZ-03 · GREEN — implement ViewModels/Setup/WelcomeViewModel.cs against the contracts. Run its xUnit suite and refactor.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T010",
+      "priorTick": true,
+      "line": 24,
+      "text": "[US2] FR-006-03 · WIZ-03 · RED Chromium — mount WelcomeStep alone with a deterministic client. Assert the wireframe states, keyboard order, accessible errors and mobile layout for no draft, valid resume, expired enrolment and safe start over.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T011",
+      "priorTick": true,
+      "line": 25,
+      "text": "[US2] FR-006-03 · WIZ-03 · GREEN — implement Components/Setup/WelcomeStep.razor and scoped styling. Run the isolated desktop and phone tests with xUnit. Keep navigation disconnected.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T012",
+      "priorTick": true,
+      "line": 26,
+      "text": "[P] [US2] FR-006-04 · WIZ-04 · RED xUnit — AdministratorViewModelTests for trust unconfirmed, expired proof, recovery and verified fresh sign-in. Assert errors, available actions and safe state.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T013",
+      "priorTick": true,
+      "line": 27,
+      "text": "[US2] FR-006-04 · WIZ-04 · GREEN — implement ViewModels/Setup/AdministratorViewModel.cs against the contracts. Run its xUnit suite and refactor.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T014",
+      "priorTick": true,
+      "line": 28,
+      "text": "[US2] FR-006-04 · WIZ-04 · RED Chromium — mount AdministratorStep alone with a deterministic client. Assert the wireframe states, keyboard order, accessible errors and mobile layout for trust unconfirmed, expired proof, recovery and verified fresh sign-in.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T015",
+      "priorTick": true,
+      "line": 29,
+      "text": "[US2] FR-006-04 · WIZ-04 · GREEN — implement Components/Setup/AdministratorStep.razor and scoped styling. Run the isolated desktop and phone tests with xUnit. Keep navigation disconnected.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T016",
+      "priorTick": true,
+      "line": 30,
+      "text": "[P] [US2] FR-006-05 · WIZ-05 · RED xUnit — WebsiteViewModelTests for hostname normalisation, IP with expected name, custom port and failed retest. Assert errors, available actions and safe state.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T017",
+      "priorTick": true,
+      "line": 31,
+      "text": "[US2] FR-006-05 · WIZ-05 · GREEN — implement ViewModels/Setup/WebsiteViewModel.cs against the contracts. Run its xUnit suite and refactor.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T018",
+      "priorTick": true,
+      "line": 32,
+      "text": "[US2] FR-006-05 · WIZ-05 · RED Chromium — mount WebsiteStep alone with a deterministic client. Assert the wireframe states, keyboard order, accessible errors and mobile layout for hostname normalisation, IP with expected name, custom port and failed retest.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T019",
+      "priorTick": true,
+      "line": 33,
+      "text": "[US2] FR-006-05 · WIZ-05 · GREEN — implement Components/Setup/WebsiteStep.razor and scoped styling. Run the isolated desktop and phone tests with xUnit. Keep navigation disconnected.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T020",
+      "priorTick": true,
+      "line": 34,
+      "text": "[P] [US2] FR-006-06 · WIZ-06 · RED xUnit — CertificateViewModelTests for method changes, missing challenge route, mismatched certificate, expiry and retry. Assert errors, available actions and safe state.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T021",
+      "priorTick": true,
+      "line": 35,
+      "text": "[US2] FR-006-06 · WIZ-06 · GREEN — implement ViewModels/Setup/CertificateViewModel.cs against the contracts. Run its xUnit suite and refactor.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T022",
+      "priorTick": true,
+      "line": 36,
+      "text": "[US2] FR-006-06 · WIZ-06 · RED Chromium — mount CertificateStep alone with a deterministic client. Assert the wireframe states, keyboard order, accessible errors and mobile layout for method changes, missing challenge route, mismatched certificate, expiry and retry.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T023",
+      "priorTick": true,
+      "line": 37,
+      "text": "[US2] FR-006-06 · WIZ-06 · GREEN — implement Components/Setup/CertificateStep.razor and scoped styling. Run the isolated desktop and phone tests with xUnit. Keep navigation disconnected.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T024",
+      "priorTick": true,
+      "line": 38,
+      "text": "[P] [US2] FR-006-07 · WIZ-07 · RED xUnit — ProtectionViewModelTests for defaults, advanced bounds, unsupported profiles and expired exception. Assert errors, available actions and safe state.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T025",
+      "priorTick": true,
+      "line": 39,
+      "text": "[US2] FR-006-07 · WIZ-07 · GREEN — implement ViewModels/Setup/ProtectionViewModel.cs against the contracts. Run its xUnit suite and refactor.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T026",
+      "priorTick": true,
+      "line": 40,
+      "text": "[US2] FR-006-07 · WIZ-07 · RED Chromium — mount ProtectionStep alone with a deterministic client. Assert the wireframe states, keyboard order, accessible errors and mobile layout for defaults, advanced bounds, unsupported profiles and expired exception.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T027",
+      "priorTick": true,
+      "line": 41,
+      "text": "[US2] FR-006-07 · WIZ-07 · GREEN — implement Components/Setup/ProtectionStep.razor and scoped styling. Run the isolated desktop and phone tests with xUnit. Keep navigation disconnected.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T028",
+      "priorTick": true,
+      "line": 42,
+      "text": "[P] [US2] FR-006-08 · WIZ-08 · RED xUnit — ReviewViewModelTests for masked diff, targeted edit, cancel, optimistic conflict and stale checks. Assert errors, available actions and safe state.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T029",
+      "priorTick": true,
+      "line": 43,
+      "text": "[US2] FR-006-08 · WIZ-08 · GREEN — implement ViewModels/Setup/ReviewViewModel.cs against the contracts. Run its xUnit suite and refactor.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T030",
+      "priorTick": true,
+      "line": 44,
+      "text": "[US2] FR-006-08 · WIZ-08 · RED Chromium — mount ReviewStep alone with a deterministic client. Assert the wireframe states, keyboard order, accessible errors and mobile layout for masked diff, targeted edit, cancel, optimistic conflict and stale checks.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T031",
+      "priorTick": true,
+      "line": 45,
+      "text": "[US2] FR-006-08 · WIZ-08 · GREEN — implement Components/Setup/ReviewStep.razor and scoped styling. Run the isolated desktop and phone tests with xUnit. Keep navigation disconnected.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T032",
+      "priorTick": true,
+      "line": 46,
+      "text": "[P] [US2] FR-006-09 · WIZ-09 · RED xUnit — VerificationViewModelTests for pending, failed check, retry, double click, lost response and rollback. Assert errors, available actions and safe state.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T033",
+      "priorTick": true,
+      "line": 47,
+      "text": "[US2] FR-006-09 · WIZ-09 · GREEN — implement ViewModels/Setup/VerificationViewModel.cs against the contracts. Run its xUnit suite and refactor.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T034",
+      "priorTick": true,
+      "line": 48,
+      "text": "[US2] FR-006-09 · WIZ-09 · RED Chromium — mount VerificationStep alone with a deterministic client. Assert the wireframe states, keyboard order, accessible errors and mobile layout for pending, failed check, retry, double click, lost response and rollback.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T035",
+      "priorTick": true,
+      "line": 49,
+      "text": "[US2] FR-006-09 · WIZ-09 · GREEN — implement Components/Setup/VerificationStep.razor and scoped styling. Run the isolated desktop and phone tests with xUnit. Keep navigation disconnected.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T036",
+      "priorTick": true,
+      "line": 50,
+      "text": "[P] [US2] FR-006-09 · WIZ-09 · RED xUnit — CompletionViewModelTests for confirmed live revision, pending external proof, safe links and redacted export. Assert errors, available actions and safe state.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T037",
+      "priorTick": true,
+      "line": 51,
+      "text": "[US2] FR-006-09 · WIZ-09 · GREEN — implement ViewModels/Setup/CompletionViewModel.cs against the contracts. Run its xUnit suite and refactor.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T038",
+      "priorTick": true,
+      "line": 52,
+      "text": "[US2] FR-006-09 · WIZ-09 · RED Chromium — mount CompletionView alone with a deterministic client. Assert the wireframe states, keyboard order, accessible errors and mobile layout for confirmed live revision, pending external proof, safe links and redacted export.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T039",
+      "priorTick": true,
+      "line": 53,
+      "text": "[US2] FR-006-09 · WIZ-09 · GREEN — implement Components/Setup/CompletionView.razor and scoped styling. Run the isolated desktop and phone tests with xUnit. Keep navigation disconnected.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T040",
+      "priorTick": true,
+      "line": 54,
+      "text": "[US2] Run independently and record the results. confirmed live revision, pending external proof, safe links and redacted export",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T041",
+      "priorTick": true,
+      "line": 58,
+      "text": "[US3] FR-006-10 · WIZ-10 · RED — write xUnit tests. Record invocations for a valid change, validation failure, revision conflict under lock, interruption and post-switch failure. Assert the following. No state mutation on refusal. Valid activation occurs once. Recover to an eligible version or isolate and audit the outcome. Confirm the intended failure. Use the request contract from 001 T044.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T042",
+      "priorTick": true,
+      "line": 59,
+      "text": "[US3] FR-006-10 · WIZ-10 · GREEN — Use a server-side orchestration service to authorise, validate the full candidate through 002, preserve recovery state and request controlled activation through 001. Run the targeted tests, refactor and repeat all earlier checks. Real activation goes through the 001 host service (001 T046).",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T043",
+      "priorTick": true,
+      "line": 60,
+      "text": "[US3] FR-006-11 · WIZ-11 · RED — write Minimal API integration tests. Exercise real HTTP with normal and expired grants, direct calls, missing anti-forgery evidence, repeated submit and lost response. Assert the following. Deny before side effects, recover by operation ID, return field errors without internals and match one effective activation to one audit trail. Confirm the intended failure.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T044",
+      "priorTick": true,
+      "line": 61,
+      "text": "[US3] FR-006-11 · WIZ-11 · GREEN — Expose thin private Minimal API handlers over tested services. Enforce current grants, input validation, CSRF controls, idempotency and audit correlation. Run the targeted tests, refactor and repeat all earlier checks.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T045",
+      "priorTick": false,
+      "line": 62,
+      "text": "[US3] Run independently and record the results. Call real services behind test HTTP endpoints. Compare ordered effects for acceptance, refusal and rollback.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "006-T046",
+      "priorTick": true,
+      "line": 66,
+      "text": "[US4] Require green individual results for all eight cards. Write failing xUnit tests for SetupViewModel guards, revision invalidation, edit-return, history, reload, sign-out and interrupted apply. Implement only after observing red.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T047",
+      "priorTick": true,
+      "line": 67,
+      "text": "[US4] FR-006-12 · WIZ-12 · RED — write Playwright Chromium tests. Interrupt on each step. Change hostname after verification, use Back and Forward, reopen during activation and add another website. Assert the following. Resume the earliest valid state. No skipped prerequisite, duplicate activation or repeated bootstrap. Preserve unaffected values. Confirm the intended failure.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "006-T048",
+      "priorTick": false,
+      "line": 68,
+      "text": "[US4] FR-006-12 · WIZ-12 · GREEN — Sequence the independently tested views using one authorised draft. Support deep links, browser navigation, refresh, Save and exit, review edits and subsequent websites. Run the targeted tests, refactor and repeat all earlier checks.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "006-T049",
+      "priorTick": false,
+      "line": 69,
+      "text": "[US4] FR-006-13 · WIZ-13 · RED — write Playwright Chromium tests. Check mobile drawer, keyboard focus, zoom, long labels, both themes, stopped API, blocked WebAssembly and lost identity. Assert the following. No horizontal document overflow or orphan focus. Local guide and separate recovery routes work within their trust boundaries. Protection continues. Confirm the intended failure.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "006-T050",
+      "priorTick": false,
+      "line": 70,
+      "text": "[US4] FR-006-13 · WIZ-13 · GREEN — Use a responsive accessible timeline, one active card and offline contextual help. Keep the existing component catalogue and guides independent. Run the targeted tests, refactor and repeat all earlier checks.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "006-T051",
+      "priorTick": false,
+      "line": 71,
+      "text": "[US4] FR-006-14 · WIZ-14 · RED — write Playwright Chromium tests. Run allowed, marked synthetic denial and allowed again, inspect a collector outage and restore the prior configuration. Assert the following. Each allowed write arrives once. Denial matches the expected rule with no dispatch, receipt or state change. Missing proof remains inconclusive. Confirm the intended failure.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "006-T052",
+      "priorTick": false,
+      "line": 72,
+      "text": "[US4] FR-006-14 · WIZ-14 · GREEN — Prove the complete browser to gateway workflow with independently recorded observations and safe diagnostic export. Run the targeted tests, refactor and repeat all earlier checks.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "006-T053",
+      "priorTick": false,
+      "line": 73,
+      "text": "[US4] Run independently and record the results. Resume a draft, edit the origin at Review, reject the old result and finish on a replica using fresh evidence.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "006-T054",
+      "priorTick": false,
+      "line": 77,
+      "text": "Regress TASK-PORT-01 through TASK-PORT-06 and PORT-01 through PORT-07 from 003. Update offline getting started, configuration, implementation, developer, operations, help and recovery pages. Verify authorised links and no management exposure.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "006-T055",
+      "priorTick": false,
+      "line": 78,
+      "text": "Execute the [control crosswalk](../006-007-controls.md) including inherited work. Mutate evidence, verify fail-closed decisions and record profile, asset, owner and outstanding site work.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "006-T056",
+      "priorTick": false,
+      "line": 79,
+      "text": "SEC-01 · Freeze the candidate from a clean build. Produce `release-manifest.json` and a per-platform SBOM covering images, rules, extensions, portal, generated guides, installer, updater and recovery assets.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "006-T057",
+      "priorTick": false,
+      "line": 80,
+      "text": "SEC-02 · Check source, configuration generation, secrets and direct and transitive dependencies. Include packaged browser code and the authorisation, error and redaction paths.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "006-T058",
+      "priorTick": false,
+      "line": 81,
+      "text": "SEC-03 · Scan the exact shipped images and rendered deployment. Check host coverage, actual privileges, mounts, listeners, origin restrictions, logging and enforcement on an isolated installation.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "006-T059",
+      "priorTick": false,
+      "line": 82,
+      "text": "SEC-04 · Track every confirmed finding to the affected component and owner. Repair the source, dependency, image, rule or configuration. Remove or replace affected functionality where appropriate. Preserve evidence of the original problem.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "006-T060",
+      "priorTick": false,
+      "line": 83,
+      "text": "SEC-05 · Add a regression assertion, rebuild from versioned inputs, regenerate the inventory and rescan. Repeat functional, security, update, isolation and recovery checks. Match each correction to evidence on the new candidate.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "006-T061",
+      "priorTick": false,
+      "line": 84,
+      "text": "SEC-06 · Require matching local and CI decisions. Prove that stale data, failed or missing checks, changed digests and unresolved findings stop automatic promotion. Promote only the verified candidate and compare deployed digests with approved ones.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "006-T062",
+      "priorTick": false,
+      "line": 85,
+      "text": "Complete [review](checklist.md). Update status.md, handoff-006.md, change log and required implementation notes with actual commands, evidence, decisions, open work and next safe action.",
+      "disposition": "carry forward"
+    }
+  ]
+}

@@ -436,3 +436,44 @@ Once both exist, the producer in `tools/recovery/recovery.py` `backup()` can wri
 | `NOTES.md` | `restore()` refusal of an incomplete set previously reported only `INVALID_SET`; now names `MISSING_MEMBER:<kind>` |
 | `CHANGELOG.md` | Session 4: BAK-10 restore names missing members; new `test_bak10_cut.py` |
 | `schemas/recovery-set.json`, `tools/contracts.py` | Request above: `migrationVersion` and `releaseDigest` |
+
+## 2026-12-25 (owner-approved blocker resolutions, Phase 1)
+
+`tools/maintenance/policy/policy.py` built: `check POLICY_JSON MAINTENANCE_DIR`
+reuses `tools/maintenance/selection/check()` (signature, trust, expiry,
+revocation, platform, digests), exit 0/1/2, read-only, records
+`last-check.json` when the state directory exists. RED first (2 failures,
+entrypoint missing), then GREEN: `tests/maintenance/us3/test_policy_check.py`
+4 OK; `tests/maintenance/timers/test_rule_timers.py` 9 OK (new
+entrypoint-exists test). 001 installer now copies and enables
+`openwaf-policy-check.*` and `openwaf-rules-refresh.*` (entrypoints exist);
+installer tests 35 OK. No task ticked: no task text names this entrypoint
+alone; it unblocks the FR-005-06 15-minute cadence on installed hosts.
+
+## 2026-12-25 (Pass 2, Wave 1 — T022 and T023 ticked)
+
+Owner decisions taken (Maryanne Lynch, blocker-resolutions §D/§E):
+approved upstream `https://advisories.openwaf.test/` (synthetic default)
+and signed offline mirror `/var/lib/openwaf/maintenance/mirror`, named in
+`ops/advisories/README.md` with the feed owner recorded. Shared fixtures
+added: `tests/fixtures/advisories/valid/feed.json` and
+`invalid/stale-feed.json`. RED first (fixtures/owner record missing), then
+GREEN: `tests/maintenance/us1/test_advisory_fixtures.py` 3 OK, us1 suite
+OK. The 6-hour refresh, signature checks, provenance recording and
+24-hour/newer-unprocessed/expiry flagging already existed in
+`tools/maintenance/assessment/feed.py` and `assessment.py` (TEST-VUL-10).
+Vendor fixes/support dates for un-scanned components are supplied as
+synthetic fixtures (DEFAULT, not production-approved); a real site's
+vendor data replaces them at commissioning. T022 and T023 ticked.
+
+## 2026-12-25 (Pass 2 — T030 guest run attempted on second VM)
+
+`tests/maintenance/host/run-t030.sh` was run against `REPLICA_NAME=second`
+with `debian@sha256:faa19aad...`: the first assessment completed
+(scan-coverage.json assessedAt 01:38:09Z, complete=False, clean=False, gaps
+including customer-host:NO_REPORT and switch-firmware:UNSUPPORTED), but the
+host-side script hit its 570s timeout and the SSH session killed the guest
+before it wrote results.json. T030 stays open: rerun run-t030.sh unattended
+(no foreground timeout) so the guest's second and third assessments finish.
+The `assess.py overdue` monitor logic itself is covered by
+tests/maintenance/us1/test_assess.py (subprocess overdue run).

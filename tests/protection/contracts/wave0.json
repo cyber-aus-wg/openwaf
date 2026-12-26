@@ -1,7 +1,7 @@
 {
-  "recordedAt": "2026-12-24",
-  "recordedBy": "002 implementing agent",
-  "independentReview": null,
+  "recordedAt": "2026-12-25",
+  "recordedBy": "Maryanne Lynch (repository owner)",
+  "independentReview": "closed by constitution 5.0.0; owner confirmation 2026-12-25",
   "package": {
     "image": "ghcr.io/coreruleset/modsecurity-crs@sha256:a382a12313fd81319d83d15450288828a21ef62bfd5247d44a9f9d622a7f1c44",
     "os": "Alpine 3.24.4",
@@ -12,11 +12,41 @@
     "platformTested": "linux/amd64"
   },
   "interfaces": [
-    {"schema": "site", "version": "1.0.0", "supplier": "002", "consumer": "006, 007", "state": "real"},
-    {"schema": "waf-policy", "version": "1.0.0", "supplier": "002", "consumer": "005, 008", "state": "real"},
-    {"schema": "policy-validation", "version": "1.0.0", "supplier": "002", "consumer": "001, 005", "state": "real"},
-    {"schema": "event", "version": "1.0.0", "supplier": "002", "consumer": "004", "state": "real"},
-    {"schema": "verification-result", "version": "1.0.0", "supplier": "independent verifier", "consumer": "002", "state": "stand-in"}
+    {
+      "schema": "site",
+      "version": "1.0.0",
+      "supplier": "002",
+      "consumer": "006, 007",
+      "state": "real"
+    },
+    {
+      "schema": "waf-policy",
+      "version": "1.0.0",
+      "supplier": "002",
+      "consumer": "005, 008",
+      "state": "real"
+    },
+    {
+      "schema": "policy-validation",
+      "version": "1.0.0",
+      "supplier": "002",
+      "consumer": "001, 005",
+      "state": "real"
+    },
+    {
+      "schema": "event",
+      "version": "1.0.0",
+      "supplier": "002",
+      "consumer": "004",
+      "state": "real"
+    },
+    {
+      "schema": "verification-result",
+      "version": "1.0.0",
+      "supplier": "independent verifier",
+      "consumer": "002",
+      "state": "stand-in"
+    }
   ],
   "assumptions": [
     "001 provides the state and upstream folders, the gateway group and the public address.",

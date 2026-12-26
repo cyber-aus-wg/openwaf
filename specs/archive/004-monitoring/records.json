@@ -1,0 +1,352 @@
+{
+  "source": "2996e3eefa1b13222c117893586ad70a7e0fc395cbd38ad8651cd28302d51aff",
+  "path": "specs/004-monitoring",
+  "active": false,
+  "requirements": [
+    [
+      "FR-004-01",
+      "US1",
+      "Version the event format. Include unique event ID, correlation and transaction IDs as applicable, UTC time and source, actor or client, target, action, result and active revision. Include site, mode, rule, policy digest and dispatch for decisions. Preserve contradictory records.",
+      "LOG-01, MON-01",
+      "LOG-12"
+    ],
+    [
+      "FR-004-02",
+      "US1",
+      "Collect allowed and failed authentication, privilege changes, process launches, execution decisions, configuration and release changes. Reconcile expected sources against 001. Restrict raw diagnostics. Exclude credentials, full URLs, cookies, bodies and rule match values from ordinary records and reports.",
+      "LOG-01, MON-02",
+      "LOG-10, LOG-11"
+    ],
+    [
+      "FR-004-03",
+      "US2",
+      "Use authenticated TCP with TLS and trusted peer name validation. Keep community output disabled. Reject untrusted destinations. Isolate retention and deletion rights from appliance administrators.",
+      "LOG-02, MON-02",
+      "—"
+    ],
+    [
+      "FR-004-04",
+      "US2",
+      "Persist the bounded queue and report pressure, loss, absent sources and last successful delivery. Reconcile after restart and outage by event ID, including duplicate and out-of-order delivery.",
+      "LOG-02, MON-02",
+      "—"
+    ],
+    [
+      "FR-004-05",
+      "US3",
+      "Keep metrics and dashboards private. Provision Grafana roles, data source and alerts. Hide secrets and customer identifiers in labels. Test independent monitoring and notification loss.",
+      "MON-01, MON-03, LOG-02",
+      "—"
+    ],
+    [
+      "FR-004-06",
+      "US3",
+      "Detect repeated failed authentication, unexpected privilege and execution, stale policy or advisory coverage, missing records and delivery failure. Record severity, owner, escalation and acknowledgement.",
+      "MON-01, LOG-01",
+      "IR-10"
+    ],
+    [
+      "FR-004-07",
+      "US3",
+      "Exercise triage, containment, evidence preservation, recovery, escalation and closure. Direct simulated communications to the test sink only.",
+      "MON-01, LOG-02",
+      "IR-11"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "004-T001",
+      "priorTick": false,
+      "line": 9,
+      "text": "Confirm the Wave 0 contract with the supplying teams. Record versions, assumptions and independently reviewed results in `tests/monitoring/contracts/`. Keep the customer collector separate from the dashboard and the public request path. Publish a projection for other features without giving those features write access to the evidence.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T002",
+      "priorTick": true,
+      "line": 10,
+      "text": "[P] Create the positive fixtures in `tests/monitoring/fixtures/valid/` using correlated producer records, timestamps, collector receipts and a notification sink.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "004-T003",
+      "priorTick": true,
+      "line": 11,
+      "text": "[P] Create separate negative fixtures in `tests/monitoring/fixtures/invalid/` covering a secret canary, clock skew, collector loss, an invalid peer and a missing source.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "004-T004",
+      "priorTick": false,
+      "line": 12,
+      "text": "Connect the fixture suites to the shared local and CI commands. Show that incorrect inputs fail for the expected reason. Observe producer, independently administered collector, monitoring status and the separate test recipient. Check recovery and reconcile unique event IDs.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T005",
+      "priorTick": false,
+      "line": 20,
+      "text": "[US1] Write failing assertions under `tests/monitoring/us1/` for `FR-004-01`, `FR-004-02`. Cover `LOG-01`, `MON-01`, `MON-02`. Replay a known set of allow, deny, authentication, process, update and origin events with a synthetic secret in each prohibited field.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T006",
+      "priorTick": false,
+      "line": 21,
+      "text": "[US1] `schemas/event.schema.json` — Define source-specific required fields and allow-listed projections. Validate one current and one incompatible fixture per producer.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T007",
+      "priorTick": true,
+      "line": 22,
+      "text": "[US1] `deploy/monitoring/rsyslog/` — Collect protected records. Test rejection, redaction and log rotation with synthetic canaries and independently recorded counts.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "004-T008",
+      "priorTick": false,
+      "line": 23,
+      "text": "[US1] Check SC-004-01. Search the exported evidence and labels for every canary. Reconcile all expected sources, outcomes, times and IDs. Preserve ambiguity as incomplete evidence. Store the redacted run and failure history under the feature evidence reference.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T009",
+      "priorTick": false,
+      "line": 27,
+      "text": "[US2] Write failing assertions under `tests/monitoring/us2/` for `FR-004-03`, `FR-004-04`. Cover `LOG-02`, `MON-02`. Use an isolated TLS collector with its own receipt store and a bounded replica queue. Capture allowed destinations.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T010",
+      "priorTick": true,
+      "line": 28,
+      "text": "[US2] `deploy/monitoring/rsyslog/` — Pin peer trust and queue bounds. Record delivery progress independently of the dashboard and reject insecure fallback.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "004-T011",
+      "priorTick": true,
+      "line": 29,
+      "text": "[US2] `tests/monitoring/delivery/` — Compare emitter and customer ledgers across restart and saturation. Record queue depth, discarded IDs where known and outbound destinations.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "004-T012",
+      "priorTick": false,
+      "line": 30,
+      "text": "[US2] Check SC-004-02. Measure maximum queue use, count missing and duplicate receipts and verify the application remains protected. Drain the queue, restore the collector and confirm no unexplained differences. Store the redacted run and failure history under the feature evidence reference.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T013",
+      "priorTick": false,
+      "line": 34,
+      "text": "[US3] Write failing assertions under `tests/monitoring/us3/` for `FR-004-05`, `FR-004-06`, `FR-004-07`. Cover `MON-01`, `MON-03`, `LOG-02`, `LOG-01`. Feed synthetic failures to provisioned dashboards and an isolated notification sink. Use real private authorisation in integration.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T014",
+      "priorTick": true,
+      "line": 35,
+      "text": "[US3] `deploy/monitoring/prometheus/` — Restrict scraping and queries. Export distinct service, last independent verification, source freshness and queue observations.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "004-T015",
+      "priorTick": false,
+      "line": 36,
+      "text": "[US3] `deploy/monitoring/grafana/` — Provision the approved data source, private role mapping, dashboard, alert routing and loss-of-signal rules. Confirm actual recipient receipt.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T016",
+      "priorTick": true,
+      "line": 37,
+      "text": "[US3] `docs/monitoring/` — Write an operator incident exercise and redacted diagnostic export procedure. Document the escalation owner and alternate observation path.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "004-T017",
+      "priorTick": false,
+      "line": 38,
+      "text": "[US3] Check SC-004-03. Compare alert and acknowledgement times with the agreed site targets. Revoke exercise accounts, restore sources and show alerts clear only after the underlying observation recovers. Store the redacted run and failure history under the feature evidence reference.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T018",
+      "priorTick": true,
+      "line": 50,
+      "text": "[US1] LOG-12 · `deploy/monitoring/rsyslog/`, `tests/monitoring/delivery/` — Provide authenticated encrypted forwarding to the customer collector, using rsyslog with a verified TLS peer and a bounded disk-assisted queue. Set an explicit disk budget from expected rate and outage duration. Emit queue pressure, loss and last-delivery health. Keep community sharing off by default. Start with a synthetic event so the collector can be commissioned before individual sources.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "004-T019",
+      "priorTick": false,
+      "line": 51,
+      "text": "[US1] LOG-12 · Customer collector custodian — Use a separate protected collector with restricted read access, separate retention authority and encrypted storage. Prevent appliance operators from changing or erasing received records. Assign independent delivery monitoring.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T020",
+      "priorTick": false,
+      "line": 52,
+      "text": "[US1] TEST-LOG-12 · Use rsyslog and isolated TLS collector. With sharing disabled, interrupt the test collector, enqueue labelled events, restore it and reconcile unique IDs. Check refusal of an untrusted peer. A synthetic gateway administrator cannot modify received records. Exercise queue saturation on a replica and require a visible loss alarm. Save `collector-reconciliation.json`. On commissioning, collector changes and recovery. Check delivery continuously.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T021",
+      "priorTick": false,
+      "line": 62,
+      "text": "[US1] LOG-10 · `schemas/event.schema.json`, `tests/monitoring/audit/` — Record event ID, correlation ID, UTC timestamp, asset, actor reference, target, action, outcome, reason and policy version. Emit administrative grant, use, revocation, account and group changes. Connect upstream identity-provider events so denied MFA attempts that never reach the app are included.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T022",
+      "priorTick": false,
+      "line": 63,
+      "text": "[US1] LOG-10 · Customer collector custodian — Route identity, directory, jump host, application and support grant events to the operator collector. Keep raw credentials, tokens and cookies out of event fields.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T023",
+      "priorTick": false,
+      "line": 64,
+      "text": "[US1] TEST-LOG-10 · Use Test IdP, API client and collector reader. Perform one successful and one rejected fixture sign-in and a privilege change. Match each source event to the correct off-host record. Include failure at the IdP before redirect. No test secret may occur. Save `identity-event-receipts.json`. On integration, at commissioning and after identity changes.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T024",
+      "priorTick": false,
+      "line": 74,
+      "text": "[US1] LOG-11 · `deploy/audit/`, `commissioning/process-logs.yaml` — On Debian configure the auditd or equivalent supported audit mechanism for process execution and command-line context. Route approved and denied execution-policy decisions to a restricted log stream. Separate sensitive process evidence from public reports. Prevent applications passing secrets on command lines.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T025",
+      "priorTick": false,
+      "line": 75,
+      "text": "[US1] LOG-11 · Customer collector custodian — For Windows configure process creation auditing with command lines, PowerShell module and script-block logging and protected transcription collection. Route event channels and transcript files through appropriate separate inputs. Limit access to sensitive records.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T026",
+      "priorTick": false,
+      "line": 76,
+      "text": "[US1] TEST-LOG-11 · Use auditd, endpoint event forwarding and collector reader. Run a harmless labelled process and a benign PowerShell fixture where applicable. Match the command, actor and timestamp centrally, link transcript and event references, and verify one allowed and denied application-control record. A missing channel leaves that asset incomplete. Save `process-event-receipts.json`. At enrolment, on policy change and daily health check.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T027",
+      "priorTick": false,
+      "line": 86,
+      "text": "[US3] IR-10 · `deploy/monitoring/grafana/`, `docs/monitoring/triage.md` — Create rules for absent log sources, unexpected privilege changes, repeated failed authentication and unexpected software decisions. Route a case with asset, evidence IDs, first-seen time, owner and severity. Start response timers from event receipt. Escalate if a severity target expires.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T028",
+      "priorTick": false,
+      "line": 87,
+      "text": "[US3] IR-10 · Incident coordinator — Assign primary and alternate duty roles. Define severity-specific review and escalation times before commissioning. Review gateway and other exposed server coverage and record the incident decision for each exercised event family.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T029",
+      "priorTick": false,
+      "line": 88,
+      "text": "[US3] TEST-IR-10 · Use Replay fixtures and simulated ticket destination. Replay a labelled fixture per family at the test collector. Verify timely case creation, delivery, triage and incident decision. Withhold acknowledgement to demonstrate alternate routing. Missing targets block site acceptance. Save `triage-timeline.json`. Continuously for alerts and following changes to log routing or rules.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T030",
+      "priorTick": true,
+      "line": 98,
+      "text": "[US3] IR-11 · `runbooks/incident-response.md`, `tests/incident-tabletop` — Ship a tabletop template with separate decisions for evidence preservation, containment, CISO or delegate escalation, ASD notification and recovery. Include a simulation-only outbound destination and internal record of the timeline. Never use real notification endpoints in tests.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "004-T031",
+      "priorTick": false,
+      "line": 99,
+      "text": "[US3] IR-11 · Incident coordinator — Confirm the actual plan, responsible contacts and reporting procedure. On incident identification activate the plan and arrange prompt internal and ASD reporting. Retain private evidence and designate a follow-up owner.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T032",
+      "priorTick": false,
+      "line": 100,
+      "text": "[US3] TEST-IR-11 · Use Tabletop exercise and isolated test inbox. Exercise each event family through a simulated incident decision. Check plan activation, both notification records, fallback contact, acknowledgement and re-test date. An absent notification record remains a gap. Save `incident-exercise.json`. At commissioning, after plan changes and at the operator’s exercise interval.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T033",
+      "priorTick": false,
+      "line": 118,
+      "text": "Complete the 004 contribution to TASK-PORT-01 through TASK-PORT-06. Supply version, purpose, dependencies, native or headless administration, local developer, operations and how-to guides plus the upstream destination in `docs/monitoring/`. Check PORT-01 through PORT-07 with 003.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T034",
+      "priorTick": false,
+      "line": 119,
+      "text": "Replace stand-ins with versioned producer output. Obtain protected collector receipts, check retention and separation, and verify that the nominated response owner receives a test alert. Capture effective settings and expiry separately for managed and customer-hosted deployments.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T035",
+      "priorTick": false,
+      "line": 120,
+      "text": "Review all applicable [matrix rows](../control-matrix.json) with the designated owners. Implement and verify the product duties. Register operator evidence, unsupported paths, treatment, recheck and any time-limited exceptions separately.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "004-T036",
+      "priorTick": false,
+      "line": 126,
+      "text": "SEC-01 · Freeze the candidate from a clean build. Produce `release-manifest.json` and a per-platform SBOM covering images, rules, extensions, portal, generated guides, installer, updater and recovery assets.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "004-T037",
+      "priorTick": false,
+      "line": 127,
+      "text": "SEC-02 · Check source, configuration generation, secrets and direct and transitive dependencies. Include packaged browser code and the authorisation, error and redaction paths.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "004-T038",
+      "priorTick": false,
+      "line": 128,
+      "text": "SEC-03 · Scan the exact shipped images and rendered deployment. Check host coverage, actual privileges, mounts, listeners, origin restrictions, logging and enforcement on an isolated installation.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "004-T039",
+      "priorTick": false,
+      "line": 129,
+      "text": "SEC-04 · Track every confirmed finding to the affected component and owner. Repair the source, dependency, image, rule or configuration. Remove or replace affected functionality where appropriate. Preserve evidence of the original problem.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "004-T040",
+      "priorTick": false,
+      "line": 130,
+      "text": "SEC-05 · Add a regression assertion, rebuild from versioned inputs, regenerate the inventory and rescan. Repeat functional, security, update, isolation and recovery checks. Match each correction to evidence on the new candidate.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "004-T041",
+      "priorTick": false,
+      "line": 131,
+      "text": "SEC-06 · Require matching local and CI decisions. Prove that stale data, failed or missing checks, changed digests and unresolved findings stop automatic promotion. Promote only the verified candidate and compare deployed digests with approved ones.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "004-T042",
+      "priorTick": false,
+      "line": 132,
+      "text": "Complete [the review](checklist.md). Maintain `specs/004-monitoring/handoff-004.md` throughout and finalise it after implementation with actual revisions, commands, observations, residual gaps, site actions and rollback steps. Leave unexecuted checks open.",
+      "disposition": "carry forward"
+    }
+  ]
+}

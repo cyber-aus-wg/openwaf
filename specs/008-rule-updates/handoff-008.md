@@ -361,3 +361,17 @@ No task is ticked by this session. T010 (GREEN) needs the scheduler to run throu
 1. Coordinator: ask 001 to add `openwaf-rules-refresh.*` and `openwaf-policy-check.*` to `install_appliance.py` only when the entrypoints exist, then enable them.
 2. 008 T010 GREEN: write `refresh.py` on the existing `scheduler.step()` and rerun `tests/maintenance/rule_updates` and the timer tests.
 3. Record the new evidence in `status.md` (008 remains 11 of 56), `CHANGELOG.md` and `NOTES.md`, which this package did not edit.
+
+## 2026-12-25 (Pass 2 — T018 ticked)
+
+The "approval path not in 008's paths" blocker was a misdiagnosis:
+`tools/maintenance/rule_updates/approval.py` already verifies a 005 signed
+release manifest (signature via 005 selection.check, candidate binding,
+anti-replay state) with no schema change. `tests/maintenance/rule_updates/
+test_approval.py` covers every T018 case (no approval, altered digest,
+other candidate changes, expired, wrong platform, lower version, base
+revision, signer, replay) and passes 11/11. No red-first record existed;
+supplied by mutation this session: disabling the proceed path fails 3
+tests, restoring it returns 11/11, `approval.py` unchanged. T018 ticked.
+T019 stays open on EXE-10 (001 execution manifest) and APP-10 (traffic
+leg) evidence only.

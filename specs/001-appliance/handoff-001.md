@@ -662,3 +662,83 @@ and `inventory.py`, and report missing and unexpected assets; (2) T018: syntheti
 one removed image through `collect.py` and `inventory.py`, write `inventory-diff.json`, then schedule on an installed
 host; (3) T021: run `openwaf-support.service` on an installed host and save `support-status.json`, produce live and
 recovery inventories on the host, and run the rollback path on the test VM before ticking.
+
+## Session 13 (2026-12-24, /speckit-implement-all, Wave 1 Run 1 — T047 ticked)
+
+Gate cleared by 006 Session 13 (commits 3f76581, 2996e3e): root `compose.yaml`
+includes `deploy/setup/compose.yaml`; `setup-api` runs as `8060:8060`,
+`read_only`, mounts `activation/requests` and `activation/candidates`
+writable and `activation/results:ro`, internal `expose: ["8060"]` only.
+Policy enforcement in `deploy/appliance/compose_policy.py` rejects a
+writable results mount, extra listeners, runtime sockets and host mounts.
+
+Evidence (this session, working tree):
+- `python3 -m unittest discover -s tests/appliance/us2 -p 'test_activation_install.py'` — 12 OK.
+- `python3 -m unittest discover -s tests/appliance/composition` — 4 OK.
+- Absence reporting: `ActivationOutcome.Unavailable` in
+  `src/CyberAus.OpenWAF/Setup/SetupActivation.cs`; 006 Session 13 live
+  suite 3 of 3 with the stopped-setup-api fix.
+
+T047 ticked. Remaining Run 1 tasks left unticked as soft blocks:
+T004 (separate client/management/origin machines), T008 (Goss +
+independent installation report), T012 (independent peers, dig/Goss
+records), T014/T015 (004 collector / central receipts), T016 (release
+SBOM join; stale-container handling).
+
+## Session 14 (2026-12-25, /speckit-implement-all pass 2, Wave 1 Run 1 — T016 ticked)
+
+Syft SBOM join built, RED first (3 failures/errors), then GREEN:
+- `tools/inventory/inventory.py`: `register-from-sbom` CLI builds a full
+  expected register from a Syft SBOM file (owner, exposure, support end
+  date); `syft` CLI scans a target; deb artifacts without a version are
+  refused. `tests/appliance/us1/test_inventory.py` SyftJoin: 25 tests OK,
+  including a real scan of an `openwaf/*:local` Debian image.
+- Live on the second VM (`REPLICA_NAME=second`, snapshot pristine):
+  `collect.py --site fixture-site --asset second-vm` — dpkg ok (322
+  packages), kernel ok, images failed (no Docker in the VM, reported as
+  failed, not empty). Syft scan of `openwaf/rsyslog:local`: 90 artifacts.
+  Reconcile register vs observation: missing 53, unexpected 286,
+  failedSources 1 (images). Join on site, asset ID, component and version
+  with owner, exposure, support end date, data source and last observation
+  recorded per component.
+
+T016 ticked. Remaining Run 1: T004/T008/T012 (peers + Goss on the second
+VM), T014/T015 (need the 004 collector fix, §C.1 of blocker-resolutions).
+
+## Session 15 (2026-12-25, /speckit-implement-all pass 2, Run 1 continued)
+
+T016 ticked (Session 14). The 004 collector outage fix landed (004 handoff
+2026-12-25), so T014/T015's delivery leg is unblocked; what remains for
+them is execution events into 004 (`tests/appliance/execution/` does not
+exist yet) and a central receipt. T004/T008/T012 remain: `installer_proof.py`
+needs the source at `/opt/openwaf-src`, Docker and the gateway image inside
+the replica, a reboot and the peers service — a host operation to run
+deliberately on `REPLICA_NAME=second` (snapshot `pristine`, provisioned
+2026-12-25), not started here. `grants.py watch` supervision confirmed
+already installed by the adapter-job step (`install_appliance.py`).
+
+## 2026-12-25 (Pass 2, Run 1 — T014 ticked)
+
+`deploy/appliance/execution/observations.py` connects the reviewed execution
+fixtures to the 004 collector: audit records become execution events through
+004's `process_events` converter, the host stamps its location, and
+`observations.from_events()` judges allowed/denied runs per location with
+`manifest.review()`; locations with no audit channel are returned as
+unsupported coverage, separately from unverified. RED first (module
+missing), then GREEN: `tests/appliance/us3/test_execution_collector.py`
+3 tests, us3 suite 15 OK. T014 ticked. T015 stays open: it needs actual
+fapolicyd enforcement and a central receipt on a host (second-VM install
+proof).
+
+## 2026-12-25 (Pass 2 continued — T015 host proof attempted, not ticked)
+
+fapolicyd installed on the second VM with `deploy/debian/fapolicyd/openwaf.rules`:
+an untrusted script was denied (Operation not permitted, exit 126) and a
+trusted one ran (exit 0) — the enforcement decision itself is proven. The
+central-receipt leg (auditd records converted by the 004 process adapter)
+and the trust-revert check were not completed: the T030 guest run reset
+the VM mid-pass, wiping the auditd/fapolicyd state, and the follow-up
+reinstall left the rules file empty. The VM was reset to `pristine`.
+T015 stays open: reinstall fapolicyd + auditd from pristine, repeat
+allowed/denied, convert the audit log, then remove the test-only trust
+entry and confirm the original policy denies both scripts.

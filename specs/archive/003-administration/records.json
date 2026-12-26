@@ -1,0 +1,478 @@
+{
+  "source": "2996e3eefa1b13222c117893586ad70a7e0fc395cbd38ad8651cd28302d51aff",
+  "path": "specs/003-administration",
+  "active": false,
+  "requirements": [
+    [
+      "FR-003-01",
+      "US1",
+      "Restrict the separate management service to the approved private address or approved loopback tunnel. Preserve private sign-in while protecting all other pages. Reject unapproved destinations.",
+      "PORT-03, PORT-04",
+      "IAM-10, ADM-11"
+    ],
+    [
+      "FR-003-02",
+      "US1",
+      "Require Authelia password plus verified WebAuthn and the approved group. Reject alternative factors and fail closed on unavailable identity. Verify sensitive customer access separately at its application.",
+      "IDENTITY-01, PORT-04",
+      "IAM-11, IAM-12"
+    ],
+    [
+      "FR-003-03",
+      "US1",
+      "Validate initial approval, active role, target, expiry and revocation. Separate administrator identities and rotate protected service and recovery credentials.",
+      "IDENTITY-01",
+      "ADM-10, ADM-12"
+    ],
+    [
+      "FR-003-04",
+      "US2",
+      "Validate the sanitised inventory, declared fields, unique IDs, local paths, allowed HTTPS destinations, versions and links. Escape labels. Never derive authority from the inventory.",
+      "PORT-01, PORT-06",
+      "—"
+    ],
+    [
+      "FR-003-05",
+      "US2",
+      "Provide a responsive branded menu with the four walkthroughs and installed component cards. Make essential assets available offline.",
+      "PORT-02, UI-01",
+      "—"
+    ],
+    [
+      "FR-003-06",
+      "US2",
+      "Rebuild and validate on install, upgrade, configuration, component or guide change and rollback. Keep old verified content on failure and revoke removed access immediately.",
+      "PORT-01, PORT-06",
+      "—"
+    ],
+    [
+      "FR-003-07",
+      "US3",
+      "Ship bootstrap and recovery notes outside the appliance. Cover first access, enrolment, certificate or identity outage, rollback, recovery and checks after restore.",
+      "PORT-02, PORT-05",
+      "—"
+    ],
+    [
+      "FR-003-08",
+      "US3",
+      "Prove independent onboarding, configuration and reversal. Cover updated guides, native destinations and all shipped assets in release checks.",
+      "PORT-07, PORT-05",
+      "—"
+    ],
+    [
+      "FR-003-09",
+      "US3",
+      "Request per-asset application hardening evidence. Keep Office, PDF and browser policies separate from Chromium workflow tests.",
+      "ENDPOINT-01",
+      "END-10, MAC-10, USR-10, USR-11"
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "003-T001",
+      "priorTick": false,
+      "line": 9,
+      "text": "Confirm the Wave 0 contract with the supplying teams. Record versions, assumptions and independently reviewed results in `tests/administration/contracts/`. Use the read-only WebAssembly client with the root shared assembly and local guides. Private NGINX, Authelia and each native interface enforce access. No custom API is required.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T002",
+      "priorTick": true,
+      "line": 10,
+      "text": "[P] Create the positive fixtures in `tests/administration/fixtures/valid/` using a safe inventory projection, valid and expired grants, role changes and an offline guide set.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "003-T003",
+      "priorTick": true,
+      "line": 11,
+      "text": "[P] Create separate negative fixtures in `tests/administration/fixtures/invalid/` covering a duplicate component, unsafe link, expired session, stale menu and missing guide.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "003-T004",
+      "priorTick": false,
+      "line": 12,
+      "text": "Connect the fixture suites to the shared local and CI commands. Show that incorrect inputs fail for the expected reason. Observe private browser and direct requests, the external denied path, destination authorisation, rendered assets and a separate recovery copy. Confirm no public origin or control access.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T005",
+      "priorTick": false,
+      "line": 20,
+      "text": "[US1] Write failing assertions under `tests/administration/us1/` for `FR-003-01`, `FR-003-02`, `FR-003-03`. Cover `PORT-03`, `PORT-04`, `IDENTITY-01`. Use ordinary, approved, expired and revoked fixture identities on private and ordinary paths.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T006",
+      "priorTick": true,
+      "line": 21,
+      "text": "[US1] `deploy/identity/` — Configure Authelia, controlled recovery, sign-in, session and storage policy. Validate virtual authenticator and role cases in an isolated browser.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "003-T007",
+      "priorTick": false,
+      "line": 22,
+      "text": "[US1] `deploy/management/` — TASK-PORT-03. Build the separate TLS service and authorised private routes. Verify sign-in loops, redirects, destination roles, origin isolation and port exposure with 001.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T008",
+      "priorTick": false,
+      "line": 23,
+      "text": "[US1] `tests/administration/access/` — Verify independently that loss of 003 does not disable 002. Test session termination at every actual enforcement point including the native Grafana destination.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T009",
+      "priorTick": false,
+      "line": 24,
+      "text": "[US1] Check SC-003-01. Use Playwright Chromium, curl, TLS checks, server access decisions, current role records and independently received authentication events. Store the redacted run and failure history under the feature evidence reference.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T010",
+      "priorTick": true,
+      "line": 28,
+      "text": "[US2] Write failing assertions under `tests/administration/us2/` for `FR-003-04`, `FR-003-05`, `FR-003-06`. Cover `PORT-01`, `PORT-06`, `PORT-02`, `UI-01`. Use a fixture release with a changed version, a removed application and a malformed new entry.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "003-T011",
+      "priorTick": false,
+      "line": 29,
+      "text": "[US2] `portal/schema/`, `portal/data/` — TASK-PORT-01. Define strict inventory projection and fixtures. Compare against actual installation results. Reject synthetic secrets even in search and build output.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T012",
+      "priorTick": false,
+      "line": 30,
+      "text": "[US2] `src/CyberAus.OpenWAF.Web/`, `portal/content/` — TASK-PORT-02. Implement the menu, root portable types, MudBlazor theme, component pages and Hugo build. Validate the final artwork and external link labelling.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T013",
+      "priorTick": true,
+      "line": 31,
+      "text": "[US2] `portal/` — TASK-PORT-04. Stage the versioned output and routes for 005. Test atomic publication, rollback and revocation despite failed generation.",
+      "disposition": "revalidate prior work"
+    },
+    {
+      "id": "003-T014",
+      "priorTick": false,
+      "line": 32,
+      "text": "[US2] Check SC-003-02. Compare the release and inventory digests to the rendered entries. Test local paths offline and versioned external references separately when connected. Store the redacted run and failure history under the feature evidence reference.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T015",
+      "priorTick": false,
+      "line": 36,
+      "text": "[US3] Write failing assertions under `tests/administration/us3/` for `FR-003-07`, `FR-003-08`, `FR-003-09`. Cover `PORT-02`, `PORT-05`, `PORT-07`, `ENDPOINT-01`. An independent operator starts with the installer notes and an offline workstation.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T016",
+      "priorTick": false,
+      "line": 37,
+      "text": "[US3] `portal/recovery/` — TASK-PORT-05. Package pre-installation and recovery material separately and validate on a clean offline workstation.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T017",
+      "priorTick": false,
+      "line": 38,
+      "text": "[US3] `tests/administration/` — TASK-PORT-06. Automate PORT-01 through PORT-07 and the UI matrix, run the independent walkthrough and pass the built assets to 005 for release checks.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T018",
+      "priorTick": false,
+      "line": 39,
+      "text": "[US3] Check SC-003-03. Stop each service independently in the replica. Restore it before the next case. Capture the operator record and repeat every affected step after documentation fixes. Store the redacted run and failure history under the feature evidence reference.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T019",
+      "priorTick": false,
+      "line": 51,
+      "text": "[US1] IAM-10 · `config/access-paths.yaml`, `tests/access-coverage` — Declare each UI, API, console, remote support, local recovery and provider login. Record user class, data sensitivity, provider, MFA requirement, permitted assurance method and enforcement point. Compare paths against routes and identity configuration. Classify workloads separately from humans.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T020",
+      "priorTick": false,
+      "line": 52,
+      "text": "[US1] IAM-10 · Site identity owner — Include staff and customers using first- and third-party services. Record provider evidence of MFA for sensitive services and its availability on third-party non-sensitive services. Approve recovery paths explicitly.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T021",
+      "priorTick": false,
+      "line": 53,
+      "text": "[US1] TEST-IAM-10 · Use JSON Schema and route manifest comparison. Introduce a local login without a policy and an undeclared API route. Both fail coverage. Verify one test per applicable user class and service combination, including ordinary users. Save `authentication-coverage.json`. Onboarding, route or provider changes and monthly reconciliation.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T022",
+      "priorTick": false,
+      "line": 63,
+      "text": "[US3] END-10 · `policies/image-content.yaml`, `tools/classify-endpoints` — Block interactive browser, Office and PDF packages in the minimal gateway release using the SBOM and installed-package check. Run Chromium in a separate test image. For each software family generate an installed, absent-with-evidence or unknown result per asset.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T023",
+      "priorTick": false,
+      "line": 64,
+      "text": "[US3] END-10 · Endpoint owner — Inventory administrative workstations, jump hosts, CI workers and customer endpoints independently. Route installed families to their policy tasks. Associate any exclusion with that asset, build and inventory date.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T024",
+      "priorTick": false,
+      "line": 65,
+      "text": "[US3] TEST-END-10 · Use Syft, package inventory and endpoint register. A clean gateway fixture supports an appliance-only absence finding. Adding a PDF reader opens the PDF policy task. Missing workstation inventory remains unknown. The Chromium runner is assessed separately. Save `software-applicability.json`. Per build, deployment and inventory change.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T025",
+      "priorTick": false,
+      "line": 75,
+      "text": "[US1] IAM-11 · `deploy/identity/authelia/`, `tests/administration/sign-in/` — Use local Authelia and the private NGINX authorisation endpoint. Require password and WebAuthn with user verification. Require equivalent verified MFA for human console, jump-host, direct and recovery paths. For Grafana require authorisation code with PKCE, an exact redirect, assurance and role checks. Validate issuer, audience, lifetime and assurance server-side. Never place client secrets in WebAssembly. Enforce a current grant at each privileged destination, including any future API.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T026",
+      "priorTick": false,
+      "line": 76,
+      "text": "[US1] IAM-11 · Site identity owner — Enrol separate authenticators for recovery, map approved issuers and obtain actual policy and event samples from external providers. Do not silently accept password-only fallback.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T027",
+      "priorTick": false,
+      "line": 77,
+      "text": "[US1] TEST-IAM-11 · Use Playwright Chromium, test identity provider and API client. In isolated Chromium use a virtual authenticator with the test Authelia service. Verify password plus WebAuthn with user verification. Refuse password alone, disabled factors, missing verification, wrong issuer or role and expired or revoked access. Repeat at Grafana and all enabled direct paths. Import actual host-login evidence. Save `sign-in-results.json`. Each identity policy change, build and commissioning.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T028",
+      "priorTick": false,
+      "line": 87,
+      "text": "[US1] IAM-12 · `commissioning/customer-access.yaml`, `tests/administration/customer-access/` — Classify customer-facing authentication in each protected application. Supply a commissioning check and an evidence importer. The application owner enforces MFA before access to sensitive data, offers a phishing-resistant option and verifies recovery at equivalent assurance. OpenWAF must preserve these decisions. Do not introduce an appliance customer identity service.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T029",
+      "priorTick": false,
+      "line": 88,
+      "text": "[US1] IAM-12 · Site identity owner — Confirm enrolment, recovery and support handling with a synthetic customer. For a separately operated application collect its provider-side policy and tested result.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T030",
+      "priorTick": false,
+      "line": 89,
+      "text": "[US1] TEST-IAM-12 · Use Playwright Chromium and API client. Verify password-only access is denied, a customer can enrol and use the phishing-resistant option, and recovery cannot restore sensitive access at a weaker assurance level. Save `customer-mfa.json`. Before publishing a sensitive flow and after login changes.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T031",
+      "priorTick": false,
+      "line": 99,
+      "text": "[US1] ADM-10 · `config/grants.schema.json`, `tests/grant-lifecycle` — Persist actor, approver, scope, approval, last privileged use, revalidation and revocation times. Check authorisation before each privileged action. Check the current grant at the enforcement point, including active API sessions. Use approval as the inactivity anchor until first use. Disable system and application privilege at 45 days idle and all grants including repositories at 12 months without revalidation. Honour shorter grants first. Sweep every 5 minutes for stale assignments and terminate active time-limited sessions at their expiry.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T032",
+      "priorTick": false,
+      "line": 100,
+      "text": "[US1] ADM-10 · Site access owner — Connect the authoritative group or grant store. Name an approver, restrict scopes and set the permitted support duration. Track access outside the gateway.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T033",
+      "priorTick": false,
+      "line": 101,
+      "text": "[US1] TEST-ADM-10 · Use xUnit or pytest clock and session fixtures. Use a fake clock at each threshold minus one second, exactly on it and just after. Refuse unapproved grants. Ordinary login does not reset inactivity. Force revocation and restart during a short session. No new privileged operation succeeds after revocation or expiry. Save `grant-transitions.json`. At authorisation, on grant change, scheduled reconciliation and restart.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T034",
+      "priorTick": false,
+      "line": 111,
+      "text": "[US1] ADM-11 · `deploy/management/`, `commissioning/admin-paths.yaml` — Bind management listeners to the management network only. Restrict management ingress to the approved jump server path and require a dedicated administrative identity. Supply a matrix of permitted sources, destinations, ports and roles. Deny general email, web and internet privileges to admin accounts. Scope approved online exceptions by service.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T035",
+      "priorTick": false,
+      "line": 112,
+      "text": "[US1] ADM-11 · Site access owner — Provision a hardened privileged environment independent of ordinary user hosts, with separate accounts. Apply sign-in restrictions in both directions including the documented local-admin scope. Restrict egress at the enforcement point.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T036",
+      "priorTick": false,
+      "line": 113,
+      "text": "[US1] TEST-ADM-11 · Use Goss, HTTPS client and site policy export. From named test locations prove only the authorised admin and jump path can perform a harmless read. Verify refusal for an ordinary account, direct public path and non-approved web destination. Collect effective network, host placement and account policies. Save `management-paths.json`. At commissioning and on network, identity or role change.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T037",
+      "priorTick": false,
+      "line": 123,
+      "text": "[US1] ADM-12 · `deploy/credentials/`, `runbooks/recover-access.md` — Replace defaults during commissioning. Provision long, unique generated credentials for service, local administrator and emergency identities via a protected store. Reference secret IDs at runtime. Use per-service identities with minimum access. Emit only identifier, owner, rotation date and success status.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T038",
+      "priorTick": false,
+      "line": 124,
+      "text": "[US1] ADM-12 · Site access owner — Assign emergency custodians, test offline recovery in isolation, rotate after use and revoke prior access. Keep recovery material independent of the production host.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T039",
+      "priorTick": false,
+      "line": 125,
+      "text": "[US1] TEST-ADM-12 · Use Credential store test adapter and synthetic service. Rotate the test credential. The prior credential is refused, the service continues with its replacement and neither value appears in logs, source, image history or evidence. Save `credential-rotation.json`. On provisioning, scheduled rotation, recovery use and role removal.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T040",
+      "priorTick": false,
+      "line": 135,
+      "text": "[US3] MAC-10 · `commissioning/office-macros.yaml`, `tests/office-policy` — Define five imported results per Office application and user group. Require an effective policy export, representative device, time, policy version and a locked-settings check. Keep registry branch and policy names specific to the installed Office edition.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T041",
+      "priorTick": false,
+      "line": 136,
+      "text": "[US3] MAC-10 · Endpoint owner — Use managed Office policy to disable macros by default. Restrict exceptions to an approved group with a recorded business need. Block internet-origin macros, enable antivirus scanning of macro content, prevent macro calls to Win32 APIs and lock the settings against user changes.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T042",
+      "priorTick": false,
+      "line": 137,
+      "text": "[US3] TEST-MAC-10 · Use Managed policy export and benign document fixtures. Compare effective policy for ordinary and approved test users. Use an inert signed training document and an internet-labelled copy. Validate the ordinary-user denial, continued internet restriction for approved users, scan and API policies, and inability to change them. Any missing setting remains open. Save `office-macro-policy.json`. At enrolment, on policy change and at each exception review.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T043",
+      "priorTick": false,
+      "line": 147,
+      "text": "[US3] USR-10 · `commissioning/browser-baseline.yaml`, `tests/browser-policy` — Version the browser settings baseline by platform and browser release. Record both ASD and vendor settings, resolve conflicts to the stricter value, and ingest the effective managed policy. Check the actual managed installation separately from Playwright automation.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T044",
+      "priorTick": false,
+      "line": 148,
+      "text": "[US3] USR-10 · Endpoint owner — Disable or remove Internet Explorer 11. Disable browser processing of internet Java content. Enforce managed advertisement filtering and lock security settings. Assess Chromium runners according to their role.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T045",
+      "priorTick": false,
+      "line": 149,
+      "text": "[US3] TEST-USR-10 · Use Browser policy export and isolated managed browser. Check managed policy, a synthetic blocked advertising resource, an allowed control resource, absence of Java plugin capability and policy persistence after user changes and restart. Missing policy evidence fails the applicable check. Save `browser-policy.json`. At browser update, baseline change and commissioning.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T046",
+      "priorTick": false,
+      "line": 159,
+      "text": "[US3] USR-11 · `commissioning/document-apps.yaml`, `tests/document-policy` — Model required outcomes by installed suite, PDF reader and version. Include setting ID, enforcement state, lock state, exported value and the stricter applicable ASD or vendor setting. Treat unsupported capabilities as gaps.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T047",
+      "priorTick": false,
+      "line": 160,
+      "text": "[US3] USR-11 · Endpoint owner — Enable managed prevention of Office child processes, executable creation and code injection, and disable OLE package activation. Prevent PDF reader child processes. Apply supported endpoint controls in block mode. Protect policy from user changes. Verify the exact reader is covered.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T048",
+      "priorTick": false,
+      "line": 161,
+      "text": "[US3] TEST-USR-11 · Use Effective policy export and synthetic document tests. Validate an effective policy export per software family. Demonstrate that ordinary documents still open and settings remain locked. Feed the importer a missing OLE policy, an audit-only rule and a mismatched reader version. Each causes a separate failure. Save `document-policy.json`. On install, software update or policy change.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T049",
+      "priorTick": false,
+      "line": 191,
+      "text": "Complete the 003 contribution to TASK-PORT-01 through TASK-PORT-06. Supply version, purpose, dependencies, native or headless administration, local developer, operations and how-to guides plus the upstream destination in `docs/administration/`. Check PORT-01 through PORT-07 with 003.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T050",
+      "priorTick": false,
+      "line": 192,
+      "text": "Replace stand-ins with versioned producer output. Verify enrolment, denied and expired access, private routes and guide revisions with an independent operator. Obtain customer endpoint policy records. Capture effective settings and expiry separately for managed and customer-hosted deployments.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T051",
+      "priorTick": false,
+      "line": 193,
+      "text": "Review all applicable [matrix rows](../control-matrix.json) with the designated owners. Implement and verify the product duties. Register operator evidence, unsupported paths, treatment, recheck and any time-limited exceptions separately.",
+      "disposition": "carry forward"
+    },
+    {
+      "id": "003-T052",
+      "priorTick": false,
+      "line": 199,
+      "text": "SEC-01 · Freeze the candidate from a clean build. Produce `release-manifest.json` and a per-platform SBOM covering images, rules, extensions, portal, generated guides, installer, updater and recovery assets.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "003-T053",
+      "priorTick": false,
+      "line": 200,
+      "text": "SEC-02 · Check source, configuration generation, secrets and direct and transitive dependencies. Include packaged browser code and the authorisation, error and redaction paths.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "003-T054",
+      "priorTick": false,
+      "line": 201,
+      "text": "SEC-03 · Scan the exact shipped images and rendered deployment. Check host coverage, actual privileges, mounts, listeners, origin restrictions, logging and enforcement on an isolated installation.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "003-T055",
+      "priorTick": false,
+      "line": 202,
+      "text": "SEC-04 · Track every confirmed finding to the affected component and owner. Repair the source, dependency, image, rule or configuration. Remove or replace affected functionality where appropriate. Preserve evidence of the original problem.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "003-T056",
+      "priorTick": false,
+      "line": 203,
+      "text": "SEC-05 · Add a regression assertion, rebuild from versioned inputs, regenerate the inventory and rescan. Repeat functional, security, update, isolation and recovery checks. Match each correction to evidence on the new candidate.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "003-T057",
+      "priorTick": false,
+      "line": 204,
+      "text": "SEC-06 · Require matching local and CI decisions. Prove that stale data, failed or missing checks, changed digests and unresolved findings stop automatic promotion. Promote only the verified candidate and compare deployed digests with approved ones.",
+      "disposition": "merge by SEC gate"
+    },
+    {
+      "id": "003-T058",
+      "priorTick": false,
+      "line": 205,
+      "text": "Complete [the review](checklist.md). Maintain `specs/003-administration/handoff-003.md` throughout and finalise it after implementation with actual revisions, commands, observations, residual gaps, site actions and rollback steps. Leave unexecuted checks open.",
+      "disposition": "carry forward"
+    }
+  ]
+}

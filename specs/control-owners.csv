@@ -1,0 +1,31 @@
+order,requirement,needs,feature,test,engineering,site,engineeringRole,siteRole
+INV-10,FR-001-01,,110,T005,T006,T007,Platform engineer,Site asset owner
+VUL-10,FR-005-01,INV-10,112,T006,T007,T008,Security engineer,Vulnerability manager
+INV-11,FR-001-01,INV-10,110,T008,T009,T010,Release engineer,Site asset owner
+IAM-10,FR-003-01,INV-10,111,T005,T006,T007,Identity engineer,Site identity owner
+EXE-10,FR-001-07,INV-10,110,T014,T015,T016,Platform engineer,Site platform administrator
+EXE-12,FR-001-08,INV-10,110,T017,T018,T019,Endpoint administrator,Site platform administrator
+END-10,FR-003-09,INV-10,111,T008,T009,T010,Platform engineer,Endpoint owner
+LOG-12,FR-004-01,INV-10,111,T038,T039,T040,Platform engineer,Customer collector custodian
+BAK-10,FR-005-03,INV-10,111,T056,T057,T058,Platform engineer,Independent backup custodian
+VUL-11,FR-005-01,VUL-10,112,T009,T010,T011,Platform engineer,Vulnerability manager
+IAM-11,FR-003-02,IAM-10,111,T011,T012,T013,Identity engineer,Site identity owner
+IAM-12,FR-003-02,IAM-10,111,T014,T015,T016,Application engineer,Site identity owner
+ADM-10,FR-003-03,IAM-10,111,T017,T018,T019,Application engineer,Site access owner
+ADM-11,FR-003-01,IAM-10,111,T020,T021,T022,Site network administrator,Site access owner
+ADM-12,FR-003-03,IAM-10,111,T023,T024,T025,Site identity administrator,Site access owner
+EXE-11,FR-001-07,EXE-10,110,T020,T021,T022,Platform engineer,Site platform administrator
+EXE-13,FR-001-08,EXE-10,110,T023,T024,T025,Security owner,Site platform administrator
+MAC-10,FR-003-09,END-10,111,T026,T027,T028,Endpoint administrator,Endpoint owner
+USR-10,FR-003-09,END-10,111,T029,T030,T031,Endpoint administrator,Endpoint owner
+USR-11,FR-003-09,END-10,111,T032,T033,T034,Endpoint administrator,Endpoint owner
+LOG-10,FR-004-02,IAM-10 LOG-12,111,T041,T042,T043,Application engineer,Customer collector custodian
+LOG-11,FR-004-02,INV-10 LOG-12,111,T044,T045,T046,Platform engineer,Customer collector custodian
+BAK-11,FR-005-04,BAK-10,111,T059,T060,T061,Backup administrator,Independent backup custodian
+VUL-12,FR-005-02,VUL-11,112,T012,T013,T014,Application engineer,Vulnerability manager
+IR-10,FR-004-06,LOG-12 LOG-10 LOG-11,111,T047,T048,T049,Security operations lead,Incident coordinator
+BAK-12,FR-005-05,BAK-10 BAK-11,111,T062,T063,T064,Recovery lead,Independent backup custodian
+OS-10,FR-005-07,VUL-12,112,T018,T019,T020,Platform engineer,Customer host administrator
+APP-10,FR-005-06,VUL-12,112,T021,T022,T023,Release engineer,Site release owner
+IR-11,FR-004-07,IR-10,111,T050,T051,T052,Incident coordinator,Incident coordinator
+VUL-13,FR-005-08,OS-10 APP-10,112,T024,T025,T026,Platform engineer,Vulnerability manager

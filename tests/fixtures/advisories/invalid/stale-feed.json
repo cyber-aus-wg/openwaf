@@ -1,0 +1,10 @@
+{
+  "source": "fixture-advisories",
+  "publishedAt": "2026-12-20T00:00:00Z",
+  "lastSuccessAt": "2026-12-20T00:00:00Z",
+  "feedSha256": "sha256:c8bc2586cdd87cd6f970fc4262c4bbc49165811788825fbc1ba3366bfde45413",
+  "scannerVersion": "0.77.0",
+  "expiresAt": "2026-12-20T12:00:00Z",
+  "newerUnprocessed": false,
+  "lastError": null
+}

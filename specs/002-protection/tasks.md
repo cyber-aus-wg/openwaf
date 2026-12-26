@@ -6,7 +6,7 @@ Use the [specification](spec.md) and [plan](plan.md). Paths are proposed targets
 
 ## 1. Interfaces and test data
 
-- [ ] T001 Confirm the Wave 0 contract with the supplying teams. Record versions, assumptions and independently reviewed results in `tests/protection/contracts/`. Keep site and policy validation under one owner. Use the packaged module and image. The independent verifier owns expectations and final adjudication.
+- [X] T001 Confirm the Wave 0 contract with the supplying teams. Record versions, assumptions and independently reviewed results in `tests/protection/contracts/`. Keep site and policy validation under one owner. Use the packaged module and image. The independent verifier owns expectations and final adjudication.
 - [X] T002 [P] Create the positive fixtures in `tests/protection/fixtures/valid/` using a site, rule bundle, permitted and rejected revisions, independent request receipts and a test account.
 - [X] T003 [P] Create separate negative fixtures in `tests/protection/fixtures/invalid/` covering a wrong upstream identity, a stale site change, duplicate IDs and incomplete origin receipts.
 - [ ] T004 Connect the fixture suites to the shared local and CI commands. Show that incorrect inputs fail for the expected reason. Use separate client, gateway, IIS and Goat records. Verify the same healthy instance before and after the decision. The independent verifier owns RIG-01–04 and adjudicates WAF-01.

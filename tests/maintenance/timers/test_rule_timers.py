@@ -39,6 +39,10 @@ class PolicyCheckTimer(unittest.TestCase):
         self.assertIn("check", service["ExecStart"].split())
         self.assertNotIn("activate", service["ExecStart"])
 
+    def test_service_entrypoint_exists(self):
+        program = parse(f"{POLICY}.service")["Service"]["ExecStart"].split()[2]
+        self.assertTrue((ROOT / program.removeprefix("/opt/openwaf/")).is_file(), program)
+
 
 class RuleRefreshTimer(unittest.TestCase):
     def test_timer_refreshes_the_catalogue_every_six_hours(self):

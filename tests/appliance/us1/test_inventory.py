@@ -4,6 +4,7 @@ FR-001-01, FR-001-02, FR-001-03; cases HOST-02, HOST-01, NET-02; TEST-INV-10, TE
 """
 import copy
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -100,6 +101,84 @@ class Reconcile(unittest.TestCase):
         self.assertNotIn("digest", json.dumps(projected))
         with self.assertRaises(inventory.NotReconciled):
             inventory.project(self.run_once(load("invalid/unapproved-binary.json")))
+
+
+class SyftJoin(unittest.TestCase):
+    """T016: a release SBOM from Syft becomes the expected register, joined
+    against a host-side observation on site, asset, component and version."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = Path(self.tmp.name)
+
+    def write_sbom(self, artifacts):
+        path = self.dir / "release.sbom.json"
+        path.write_text(json.dumps({"artifacts": artifacts}))
+        return path
+
+    def run_cli(self, *args):
+        return subprocess.run([sys.executable, "-I", str(ROOT / "tools/inventory/inventory.py"), *args],
+                              capture_output=True, text=True)
+
+    def test_register_from_sbom_file_writes_a_register(self):
+        sbom = self.write_sbom([
+            {"name": "openssl", "version": "3.5.1-1", "type": "deb"},
+            {"name": "wheel", "version": "1", "type": "python"}])
+        out = self.dir / "register.json"
+        result = self.run_cli("register-from-sbom", str(sbom), "--deployment", "fixture-a",
+                              "--site", "fixture-site", "--asset", "asset-a", "--release", "release-a",
+                              "--owner", "Maryanne Lynch", "--exposure", "internal",
+                              "--support-ends", "2028-06-30", "--output", str(out))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        register = json.loads(out.read_text())
+        self.assertEqual((register["deployment"], register["site"], register["assetId"],
+                          register["release"]), ("fixture-a", "fixture-site", "asset-a", "release-a"))
+        self.assertEqual(register["components"], [
+            {"component": "openssl", "kind": "package", "version": "3.5.1-1",
+             "owner": "Maryanne Lynch", "exposure": "internal", "supportEnds": "2028-06-30",
+             "managed": False, "optional": False}])
+
+    def test_join_reports_missing_and_unexpected_separately(self):
+        sbom = self.write_sbom([
+            {"name": "openssl", "version": "3.5.1-1", "type": "deb"},
+            {"name": "nginx", "version": "1.30.9", "type": "deb"}])
+        register = inventory.register_from_sbom_file(sbom, "fixture-a", "fixture-site", "asset-a",
+                                                     "release-a", "Maryanne Lynch", "internal", "2028-06-30")
+        observed = {"site": "fixture-site", "assetId": "asset-a", "sources": {
+            "dpkg": {"status": "ok", "observedAt": NOW, "items": [
+                {"component": "openssl", "kind": "package", "version": "3.5.1-1"},
+                {"component": "vim", "kind": "package", "version": "9.1"}]},
+            "kernel": {"status": "failed", "observedAt": NOW, "items": []}}}
+        result = inventory.reconcile(register, observed, NOW)
+        self.assertEqual(names(result["findings"]["missing"]), ["nginx"])
+        self.assertEqual(names(result["findings"]["unexpected"]), ["vim"])
+        record = next(c for c in result["inventory"]["components"] if c["id"] == "openssl")
+        self.assertEqual((record["owner"], record["exposure"], record["supportEnds"],
+                          record["source"], record["lastObserved"]),
+                         ("Maryanne Lynch", "internal", "2028-06-30", "dpkg", NOW))
+
+    def test_register_from_sbom_rejects_a_deb_without_version(self):
+        sbom = self.write_sbom([{"name": "openssl", "type": "deb"}])
+        result = self.run_cli("register-from-sbom", str(sbom), "--deployment", "d", "--site", "s",
+                              "--asset", "a", "--release", "r", "--owner", "o", "--exposure", "internal",
+                              "--support-ends", "2028-06-30")
+        self.assertEqual(result.returncode, 2)
+
+    def test_syft_scan_of_a_real_image_yields_a_register(self):
+        if not shutil.which("syft"):
+            self.skipTest("syft not installed")
+        images = subprocess.run(["docker", "images", "--format", "{{.Repository}}:{{.Tag}}"],
+                                capture_output=True, text=True)
+        candidates = [line for line in images.stdout.splitlines()
+                      if line.startswith("openwaf/") and ":local" in line]
+        for target in candidates:
+            sbom = inventory.syft_scan(f"image:{target}")
+            register = inventory.register_from_sbom(sbom, "Maryanne Lynch", "internal", "2028-06-30")
+            if register:
+                self.assertTrue(sbom["artifacts"])
+                return
+        self.skipTest("no Debian openwaf/*:local image to scan")
 
 
 class Profiles(unittest.TestCase):

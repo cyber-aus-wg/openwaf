@@ -1,0 +1,17 @@
+# LOG-11 process-log commissioning (004, owner: Maryanne Lynch, DEFAULT).
+# Synthetic development defaults: a real site replaces the paths and the
+# adapter interval at commissioning. No production values are implied.
+audit:
+  mechanism: auditd
+  rules: deploy/monitoring/audit/openwaf.rules
+  log: /var/log/audit/audit.log
+adapter:
+  program: deploy/monitoring/adapter/process_events.py
+  intervalSeconds: 60
+  output: /var/lib/openwaf-logs
+  # Restricted log stream: the events file is created by the adapter under
+  # umask 022 and read only by the forwarder (deploy/monitoring/rsyslog).
+  # Sensitive process evidence never leaves this stream; public reports
+  # carry only the converted events, never command lines.
+  restricted: true
+  separateFromPublicReports: true

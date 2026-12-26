@@ -1,0 +1,12 @@
+# OpenWAF execution audit rules (LOG-11, FR-004-02).
+#
+# Every execve is recorded under the openwaf-execution key. The 004 adapter
+# (deploy/monitoring/adapter/process_events.py) turns these SYSCALL records
+# into process and execution-policy events. It uses only the syscall's own
+# fields (program, user, outcome, key): argument values are never written,
+# so a secret passed on a command line stays out of events and reports.
+#
+# Install: copy to /etc/audit/rules.d/ and run augenrules --load, or
+# auditctl -R. The adapter job runs separately (see commissioning/process-logs.yaml).
+-a always,exit -F arch=b64 -S execve -k openwaf-execution
+-a always,exit -F arch=b32 -S execve -k openwaf-execution

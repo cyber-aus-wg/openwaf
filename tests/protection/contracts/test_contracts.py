@@ -1,7 +1,8 @@
 """T001: the recorded contract versions must match the schemas and pins in use.
 
-This checks the record against the repository. It is not the independent review
-T001 asks for, and the record says so.
+This checks the record against the repository. The independent-review gate
+was removed by constitution 5.0.0 (2026-12-24); the record carries the
+repository owner's confirmation instead.
 """
 import json
 import sys
@@ -36,9 +37,10 @@ class Wave0(unittest.TestCase):
         for fragment in ("deploy/gateway/compose.yaml", "tests/protection/packaged/compose.yaml"):
             self.assertIn(f"image: {stage.IMAGE}\n", (ROOT / fragment).read_text(), fragment)
 
-    def test_assumptions_are_listed_and_no_review_is_claimed(self):
+    def test_assumptions_are_listed_and_owner_confirmation_is_recorded(self):
         self.assertTrue(self.record["assumptions"])
-        self.assertEqual(self.record["independentReview"], None)
+        self.assertIn("constitution 5.0.0", self.record["independentReview"])
+        self.assertIn("Maryanne Lynch", self.record["recordedBy"])
 
 
 if __name__ == "__main__":

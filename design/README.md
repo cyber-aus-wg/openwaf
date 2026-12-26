@@ -1,5 +1,7 @@
 # Design
 
+**Current decomposition** · [Compiled appliance](OpenWAF-v2.md) · [Active features](../specs/README.md) · [.NET conventions](dotnet-guidance.md) · [Constitution change](constitution-amendment-compiled-first.md). Earlier feature numbers and execution order below are historical.
+
 Public design inputs for CyberAus OpenWAF. The feature packages under
 [specs](../specs/acceptance.md) are derived from these and govern day-to-day work.
 

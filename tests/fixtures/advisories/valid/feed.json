@@ -1,0 +1,17 @@
+{
+  "source": "fixture-advisories",
+  "publishedAt": "2026-12-25T05:00:00Z",
+  "expiresAt": "2027-01-01T00:00:00Z",
+  "scannerVersion": "0.77.0",
+  "advisories": [
+    {
+      "id": "CVE-0000-0001",
+      "component": "zlib",
+      "affected": ["1.0"],
+      "severity": "critical",
+      "exploit": false,
+      "releasedAt": "2026-12-24T00:00:00Z",
+      "fixAvailable": true
+    }
+  ]
+}
